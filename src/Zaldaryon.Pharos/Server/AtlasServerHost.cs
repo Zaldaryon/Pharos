@@ -16,6 +16,7 @@ namespace Zaldaryon.Pharos.Server;
 /// <summary>
 /// Hosts an embedded, in-process Vintage Story server configured with Pixnop.Atlas world options and loopback networking.
 /// </summary>
+[Obsolete("Use EmbeddedServerHost instead. AtlasServerHost will be removed in a future version.", false)]
 public sealed class AtlasServerHost : IDisposable
 {
     private bool _disposed;
