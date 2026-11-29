@@ -3,6 +3,7 @@ using Xunit;
 using Xunit.Sdk;
 using Zaldaryon.Pharos.Assertions;
 using Zaldaryon.Pharos.Platform;
+using Zaldaryon.Pharos.Scenarios;
 using Zaldaryon.Pharos.XUnit;
 using Zaldaryon.Pharos.XUnit.Execution;
 
@@ -122,6 +123,34 @@ public class ScenarioPipelineTests
         string[] artifacts = fragment.RootElement.GetProperty("attemptHistory")[0].GetProperty("artifactDirectories").EnumerateArray().Select(a => a.GetString()!).ToArray();
         Assert.Single(artifacts);
         Assert.True(Directory.Exists(artifacts[0]));
+    }
+
+    [Fact]
+    public async Task Retry_UsesAnIndependentSandboxAndManifestSnapshotForEachAttempt()
+    {
+        Recorder.Reset();
+        Recorder.SandboxAttemptBodies = 0;
+        DirectoryInfo temp = Directory.CreateTempSubdirectory("pharos-sandbox-attempts-");
+        string? oldManifestDirectory = Environment.GetEnvironmentVariable(ScenarioAttemptManifestWriter.DirectoryVariable);
+        Environment.SetEnvironmentVariable(ScenarioAttemptManifestWriter.DirectoryVariable, temp.FullName);
+        try
+        {
+            ScenarioRunnerHarness.RunResult result = await ScenarioRunnerHarness.RunAsync(typeof(Sample), nameof(Sample.RetrySandboxIsFresh));
+
+            Assert.Single(result.Passed);
+            using System.Text.Json.JsonDocument fragment = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Assert.Single(Directory.GetFiles(temp.FullName, "*.json"))));
+            System.Text.Json.JsonElement attempts = fragment.RootElement.GetProperty("attemptHistory");
+            Assert.Equal(2, attempts.GetArrayLength());
+            Assert.Equal(new[] { "/outside/v2-first" }, attempts[0].GetProperty("sandboxEvents").EnumerateArray()
+                .Select(item => item.GetProperty("target").GetString()));
+            Assert.Equal(new[] { "/outside/v2-retry" }, attempts[1].GetProperty("sandboxEvents").EnumerateArray()
+                .Select(item => item.GetProperty("target").GetString()));
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(ScenarioAttemptManifestWriter.DirectoryVariable, oldManifestDirectory);
+            temp.Delete(recursive: true);
+        }
     }
 
     [Fact]
@@ -599,6 +628,7 @@ public class ScenarioPipelineTests
         public static bool FailBeforeBody { get; set; }
         public static bool CaptureArtifacts { get; set; }
         public static int AttemptBodies;
+        public static int SandboxAttemptBodies;
         public static int InstanceCount;
         public static ConcurrentDictionary<int, int> RowAttempts { get; } = new();
         public static string? Details { get; set; }
@@ -614,6 +644,7 @@ public class ScenarioPipelineTests
             FailBeforeBody = false;
             CaptureArtifacts = false;
             AttemptBodies = 0;
+            SandboxAttemptBodies = 0;
             InstanceCount = 0;
             Details = "captured by the sample";
             BodyAborted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -706,6 +737,23 @@ public class ScenarioPipelineTests
         {
             Recorder.Add("body");
             if (Interlocked.Increment(ref Recorder.AttemptBodies) == 1) Assert.Fail("first attempt fails");
+        }
+
+        [ServerScenario(Attempts = 2)]
+        [Sandbox(SandboxMode.Report)]
+        public void RetrySandboxIsFresh()
+        {
+            int attempt = Interlocked.Increment(ref Recorder.SandboxAttemptBodies);
+            Sandbox sandbox = ScenarioTestInfo.Current?.Sandbox
+                ?? throw new InvalidOperationException("The xUnit v2 scenario sandbox was not assigned.");
+            if (attempt == 1)
+            {
+                sandbox.Check("retrytestmod", "file write", "/outside/v2-first");
+                Assert.Fail("First attempt fails intentionally.");
+            }
+
+            PharosAssert.SandboxClean(sandbox, "retrytestmod");
+            sandbox.Check("retrytestmod", "file write", "/outside/v2-retry");
         }
 
         [ServerScenario(Attempts = 3, RequiredSuccesses = 2)]

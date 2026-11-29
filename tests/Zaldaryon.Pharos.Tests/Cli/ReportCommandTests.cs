@@ -3,6 +3,7 @@ using System.Xml.Linq;
 using Xunit;
 using Zaldaryon.Pharos.Cli;
 using Zaldaryon.Pharos.Cli.ParallelRuns;
+using Zaldaryon.Pharos.Scenarios;
 
 namespace Zaldaryon.Pharos.Tests.Cli;
 
@@ -80,6 +81,55 @@ public sealed class ReportCommandTests : IDisposable
         Assert.True(File.Exists(Path.Combine(_root, "report.md")));
         Assert.True(File.Exists(Path.Combine(_root, "timings.json")));
         Assert.Equal("", stderr.ToString());
+    }
+
+    [Fact]
+    public void Generate_IncludesSandboxEventsFromPassingAttemptMetadata()
+    {
+        string trx = WriteTrx();
+        string assembly = typeof(ReportCommandTests).Assembly.Location;
+        string attemptDirectory = Path.Combine(_root, "attempts");
+        string? previousDirectory = ScenarioAttemptManifestWriter.DirectoryOverride;
+        string? previousRunId = Environment.GetEnvironmentVariable("PHAROS_RUN_ID");
+        try
+        {
+            ScenarioAttemptManifestWriter.DirectoryOverride = attemptDirectory;
+            Environment.SetEnvironmentVariable("PHAROS_RUN_ID", "sandbox-report-test");
+            SandboxEvent testEvent = new("SampleTests.Passes", "mymod", "HTTP request", "telemetry.example.invalid:443", true);
+            ScenarioAttemptManifestWriter.Write(
+                System.Reflection.AssemblyName.GetAssemblyName(assembly).FullName!,
+                "SampleTests.Passes", "SampleTests.Passes", new ScenarioAttemptPolicy(1, 1),
+                [new ScenarioAttemptEntry(1, "body", "Passed", 1.5, null, []) { SandboxEvents = [testEvent] }],
+                "Passed", flaky: false);
+        }
+        finally
+        {
+            ScenarioAttemptManifestWriter.DirectoryOverride = previousDirectory;
+            Environment.SetEnvironmentVariable("PHAROS_RUN_ID", previousRunId);
+        }
+
+        string manifest = Path.Combine(_root, "pharos-run.json");
+        ScenarioRunManifestWriter.Write(
+            manifest,
+            "sandbox-report-test",
+            DateTimeOffset.UtcNow.AddMinutes(-1),
+            DateTimeOffset.UtcNow,
+            assembly,
+            trx,
+            XDocument.Load(trx),
+            [],
+            [],
+            attemptDirectory,
+            quarantinePolicy: null);
+        string html = Path.Combine(_root, "sandbox-report.html");
+        string markdown = Path.Combine(_root, "sandbox-report.md");
+
+        ReportCommand.Generate(trx, manifest, Path.Combine(_root, "artifacts"), html, markdown, Path.Combine(_root, "sandbox-report-timings.json"));
+
+        Assert.Contains("Sandbox events", File.ReadAllText(html), StringComparison.Ordinal);
+        Assert.Contains("telemetry.example.invalid:443", File.ReadAllText(html), StringComparison.Ordinal);
+        Assert.Contains("Sandbox events", File.ReadAllText(markdown), StringComparison.Ordinal);
+        Assert.Contains("SampleTests.Passes", File.ReadAllText(markdown), StringComparison.Ordinal);
     }
 
     [Fact]

@@ -6,6 +6,7 @@ using Vintagestory.API.MathTools;
 using Vintagestory.API.Server;
 using Vintagestory.Server;
 using Zaldaryon.Pharos.Metrics;
+using Zaldaryon.Pharos.Platform;
 using Zaldaryon.Pharos.Reporting;
 using Zaldaryon.Pharos.Scenarios;
 using Zaldaryon.Pharos.Server;
@@ -48,6 +49,10 @@ public abstract class ServerScenarioBase : IScenarioLifecycle, IAsyncDisposable
     private PooledServer? _pooled;
     private ScenarioContext? _environmentContext;
     private readonly List<ServerTestPlayer> _testPlayers = [];
+
+    /// <summary>The active mod sandbox and its recorded events for this scenario attempt.</summary>
+    protected Sandbox Sandbox => ScenarioTestInfo.Current?.Sandbox
+        ?? throw new InvalidOperationException("Sandbox is not available outside a running scenario.");
 
     /// <summary>
     /// <summary>
@@ -285,6 +290,8 @@ public abstract class ServerScenarioBase : IScenarioLifecycle, IAsyncDisposable
             // A client booted since, by another scenario or the test before, moved the game's data
             // folder to its own.
             if (reused) Vintagestory.API.Config.GamePaths.DataPath = _pooled.Sandbox.RootPath;
+            ModSandboxGuard.AddAllowedRoot(_pooled.Sandbox.RootPath);
+            ModSandboxGuard.AddAllowedRoot(HeadlessPlatformResolver.ResolveGamePath());
             _host = _pooled.Host;
         }
         catch (Exception ex)

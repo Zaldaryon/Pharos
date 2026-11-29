@@ -2,6 +2,7 @@ using System.Diagnostics;
 using Zaldaryon.Pharos.Bootstrap;
 using Zaldaryon.Pharos.Core;
 using Zaldaryon.Pharos.Metrics;
+using Zaldaryon.Pharos.Platform;
 using Zaldaryon.Pharos.Player;
 using Zaldaryon.Pharos.Reporting;
 using Zaldaryon.Pharos.Scenarios;
@@ -37,6 +38,10 @@ public abstract class ClientScenarioBase : IScenarioLifecycle, IAsyncDisposable
 {
     private readonly ScenarioRun _run = new();
     private ScenarioMetricsSession? _metrics;
+
+    /// <summary>The active mod sandbox and its recorded events for this scenario attempt.</summary>
+    protected Sandbox Sandbox => ScenarioTestInfo.Current?.Sandbox
+        ?? throw new InvalidOperationException("Sandbox is not available outside a running scenario.");
     private bool _recordingForArtifacts;
     private IDisposable? _classSettings;
     private ClientIsolationManager? _isolationManager;
@@ -194,6 +199,8 @@ public abstract class ClientScenarioBase : IScenarioLifecycle, IAsyncDisposable
             if (!_pooled.Client.IsDisposed) _pooled.Client.Window.RestoreBootSize();
 
             _client = _pooled.Client;
+            if (_client.DataPath is { Length: > 0 } dataPath) ModSandboxGuard.AddAllowedRoot(dataPath);
+            ModSandboxGuard.AddAllowedRoot(HeadlessPlatformResolver.ResolveGamePath(options.GameInstallPath));
             GetIsolationManager().PrepareForTest(_client);
 
             if (ScenarioAttributes.ClientSettings(GetType()) is { } settings)

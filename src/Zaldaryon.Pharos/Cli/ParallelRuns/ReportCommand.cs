@@ -238,6 +238,8 @@ public static class ReportCommand
             html.Append("<p class=\"muted\">Warning: ").Append(Html(warning)).AppendLine("</p>");
         }
 
+        AppendHtmlSandboxEvents(html, results, tests);
+
         html.AppendLine("<h2>Failures</h2>");
         List<TrxResult> failed = results.Where(result => result.Failed)
             .OrderByDescending(result => result.Duration).ToList();
@@ -315,6 +317,29 @@ public static class ReportCommand
         html.AppendLine("</tbody></table>");
     }
 
+    private static void AppendHtmlSandboxEvents(StringBuilder html, IReadOnlyList<TrxResult> results,
+        IReadOnlyDictionary<(string FullyQualifiedName, string DisplayName), ScenarioRunTest> tests)
+    {
+        var events = results.SelectMany(result => (Find(tests, result)?.SandboxEvents ?? [])
+            .Select(sandboxEvent => (result, sandboxEvent))).ToArray();
+        html.AppendLine("<h2>Sandbox events</h2>");
+        if (events.Length == 0)
+        {
+            html.AppendLine("<p>None.</p>");
+            return;
+        }
+
+        html.AppendLine("<table><thead><tr><th>Test</th><th>Mod</th><th>Operation</th><th>Target</th><th>Action</th></tr></thead><tbody>");
+        foreach (var (result, sandboxEvent) in events)
+        {
+            html.Append("<tr><td>").Append(Html(result.TestName)).Append("</td><td>")
+                .Append(Html(sandboxEvent.Mod)).Append("</td><td>").Append(Html(sandboxEvent.Operation))
+                .Append("</td><td><code>").Append(Html(sandboxEvent.Target)).Append("</code></td><td>")
+                .Append(sandboxEvent.Blocked ? "blocked" : "reported").AppendLine("</td></tr>");
+        }
+        html.AppendLine("</tbody></table>");
+    }
+
     private static void AppendHtmlArtifacts(StringBuilder html, string? directory, string artifactsRoot, string outputDirectory)
     {
         if (directory == null) return;
@@ -369,6 +394,28 @@ public static class ReportCommand
                 .Append(" with ").Append(WorkerText(manifest.Workers.Count)).AppendLine(".");
         }
         foreach (string warning in warnings) markdown.AppendLine().Append("> Warning: ").AppendLine(warning);
+
+        var sandboxEvents = results.SelectMany(result => (Find(tests, result)?.SandboxEvents ?? [])
+            .Select(sandboxEvent => (result, sandboxEvent))).ToArray();
+        markdown.AppendLine();
+        markdown.AppendLine("### Sandbox events");
+        if (sandboxEvents.Length == 0)
+        {
+            markdown.AppendLine();
+            markdown.AppendLine("None.");
+        }
+        else
+        {
+            markdown.AppendLine();
+            markdown.AppendLine("| Test | Mod | Operation | Target | Action |");
+            markdown.AppendLine("| --- | --- | --- | --- | --- |");
+            foreach (var (result, sandboxEvent) in sandboxEvents)
+            {
+                markdown.Append("| `").Append(Cell(result.TestName)).Append("` | `").Append(Cell(sandboxEvent.Mod))
+                    .Append("` | ").Append(Cell(sandboxEvent.Operation)).Append(" | `").Append(Cell(sandboxEvent.Target))
+                    .Append("` | ").Append(sandboxEvent.Blocked ? "blocked" : "reported").AppendLine(" |");
+            }
+        }
 
         List<TrxResult> failed = results.Where(result => result.Failed)
             .OrderByDescending(result => result.Duration).ToList();

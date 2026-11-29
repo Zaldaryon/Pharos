@@ -694,6 +694,7 @@ public sealed partial class EmbeddedServerHost : IDisposable, IAsyncDisposable
 
     private static EmbeddedServerHost BootCore(ServerSandbox sandbox, ServerWorldOptions? options, EngineThread gameThread)
     {
+        ModSandboxGuard.AddAllowedRoot(sandbox.RootPath);
         HeadlessPlatformResolver.Initialize();
         HeadlessPlatformResolver.EnsureAssetsPath();
 
