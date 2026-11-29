@@ -1,0 +1,25 @@
+<Project>
+  <PropertyGroup Condition="'$(IsPackable)' == 'true' and '$(PackageType)' != 'Template' and '$(PackAsTool)' != 'true'">
+    <!-- Compare shipped packages to the latest released baseline. XUnit v3 remains preview. -->
+    <PackageValidationBaselineVersion Condition="'$(PackageId)' == 'Zaldaryon.Pharos.XUnit.V3'">0.8.0-preview</PackageValidationBaselineVersion>
+    <PackageValidationBaselineVersion Condition="'$(PackageId)' != 'Zaldaryon.Pharos.XUnit.V3' and '$(PackageId)' != 'Zaldaryon.Pharos.Analyzers'">0.8.0</PackageValidationBaselineVersion>
+    <EnablePackageValidation Condition="'$(PackageValidationBaselineVersion)' != ''">true</EnablePackageValidation>
+    <ApiCompatEnableRuleAttributesMustMatch>true</ApiCompatEnableRuleAttributesMustMatch>
+    <ApiCompatEnableRuleCannotChangeParameterName>true</ApiCompatEnableRuleCannotChangeParameterName>
+  </PropertyGroup>
+
+  <!-- The templates ship content only; every other packable source project has a managed API. -->
+  <ItemGroup Condition="'$(IsPackable)' == 'true' and '$(PackageType)' != 'Template'">
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- Pharos public signatures include Vintage Story types, which are resolved from the test install. -->
+  <ItemGroup Condition="'$(EnablePackageValidation)' == 'true' and '$(VINTAGE_STORY)' != ''">
+    <PackageValidationReferencePath Include="$(VINTAGE_STORY)" TargetFramework="$(TargetFramework)" />
+    <PackageValidationReferencePath Include="$(VINTAGE_STORY)/Lib" TargetFramework="$(TargetFramework)" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(EnablePackageValidation)' == 'true'">
+    <ApiCompatExcludeAttributesFile Include="$(MSBuildThisFileDirectory)ApiCompatExcludedAttributes.txt" />
+  </ItemGroup>
+</Project>

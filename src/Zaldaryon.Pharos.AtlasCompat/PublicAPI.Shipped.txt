@@ -1,0 +1,108 @@
+#nullable enable
+Atlas.Api.CommandResult
+Atlas.Api.CommandResult.CommandResult(Zaldaryon.Pharos.XUnit.CommandResult! inner) -> void
+Atlas.Api.CommandResult.Inner.get -> Zaldaryon.Pharos.XUnit.CommandResult!
+Atlas.Api.CommandResult.Ok.get -> bool
+Atlas.Api.CommandResult.ReturnValue.get -> object?
+Atlas.Api.CommandResult.StatusMessage.get -> string?
+Atlas.Api.ITestPlayer
+Atlas.Api.ITestPlayer.GiveItem(string! itemCode, int quantity = 1) -> void
+Atlas.Api.ITestPlayer.GrantPrivilege(params string![]! privileges) -> void
+Atlas.Api.ITestPlayer.HasItem(string! itemCode, int quantity = 1) -> bool
+Atlas.Api.ITestPlayer.Inner.get -> Zaldaryon.Pharos.XUnit.IServerTestPlayer!
+Atlas.Api.ITestPlayer.PlayerUID.get -> string!
+Atlas.Api.ITestPlayer.RevokePrivilege(params string![]! privileges) -> void
+Atlas.Api.ITestPlayer.RoleCode.get -> string!
+Atlas.Api.ITestPlayer.RoleCode.set -> void
+Atlas.Api.ITestPlayer.TeleportTo(double x, double y, double z) -> System.Threading.Tasks.Task!
+Atlas.Api.IWorldSession
+Atlas.Api.IWorldSession.ConnectedClientCount.get -> int
+Atlas.Api.IWorldSession.CreateTestPlayer(string! playerName = "TestPlayer") -> System.Threading.Tasks.Task<Atlas.Api.ITestPlayer!>!
+Atlas.Api.IWorldSession.Host.get -> Zaldaryon.Pharos.Server.EmbeddedServerHost!
+Atlas.Api.IWorldSession.IsRunning.get -> bool
+Atlas.Api.IWorldSession.Tick() -> void
+Atlas.Api.IWorldSession.TickCount.get -> int
+Atlas.Api.IWorldSession.TickUntilAsync(System.Func<bool>! predicate, int maxTicks = 600, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Atlas.Api.IWorldSession.Ticks(int count) -> void
+Atlas.Api.TestPlayerAdapter
+Atlas.Api.TestPlayerAdapter.GiveItem(string! itemCode, int quantity = 1) -> void
+Atlas.Api.TestPlayerAdapter.GrantPrivilege(params string![]! privileges) -> void
+Atlas.Api.TestPlayerAdapter.HasItem(string! itemCode, int quantity = 1) -> bool
+Atlas.Api.TestPlayerAdapter.Inner.get -> Zaldaryon.Pharos.XUnit.IServerTestPlayer!
+Atlas.Api.TestPlayerAdapter.PlayerUID.get -> string!
+Atlas.Api.TestPlayerAdapter.RevokePrivilege(params string![]! privileges) -> void
+Atlas.Api.TestPlayerAdapter.RoleCode.get -> string!
+Atlas.Api.TestPlayerAdapter.RoleCode.set -> void
+Atlas.Api.TestPlayerAdapter.TeleportTo(double x, double y, double z) -> System.Threading.Tasks.Task!
+Atlas.Api.TestPlayerAdapter.TestPlayerAdapter(Zaldaryon.Pharos.XUnit.IServerTestPlayer! inner) -> void
+Atlas.Api.TestPlayerExtensions
+Atlas.Api.WorldOptions
+Atlas.Api.WorldOptions.<Clone>$() -> Atlas.Api.WorldOptions!
+Atlas.Api.WorldOptions.Equals(Atlas.Api.WorldOptions? other) -> bool
+Atlas.Api.WorldOptions.PlayStyle.get -> string!
+Atlas.Api.WorldOptions.PlayStyle.init -> void
+Atlas.Api.WorldOptions.SaveFileLocation.get -> string?
+Atlas.Api.WorldOptions.SaveFileLocation.init -> void
+Atlas.Api.WorldOptions.Seed.get -> string!
+Atlas.Api.WorldOptions.Seed.init -> void
+Atlas.Api.WorldOptions.ToServerWorldOptions() -> Zaldaryon.Pharos.Server.ServerWorldOptions!
+Atlas.Api.WorldOptions.WorldConfigurationJson.get -> string!
+Atlas.Api.WorldOptions.WorldConfigurationJson.init -> void
+Atlas.Api.WorldOptions.WorldName.get -> string!
+Atlas.Api.WorldOptions.WorldName.init -> void
+Atlas.Api.WorldOptions.WorldOptions() -> void
+Atlas.Api.WorldOptions.WorldType.get -> string!
+Atlas.Api.WorldOptions.WorldType.init -> void
+Atlas.Api.WorldSession
+Atlas.Api.WorldSession.ConnectedClientCount.get -> int
+Atlas.Api.WorldSession.CreateTestPlayer(string! playerName = "TestPlayer") -> System.Threading.Tasks.Task<Atlas.Api.ITestPlayer!>!
+Atlas.Api.WorldSession.Dispose() -> void
+Atlas.Api.WorldSession.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Atlas.Api.WorldSession.Host.get -> Zaldaryon.Pharos.Server.EmbeddedServerHost!
+Atlas.Api.WorldSession.IsRunning.get -> bool
+Atlas.Api.WorldSession.Tick() -> void
+Atlas.Api.WorldSession.TickCount.get -> int
+Atlas.Api.WorldSession.TickUntilAsync(System.Func<bool>! predicate, int maxTicks = 600, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Atlas.Api.WorldSession.Ticks(int count) -> void
+Atlas.Api.WorldSession.WorldSession(Zaldaryon.Pharos.Server.EmbeddedServerHost! host) -> void
+Atlas.XUnit.AtlasModsAttribute
+Atlas.XUnit.AtlasModsAttribute.AtlasModsAttribute(params string![]! modPaths) -> void
+Atlas.XUnit.AtlasModsAttribute.ModPaths.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Atlas.XUnit.AtlasModsAttribute.ToPharosAttribute() -> Zaldaryon.Pharos.XUnit.ServerModsAttribute!
+Atlas.XUnit.AtlasScenarioAttribute
+Atlas.XUnit.AtlasScenarioAttribute.AtlasScenarioAttribute() -> void
+Atlas.XUnit.AtlasScenarioAttribute.Isolation.get -> Zaldaryon.Pharos.XUnit.WorldIsolation
+Atlas.XUnit.AtlasScenarioAttribute.Isolation.set -> void
+Atlas.XUnit.AtlasScenarioAttribute.TimeoutMs.get -> int
+Atlas.XUnit.AtlasScenarioAttribute.TimeoutMs.set -> void
+Atlas.XUnit.AtlasScenarioBase
+Atlas.XUnit.AtlasScenarioBase.AtlasScenarioBase() -> void
+Atlas.XUnit.AtlasTheoryAttribute
+Atlas.XUnit.AtlasTheoryAttribute.AtlasTheoryAttribute() -> void
+Atlas.XUnit.AtlasTheoryAttribute.Isolation.get -> Zaldaryon.Pharos.XUnit.WorldIsolation
+Atlas.XUnit.AtlasTheoryAttribute.Isolation.set -> void
+Atlas.XUnit.AtlasTheoryAttribute.TimeoutMs.get -> int
+Atlas.XUnit.AtlasTheoryAttribute.TimeoutMs.set -> void
+Atlas.XUnit.AtlasWorldAttribute
+Atlas.XUnit.AtlasWorldAttribute.AtlasWorldAttribute(int seed = 0, string! playStyle = "creativebuilding", string! worldType = "superflat") -> void
+Atlas.XUnit.AtlasWorldAttribute.Isolation.get -> Zaldaryon.Pharos.XUnit.WorldIsolation
+Atlas.XUnit.AtlasWorldAttribute.Isolation.set -> void
+Atlas.XUnit.AtlasWorldAttribute.PlayStyle.get -> string!
+Atlas.XUnit.AtlasWorldAttribute.Seed.get -> int
+Atlas.XUnit.AtlasWorldAttribute.ToPharosAttribute() -> Zaldaryon.Pharos.XUnit.ServerWorldAttribute!
+Atlas.XUnit.AtlasWorldAttribute.WorldConfigurationJson.get -> string?
+Atlas.XUnit.AtlasWorldAttribute.WorldConfigurationJson.set -> void
+Atlas.XUnit.AtlasWorldAttribute.WorldType.get -> string!
+const Atlas.XUnit.AtlasScenarioAttribute.DefaultTimeoutMs = 120000 -> int
+const Atlas.XUnit.AtlasTheoryAttribute.DefaultTimeoutMs = 120000 -> int
+override Atlas.Api.WorldOptions.Equals(object? obj) -> bool
+override Atlas.Api.WorldOptions.GetHashCode() -> int
+override Atlas.Api.WorldOptions.ToString() -> string!
+static Atlas.Api.CommandResult.implicit operator Atlas.Api.CommandResult!(Zaldaryon.Pharos.XUnit.CommandResult! pharosResult) -> Atlas.Api.CommandResult!
+static Atlas.Api.CommandResult.implicit operator Zaldaryon.Pharos.XUnit.CommandResult!(Atlas.Api.CommandResult! atlasResult) -> Zaldaryon.Pharos.XUnit.CommandResult!
+static Atlas.Api.TestPlayerExtensions.AsAtlasPlayer(this Zaldaryon.Pharos.XUnit.IServerTestPlayer! player) -> Atlas.Api.ITestPlayer!
+static Atlas.Api.TestPlayerExtensions.AsPharosPlayer(this Atlas.Api.ITestPlayer! player) -> Zaldaryon.Pharos.XUnit.IServerTestPlayer!
+static Atlas.Api.WorldOptions.FromServerWorldOptions(Zaldaryon.Pharos.Server.ServerWorldOptions! options) -> Atlas.Api.WorldOptions!
+static Atlas.Api.WorldOptions.operator !=(Atlas.Api.WorldOptions? left, Atlas.Api.WorldOptions? right) -> bool
+static Atlas.Api.WorldOptions.operator ==(Atlas.Api.WorldOptions? left, Atlas.Api.WorldOptions? right) -> bool
+static Atlas.Api.WorldSession.Create(Atlas.Api.WorldOptions? options = null) -> Atlas.Api.WorldSession!

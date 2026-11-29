@@ -43,6 +43,23 @@ public class V3AttributeTests
     }
 
     [Fact]
+    public void ModSmokeTestScenarioAttribute_PreservesItsSourceAndTimeoutContract()
+    {
+        MethodInfo method = typeof(ModSmokeTest).GetMethod(nameof(ModSmokeTest.ModBootsJoinsAndPlays))!;
+        CustomAttributeData attribute = Assert.Single(method.GetCustomAttributesData(), data => data.AttributeType == typeof(ClientServerScenarioAttribute));
+
+        string sourceFilePath = Assert.IsType<string>(attribute.ConstructorArguments[0].Value);
+        string sourceFileName = sourceFilePath.Replace('\\', '/').Split('/').Last();
+        Assert.Equal("ModSmokeTest.cs", sourceFileName);
+        Assert.True(Assert.IsType<int>(attribute.ConstructorArguments[1].Value) > 0);
+
+        CustomAttributeNamedArgument timeout = Assert.Single(
+            attribute.NamedArguments,
+            argument => argument.MemberName == nameof(ClientServerScenarioAttribute.TimeoutMs));
+        Assert.Equal(ModSmokeTestBase.SmokeTimeoutMs, Assert.IsType<int>(timeout.TypedValue.Value));
+    }
+
+    [Fact]
     public void ClientTheoryAttribute_HasLiveTrait()
     {
         ClientTheoryAttribute attr = new();

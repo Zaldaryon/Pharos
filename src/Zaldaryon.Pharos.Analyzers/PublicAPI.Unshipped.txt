@@ -1,0 +1,52 @@
+#nullable enable
+Zaldaryon.Pharos.Analyzers.DiagnosticIds
+Zaldaryon.Pharos.Analyzers.GameStateThreadAnalyzer
+Zaldaryon.Pharos.Analyzers.GameStateThreadAnalyzer.GameStateThreadAnalyzer() -> void
+Zaldaryon.Pharos.Analyzers.GameStateThreadCodeFixProvider
+Zaldaryon.Pharos.Analyzers.GameStateThreadCodeFixProvider.GameStateThreadCodeFixProvider() -> void
+Zaldaryon.Pharos.Analyzers.RequireOptimumCodeFixProvider
+Zaldaryon.Pharos.Analyzers.RequireOptimumCodeFixProvider.RequireOptimumCodeFixProvider() -> void
+Zaldaryon.Pharos.Analyzers.RequireOptimumOnPlainFactAnalyzer
+Zaldaryon.Pharos.Analyzers.RequireOptimumOnPlainFactAnalyzer.RequireOptimumOnPlainFactAnalyzer() -> void
+Zaldaryon.Pharos.Analyzers.ScenarioBaseInheritanceAnalyzer
+Zaldaryon.Pharos.Analyzers.ScenarioBaseInheritanceAnalyzer.ScenarioBaseInheritanceAnalyzer() -> void
+Zaldaryon.Pharos.Analyzers.ScenarioBaseInheritanceCodeFixProvider
+Zaldaryon.Pharos.Analyzers.ScenarioBaseInheritanceCodeFixProvider.ScenarioBaseInheritanceCodeFixProvider() -> void
+Zaldaryon.Pharos.Analyzers.UnawaitedScenarioStepAnalyzer
+Zaldaryon.Pharos.Analyzers.UnawaitedScenarioStepAnalyzer.UnawaitedScenarioStepAnalyzer() -> void
+Zaldaryon.Pharos.Analyzers.UnawaitedScenarioStepCodeFixProvider
+Zaldaryon.Pharos.Analyzers.UnawaitedScenarioStepCodeFixProvider.UnawaitedScenarioStepCodeFixProvider() -> void
+Zaldaryon.Pharos.Analyzers.WallClockWaitAnalyzer
+Zaldaryon.Pharos.Analyzers.WallClockWaitAnalyzer.WallClockWaitAnalyzer() -> void
+const Zaldaryon.Pharos.Analyzers.DiagnosticIds.GameStateAccessedOutsideGameThread = "PHAROS001" -> string!
+const Zaldaryon.Pharos.Analyzers.DiagnosticIds.RequireOptimumOnPlainFact = "PHAROS005" -> string!
+const Zaldaryon.Pharos.Analyzers.DiagnosticIds.ScenarioAttributeWithoutBaseClass = "PHAROS004" -> string!
+const Zaldaryon.Pharos.Analyzers.DiagnosticIds.UnawaitedScenarioStep = "PHAROS002" -> string!
+const Zaldaryon.Pharos.Analyzers.DiagnosticIds.WallClockWaitInScenario = "PHAROS003" -> string!
+override Zaldaryon.Pharos.Analyzers.GameStateThreadAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override Zaldaryon.Pharos.Analyzers.GameStateThreadAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override Zaldaryon.Pharos.Analyzers.GameStateThreadCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override Zaldaryon.Pharos.Analyzers.GameStateThreadCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider!
+override Zaldaryon.Pharos.Analyzers.GameStateThreadCodeFixProvider.RegisterCodeFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context) -> System.Threading.Tasks.Task!
+override Zaldaryon.Pharos.Analyzers.RequireOptimumCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override Zaldaryon.Pharos.Analyzers.RequireOptimumCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider!
+override Zaldaryon.Pharos.Analyzers.RequireOptimumCodeFixProvider.RegisterCodeFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context) -> System.Threading.Tasks.Task!
+override Zaldaryon.Pharos.Analyzers.RequireOptimumOnPlainFactAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override Zaldaryon.Pharos.Analyzers.RequireOptimumOnPlainFactAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override Zaldaryon.Pharos.Analyzers.ScenarioBaseInheritanceAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override Zaldaryon.Pharos.Analyzers.ScenarioBaseInheritanceAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override Zaldaryon.Pharos.Analyzers.ScenarioBaseInheritanceCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override Zaldaryon.Pharos.Analyzers.ScenarioBaseInheritanceCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider!
+override Zaldaryon.Pharos.Analyzers.ScenarioBaseInheritanceCodeFixProvider.RegisterCodeFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context) -> System.Threading.Tasks.Task!
+override Zaldaryon.Pharos.Analyzers.UnawaitedScenarioStepAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override Zaldaryon.Pharos.Analyzers.UnawaitedScenarioStepAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override Zaldaryon.Pharos.Analyzers.UnawaitedScenarioStepCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override Zaldaryon.Pharos.Analyzers.UnawaitedScenarioStepCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider!
+override Zaldaryon.Pharos.Analyzers.UnawaitedScenarioStepCodeFixProvider.RegisterCodeFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context) -> System.Threading.Tasks.Task!
+override Zaldaryon.Pharos.Analyzers.WallClockWaitAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override Zaldaryon.Pharos.Analyzers.WallClockWaitAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+static readonly Zaldaryon.Pharos.Analyzers.GameStateThreadAnalyzer.Rule -> Microsoft.CodeAnalysis.DiagnosticDescriptor!
+static readonly Zaldaryon.Pharos.Analyzers.RequireOptimumOnPlainFactAnalyzer.Rule -> Microsoft.CodeAnalysis.DiagnosticDescriptor!
+static readonly Zaldaryon.Pharos.Analyzers.ScenarioBaseInheritanceAnalyzer.Rule -> Microsoft.CodeAnalysis.DiagnosticDescriptor!
+static readonly Zaldaryon.Pharos.Analyzers.UnawaitedScenarioStepAnalyzer.Rule -> Microsoft.CodeAnalysis.DiagnosticDescriptor!
+static readonly Zaldaryon.Pharos.Analyzers.WallClockWaitAnalyzer.Rule -> Microsoft.CodeAnalysis.DiagnosticDescriptor!

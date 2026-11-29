@@ -29,6 +29,7 @@ public class BridgeModTests : ClientServerScenarioBase
 
         Assert.True(loaded);
         Assert.NotNull(BridgeChannel.Active);
+        BridgeProtocolGuard.ValidateLoadedAssembly();
     }
 
     [ClientServerScenario]
