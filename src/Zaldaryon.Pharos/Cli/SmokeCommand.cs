@@ -61,7 +61,7 @@ public sealed record SmokeOptions
 /// <summary>
 /// <c>pharos smoke</c>: boots a server and an engine-mode client with the mods, joins, plays and
 /// fails on a crash, a timeout, a failed command, a logged error or, with <c>--strict</c>, a boot
-/// warning. See <c>docs/smoke-test.md</c>.
+/// warning. It also fails when the sandbox blocks a mod operation. See <c>docs/smoke-test.md</c>.
 /// </summary>
 public static class SmokeCommand
 {
@@ -79,7 +79,8 @@ public static class SmokeCommand
         Pharos CLI - Smoke Command
 
         Boots a server and a client with the mods, joins, walks and looks around, and fails on a
-        crash, a timeout, a failed command, a logged error or, with --strict, a boot warning.
+        crash, a timeout, a failed command, a logged error, a sandbox-blocked operation or, with
+        --strict, a boot warning.
 
         Usage: pharos smoke --mod <path> [--mod <path>...] [options]
 
@@ -226,9 +227,10 @@ public static class SmokeCommand
         stdout.WriteLine($"Smoke testing {string.Join(", ", options.Mods.Select(Path.GetFileName))} for {options.Frames} frames{(options.Strict ? ", strict" : "")}...");
         if (!options.Verbose) stdout.WriteLine($"The game's output goes to {log}");
 
-        ScenarioExecutionResult result;
+        ScenarioExecutionResult? result = null;
+        Exception? scenarioError = null;
         TextWriter originalOut = Console.Out, originalError = Console.Error;
-        StreamWriter? gameOutput = options.Verbose ? null : new StreamWriter(log, append: false) { AutoFlush = true };
+        StringWriter? gameOutput = options.Verbose ? null : new StringWriter(CultureInfo.InvariantCulture);
         try
         {
             if (gameOutput != null)
@@ -243,16 +245,43 @@ public static class SmokeCommand
         }
         catch (Exception ex)
         {
-            Console.SetOut(originalOut);
-            Console.SetError(originalError);
-            stderr.WriteLine($"Error: the smoke test could not run: {ex.GetType().Name}: {ex.Message}");
-            return ExitError;
+            scenarioError = ex;
         }
         finally
         {
             Console.SetOut(originalOut);
             Console.SetError(originalError);
-            gameOutput?.Dispose();
+        }
+
+        if (gameOutput != null)
+        {
+            try
+            {
+                // Persist the game's output after the scenario sandbox has been restored. Writes
+                // made by the game and its mods still pass through the sandbox while captured.
+                File.WriteAllText(log, gameOutput.ToString());
+            }
+            catch (Exception ex)
+            {
+                stderr.WriteLine($"Error: the smoke test could not save its log: {ex.GetType().Name}: {ex.Message}");
+                return ExitError;
+            }
+            finally
+            {
+                gameOutput.Dispose();
+            }
+        }
+
+        if (scenarioError != null)
+        {
+            stderr.WriteLine($"Error: the smoke test could not run: {scenarioError.GetType().Name}: {scenarioError.Message}");
+            return ExitError;
+        }
+
+        if (result is null)
+        {
+            stderr.WriteLine("Error: the smoke test returned no result.");
+            return ExitError;
         }
 
         string eventsPath = Path.Combine(artifacts, "sandbox-events.json");
@@ -270,14 +299,19 @@ public static class SmokeCommand
             File.Delete(eventsPath);
         }
 
-        if (result.Outcome == ScenarioOutcome.Passed)
+        bool blockedOperation = result.SandboxEvents.Any(sandboxEvent => sandboxEvent.Blocked);
+        if (result.Outcome == ScenarioOutcome.Passed && !blockedOperation)
         {
             stdout.WriteLine("Smoke test passed.");
             return ExitPassed;
         }
 
         stdout.WriteLine("Smoke test failed:");
-        if (result.Exception != null)
+        if (blockedOperation)
+        {
+            stdout.WriteLine("A mod attempted an operation blocked by the sandbox.");
+        }
+        else if (result.Exception != null)
         {
             stdout.WriteLine(result.Exception.Message);
         }
