@@ -69,6 +69,10 @@ class PublicApiPolicyTests(unittest.TestCase):
         self.assertIn("- name: Validate package API compatibility", workflow)
         self.assertIn("PharosVersion: 0.8.1-ci.${{ github.run_id }}.${{ github.run_attempt }}", workflow)
         self.assertIn("pharos-version: 0.8.1-ci.${{ github.run_id }}.${{ github.run_attempt }}", workflow)
+        self.assertLess(
+            workflow.index("- name: Validate package API compatibility"),
+            workflow.index("- name: Build and install Pharos CLI"),
+        )
         for package_id in RELEASED_LIBRARY_PROJECTS:
             project_path = f"src/{package_id}/{package_id}.csproj"
             self.assertIn(project_path, workflow)

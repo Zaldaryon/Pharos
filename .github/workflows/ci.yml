@@ -124,12 +124,6 @@ jobs:
           VINTAGE_STORY: ${{ steps.vs.outputs.path }}
         run: dotnet build Pharos.sln -c Release
 
-      - name: Build and install Pharos CLI
-        run: |
-          dotnet pack src/Zaldaryon.Pharos.Cli/Zaldaryon.Pharos.Cli.csproj -c Release -o ./tool-nupkg -p:Version=0.0.0-ci.${{ github.run_id }}.${{ github.run_attempt }}
-          dotnet tool install Zaldaryon.Pharos.Cli --tool-path "$RUNNER_TEMP/bin" --add-source ./tool-nupkg --version "0.0.0-ci.${{ github.run_id }}.${{ github.run_attempt }}"
-          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
-
       - name: Validate package API compatibility
         env:
           VINTAGE_STORY: ${{ steps.vs.outputs.path }}
@@ -145,6 +139,12 @@ jobs:
             src/Zaldaryon.Pharos.AtlasCompat/Zaldaryon.Pharos.AtlasCompat.csproj; do
             dotnet pack "$project" -c Release --no-build -o "$output"
           done
+
+      - name: Build and install Pharos CLI
+        run: |
+          dotnet pack src/Zaldaryon.Pharos.Cli/Zaldaryon.Pharos.Cli.csproj -c Release -o ./tool-nupkg -p:Version=0.0.0-ci.${{ github.run_id }}.${{ github.run_attempt }}
+          dotnet tool install Zaldaryon.Pharos.Cli --tool-path "$RUNNER_TEMP/bin" --add-source ./tool-nupkg --version "0.0.0-ci.${{ github.run_id }}.${{ github.run_attempt }}"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
 
       - name: Warm cached survival world presets
         env:
