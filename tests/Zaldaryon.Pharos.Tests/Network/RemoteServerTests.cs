@@ -48,8 +48,15 @@ public class RemoteServerTests
 {
     private static readonly TimeSpan JoinTimeout = TimeSpan.FromSeconds(180);
 
+    // These tests cover remote networking; Bridge loading is covered by BridgeModTests.
     private static HeadlessClient BootClient() =>
-        HeadlessClientBootstrap.Boot(new HeadlessClientOptions { BootMode = ClientBootMode.Engine, Width = 640, Height = 360 });
+        HeadlessClientBootstrap.Boot(new HeadlessClientOptions
+        {
+            BootMode = ClientBootMode.Engine,
+            Width = 640,
+            Height = 360,
+            LoadBridge = false,
+        });
 
     [RemoteServerScenario]
     public async Task Offline_JoinsTheDedicatedServer()
