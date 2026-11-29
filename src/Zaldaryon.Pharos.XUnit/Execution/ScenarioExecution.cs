@@ -295,9 +295,12 @@ internal sealed class ScenarioTestRunner(
                 ClassifyTerminalFailure(state, failure);
                 string outcome = state.Skipped && failure == null ? "Skipped" : failure == null ? "Passed" : "Failed";
                 ScenarioAttemptManifestWriterAdapter.Write(Test, policy,
-                    [new ScenarioAttemptEntry(1, state.Phase, outcome, (double)result.Item1, failure?.ToString(), state.ArtifactDirectories.ToArray())],
+                    [new ScenarioAttemptEntry(1, state.Phase, outcome, (double)result.Item1, failure?.ToString(), state.ArtifactDirectories.ToArray())
+                    {
+                        SandboxEvents = state.Sandbox?.Events,
+                    }],
                     outcome, false, state.Metrics, state.Configuration);
-                return Tuple.Create(result.Item1, s_versions + _randomSeed?.OutputLine + result.Item2 + notes.Text);
+                return Tuple.Create(result.Item1, s_versions + _randomSeed?.OutputLine + result.Item2 + notes.Text + FormatSandboxEvents(state.Sandbox));
             }
             finally
             {
@@ -352,13 +355,16 @@ internal sealed class ScenarioTestRunner(
             lastConfiguration = state.Configuration;
             lastFailure = failure;
             totalTime += result.Item1;
-            attemptOutputs.Add(result.Item2 + notes.Text);
+            attemptOutputs.Add(result.Item2 + notes.Text + FormatSandboxEvents(state.Sandbox));
             // A body skip is only the final outcome if teardown and reporting also succeeded.
             skipped = state.Skipped && failure == null;
             finalMessages = attemptMessages;
             if (failure == null && !skipped) successes++;
             string outcome = skipped ? "Skipped" : failure == null ? "Passed" : "Failed";
-            history.Add(new ScenarioAttemptEntry(number, state.Phase, outcome, (double)result.Item1, failure?.ToString(), state.ArtifactDirectories.ToArray()));
+            history.Add(new ScenarioAttemptEntry(number, state.Phase, outcome, (double)result.Item1, failure?.ToString(), state.ArtifactDirectories.ToArray())
+            {
+                SandboxEvents = state.Sandbox?.Events,
+            });
 
             if (successes >= policy.RequiredSuccesses || skipped || state.NonRetryableFailure ||
                 (failure != null && (!state.RetryableBodyFailure || !ContainsOnlyRetryableFailure(failure, state.RetryableFailure))) ||
@@ -409,6 +415,11 @@ internal sealed class ScenarioTestRunner(
 
     private static string FirstLine(string? text) => text?.Trim().Split('\n')[0] ?? "";
 
+    private static string FormatSandboxEvents(Sandbox? sandbox) => sandbox == null || sandbox.Events.Count == 0
+        ? ""
+        : string.Join(Environment.NewLine, sandbox.Events.Select(sandboxEvent =>
+            $"Sandbox: {sandboxEvent.Mod} {sandboxEvent.Operation} {sandboxEvent.Target} ({(sandboxEvent.Blocked ? "blocked" : "reported")})")) + Environment.NewLine;
+
     private sealed class CapturingMessageBus : IMessageBus
     {
         public List<IMessageSinkMessage> Messages { get; } = [];
@@ -423,13 +434,26 @@ internal sealed class ScenarioTestRunner(
     {
         // Async, so the test info stays on this test's flow: the class's InitializeAsync reads it
         // to save artifacts when the scenario cannot even start.
-        ScenarioTestInfo.Current = new ScenarioTestInfo(Test.DisplayName, TestClass, TestMethod.Name, TestMethod)
+        ScenarioTestInfo? previousInfo = ScenarioTestInfo.Current;
+        ScenarioTestInfo scenarioInfo = new(Test.DisplayName, TestClass, TestMethod.Name, TestMethod)
         {
             RandomSeed = _randomSeed,
             MethodArguments = [.. TestMethodArguments],
         };
-        return await new ScenarioTestInvoker(Test, MessageBus, TestClass, ConstructorArguments, TestMethod, TestMethodArguments, BeforeAfterAttributes, aggregator, CancellationTokenSource, timeoutMs)
-            .RunAsync().ConfigureAwait(false);
+        Sandbox sandbox = ModSandboxRuntime.Create(scenarioInfo);
+        scenarioInfo.Sandbox = sandbox;
+        ScenarioTestInfo.Current = scenarioInfo;
+        if (ScenarioAttemptState.Current is { } currentAttempt) currentAttempt.Sandbox = sandbox;
+        using IDisposable sandboxScope = ModSandboxRuntime.Enter(sandbox);
+        try
+        {
+            return await new ScenarioTestInvoker(Test, MessageBus, TestClass, ConstructorArguments, TestMethod, TestMethodArguments, BeforeAfterAttributes, aggregator, CancellationTokenSource, timeoutMs)
+                .RunAsync().ConfigureAwait(false);
+        }
+        finally
+        {
+            ScenarioTestInfo.Current = previousInfo;
+        }
     }
 }
 
@@ -445,6 +469,13 @@ internal sealed class ScenarioTestInvoker(
     protected override async Task<decimal> InvokeTestMethodAsync(object testClassInstance)
     {
         if (TestCase.InitializationException != null) return await base.InvokeTestMethodAsync(testClassInstance).ConfigureAwait(false);
+
+        ScenarioTestInfo scenarioInfo = ScenarioTestInfo.Current
+            ?? throw new InvalidOperationException("Scenario test information is not available.");
+        Sandbox sandbox = ModSandboxRuntime.Current ?? ModSandboxRuntime.Create(scenarioInfo);
+        scenarioInfo.Sandbox = sandbox;
+        if (ScenarioAttemptState.Current is { } currentAttempt) currentAttempt.Sandbox = sandbox;
+        using IDisposable sandboxScope = ModSandboxRuntime.Enter(sandbox);
 
         IScenarioLifecycle? lifecycle = testClassInstance as IScenarioLifecycle;
         bool hasNativeAsyncLifetime = testClassInstance is IAsyncLifetime;

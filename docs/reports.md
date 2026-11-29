@@ -30,6 +30,10 @@ By default the command looks for `pharos-run.json` and `artifacts` beside the TR
 - `timings.json`: the outcome and duration of each test, and the setup, body and teardown attempts
   the manifest recorded, for balancing shards later.
 
+When scenario attempt metadata includes mod sandbox events, the HTML and Markdown reports show a
+Sandbox events section for passing and failing tests. It lists the test, mod, operation, sanitized
+target and whether Pharos blocked or only reported the operation.
+
 The command prints where the three files went. A report of a failing run exits 0, because writing a
 report is not a test; a missing or unreadable run exits 2.
 

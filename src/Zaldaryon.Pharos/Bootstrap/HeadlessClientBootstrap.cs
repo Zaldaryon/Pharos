@@ -51,6 +51,9 @@ public static class HeadlessClientBootstrap
                 dataPath = tempDataPath;
             }
 
+            ModSandboxGuard.AddAllowedRoot(dataPath);
+            ModSandboxGuard.AddAllowedRoot(gamePath);
+
             GamePaths.DataPath = dataPath;
             // Before any mod code is compiled, so nothing inlines the paths it rewrites.
             Server.SideDataPaths.Patch();

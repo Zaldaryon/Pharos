@@ -54,6 +54,7 @@ public class ClientAuthTests
     {
         Assert.Null(ClientAuth.FromEnvironment("PHAROS_TEST_NO_SUCH_ACCOUNT"));
     }
+
 }
 
 [Collection("Sequential")]

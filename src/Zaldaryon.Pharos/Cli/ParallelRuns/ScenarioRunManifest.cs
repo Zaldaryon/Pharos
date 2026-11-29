@@ -24,7 +24,8 @@ internal sealed record ScenarioRunTest(string FullyQualifiedName, string Display
     string FinalOutcome, bool? Flaky, bool Quarantined, string? QuarantineOwner, string? QuarantineExpiresOn,
     string? FailurePhase, IReadOnlyList<ScenarioAttemptEntry>? Attempts,
     IReadOnlyDictionary<string, Zaldaryon.Pharos.Metrics.MetricSummary>? Metrics = null,
-    IReadOnlyDictionary<string, string>? Configuration = null);
+    IReadOnlyDictionary<string, string>? Configuration = null,
+    IReadOnlyList<SandboxEvent>? SandboxEvents = null);
 
 internal static class ScenarioRunManifestWriter
 {
@@ -87,10 +88,15 @@ internal static class ScenarioRunManifestWriter
             QuarantineEntry? quarantine = canQuarantine
                 ? quarantinePolicy?.Match(result.FullyQualifiedName, result.TestName)
                 : null;
+            SandboxEvent[] sandboxEvents = fragment?.AttemptHistory
+                .SelectMany(attempt => attempt.SandboxEvents ?? [])
+                .Distinct()
+                .ToArray() ?? [];
             return new ScenarioRunTest(result.FullyQualifiedName, result.TestName, result.Outcome,
                 quarantine == null ? result.Outcome : "Quarantined", fragment?.Flaky, quarantine != null,
                 quarantine?.Owner, quarantine?.ExpiresOn.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
-                phase, fragment?.AttemptHistory, fragment?.Metrics, fragment?.Configuration);
+                phase, fragment?.AttemptHistory, fragment?.Metrics, fragment?.Configuration,
+                sandboxEvents.Length == 0 ? null : sandboxEvents);
         }).ToList();
         ScenarioRunManifest manifest = new(1, runId, started.ToUniversalTime(), finished.ToUniversalTime(), assembly,
             Path.GetFullPath(trxPath), outcomes.Select(o => new ScenarioRunWorker(o.Index, o.Group.Name, o.ExitCode,
@@ -152,7 +158,11 @@ internal static class ScenarioRunManifestWriter
             {
                 bool testFailed = test.RawOutcome is "Failed" or "Error" or "Timeout" or "Aborted";
                 bool existingFailed = existing.RawOutcome is "Failed" or "Error" or "Timeout" or "Aborted";
-                if (testFailed && !existingFailed) mergedTests[key] = test;
+                SandboxEvent[] mergedEvents = (existing.SandboxEvents ?? []).Concat(test.SandboxEvents ?? []).Distinct().ToArray();
+                IReadOnlyList<SandboxEvent>? events = mergedEvents.Length == 0 ? null : mergedEvents;
+                mergedTests[key] = testFailed && !existingFailed
+                    ? test with { SandboxEvents = events }
+                    : existing with { SandboxEvents = events };
             }
         }
 

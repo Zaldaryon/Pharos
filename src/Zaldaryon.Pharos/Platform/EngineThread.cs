@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Globalization;
 using System.Runtime.ExceptionServices;
+using Zaldaryon.Pharos.Scenarios;
 using Zaldaryon.Pharos.XUnit.Execution;
 
 namespace Zaldaryon.Pharos.Platform;
@@ -83,12 +84,17 @@ internal sealed class EngineThread : IDisposable
         if (IsCurrent) return func();
         if (Volatile.Read(ref _disposed) != 0) throw new ObjectDisposedException(nameof(EngineThread));
 
+        // The game thread suppresses ExecutionContext flow for its lifetime. Carry the active
+        // scenario sandbox explicitly with each work item so mod callbacks are still guarded.
+        Sandbox? sandbox = ModSandboxRuntime.Current;
+
         T result = default!;
         ExceptionDispatchInfo? error = null;
         ManualResetEventSlim done = new();
 
         _work.Add(() =>
         {
+            using IDisposable scope = ModSandboxRuntime.Enter(sandbox);
             try
             {
                 result = func();

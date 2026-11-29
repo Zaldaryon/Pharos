@@ -25,6 +25,11 @@ The run fails when:
 A failed run saves its [failure artifacts](failure-artifacts.md): a screenshot, the logs, the
 boot diagnostics and `run.json`.
 
+Scenario sandbox guards also apply while mods boot and play. In CI they default to `Enforce`; a
+reported or blocked operation is printed as `Sandbox: ...`, and `pharos smoke` writes the structured
+events to `sandbox-events.json` in its artifacts folder. See [Mod sandbox guards](sandbox.md) for
+the allowlist and the in-process limitations.
+
 ## Save and reload
 
 With `--save-reload`, the run ends by saving the world, reloading it, and comparing the blocks,
