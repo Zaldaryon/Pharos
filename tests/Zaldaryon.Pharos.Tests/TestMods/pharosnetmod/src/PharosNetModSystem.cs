@@ -1,3 +1,4 @@
+using System;
 using ProtoBuf;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
@@ -74,6 +75,48 @@ public sealed class PharosNetModSystem : ModSystem
                     return TextCommandResult.Success();
                 })
             .EndSubCommand();
+
+        api.ChatCommands.Create("pharosnetattack").WithDescription("Exercise the smoke-test network sandbox")
+            .RequiresPrivilege(Privilege.controlserver)
+            .HandleWith(_ =>
+            {
+                // Deliberately catch the sandbox exception: smoke must fail even when a mod handles it.
+                try
+                {
+                    // The game's source-mod compiler doesn't reference networking assemblies, so
+                    // resolve the runtime types reflectively and still invoke the guarded method.
+                    Type socketType = Type.GetType("System.Net.Sockets.Socket, System.Net.Sockets", throwOnError: true)!;
+                    Type addressFamilyType = Type.GetType("System.Net.Sockets.AddressFamily, System.Net.Primitives", throwOnError: true)!;
+                    Type socketKindType = Type.GetType("System.Net.Sockets.SocketType, System.Net.Sockets", throwOnError: true)!;
+                    Type protocolType = Type.GetType("System.Net.Sockets.ProtocolType, System.Net.Sockets", throwOnError: true)!;
+                    object socket = Activator.CreateInstance(socketType, new object?[]
+                    {
+                        Enum.Parse(addressFamilyType, "InterNetwork"),
+                        Enum.Parse(socketKindType, "Stream"),
+                        Enum.Parse(protocolType, "Tcp"),
+                    })!;
+
+                    try
+                    {
+                        Type addressType = Type.GetType("System.Net.IPAddress, System.Net.Primitives", throwOnError: true)!;
+                        object address = addressType.GetMethod("Parse", new[] { typeof(string) })!
+                            .Invoke(null, new object?[] { "198.51.100.1" })!;
+                        Type endpointType = Type.GetType("System.Net.IPEndPoint, System.Net.Primitives", throwOnError: true)!;
+                        object endpoint = Activator.CreateInstance(endpointType, new object?[] { address, 9 })!;
+                        Type endPointBaseType = Type.GetType("System.Net.EndPoint, System.Net.Primitives", throwOnError: true)!;
+                        socketType.GetMethod("Connect", new[] { endPointBaseType })!.Invoke(socket, new[] { endpoint });
+                    }
+                    finally
+                    {
+                        (socket as IDisposable)?.Dispose();
+                    }
+                }
+                catch (Exception)
+                {
+                }
+
+                return TextCommandResult.Success();
+            });
     }
 
     public override void StartClientSide(ICoreClientAPI api)

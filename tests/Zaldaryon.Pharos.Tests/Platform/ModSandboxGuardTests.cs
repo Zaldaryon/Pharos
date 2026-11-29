@@ -485,13 +485,15 @@ public sealed class ModSandboxGuardTests : IDisposable
         Sandbox sandbox = CreateSandbox(SandboxMode.Enforce, root);
         try
         {
-            using SafeFileHandle insideHandle = File.OpenHandle(insidePath, FileMode.Open, FileAccess.ReadWrite);
-            using SafeFileHandle outsideHandle = File.OpenHandle(outsidePath, FileMode.Open, FileAccess.ReadWrite);
-            ModSandboxGuard.Install();
-            using (ModSandboxRuntime.Enter(sandbox))
+            using (SafeFileHandle insideHandle = File.OpenHandle(insidePath, FileMode.Open, FileAccess.ReadWrite))
+            using (SafeFileHandle outsideHandle = File.OpenHandle(outsidePath, FileMode.Open, FileAccess.ReadWrite))
             {
-                RandomAccess.Write(insideHandle, new byte[] { (byte)'I' }, 0);
-                Assert.Throws<SandboxViolationException>(() => RandomAccess.Write(outsideHandle, new byte[] { (byte)'X' }, 0));
+                ModSandboxGuard.Install();
+                using (ModSandboxRuntime.Enter(sandbox))
+                {
+                    RandomAccess.Write(insideHandle, new byte[] { (byte)'I' }, 0);
+                    Assert.Throws<SandboxViolationException>(() => RandomAccess.Write(outsideHandle, new byte[] { (byte)'X' }, 0));
+                }
             }
 
             Assert.Equal("Inside", File.ReadAllText(insidePath));
@@ -778,10 +780,13 @@ public sealed class ModSandboxGuardTests : IDisposable
             ScenarioTestInfo attributed = new("sandbox attribute", typeof(ModSandboxGuardTests), nameof(AttributeModeSentinel),
                 typeof(ModSandboxGuardTests).GetMethod(nameof(AttributeModeSentinel), BindingFlags.Instance | BindingFlags.NonPublic));
             Assert.Equal(SandboxMode.Report, ModSandboxRuntime.Create(attributed).Mode);
+            ScenarioTestInfo smoke = new("smoke command", typeof(Zaldaryon.Pharos.Cli.SmokeCommand.CliModSmokeTest), "Run");
+            Assert.Equal(SandboxMode.Enforce, ModSandboxRuntime.Create(smoke).Mode);
 
             Environment.SetEnvironmentVariable("CI", null);
             ScenarioTestInfo local = new("sandbox default", typeof(ModSandboxGuardTests), "NoSandboxAttribute");
             Assert.Equal(SandboxMode.Off, ModSandboxRuntime.Create(local).Mode);
+            Assert.Equal(SandboxMode.Off, ModSandboxRuntime.Create(smoke).Mode);
 
             Environment.SetEnvironmentVariable("CI", "1");
             Assert.Equal(SandboxMode.Enforce, ModSandboxRuntime.Create(local).Mode);

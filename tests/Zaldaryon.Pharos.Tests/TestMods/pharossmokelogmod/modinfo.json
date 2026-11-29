@@ -1,0 +1,11 @@
+{
+  "type": "code",
+  "modid": "pharossmokelogmod",
+  "name": "Pharos Smoke Log Mod",
+  "version": "1.0.0",
+  "side": "Server",
+  "requiredOnClient": false,
+  "description": "Mod used by the smoke log capture regression test.",
+  "authors": ["Pharos"],
+  "dependencies": { "game": "" }
+}

@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup Condition="'$(CI)' == 'true'">
+    <!-- Verify's package targets disable Deterministic; keep release artifacts repeatable on the runner. -->
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+</Project>

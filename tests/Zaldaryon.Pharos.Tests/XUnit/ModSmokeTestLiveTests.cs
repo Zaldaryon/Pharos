@@ -48,6 +48,42 @@ public sealed class ModSmokeTestLiveTests : IDisposable
     }
 
     [Fact]
+    public void TheSmokeCommand_FailsWhenAModCatchesBlockedNetworkAccess()
+    {
+        StringWriter stdout = new(), stderr = new();
+        int exitCode = Zaldaryon.Pharos.Cli.SmokeCommand.Run(
+            ["--mod", "TestMods/pharosnetmod", "--frames", "120", "--command", "/pharosnetattack", "--artifacts", Path.Combine(_root, "blocked-network")],
+            stdout,
+            stderr);
+
+        Assert.Equal(Zaldaryon.Pharos.Cli.SmokeCommand.ExitFailed, exitCode);
+        string output = stdout.ToString();
+        Assert.Contains("Smoke test failed:", output);
+        string[] sandboxEvents = output.Split(Environment.NewLine)
+            .Where(line => line.StartsWith("Sandbox: ", StringComparison.Ordinal))
+            .ToArray();
+        Assert.True(sandboxEvents.Length == 1, output + Environment.NewLine + stderr);
+        string sandboxEvent = sandboxEvents[0];
+        Assert.Contains("socket connect", sandboxEvent);
+        Assert.EndsWith("(blocked)", sandboxEvent);
+    }
+
+    [Fact]
+    public void TheSmokeCommand_CapturesModLogsWithoutBlockingThem()
+    {
+        StringWriter stdout = new(), stderr = new();
+        string artifacts = Path.Combine(_root, "mod-logs");
+        int exitCode = Zaldaryon.Pharos.Cli.SmokeCommand.Run(
+            ["--mod", "TestMods/pharossmokelogmod", "--frames", "30", "--artifacts", artifacts],
+            stdout,
+            stderr);
+
+        Assert.True(exitCode == Zaldaryon.Pharos.Cli.SmokeCommand.ExitPassed, stdout + Environment.NewLine + stderr);
+        Assert.Contains("Pharos smoke log capture marker.", File.ReadAllText(Path.Combine(artifacts, "smoke.log")));
+        Assert.DoesNotContain("file write", stdout.ToString());
+    }
+
+    [Fact]
     public async Task ASmokeTestWithoutMods_Fails()
     {
         ScenarioRunnerHarness.RunResult result = await ScenarioRunnerHarness.RunAsync(typeof(NoModSmoke), nameof(ModSmokeTest.ModBootsJoinsAndPlays));

@@ -22,6 +22,9 @@ on:
         default: false
   workflow_call:
 
+permissions:
+  contents: read
+
 # A new push to a pull request supersedes the run in progress. Adding a label other than
 # full-ci gets a group of its own, so it cannot cancel a real run.
 concurrency:
@@ -29,8 +32,11 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
+  CI: true
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_COVERAGE_TELEMETRY_OPTOUT: true
+  DOTNET_COVERAGE_NOLOGO: true
   VS_VERSION: "1.22.7"
 
 jobs:
@@ -69,8 +75,9 @@ jobs:
             # Documentation alone needs no build.
             if ! git diff --name-only "$BASE_SHA" "$HEAD_SHA" | grep -qvE '(\.md$|^docs/|^LICENSE$)'; then run=false; fi
           fi
-          filter="Category!=Soak"
-          [ "$full" = "true" ] || filter="Category!=Live&Category!=Benchmark&Category!=Soak"
+          isolation_filter="FullyQualifiedName!~TheSmokeCommand_FailsWhenAModCatchesBlockedNetworkAccess"
+          filter="Category!=Soak&$isolation_filter"
+          [ "$full" = "true" ] || filter="Category!=Live&Category!=Benchmark&Category!=Soak&$isolation_filter"
           echo "run=$run" >> "$GITHUB_OUTPUT"
           echo "full=$full" >> "$GITHUB_OUTPUT"
           echo "filter=$filter" >> "$GITHUB_OUTPUT"
@@ -93,6 +100,11 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Test release package guards
+        run: |
+          python3 -m unittest discover -s scripts/tests -v
+          bash -n scripts/run-offline-smoke.sh
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
@@ -151,6 +163,14 @@ jobs:
           if [ -n "$TEST_FILTER" ]; then filter_arg="--filter $TEST_FILTER"; fi
           pharos run tests/Zaldaryon.Pharos.Tests --no-build --parallel 3 --shard ${{ matrix.shard }}/${{ matrix.total }} $filter_arg --json artifacts/pharos/run-${{ matrix.shard }}.json --trx artifacts/pharos/shard-${{ matrix.shard }}.trx
 
+      - name: Test enforced mod network sandbox in an offline namespace
+        if: matrix.shard == 1
+        env:
+          VINTAGE_STORY: ${{ steps.vs.outputs.path }}
+        run: |
+          scripts/run-offline-smoke.sh xvfb-run -a -s "-screen 0 1280x720x24" dotnet test tests/Zaldaryon.Pharos.Tests -c Release --no-build \
+            --filter "FullyQualifiedName~TheSmokeCommand_FailsWhenAModCatchesBlockedNetworkAccess"
+
       - name: Check the pharos tool package
         if: matrix.shard == 1
         env:
@@ -163,14 +183,13 @@ jobs:
           VINTAGE_STORY: ${{ steps.vs.outputs.path }}
           TEST_MODS: ${{ github.workspace }}/tests/Zaldaryon.Pharos.Tests/TestMods
         run: |
-          cd "$RUNNER_TEMP"
-          pharos smoke --mod "$TEST_MODS/pharostestmod" --frames 300 \
+          scripts/run-offline-smoke.sh xvfb-run -a -s "-screen 0 1280x720x24" pharos smoke --mod "$TEST_MODS/pharostestmod" --frames 300 \
             --command "/time set day" --strict \
             --allow '^weatherSim for region -?[0-9]+/-?[0-9]+ is null\. No idea what to do here$' \
-            --preset survival --artifacts "$GITHUB_WORKSPACE/artifacts/pharos/tool-smoke"
+            --preset survival --game "$VINTAGE_STORY" --artifacts "$GITHUB_WORKSPACE/artifacts/pharos/tool-smoke"
           set +e
-          pharos smoke --mod "$TEST_MODS/pharosbrokenmod" --strict \
-            --artifacts "$RUNNER_TEMP/broken-smoke"
+          scripts/run-offline-smoke.sh xvfb-run -a -s "-screen 0 1280x720x24" pharos smoke --mod "$TEST_MODS/pharosbrokenmod" --strict \
+            --game "$VINTAGE_STORY" --artifacts "$RUNNER_TEMP/broken-smoke"
           code=$?
           set -e
           if [ "$code" != "1" ]; then
