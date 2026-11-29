@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Runtime.InteropServices;
+using System.Text.Json;
 using Zaldaryon.Pharos.Reporting;
 using Zaldaryon.Pharos.Scenarios;
 using Zaldaryon.Pharos.Server;
@@ -252,6 +253,21 @@ public static class SmokeCommand
             Console.SetOut(originalOut);
             Console.SetError(originalError);
             gameOutput?.Dispose();
+        }
+
+        string eventsPath = Path.Combine(artifacts, "sandbox-events.json");
+        if (result.SandboxEvents.Count > 0)
+        {
+            File.WriteAllText(eventsPath, JsonSerializer.Serialize(result.SandboxEvents, new JsonSerializerOptions { WriteIndented = true }));
+            foreach (SandboxEvent sandboxEvent in result.SandboxEvents)
+            {
+                stdout.WriteLine($"Sandbox: {sandboxEvent.Mod} {sandboxEvent.Operation} {sandboxEvent.Target} ({(sandboxEvent.Blocked ? "blocked" : "reported")})");
+            }
+            stdout.WriteLine($"Sandbox events: {eventsPath}");
+        }
+        else if (File.Exists(eventsPath))
+        {
+            File.Delete(eventsPath);
         }
 
         if (result.Outcome == ScenarioOutcome.Passed)

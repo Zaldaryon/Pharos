@@ -574,7 +574,9 @@ With a server on a virtual clock (`server.UseVirtualClock(tickMs)`, see [Writing
 | `ClientAuth.Offline(name)` | Nothing; the client answers the login token itself | Servers with `VerifyPlayerAuth` off (the embedded default) |
 | `ClientAuth.Online(name, uid, sessionKey, signature)` | A Vintage Story account session and access to `auth3.vintagestory.at` | Any server, including ones with `VerifyPlayerAuth` on |
 
-`ClientAuth.FromEnvironment(prefix)` reads an account session from `{prefix}_PLAYERNAME`, `_PLAYERUID`, `_SESSIONKEY` and `_SESSIONSIGNATURE`, as the launcher stores them after a login. The session key is a credential: keep it in a CI secret, never in the repository. Pharos clears it from the process-wide client settings when the client is disposed. The online tests in this repository run only when those variables are set.
+`ClientAuth.FromEnvironment(prefix)` reads an account session from `{prefix}_PLAYERNAME`, `_PLAYERUID`, `_SESSIONKEY` and `_SESSIONSIGNATURE`, as the launcher stores them after a login. The session key is a credential: keep it in a CI secret, never in the repository. Pharos clears the session from the process-wide client settings when the client is disposed.
+
+Pharos does not remove or cache account variables process-wide. Scenario mods instead run with managed environment, filesystem, network and process guards; see [Mod sandbox guards](sandbox.md) for modes, attribution and limits. `ClientAuth.FromEnvironment` remains available to the test harness, and the online tests in this repository run only when the account variables are set.
 
 In-memory connections are never verified, whatever `VerifyPlayerAuth` says: the server treats them as local.
 

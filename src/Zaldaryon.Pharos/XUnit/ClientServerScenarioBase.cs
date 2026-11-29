@@ -8,6 +8,7 @@ using Vintagestory.Server;
 using Zaldaryon.Pharos.Bootstrap;
 using Zaldaryon.Pharos.Core;
 using Zaldaryon.Pharos.Metrics;
+using Zaldaryon.Pharos.Platform;
 using Zaldaryon.Pharos.Player;
 using Zaldaryon.Pharos.Reporting;
 using Zaldaryon.Pharos.Scenarios;
@@ -75,6 +76,10 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
     private ClientServerPoolKey? _poolKey;
     private readonly List<ServerTestPlayer> _testPlayers = [];
     private ServerTestPlayer? _serverPlayer;
+
+    /// <summary>The active mod sandbox and its recorded events for this scenario attempt.</summary>
+    protected Sandbox Sandbox => ScenarioTestInfo.Current?.Sandbox
+        ?? throw new InvalidOperationException("Sandbox is not available outside a running scenario.");
 
     /// <summary>
     /// Gets the headless client instance.
@@ -478,6 +483,7 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
             if (_poolKey != null && ScenarioHostPool.Take<PooledClientServer>(GetType(), _poolKey) is { } pooled)
             {
                 Adopt(pooled);
+                AddSandboxAllowedRoots();
                 _client?.Window.RestoreBootSize();
                 ApplyClassSettings();
                 IsolationReport = IsolationLog.Prepared(GetType(), reused: true, recycled: false, TimeSpan.Zero);
@@ -487,6 +493,7 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
             ScenarioHostPool.Clear();
             long bootStart = System.Diagnostics.Stopwatch.GetTimestamp();
             await StartAsync().ConfigureAwait(false);
+            AddSandboxAllowedRoots();
 
             // Checked before the pair is snapshotted or pooled: a pair that fails it is torn down.
             if (BootCheck.Enforce(GetType(), StrictBoot, BootAllowances, _serverHost!.BootDiagnostics, _client!.BootDiagnostics))
@@ -1146,6 +1153,13 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
         _files = pooled.Files;
         _serverFiles = pooled.ServerFiles;
         _clientFiles = pooled.ClientFiles;
+    }
+
+    private void AddSandboxAllowedRoots()
+    {
+        if (_sandbox != null) ModSandboxGuard.AddAllowedRoot(_sandbox.RootPath);
+        if (_client?.DataPath is { Length: > 0 } dataPath) ModSandboxGuard.AddAllowedRoot(dataPath);
+        ModSandboxGuard.AddAllowedRoot(HeadlessPlatformResolver.ResolveGamePath(ClientOptions.GameInstallPath));
     }
 
     private PooledClientServer Detach()

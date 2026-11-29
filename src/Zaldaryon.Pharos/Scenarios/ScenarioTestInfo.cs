@@ -11,6 +11,8 @@ namespace Zaldaryon.Pharos.Scenarios;
 /// <param name="Method">The test method, when the scenario pipeline runs it.</param>
 public sealed record ScenarioTestInfo(string DisplayName, Type TestClass, string MethodName, MethodInfo? Method = null)
 {
+    internal Sandbox? Sandbox { get; set; }
+
     /// <summary>The arguments of this theory row, available while its scenario is initialized.</summary>
     public IReadOnlyList<object?> MethodArguments { get; init; } = [];
 

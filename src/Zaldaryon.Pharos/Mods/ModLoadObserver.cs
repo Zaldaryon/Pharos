@@ -4,6 +4,7 @@ using HarmonyLib;
 using Vintagestory.API.Common;
 using Vintagestory.API.Config;
 using Vintagestory.Common;
+using Zaldaryon.Pharos.Platform;
 
 namespace Zaldaryon.Pharos.Mods;
 
@@ -138,6 +139,8 @@ internal static class ModLoadObserver
         ModLoadTrace trace = TraceFor(__instance);
         trace.Containers.Clear();
         trace.Containers.AddRange(__result);
+        foreach (ModContainer mod in __result)
+            ModSandboxGuard.RegisterMod(mod.Assembly, mod.Info.ModID);
     }
 
     private static void AfterLoadMods(ModLoader __instance, List<ModContainer> mods)
@@ -150,6 +153,9 @@ internal static class ModLoadObserver
             {
                 trace.Containers.Add(mod);
             }
+            ModSandboxGuard.RegisterMod(mod.Assembly, mod.Info.ModID);
+            foreach (ModSystem system in mod.Systems)
+                ModSandboxGuard.RegisterMod(system.GetType().Assembly, mod.Info.ModID);
         }
 
         trace.InstantiatedSystems.Clear();

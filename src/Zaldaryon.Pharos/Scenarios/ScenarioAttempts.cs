@@ -28,6 +28,13 @@ public sealed class ScenarioAttemptState
 {
     private static readonly AsyncLocal<ScenarioAttemptState?> s_current = new();
     private readonly List<string> _artifactDirectories = [];
+    private readonly List<ScenarioAttemptEntry> _attemptHistory = [];
+
+    internal Sandbox? Sandbox { get; set; }
+
+    internal List<ScenarioAttemptEntry> AttemptHistory => _attemptHistory;
+
+    internal void RecordAttempt(ScenarioAttemptEntry attempt) => _attemptHistory.Add(attempt);
 
     /// <summary>The active attempt state on this async flow.</summary>
     public static ScenarioAttemptState? Current { get => s_current.Value; set => s_current.Value = value; }
@@ -98,7 +105,12 @@ public sealed class ScenarioAttemptState
 }
 
 /// <summary>An individual attempt's recorded outcome and metadata.</summary>
-public sealed record ScenarioAttemptEntry(int Number, string Phase, string Outcome, double DurationSeconds, string? Failure, IReadOnlyList<string> ArtifactDirectories);
+public sealed record ScenarioAttemptEntry(int Number, string Phase, string Outcome, double DurationSeconds, string? Failure,
+    IReadOnlyList<string> ArtifactDirectories)
+{
+    /// <summary>Managed sandbox events observed during this attempt, when guards were active.</summary>
+    public IReadOnlyList<SandboxEvent>? SandboxEvents { get; init; }
+}
 
 /// <summary>One per-test JSON manifest record of attempt history.</summary>
 public sealed record ScenarioAttemptFragment(

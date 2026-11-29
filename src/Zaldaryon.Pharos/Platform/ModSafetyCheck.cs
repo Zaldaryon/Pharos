@@ -16,6 +16,7 @@ internal static class ModSafetyCheck
 {
     public static void Disable()
     {
+        ModSandboxGuard.Install();
         ModDbUtil.ModBlockList ??= [];
         ModDbUtil.ModBlockListMRE.Set();
     }

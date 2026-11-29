@@ -91,6 +91,9 @@ public sealed record ScenarioExecutionResult
     /// <summary>History of all attempts executed.</summary>
     public IReadOnlyList<ScenarioAttemptEntry> AttemptHistory { get; init; } = [];
 
+    /// <summary>Distinct managed sandbox events recorded across the scenario's attempts.</summary>
+    public IReadOnlyList<SandboxEvent> SandboxEvents { get; init; } = [];
+
     /// <summary>Creates a skipped result.</summary>
     public static ScenarioExecutionResult SkippedResult(string reason, string output) => new()
     {
@@ -187,6 +190,11 @@ public static class ScenarioEngine
             IsolationLog.Current = notes;
             ScenarioTestInfo.Current = info;
 
+            Sandbox sandbox = ModSandboxRuntime.Create(info);
+            info.Sandbox = sandbox;
+            state.Sandbox = sandbox;
+            using IDisposable sandboxScope = ModSandboxRuntime.Enter(sandbox);
+
             Stopwatch attemptWatch = Stopwatch.StartNew();
             Exception? attemptException = null;
 
@@ -248,12 +256,15 @@ public static class ScenarioEngine
             lastMetrics = state.Metrics;
             lastConfiguration = state.Configuration;
             lastFailure = attemptException;
-            attemptOutputs.Add(notes.Text);
+            attemptOutputs.Add(notes.Text + FormatSandboxEvents(state.Sandbox));
 
             string outcome = (skipped && attemptException == null) ? "Skipped" : attemptException == null ? "Passed" : "Failed";
             if (attemptException == null && !skipped) successes++;
 
-            history.Add(new ScenarioAttemptEntry(number, state.Phase, outcome, attemptWatch.Elapsed.TotalSeconds, attemptException?.ToString(), state.ArtifactDirectories.ToArray()));
+            history.Add(new ScenarioAttemptEntry(number, state.Phase, outcome, attemptWatch.Elapsed.TotalSeconds, attemptException?.ToString(), state.ArtifactDirectories.ToArray())
+            {
+                SandboxEvents = state.Sandbox?.Events,
+            });
 
             if (successes >= policy.RequiredSuccesses || skipped || state.NonRetryableFailure ||
                 (attemptException != null && (!state.RetryableBodyFailure || !ContainsOnlyRetryableFailure(attemptException, state.RetryableFailure))) ||
@@ -287,20 +298,33 @@ public static class ScenarioEngine
             : string.Join(Environment.NewLine, attemptOutputs.Select((text, index) => $"--- attempt {index + 1} output ---{Environment.NewLine}{text}")) + Environment.NewLine + historyText;
 
         string fullOutput = ScenarioOutput.VersionBanner + randomSeed?.OutputLine + outputBody;
+        SandboxEvent[] sandboxEvents = history.SelectMany(attempt => attempt.SandboxEvents ?? []).Distinct().ToArray();
 
         if (skipped)
         {
-            return ScenarioExecutionResult.SkippedResult(skipReason ?? "Skipped", fullOutput);
+            return ScenarioExecutionResult.SkippedResult(skipReason ?? "Skipped", fullOutput) with
+            {
+                AttemptHistory = history,
+                SandboxEvents = sandboxEvents,
+            };
         }
 
         if (passed)
         {
-            return ScenarioExecutionResult.PassedResult(totalTime, fullOutput);
+            return ScenarioExecutionResult.PassedResult(totalTime, fullOutput) with
+            {
+                AttemptHistory = history,
+                SandboxEvents = sandboxEvents,
+            };
         }
 
         lastFailure ??= new InvalidOperationException($"Scenario required {policy.RequiredSuccesses} successful attempts but got {successes} of {history.Count}.");
         Exception finalFailure = (successes == 0 && history.Count > 0) ? lastFailure : new InvalidOperationException(historyText, lastFailure);
-        return ScenarioExecutionResult.FailedResult(finalFailure, totalTime, fullOutput, allArtifactDirs);
+        return ScenarioExecutionResult.FailedResult(finalFailure, totalTime, fullOutput, allArtifactDirs) with
+        {
+            AttemptHistory = history,
+            SandboxEvents = sandboxEvents,
+        };
     }
 
     /// <summary>
@@ -638,4 +662,9 @@ public static class ScenarioEngine
             state.MarkNonRetryable("teardown");
         }
     }
+
+    private static string FormatSandboxEvents(Sandbox? sandbox) => sandbox == null || sandbox.Events.Count == 0
+        ? ""
+        : string.Join(Environment.NewLine, sandbox.Events.Select(sandboxEvent =>
+            $"Sandbox: {sandboxEvent.Mod} {sandboxEvent.Operation} {sandboxEvent.Target} ({(sandboxEvent.Blocked ? "blocked" : "reported")})")) + Environment.NewLine;
 }

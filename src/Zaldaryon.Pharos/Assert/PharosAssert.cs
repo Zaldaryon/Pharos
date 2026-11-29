@@ -9,6 +9,7 @@ using Zaldaryon.Pharos.Graphics;
 using Zaldaryon.Pharos.Memory;
 using Zaldaryon.Pharos.Mods;
 using Zaldaryon.Pharos.Server;
+using Zaldaryon.Pharos.Scenarios;
 using Zaldaryon.Pharos.Timing;
 using Zaldaryon.Pharos.Visual;
 using Zaldaryon.Pharos.XUnit;
@@ -21,6 +22,24 @@ namespace Zaldaryon.Pharos.Assertions;
 /// </summary>
 public static class PharosAssert
 {
+    /// <summary>Asserts that a mod did not make any out-of-sandbox managed operation.</summary>
+    /// <param name="sandbox">The active scenario sandbox.</param>
+    /// <param name="modId">The mod ID to check.</param>
+    /// <exception cref="PharosAssertException">The mod has one or more recorded sandbox events.</exception>
+    public static void SandboxClean(Sandbox sandbox, string modId)
+    {
+        ArgumentNullException.ThrowIfNull(sandbox);
+        ArgumentException.ThrowIfNullOrWhiteSpace(modId);
+        SandboxEvent[] events = sandbox.Events
+            .Where(sandboxEvent => string.Equals(sandboxEvent.Mod, modId, StringComparison.OrdinalIgnoreCase))
+            .ToArray();
+        if (events.Length == 0) return;
+
+        string details = string.Join(Environment.NewLine, events.Select(sandboxEvent =>
+            $"  {sandboxEvent.Operation} {sandboxEvent.Target} ({(sandboxEvent.Blocked ? "blocked" : "reported")})"));
+        throw new PharosAssertException($"Mod '{modId}' made {events.Length} sandbox operation(s):{Environment.NewLine}{details}");
+    }
+
     /// <summary>
     /// Asserts that a nonempty server broadcast reached only players within an inclusive 3D radius,
     /// using recipient positions at the game-thread observation boundary. This checks exclusion, not delivery to every nearby player.
