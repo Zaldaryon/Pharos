@@ -778,10 +778,13 @@ public sealed class ModSandboxGuardTests : IDisposable
             ScenarioTestInfo attributed = new("sandbox attribute", typeof(ModSandboxGuardTests), nameof(AttributeModeSentinel),
                 typeof(ModSandboxGuardTests).GetMethod(nameof(AttributeModeSentinel), BindingFlags.Instance | BindingFlags.NonPublic));
             Assert.Equal(SandboxMode.Report, ModSandboxRuntime.Create(attributed).Mode);
+            ScenarioTestInfo smoke = new("smoke command", typeof(Zaldaryon.Pharos.Cli.SmokeCommand.CliModSmokeTest), "Run");
+            Assert.Equal(SandboxMode.Enforce, ModSandboxRuntime.Create(smoke).Mode);
 
             Environment.SetEnvironmentVariable("CI", null);
             ScenarioTestInfo local = new("sandbox default", typeof(ModSandboxGuardTests), "NoSandboxAttribute");
             Assert.Equal(SandboxMode.Off, ModSandboxRuntime.Create(local).Mode);
+            Assert.Equal(SandboxMode.Off, ModSandboxRuntime.Create(smoke).Mode);
 
             Environment.SetEnvironmentVariable("CI", "1");
             Assert.Equal(SandboxMode.Enforce, ModSandboxRuntime.Create(local).Mode);

@@ -48,6 +48,24 @@ public sealed class ModSmokeTestLiveTests : IDisposable
     }
 
     [Fact]
+    public void TheSmokeCommand_FailsWhenAModCatchesBlockedNetworkAccess()
+    {
+        StringWriter stdout = new(), stderr = new();
+        int exitCode = Zaldaryon.Pharos.Cli.SmokeCommand.Run(
+            ["--mod", "TestMods/pharosnetmod", "--frames", "120", "--command", "/pharosnetattack", "--artifacts", Path.Combine(_root, "blocked-network")],
+            stdout,
+            stderr);
+
+        Assert.Equal(Zaldaryon.Pharos.Cli.SmokeCommand.ExitFailed, exitCode);
+        string output = stdout.ToString();
+        Assert.Contains("Smoke test failed:", output);
+        string sandboxEvent = Assert.Single(
+            output.Split(Environment.NewLine).Where(line => line.StartsWith("Sandbox: ", StringComparison.Ordinal)));
+        Assert.Contains("socket connect", sandboxEvent);
+        Assert.EndsWith("(blocked)", sandboxEvent);
+    }
+
+    [Fact]
     public async Task ASmokeTestWithoutMods_Fails()
     {
         ScenarioRunnerHarness.RunResult result = await ScenarioRunnerHarness.RunAsync(typeof(NoModSmoke), nameof(ModSmokeTest.ModBootsJoinsAndPlays));

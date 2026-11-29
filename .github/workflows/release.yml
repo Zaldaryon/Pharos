@@ -22,8 +22,11 @@ permissions:
   contents: read
 
 env:
+  CI: true
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_COVERAGE_TELEMETRY_OPTOUT: true
+  DOTNET_COVERAGE_NOLOGO: true
   VS_VERSION: "1.22.7"
 
 jobs:
@@ -88,67 +91,157 @@ jobs:
     uses: ./.github/workflows/ci.yml
     secrets: inherit
 
-  publish:
-    name: Publish to NuGet and GitHub
+  package:
+    name: Build and verify release packages
     needs: [prepare, ci]
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     permissions:
-      id-token: write  # required for NuGet OIDC trusted publishing
-      contents: write  # creates the tag and the GitHub release
-
-    env:
-      VS_CACHE_PATH: /home/runner/.vintagestory-cache
+      contents: read
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "10.0.x"
 
-      - name: Cache Vintage Story
-        id: cache-vs
-        uses: actions/cache@v4
+      - name: Set up Vintage Story
+        id: vs
+        uses: ./.github/actions/setup-vintage-story
         with:
-          path: ${{ env.VS_CACHE_PATH }}/${{ env.VS_VERSION }}
-          key: vintagestory-linux-${{ env.VS_VERSION }}-v2
+          version: ${{ env.VS_VERSION }}
+          mesa: "true"
+          xvfb: "true"
 
-      - name: Download Vintage Story
-        if: steps.cache-vs.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p ${{ env.VS_CACHE_PATH }}/${{ env.VS_VERSION }}
-          wget -q https://cdn.vintagestory.at/gamefiles/stable/vs_client_linux-x64_${{ env.VS_VERSION }}.tar.gz -O /tmp/vs.tar.gz
-          tar xzf /tmp/vs.tar.gz -C ${{ env.VS_CACHE_PATH }}/${{ env.VS_VERSION }} --strip-components=1
-          rm /tmp/vs.tar.gz
-
-      - name: Build
+      - name: Build and package twice
         env:
-          VINTAGE_STORY: ${{ env.VS_CACHE_PATH }}/${{ env.VS_VERSION }}
-        run: dotnet build Pharos.sln -c Release
-
-      - name: Pack
-        env:
-          VINTAGE_STORY: ${{ env.VS_CACHE_PATH }}/${{ env.VS_VERSION }}
+          VINTAGE_STORY: ${{ steps.vs.outputs.path }}
         run: |
-          dotnet pack src/Zaldaryon.Pharos/Zaldaryon.Pharos.csproj -c Release --no-build -o ./nupkg
-          dotnet pack src/Zaldaryon.Pharos.Bridge/Zaldaryon.Pharos.Bridge.csproj -c Release --no-build -o ./nupkg
-          dotnet pack src/Zaldaryon.Pharos.XUnit/Zaldaryon.Pharos.XUnit.csproj -c Release --no-build -o ./nupkg
-          dotnet pack src/Zaldaryon.Pharos.XUnit.V3/Zaldaryon.Pharos.XUnit.V3.csproj -c Release --no-build -o ./nupkg
-          dotnet pack src/Zaldaryon.Pharos.Verify/Zaldaryon.Pharos.Verify.csproj -c Release --no-build -o ./nupkg
-          dotnet pack src/Zaldaryon.Pharos.AtlasCompat/Zaldaryon.Pharos.AtlasCompat.csproj -c Release --no-build -o ./nupkg
-          dotnet pack src/Zaldaryon.Pharos.Cli/Zaldaryon.Pharos.Cli.csproj -c Release --no-build -o ./nupkg
-          dotnet pack src/Zaldaryon.Pharos.Templates/Zaldaryon.Pharos.Templates.csproj -c Release --no-build -o ./nupkg
+          set -euo pipefail
+          package_all() {
+            local output="$1"
+            mkdir -p "$output"
+            dotnet pack src/Zaldaryon.Pharos/Zaldaryon.Pharos.csproj -c Release --no-build -o "$output"
+            dotnet pack src/Zaldaryon.Pharos.Bridge/Zaldaryon.Pharos.Bridge.csproj -c Release --no-build -o "$output"
+            dotnet pack src/Zaldaryon.Pharos.XUnit/Zaldaryon.Pharos.XUnit.csproj -c Release --no-build -o "$output"
+            dotnet pack src/Zaldaryon.Pharos.XUnit.V3/Zaldaryon.Pharos.XUnit.V3.csproj -c Release --no-build -o "$output"
+            dotnet pack src/Zaldaryon.Pharos.Verify/Zaldaryon.Pharos.Verify.csproj -c Release --no-build -o "$output"
+            dotnet pack src/Zaldaryon.Pharos.AtlasCompat/Zaldaryon.Pharos.AtlasCompat.csproj -c Release --no-build -o "$output"
+            dotnet pack src/Zaldaryon.Pharos.Cli/Zaldaryon.Pharos.Cli.csproj -c Release --no-build -o "$output"
+            dotnet pack src/Zaldaryon.Pharos.Templates/Zaldaryon.Pharos.Templates.csproj -c Release --no-build -o "$output"
+          }
 
-      - name: Check that no package carries the game
+          dotnet build Pharos.sln -c Release
+          package_all "$RUNNER_TEMP/pharos-pack-first"
+          dotnet build Pharos.sln -c Release --no-incremental
+          package_all "$RUNNER_TEMP/pharos-pack-second"
+          python3 scripts/compare-package-contents.py "$RUNNER_TEMP/pharos-pack-first" "$RUNNER_TEMP/pharos-pack-second"
+          test "$(find "$RUNNER_TEMP/pharos-pack-second" -maxdepth 1 -name '*.nupkg' | wc -l)" -eq 8
+          test "$(find "$RUNNER_TEMP/pharos-pack-second" -maxdepth 1 -name '*.snupkg' | wc -l)" -eq 7
+
+      - name: Generate and embed validated SPDX SBOMs
         env:
-          VINTAGE_STORY: ${{ env.VS_CACHE_PATH }}/${{ env.VS_VERSION }}
+          PACKAGE_DIR: ${{ runner.temp }}/pharos-pack-second
+          TAG: ${{ needs.prepare.outputs.tag }}
+          VINTAGE_STORY: ${{ steps.vs.outputs.path }}
         run: |
-          for package in ./nupkg/*.nupkg; do
-            scripts/check-tool-package.sh "$package" "$VINTAGE_STORY"
+          set -euo pipefail
+          tool="$RUNNER_TEMP/sbom-tool"
+          # SHA-256 for the official Microsoft SBOM Tool v4.1.5 linux-x64 release asset.
+          curl -fsSL https://github.com/microsoft/sbom-tool/releases/download/v4.1.5/sbom-tool-linux-x64 -o "$tool"
+          echo "bf5d4f99bc98c119d549d08fc02ae92598a7a42772f17317c01031a92632e05b  $tool" | sha256sum --check
+          chmod +x "$tool"
+          python3 scripts/embed-package-sbom.py --tool "$tool" --packages "$PACKAGE_DIR" --projects src --sboms release-artifact/sbom
+          mkdir -p release-artifact/nupkg
+          cp "$PACKAGE_DIR"/*.nupkg "$PACKAGE_DIR"/*.snupkg release-artifact/nupkg/
+          for package in release-artifact/nupkg/*.nupkg; do
+            python3 scripts/check_package_contents.py --require-sbom --game-install "$VINTAGE_STORY" "$package"
           done
+          for package in release-artifact/nupkg/*.snupkg; do
+            python3 scripts/check_package_contents.py --game-install "$VINTAGE_STORY" "$package"
+          done
+          if [ -f "docs/releases/$TAG.md" ]; then cp "docs/releases/$TAG.md" release-artifact/release-notes.md; fi
+          (cd release-artifact && find nupkg sbom -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+
+      - name: Upload immutable release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pharos-release-${{ github.run_id }}-${{ github.run_attempt }}
+          path: release-artifact/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  attest:
+    name: Attest release packages
+    needs: [prepare, package]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      attestations: write
+      artifact-metadata: write
+      id-token: write
+    steps:
+      - name: Download immutable release artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: pharos-release-${{ github.run_id }}-${{ github.run_attempt }}
+          path: release-artifact
+
+      - name: Verify package and SBOM checksums
+        run: (cd release-artifact && sha256sum --check SHA256SUMS)
+
+      - name: Attest release packages
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: release-artifact/nupkg/*
+
+  publish-nuget:
+    name: Publish and verify NuGet packages
+    needs: [prepare, package, attest]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      attestations: read
+      id-token: write  # required for NuGet OIDC trusted publishing
+    steps:
+      - name: Download immutable release artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: pharos-release-${{ github.run_id }}-${{ github.run_attempt }}
+          path: release-artifact
+
+      - name: Verify package and SBOM checksums
+        run: (cd release-artifact && sha256sum --check SHA256SUMS)
+
+      - name: Verify package provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for package in release-artifact/nupkg/*; do
+            attempt=1
+            while ! gh attestation verify "$package" --repo "$GITHUB_REPOSITORY" >"$RUNNER_TEMP/attestation-verification.log" 2>&1; do
+              if [ "$attempt" -eq 6 ]; then
+                cat "$RUNNER_TEMP/attestation-verification.log" >&2
+                exit 1
+              fi
+              attempt=$((attempt + 1))
+              sleep 10
+            done
+            cat "$RUNNER_TEMP/attestation-verification.log"
+          done
+
+      - name: Setup .NET for NuGet signature verification
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
 
       - name: Login to NuGet.org (trusted publishing)
         id: nuget-login
@@ -160,20 +253,107 @@ jobs:
         env:
           NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
         run: |
-          dotnet nuget push ./nupkg/*.nupkg \
-            --source https://api.nuget.org/v3/index.json \
-            --api-key "$NUGET_API_KEY" \
-            --skip-duplicate
+          # NuGet publishes a sibling .snupkg when its .nupkg is pushed from the same directory.
+          for package in release-artifact/nupkg/*.nupkg; do
+            dotnet nuget push "$package" --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate
+          done
+
+      - name: Verify NuGet repository signatures and published package contents
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/nuget-published"
+          python3 - <<'PY'
+          import os
+          import time
+          import urllib.error
+          import urllib.request
+          from pathlib import Path
+          from zipfile import ZipFile
+          import xml.etree.ElementTree as ET
+
+          source_dir = Path("release-artifact/nupkg")
+          destination_dir = Path(os.environ["RUNNER_TEMP"]) / "nuget-published"
+
+          def normalized_entries(path):
+              with ZipFile(path) as archive:
+                  names = archive.namelist()
+                  if len(names) != len(set(names)):
+                      raise ValueError(f"{path.name} contains duplicate entries")
+                  entries = {}
+                  for name in names:
+                      if name == ".signature.p7s":
+                          continue
+                      content = archive.read(name)
+                      if name == "[Content_Types].xml":
+                          root = ET.fromstring(content)
+                          for element in list(root):
+                              if element.tag.rsplit("}", 1)[-1] == "Override" and element.attrib.get("PartName") == "/.signature.p7s":
+                                  root.remove(element)
+                          content = ET.tostring(root, encoding="utf-8")
+                      entries[name] = content
+                  return entries
+
+          for local_package in sorted(source_dir.glob("*.nupkg")):
+              with ZipFile(local_package) as archive:
+                  nuspec_name = next(name for name in archive.namelist() if name.endswith(".nuspec"))
+                  metadata = ET.fromstring(archive.read(nuspec_name))
+              package_id = next(element.text for element in metadata.iter() if element.tag.rsplit("}", 1)[-1] == "id")
+              version = next(element.text for element in metadata.iter() if element.tag.rsplit("}", 1)[-1] == "version")
+              if not package_id or not version:
+                  raise ValueError(f"{local_package.name} has no package ID or version")
+              normalized_id = package_id.lower()
+              normalized_version = version.lower()
+              url = f"https://api.nuget.org/v3-flatcontainer/{normalized_id}/{normalized_version}/{normalized_id}.{normalized_version}.nupkg"
+              published_package = destination_dir / local_package.name
+              for attempt in range(1, 31):
+                  try:
+                      with urllib.request.urlopen(url, timeout=30) as response:
+                          published_package.write_bytes(response.read())
+                      break
+                  except (urllib.error.URLError, TimeoutError):
+                      if attempt == 30:
+                          raise
+                      time.sleep(10)
+
+              published_entries = normalized_entries(published_package)
+              with ZipFile(published_package) as archive:
+                  if ".signature.p7s" not in archive.namelist():
+                      raise ValueError(f"{local_package.name} has no NuGet repository signature")
+              if normalized_entries(local_package) != published_entries:
+                  raise ValueError(f"published package content differs from {local_package.name}")
+              print(f"Verified published contents for {local_package.name}.")
+          PY
+
+          for package in "$RUNNER_TEMP"/nuget-published/*.nupkg; do
+            dotnet nuget verify --all "$package"
+          done
+
+  release:
+    name: Create GitHub release
+    needs: [prepare, package, publish-nuget]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download immutable release artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: pharos-release-${{ github.run_id }}-${{ github.run_attempt }}
+          path: release-artifact
+
+      - name: Verify package and SBOM checksums
+        run: (cd release-artifact && sha256sum --check SHA256SUMS)
 
       - name: Create the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.prepare.outputs.tag }}
         run: |
-          notes="docs/releases/$TAG.md"
-          if [ -f "$notes" ]; then
-            gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file "$notes"
+          if [ -f release-artifact/release-notes.md ]; then
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" --notes-file release-artifact/release-notes.md
           else
-            gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --generate-notes
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" --generate-notes
           fi
-          gh release upload "$TAG" ./nupkg/*.nupkg ./nupkg/*.snupkg
+          gh release upload "$TAG" release-artifact/nupkg/*.nupkg release-artifact/nupkg/*.snupkg release-artifact/sbom/*.spdx.json release-artifact/SHA256SUMS --repo "$GITHUB_REPOSITORY"

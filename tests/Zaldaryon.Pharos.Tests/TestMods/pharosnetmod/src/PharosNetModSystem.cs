@@ -1,3 +1,5 @@
+using System.Net;
+using System.Net.Sockets;
 using ProtoBuf;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
@@ -74,6 +76,22 @@ public sealed class PharosNetModSystem : ModSystem
                     return TextCommandResult.Success();
                 })
             .EndSubCommand();
+
+        api.ChatCommands.Create("pharosnetattack").WithDescription("Exercise the smoke-test network sandbox")
+            .HandleWith(_ =>
+            {
+                // Deliberately catch the sandbox exception: smoke must fail even when a mod handles it.
+                try
+                {
+                    using Socket socket = new(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+                    socket.Connect(new IPEndPoint(IPAddress.Parse("198.51.100.1"), 9));
+                }
+                catch (Exception)
+                {
+                }
+
+                return TextCommandResult.Success();
+            });
     }
 
     public override void StartClientSide(ICoreClientAPI api)

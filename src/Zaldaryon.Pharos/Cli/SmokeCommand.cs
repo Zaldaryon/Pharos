@@ -61,7 +61,7 @@ public sealed record SmokeOptions
 /// <summary>
 /// <c>pharos smoke</c>: boots a server and an engine-mode client with the mods, joins, plays and
 /// fails on a crash, a timeout, a failed command, a logged error or, with <c>--strict</c>, a boot
-/// warning. See <c>docs/smoke-test.md</c>.
+/// warning. It also fails when the sandbox blocks a mod operation. See <c>docs/smoke-test.md</c>.
 /// </summary>
 public static class SmokeCommand
 {
@@ -79,7 +79,8 @@ public static class SmokeCommand
         Pharos CLI - Smoke Command
 
         Boots a server and a client with the mods, joins, walks and looks around, and fails on a
-        crash, a timeout, a failed command, a logged error or, with --strict, a boot warning.
+        crash, a timeout, a failed command, a logged error, a sandbox-blocked operation or, with
+        --strict, a boot warning.
 
         Usage: pharos smoke --mod <path> [--mod <path>...] [options]
 
@@ -270,14 +271,19 @@ public static class SmokeCommand
             File.Delete(eventsPath);
         }
 
-        if (result.Outcome == ScenarioOutcome.Passed)
+        bool blockedOperation = result.SandboxEvents.Any(sandboxEvent => sandboxEvent.Blocked);
+        if (result.Outcome == ScenarioOutcome.Passed && !blockedOperation)
         {
             stdout.WriteLine("Smoke test passed.");
             return ExitPassed;
         }
 
         stdout.WriteLine("Smoke test failed:");
-        if (result.Exception != null)
+        if (blockedOperation)
+        {
+            stdout.WriteLine("A mod attempted an operation blocked by the sandbox.");
+        }
+        else if (result.Exception != null)
         {
             stdout.WriteLine(result.Exception.Message);
         }

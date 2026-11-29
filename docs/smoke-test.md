@@ -16,6 +16,7 @@ The run fails when:
 - either side crashes, or the client is disconnected;
 - a command fails;
 - the client or the server logs an error;
+- the smoke sandbox blocks a mod operation;
 - the play takes longer than its watchdog (five minutes);
 - with `--strict` or `[StrictBoot]`, either side logged a warning while booting (see
   [Boot diagnostics](boot-diagnostics.md));
