@@ -78,6 +78,11 @@ class PublicApiPolicyTests(unittest.TestCase):
             self.assertIn(project_path, workflow)
         self.assertIn("src/Zaldaryon.Pharos.Cli/Zaldaryon.Pharos.Cli.csproj", workflow)
 
+    def test_csharp_and_public_api_files_keep_lf_line_endings(self) -> None:
+        attributes = (REPO_ROOT / ".gitattributes").read_text()
+        self.assertIn("*.cs text eol=lf", attributes)
+        self.assertIn("PublicAPI.*.txt text eol=lf", attributes)
+
 
 if __name__ == "__main__":
     unittest.main()
