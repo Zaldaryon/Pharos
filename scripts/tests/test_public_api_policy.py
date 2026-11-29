@@ -67,6 +67,8 @@ class PublicApiPolicyTests(unittest.TestCase):
     def test_ci_validates_libraries_and_builds_the_cli_tool(self) -> None:
         workflow = (REPO_ROOT / ".github/workflows/ci.yml").read_text()
         self.assertIn("- name: Validate package API compatibility", workflow)
+        self.assertIn("PharosVersion: 0.8.1-ci.${{ github.run_id }}.${{ github.run_attempt }}", workflow)
+        self.assertIn("pharos-version: 0.8.1-ci.${{ github.run_id }}.${{ github.run_attempt }}", workflow)
         for package_id in RELEASED_LIBRARY_PROJECTS:
             project_path = f"src/{package_id}/{package_id}.csproj"
             self.assertIn(project_path, workflow)

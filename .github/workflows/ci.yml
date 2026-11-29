@@ -454,7 +454,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      PharosVersion: 0.0.0-ci.${{ github.run_id }}.${{ github.run_attempt }}
+      PharosVersion: 0.8.1-ci.${{ github.run_id }}.${{ github.run_attempt }}
       RestoreAdditionalProjectSources: ${{ github.workspace }}/pharos-packages
     steps:
       - name: Checkout repository
@@ -510,7 +510,7 @@ jobs:
       os: '["ubuntu-latest", "windows-latest"]'
       smoke: ${{ matrix.project == 'ExampleMod.Tests' }}
       packages: pharos-packages-${{ github.run_attempt }}
-      pharos-version: 0.0.0-ci.${{ github.run_id }}.${{ github.run_attempt }}
+      pharos-version: 0.8.1-ci.${{ github.run_id }}.${{ github.run_attempt }}
       artifact-name: pharos-sample-${{ matrix.project }}
 
   benchmark-baselines:
