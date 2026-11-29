@@ -227,9 +227,10 @@ public static class SmokeCommand
         stdout.WriteLine($"Smoke testing {string.Join(", ", options.Mods.Select(Path.GetFileName))} for {options.Frames} frames{(options.Strict ? ", strict" : "")}...");
         if (!options.Verbose) stdout.WriteLine($"The game's output goes to {log}");
 
-        ScenarioExecutionResult result;
+        ScenarioExecutionResult? result = null;
+        Exception? scenarioError = null;
         TextWriter originalOut = Console.Out, originalError = Console.Error;
-        StreamWriter? gameOutput = options.Verbose ? null : new StreamWriter(log, append: false) { AutoFlush = true };
+        StringWriter? gameOutput = options.Verbose ? null : new StringWriter(CultureInfo.InvariantCulture);
         try
         {
             if (gameOutput != null)
@@ -244,16 +245,43 @@ public static class SmokeCommand
         }
         catch (Exception ex)
         {
-            Console.SetOut(originalOut);
-            Console.SetError(originalError);
-            stderr.WriteLine($"Error: the smoke test could not run: {ex.GetType().Name}: {ex.Message}");
-            return ExitError;
+            scenarioError = ex;
         }
         finally
         {
             Console.SetOut(originalOut);
             Console.SetError(originalError);
-            gameOutput?.Dispose();
+        }
+
+        if (gameOutput != null)
+        {
+            try
+            {
+                // Persist the game's output after the scenario sandbox has been restored. Writes
+                // made by the game and its mods still pass through the sandbox while captured.
+                File.WriteAllText(log, gameOutput.ToString());
+            }
+            catch (Exception ex)
+            {
+                stderr.WriteLine($"Error: the smoke test could not save its log: {ex.GetType().Name}: {ex.Message}");
+                return ExitError;
+            }
+            finally
+            {
+                gameOutput.Dispose();
+            }
+        }
+
+        if (scenarioError != null)
+        {
+            stderr.WriteLine($"Error: the smoke test could not run: {scenarioError.GetType().Name}: {scenarioError.Message}");
+            return ExitError;
+        }
+
+        if (result is null)
+        {
+            stderr.WriteLine("Error: the smoke test returned no result.");
+            return ExitError;
         }
 
         string eventsPath = Path.Combine(artifacts, "sandbox-events.json");
