@@ -485,13 +485,15 @@ public sealed class ModSandboxGuardTests : IDisposable
         Sandbox sandbox = CreateSandbox(SandboxMode.Enforce, root);
         try
         {
-            using SafeFileHandle insideHandle = File.OpenHandle(insidePath, FileMode.Open, FileAccess.ReadWrite);
-            using SafeFileHandle outsideHandle = File.OpenHandle(outsidePath, FileMode.Open, FileAccess.ReadWrite);
-            ModSandboxGuard.Install();
-            using (ModSandboxRuntime.Enter(sandbox))
+            using (SafeFileHandle insideHandle = File.OpenHandle(insidePath, FileMode.Open, FileAccess.ReadWrite))
+            using (SafeFileHandle outsideHandle = File.OpenHandle(outsidePath, FileMode.Open, FileAccess.ReadWrite))
             {
-                RandomAccess.Write(insideHandle, new byte[] { (byte)'I' }, 0);
-                Assert.Throws<SandboxViolationException>(() => RandomAccess.Write(outsideHandle, new byte[] { (byte)'X' }, 0));
+                ModSandboxGuard.Install();
+                using (ModSandboxRuntime.Enter(sandbox))
+                {
+                    RandomAccess.Write(insideHandle, new byte[] { (byte)'I' }, 0);
+                    Assert.Throws<SandboxViolationException>(() => RandomAccess.Write(outsideHandle, new byte[] { (byte)'X' }, 0));
+                }
             }
 
             Assert.Equal("Inside", File.ReadAllText(insidePath));
