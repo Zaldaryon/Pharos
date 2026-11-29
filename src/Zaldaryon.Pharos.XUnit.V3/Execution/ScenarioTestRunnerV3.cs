@@ -224,6 +224,8 @@ public class ScenarioTestRunnerV3 : XunitTestRunner
     /// <inheritdoc />
     protected override async ValueTask DisposeTestClassInstance(XunitTestRunnerContext ctxt, object? testClassInstance)
     {
+        if (testClassInstance == null) return;
+
         System.Diagnostics.Stopwatch elapsed = System.Diagnostics.Stopwatch.StartNew();
         try
         {
