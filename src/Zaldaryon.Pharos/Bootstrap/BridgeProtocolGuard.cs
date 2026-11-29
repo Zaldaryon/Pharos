@@ -14,6 +14,14 @@ internal static class BridgeProtocolGuard
 
     internal const int SupportedProtocolVersion = 1;
 
+    internal static void ValidateAssemblyFile(string assemblyPath)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(assemblyPath);
+
+        Assembly bridgeAssembly = Assembly.LoadFrom(Path.GetFullPath(assemblyPath));
+        ValidateAssembly(bridgeAssembly);
+    }
+
     internal static void ValidateLoadedAssembly()
     {
         Assembly[] bridgeAssemblies = AppDomain.CurrentDomain.GetAssemblies()
@@ -26,7 +34,12 @@ internal static class BridgeProtocolGuard
                 $"Pharos staged the bridge mod but expected one {BridgeAssemblyName} assembly to load; found {bridgeAssemblies.Length}.");
         }
 
-        string? protocolVersion = bridgeAssemblies[0]
+        ValidateAssembly(bridgeAssemblies[0]);
+    }
+
+    private static void ValidateAssembly(Assembly bridgeAssembly)
+    {
+        string? protocolVersion = bridgeAssembly
             .GetCustomAttributes<AssemblyMetadataAttribute>()
             .FirstOrDefault(attribute => attribute.Key == ProtocolMetadataKey)
             ?.Value;
