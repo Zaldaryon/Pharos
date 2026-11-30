@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Xml.Linq;
 using Xunit;
 using Zaldaryon.Pharos.Cli.ParallelRuns;
@@ -41,7 +42,8 @@ public class RunOptionsTests
     {
         RunOptions options = RunOptions.Parse(
             ["My.Tests.dll", "--filter", "Category=Live", "-p", "4", "--group", "collection", "--trx", "out.trx", "--list", "--json",
-             "--results-dir", "r", "--worker-timeout", "5", "-c", "Debug", "--no-build", "--xvfb", "never", "-v"])!;
+             "--results-dir", "r", "--worker-timeout", "5", "-c", "Debug", "--no-build", "--xvfb", "never",
+             "--debug-class", "Ns.Probe", "--wait-for-debugger", "-v"])!;
 
         Assert.Equal("Category=Live", options.Filter);
         Assert.Equal(4, options.Parallel);
@@ -52,6 +54,44 @@ public class RunOptionsTests
         Assert.Equal(TimeSpan.FromMinutes(5), options.WorkerTimeout);
         Assert.Equal("Debug", options.Configuration);
         Assert.Equal(XvfbMode.Never, options.Xvfb);
+        Assert.Equal("Ns.Probe", options.DebugClass);
+        Assert.True(options.WaitForDebugger);
+    }
+
+    [Fact]
+    public async Task DebugClass_RejectsParallelWorkersBeforeResolvingAssembly()
+    {
+        RunOptions options = new() { Target = "missing.dll", DebugClass = "Ns.Probe", Parallel = 2 };
+        StringWriter stderr = new();
+
+        int exit = await RunCommand.RunAsync(options, new StringWriter(), stderr, CancellationToken.None);
+
+        Assert.Equal(RunCommand.ExitError, exit);
+        Assert.Contains("--parallel greater than 1", stderr.ToString());
+    }
+
+    [Fact]
+    public async Task DebugClass_RejectsWatchdogOverridesBeforeResolvingAssembly()
+    {
+        RunOptions options = new() { Target = "missing.dll", DebugClass = "Ns.Probe", TestTimeout = TimeSpan.FromMinutes(1) };
+        StringWriter stderr = new();
+
+        int exit = await RunCommand.RunAsync(options, new StringWriter(), stderr, CancellationToken.None);
+
+        Assert.Equal(RunCommand.ExitError, exit);
+        Assert.Contains("--test-timeout and --worker-timeout", stderr.ToString());
+    }
+
+    [Fact]
+    public async Task DebugClass_RejectsResultsDirectoryBeforeResolvingAssembly()
+    {
+        RunOptions options = new() { Target = "missing.dll", DebugClass = "Ns.Probe", ResultsDirectory = "custom-results" };
+        StringWriter stderr = new();
+
+        int exit = await RunCommand.RunAsync(options, new StringWriter(), stderr, CancellationToken.None);
+
+        Assert.Equal(RunCommand.ExitError, exit);
+        Assert.Contains("--results-dir", stderr.ToString());
     }
 
     [Fact]
@@ -384,6 +424,7 @@ public class TrxTests
 /// Runs <c>pharos run</c> for real against this assembly: each probe class below runs in a worker
 /// of its own, and does what the worker's environment asks.
 /// </summary>
+[Collection("DebugClassRunner")]
 public class RunCommandTests : IDisposable
 {
     private readonly string _results = Path.Combine(Path.GetTempPath(), "pharos-run-" + Guid.NewGuid().ToString("N")[..8]);
@@ -658,6 +699,43 @@ public class RunCommandTests : IDisposable
         Assert.False(Directory.Exists(Path.Combine(_results, "workers")));
     }
 
+    [Fact]
+    public async Task DebugClass_RunsOnlyTheNamedClassInTheCurrentProcess()
+    {
+        Directory.CreateDirectory(_results);
+        string selectedPidPath = Path.Combine(_results, "debug-class-pid.txt");
+        string otherClassPath = Path.Combine(_results, "debug-class-other.txt");
+        string? oldSelectedPath = Environment.GetEnvironmentVariable(DebugClassProbe.PidPathVariable);
+        string? oldOtherPath = Environment.GetEnvironmentVariable(DebugClassOtherProbe.PathVariable);
+        Environment.SetEnvironmentVariable(DebugClassProbe.PidPathVariable, selectedPidPath);
+        Environment.SetEnvironmentVariable(DebugClassOtherProbe.PathVariable, otherClassPath);
+        try
+        {
+            string className = typeof(DebugClassProbe).FullName!;
+            RunOptions options = Options($"FullyQualifiedName~{className}") with
+            {
+                DebugClass = className,
+                Parallel = 1,
+                ResultsDirectory = "pharos-run",
+            };
+            StringWriter stdout = new();
+            StringWriter stderr = new();
+
+            int exit = await RunCommand.RunAsync(options, stdout, stderr, CancellationToken.None);
+
+            Assert.True(exit == RunCommand.ExitPassed, $"exit: {exit}\nstdout: {stdout}\nstderr: {stderr}");
+            Assert.Equal(Environment.ProcessId.ToString(CultureInfo.InvariantCulture), File.ReadAllText(selectedPidPath));
+            Assert.False(File.Exists(otherClassPath));
+            Assert.Contains("in-process", stdout.ToString(), StringComparison.OrdinalIgnoreCase);
+            Assert.Contains(nameof(DebugClassProbe.WritesTheCurrentProcessIdWhenRunForDebugging), stdout.ToString());
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(DebugClassProbe.PidPathVariable, oldSelectedPath);
+            Environment.SetEnvironmentVariable(DebugClassOtherProbe.PathVariable, oldOtherPath);
+        }
+    }
+
     private RunOptions Options(string filter) => new()
     {
         Target = typeof(RunCommandTests).Assembly.Location,
@@ -666,6 +744,35 @@ public class RunCommandTests : IDisposable
         ResultsDirectory = _results,
         Xvfb = XvfbMode.Never,
     };
+}
+
+[CollectionDefinition("DebugClassRunner", DisableParallelization = true)]
+public sealed class DebugClassRunnerCollection;
+
+[Collection("DebugClassRunner")]
+public sealed class DebugClassProbe
+{
+    public const string PidPathVariable = "PHAROS_DEBUG_CLASS_PID_PATH";
+
+    [Fact]
+    public void WritesTheCurrentProcessIdWhenRunForDebugging()
+    {
+        string? path = Environment.GetEnvironmentVariable(PidPathVariable);
+        if (path != null) File.WriteAllText(path, Environment.ProcessId.ToString(CultureInfo.InvariantCulture));
+    }
+}
+
+[Collection("DebugClassRunner")]
+public sealed class DebugClassOtherProbe
+{
+    public const string PathVariable = "PHAROS_DEBUG_CLASS_OTHER_PATH";
+
+    [Fact]
+    public void WritesAMarkerWhenRun()
+    {
+        string? path = Environment.GetEnvironmentVariable(PathVariable);
+        if (path != null) File.WriteAllText(path, "ran");
+    }
 }
 
 /// <summary>Tests <see cref="RunCommandTests"/> runs in workers; elsewhere they pass at once.</summary>

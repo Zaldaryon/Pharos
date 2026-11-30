@@ -64,6 +64,26 @@ Resources outside the machine are shared: a remote dedicated server (`PHAROS_REM
 one online account. Keep the tests that use one of them in a single class, so they run in one
 worker.
 
+## Debugging one class
+
+Use `--debug-class` to run one xUnit v2 or v3 class inside the Pharos process. This keeps the
+test code in the process you attach the debugger to, rather than in a worker or test host:
+
+```bash
+pharos run tests/MyMod.Tests --debug-class MyMod.Tests.ForgeTests --wait-for-debugger
+```
+
+Pharos prints its PID and waits for the debugger before loading the test assembly. The class name
+can be fully qualified or a short name that identifies exactly one class. `--filter` may only be
+the matching class filter (`FullyQualifiedName~MyMod.Tests.ForgeTests`). To run one test method,
+choose a class that contains only that method or use the normal worker mode with `--filter`.
+
+Debug mode runs in the current process without worker isolation or Pharos watchdog timeouts, and
+does not write TRX, JSON, HTML, or failure artifacts. The selected tests can change process-wide
+state and can terminate the Pharos process. It cannot be combined with multiple workers, collection
+grouping, sharding, repeats, reruns, quarantine, timeout overrides, `--results-dir`, or those output
+options. If the tests need a display on a headless Linux machine, start Pharos under `xvfb-run`.
+
 ## Crashes and hangs
 
 - **Crashes.** A worker whose test host crashes, or that stops before writing its results, fails
@@ -187,6 +207,8 @@ GitHub's standard Linux runners have four cores: two workers is a good start.
 | `--until-fail --max <n>` | | Repeat until any raw test or infrastructure failure, bounded by `n`. |
 | `--rerun-failed <manifest>` | | Rerun raw failed test rows from a `pharos-run.json` manifest. |
 | `--quarantine <json>` | | Apply an expiring, exact-name quarantine file to eligible body failures. |
+| `--debug-class <name>` | | Run one xUnit class inside the Pharos process for debugging. |
+| `--wait-for-debugger` | | Print the process ID and wait for a debugger before running. |
 | `-c`, `--configuration <c>` | Release | A project's build configuration. |
 | `--no-build` | | Use a project's last build. |
 | `--game <path>` | `VINTAGE_STORY` | The game install workers use. |
