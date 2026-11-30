@@ -54,6 +54,8 @@ public static partial class RunCommand
           --worker-timeout <min>   Stop a worker after this many minutes (default: 60,
                                    scaled by PHAROS_TIMEOUT_SCALE)
           --game <path>            The Vintage Story install workers use (default: VINTAGE_STORY)
+          --debug-class <name>     Run one xUnit class in this process for debugging
+          --wait-for-debugger      Print this process's PID and wait for a debugger
           --json [path]            Write JSON lines to standard output, or save manifest to path
           -c, --configuration <c>  Build configuration of a project (default: Release)
           --no-build               Use a project's last build
@@ -64,6 +66,10 @@ public static partial class RunCommand
         Tests in Category=Live get a worker per class (or collection); all other tests share one.
         Each worker is a `dotnet vstest` process. A worker that crashes or hangs fails its group
         and the tests it did not report; it never hangs the run.
+
+        --debug-class runs the selected xUnit class in the Pharos process without worker isolation
+        or watchdog timeouts. Use its fully qualified class name if a short name is ambiguous.
+        This mode does not write TRX, JSON, or HTML run artifacts.
 
         Exit codes: 0 all passed, 1 a test failed, 2 an error before the tests ran.
 
@@ -120,11 +126,25 @@ public static partial class RunCommand
 
     internal static async Task<int> RunAsync(RunOptions options, TextWriter stdout, TextWriter stderr, CancellationToken ct)
     {
+        if (options.DebugClass is { } debugClass)
+        {
+            string? error = DebugClassOptionError(options, debugClass);
+            if (error != null)
+            {
+                stderr.WriteLine($"Error: {error}");
+                return ExitError;
+            }
+        }
+
         if (options.WaitForDebugger)
         {
             stdout.WriteLine($"[pharos] waiting for debugger, PID {Environment.ProcessId}");
             stdout.Flush();
-            while (!Debugger.IsAttached) Thread.Sleep(250);
+            while (!Debugger.IsAttached)
+            {
+                if (ct.IsCancellationRequested) return ExitFailed;
+                await Task.Delay(250).ConfigureAwait(false);
+            }
             stdout.WriteLine("[pharos] debugger attached.");
         }
         if (options.Repeat < 1 || (options.UntilFail && options.Max is null or < 1) || (!options.UntilFail && options.Max != null) || (options.UntilFail && options.Repeat != 1))
@@ -259,8 +279,31 @@ public static partial class RunCommand
         return failed || ct.IsCancellationRequested ? ExitFailed : ExitPassed;
     }
 
+    private static string? DebugClassOptionError(RunOptions options, string debugClass)
+    {
+        if (string.IsNullOrWhiteSpace(debugClass)) return "--debug-class needs a class name.";
+        if (options.ListOnly) return "--debug-class cannot be combined with --list.";
+        if (options.Parallel > 1) return "--debug-class runs inside one process and cannot be combined with --parallel greater than 1.";
+        if (options.Grouping != RunGrouping.Class) return "--debug-class cannot be combined with --group collection.";
+        if (options.Shard != null) return "--debug-class cannot be combined with --shard.";
+        if (options.Repeat != 1 || options.UntilFail || options.Max != null) return "--debug-class cannot be combined with --repeat or --until-fail.";
+        if (options.RerunFailed != null) return "--debug-class cannot be combined with --rerun-failed.";
+        if (options.QuarantineFile != null || options.LoadedQuarantine != null) return "--debug-class cannot be combined with --quarantine.";
+        if (options.TestTimeout != TimeSpan.FromMinutes(30) || options.WorkerTimeout != TimeSpan.FromMinutes(60))
+            return "--debug-class does not use Pharos watchdog timeouts; remove --test-timeout and --worker-timeout.";
+        if (!string.Equals(options.ResultsDirectory, "pharos-run", StringComparison.Ordinal))
+            return "--debug-class does not write run artifacts; remove --results-dir.";
+        if (options.Json || options.TrxPath != null || options.ManifestPath != null || options.ReportDirectory != null || options.TimingsPath != null)
+            return "--debug-class does not write JSON, TRX, report, or timing artifacts.";
+        if (options.Xvfb == XvfbMode.Always) return "--debug-class runs in the current process; launch Pharos under xvfb-run instead of using --xvfb always.";
+        return null;
+    }
+
     private static async Task<int> RunOnceAsync(RunOptions options, TextWriter stdout, TextWriter stderr, CancellationToken ct)
     {
+        if (options.DebugClass != null)
+            return await DebugClassRunner.RunAsync(options, stdout, stderr, ct).ConfigureAwait(false);
+
         Output output = new(options.Json ? null : stdout, options.Json ? stdout : null);
         string dotnet = Worker.DotnetHost();
         string results = Path.GetFullPath(options.ResultsDirectory);

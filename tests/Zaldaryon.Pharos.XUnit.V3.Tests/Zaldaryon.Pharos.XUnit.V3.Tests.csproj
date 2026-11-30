@@ -21,6 +21,7 @@
     <ProjectReference Include="..\..\src\Zaldaryon.Pharos.Verify\Zaldaryon.Pharos.Verify.csproj" />
     <Compile Include="..\Snapshots\SnapshotTests.cs" Link="Snapshots\SnapshotTests.cs" />
     <PackageReference Include="xunit.v3" Version="3.2.2" />
+    <PackageReference Include="xunit.v3.runner.utility" Version="3.2.2" ExcludeAssets="compile" />
   </ItemGroup>
 
   <ItemGroup>

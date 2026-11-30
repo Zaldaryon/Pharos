@@ -33,6 +33,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Zaldaryon.Pharos\Zaldaryon.Pharos.csproj" />
+    <PackageReference Include="xunit.extensibility.execution" Version="2.9.3" ExcludeAssets="compile" />
+    <PackageReference Include="xunit.v3.runner.utility" Version="3.2.2" ExcludeAssets="compile" />
   </ItemGroup>
 
   <!--
