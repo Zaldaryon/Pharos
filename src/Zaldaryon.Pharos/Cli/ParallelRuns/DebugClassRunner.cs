@@ -227,7 +227,7 @@ internal static class DebugClassRunner
         private void WriteError(IErrorMetadata error)
         {
             foreach (string message in error.Messages) stderr.WriteLine(message);
-            foreach (string stackTrace in error.StackTraces)
+            foreach (string? stackTrace in error.StackTraces)
                 if (!string.IsNullOrWhiteSpace(stackTrace)) stderr.WriteLine(stackTrace);
         }
 
