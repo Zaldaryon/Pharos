@@ -1,7 +1,9 @@
 using System.Text.RegularExpressions;
+using System.Reflection;
 using Vintagestory.API.Common;
 using Xunit;
 using Zaldaryon.Pharos.Bootstrap;
+using Zaldaryon.Pharos.Server;
 using Zaldaryon.Pharos.XUnit;
 using Zaldaryon.Pharos.XUnit.Execution;
 
@@ -13,7 +15,7 @@ public class IsolationReportTests
     [Fact]
     public void Reports_DescribeThemselves()
     {
-        Assert.Equal("rolled back (12 chunks, 3 listeners removed, 340 ms)", new IsolationReport(IsolationKind.RolledBack, null, 12, 3, TimeSpan.FromMilliseconds(340)).ToString());
+        Assert.Equal("rolled back (12 chunks, 3 listeners removed, 0 participants, 340 ms)", new IsolationReport(IsolationKind.RolledBack, null, 12, 3, TimeSpan.FromMilliseconds(340)).ToString());
         Assert.Equal("booted again: the client was disconnected (2000 ms)", new IsolationReport(IsolationKind.Restarted, "the client was disconnected", 0, 0, TimeSpan.FromSeconds(2)).ToString());
         Assert.Equal("booted (1500 ms)", new IsolationReport(IsolationKind.FirstBoot, null, 0, 0, TimeSpan.FromMilliseconds(1500)).ToString());
     }
@@ -98,6 +100,71 @@ public class IsolationReportTests
     }
 }
 
+public class RollbackStateParticipantTests
+{
+    [Fact]
+    public void ARegisteredParticipant_IsRestoredAndItsHashIsChecked()
+    {
+        ICoreAPI api = DispatchProxy.Create<ICoreAPI, EmptyApi>();
+        TestParticipant participant = new("pharos-test:memory", "baseline");
+        using IDisposable registration = RollbackStateParticipants.Register(api, participant);
+
+        RollbackParticipantCheckpoint baseline = RollbackStateParticipants.Capture(api);
+        participant.Value = "dirty";
+
+        RollbackParticipantResult result = Assert.Single(baseline.RestoreAndVerify(api));
+
+        Assert.Equal("pharos-test:memory", result.Name);
+        Assert.Equal("restored", result.Status);
+        Assert.Equal(result.BeforeHash, result.AfterHash);
+        Assert.Equal("baseline", participant.Value);
+    }
+
+    [Fact]
+    public void AParticipantThatDoesNotRestore_IsNamedAsAMismatch()
+    {
+        ICoreAPI api = DispatchProxy.Create<ICoreAPI, EmptyApi>();
+        TestParticipant participant = new("pharos-test:stale", "baseline") { IgnoreRestore = true };
+        using IDisposable registration = RollbackStateParticipants.Register(api, participant);
+
+        RollbackParticipantCheckpoint baseline = RollbackStateParticipants.Capture(api);
+        participant.Value = "dirty";
+
+        RollbackParticipantResult result = Assert.Single(baseline.RestoreAndVerify(api));
+
+        Assert.Equal("mismatch", result.Status);
+        Assert.Equal("pharos-test:stale", result.Name);
+        Assert.NotEqual(result.BeforeHash, result.AfterHash);
+    }
+
+    [Fact]
+    public void ParticipantNames_AreUniquePerApi()
+    {
+        ICoreAPI api = DispatchProxy.Create<ICoreAPI, EmptyApi>();
+        using IDisposable registration = RollbackStateParticipants.Register(api, new TestParticipant("pharos-test:unique", "one"));
+
+        ArgumentException error = Assert.Throws<ArgumentException>(() => RollbackStateParticipants.Register(api, new TestParticipant("pharos-test:unique", "two")));
+
+        Assert.Contains("already registered", error.Message);
+    }
+
+    private sealed class TestParticipant(string name, string value) : IRollbackStateParticipant
+    {
+        public string Name { get; } = name;
+        public string Value { get; set; } = value;
+        public bool IgnoreRestore { get; init; }
+        public object? Capture(ICoreAPI api) => Value;
+        public void Restore(ICoreAPI api, object? snapshot) { if (!IgnoreRestore) Value = (string)snapshot!; }
+        public string StateHash(ICoreAPI api) => Value;
+    }
+
+    public class EmptyApi : DispatchProxy
+    {
+        protected override object? Invoke(MethodInfo? targetMethod, object?[]? args) =>
+            throw new NotSupportedException("The fake API is only a registry key.");
+    }
+}
+
 /// <summary>
 /// Rollback events, listener removal and isolation reports on a real client-server pair. Every
 /// test does the same, so whichever runs later checks what the ones before it left.
@@ -141,22 +208,22 @@ public partial class LiveClientServerRollbackParticipationTests : ClientServerSc
         // Nothing an earlier test registered still runs.
         int server = Volatile.Read(ref s_serverTicks), client = Volatile.Read(ref s_clientTicks), bus = Volatile.Read(ref s_busCalls);
         await Session!.StepFramesAsync(10);
-        ServerHost!.RunOnGameThread(() => ((ICoreAPI)Server!.Api).Event.PushEvent("pharos:test:ping"));
+        Server.RunOnGameThread(() => ((ICoreAPI)Server.Api).Event.PushEvent("pharos:test:ping"));
         Assert.Equal(server, Volatile.Read(ref s_serverTicks));
         Assert.Equal(client, Volatile.Read(ref s_clientTicks));
         Assert.Equal(bus, Volatile.Read(ref s_busCalls));
 
         // This test's own run until the rollback.
-        ServerHost.RunOnGameThread(() =>
+        Server.RunOnGameThread(() =>
         {
-            ICoreAPI api = (ICoreAPI)Server!.Api;
+            ICoreAPI api = (ICoreAPI)Server.Api;
             api.Event.RegisterGameTickListener(_ => Interlocked.Increment(ref s_serverTicks), 0);
             api.Event.RegisterEventBusListener((string name, ref EnumHandling _, Vintagestory.API.Datastructures.IAttribute data) => Interlocked.Increment(ref s_busCalls), filterByEventName: "pharos:test:ping");
         });
         Client.RunOnClientThread(() => Client.Client.api.Event.RegisterGameTickListener(_ => Interlocked.Increment(ref s_clientTicks), 0));
 
         await Session.StepFramesAsync(10);
-        ServerHost.RunOnGameThread(() => ((ICoreAPI)Server!.Api).Event.PushEvent("pharos:test:ping"));
+        Server.RunOnGameThread(() => ((ICoreAPI)Server.Api).Event.PushEvent("pharos:test:ping"));
         Assert.True(Volatile.Read(ref s_serverTicks) > server);
         Assert.True(Volatile.Read(ref s_clientTicks) > client);
         Assert.Equal(bus + 1, Volatile.Read(ref s_busCalls));
@@ -165,7 +232,7 @@ public partial class LiveClientServerRollbackParticipationTests : ClientServerSc
     private Task<string?> ServerCommandAsync(string command)
     {
         TaskCompletionSource<string?> done = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        ServerHost!.RunOnGameThread(() => ((Vintagestory.API.Server.ICoreServerAPI)Server!.Api).ChatCommands.ExecuteUnparsed(
+        Server.RunOnGameThread(() => ((Vintagestory.API.Server.ICoreServerAPI)Server.Api).ChatCommands.ExecuteUnparsed(
             command,
             new TextCommandCallingArgs { Caller = ServerScenarioBase.ConsoleCaller() },
             result => done.TrySetResult(result.StatusMessage)));
@@ -206,15 +273,15 @@ public class LiveServerRollbackParticipationTests : ServerScenarioBase
         {
             Assert.True(report.ListenersRemoved >= 1, report.ToString());
             Assert.True(Volatile.Read(ref s_restoredHooks) >= 1);
-            Assert.Matches(@"captured=1 restored=[1-9]", (await ExecuteCommand("/pharosrollbacks")).StatusMessage);
+            Assert.Matches(@"captured=1 restored=[1-9]", (await ExecuteCommandAsync("/pharosrollbacks")).StatusMessage);
         }
 
         int before = Volatile.Read(ref s_ticks);
-        for (int i = 0; i < 5; i++) Host!.Tick();
+        for (int i = 0; i < 5; i++) Server.Tick();
         Assert.Equal(before, Volatile.Read(ref s_ticks));
 
-        Host.RunOnGameThread(() => Api!.Event.RegisterGameTickListener(_ => Interlocked.Increment(ref s_ticks), 0));
-        for (int i = 0; i < 5; i++) Host.Tick();
+        Server.RunOnGameThread(() => Api!.Event.RegisterGameTickListener(_ => Interlocked.Increment(ref s_ticks), 0));
+        for (int i = 0; i < 5; i++) Server.Tick();
         Assert.True(Volatile.Read(ref s_ticks) > before);
     }
 }

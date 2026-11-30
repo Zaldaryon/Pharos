@@ -11,7 +11,7 @@ namespace Zaldaryon.Pharos.Server;
 
 /// <summary>
 /// Waits until the server's background threads have no work queued: lighting, chunk loading and
-/// generation, random block ticks, the creature spawner and async pathfinding.
+/// generation, off-thread world saves, random block ticks, the creature spawner and async pathfinding.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -33,6 +33,7 @@ internal static class BackgroundWork
     {
         Lighting,
         Chunks,
+        Saves,
         RandomTicks,
         Spawner,
         Pathfinding,
@@ -43,8 +44,8 @@ internal static class BackgroundWork
     private static readonly Harmony s_harmony = new(HarmonyId);
     private static readonly ConcurrentDictionary<MethodBase, Kind> s_kinds = new();
     private static readonly HashSet<Assembly> s_essentialsPatched = [];
-    private static readonly long[] s_started = new long[5];
-    private static readonly long[] s_finished = new long[5];
+    private static readonly long[] s_started = new long[6];
+    private static readonly long[] s_finished = new long[6];
     private static bool s_installed;
 
     /// <summary>Whether the async pathfinder's passes are counted: the essentials mod has loaded.</summary>
@@ -60,6 +61,7 @@ internal static class BackgroundWork
 
             Count(Kind.Lighting, AccessTools.Method(typeof(ServerSystemRelight), nameof(ServerSystemRelight.ProcessLightingQueue)));
             Count(Kind.Chunks, AccessTools.Method(AccessTools.TypeByName("Vintagestory.Server.ServerSystemSupplyChunks"), "OnSeparateThreadTick"));
+            Count(Kind.Saves, AccessTools.Method(AccessTools.TypeByName("Vintagestory.Server.ServerSystemLoadAndSaveGame"), "OnSeparateThreadTick"));
             Count(Kind.RandomTicks, AccessTools.Method(typeof(ServerSystemBlockSimulation), nameof(ServerSystemBlockSimulation.OnSeparateThreadTick)));
             Count(Kind.Spawner, AccessTools.Method(typeof(ServerSystemEntitySpawner), "FindMobSpawnPositions_offthread"));
 
@@ -180,6 +182,10 @@ internal static class BackgroundWork
             lock (requestsLockField?.GetValue(server) ?? new object()) requested = CountOf(requestsField?.GetValue(server));
             return requested + CountOf(generatingField?.GetValue(chunkThread));
         });
+
+        FieldInfo? saveRequestedField = chunkThread == null ? null : AccessTools.Field(chunkThread.GetType(), "runOffThreadSaveNow");
+        AddIfThreadAlive(server, probes, "chunkdbthread", Kind.Saves, "off-thread world saves", () =>
+            saveRequestedField?.GetValue(chunkThread) is true ? 1 : 0);
 
         AddIfThreadAlive(server, probes, "ServerBlockTicks", Kind.RandomTicks, "random block ticks", queueLength: null);
 

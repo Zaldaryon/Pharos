@@ -215,6 +215,7 @@ public static class HeadlessPlatformResolver
         Performance.MeasurementHooks.InstallServer();
         Server.ServerClockPatches.Install();
         Server.BackgroundWork.Install();
+        Server.PlayerDataDatabaseGuard.Install();
         Translations.TranslationCapture.Install();
         try
         {

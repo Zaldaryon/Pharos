@@ -1,6 +1,10 @@
 using System.Collections;
+using System.IO;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Security.Cryptography;
+using System.Text;
+using Newtonsoft.Json;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
 using Vintagestory.API.Datastructures;
@@ -34,6 +38,7 @@ internal sealed class PlayerEntityState
 
     private byte[] _watched = [];
     private byte[] _attributes = [];
+    private byte[] _entity = [];
     private bool _alive;
     private StatCategory[] _stats = [];
     private KeyValuePair<string, float>[]? _maxHealthModifiers;
@@ -43,6 +48,50 @@ internal sealed class PlayerEntityState
 
     /// <summary>The player's runtime privileges, which the save never holds.</summary>
     public string[] RuntimePrivileges { get; private set; } = [];
+
+    public IReadOnlyDictionary<string, string> StateHashes(WorldRestoreFilter filter)
+    {
+        TreeAttribute watched = FilteredTree(_watched, key => !s_liveWatchedKeys.Contains(key) && filter.RestoresPlayerAttribute(key));
+        TreeAttribute attributes = FilteredTree(_attributes, key => !s_liveAttributeKeys.Contains(key) && filter.RestoresPlayerAttribute(key));
+        Dictionary<string, string> hashes = new(StringComparer.Ordinal)
+        {
+            ["alive"] = Hash(_alive.ToString()),
+            ["spawn"] = _spawn == null ? Hash("<null>") : Hash(_spawn),
+            ["world-fields"] = Hash(JsonConvert.SerializeObject(_fields, Formatting.None)),
+            ["runtime-privileges"] = Hash(string.Join("\n", RuntimePrivileges.Order(StringComparer.Ordinal))),
+        };
+        AddTreeHashes(hashes, "watched-attributes/", watched);
+        AddTreeHashes(hashes, "attributes/", attributes);
+        if (filter.RestoresPlayerAttribute("stats")) hashes["stats"] = Hash(JsonConvert.SerializeObject(_stats, Formatting.None));
+        if (filter.RestoresPlayerAttribute("health")) hashes["health-modifiers"] = Hash(JsonConvert.SerializeObject(_maxHealthModifiers, Formatting.None));
+        foreach ((string key, byte[] value) in _modData.OrderBy(pair => pair.Key, StringComparer.Ordinal))
+        {
+            if (filter.RestoresModData(key)) hashes["mod-data/" + key] = Hash(value);
+        }
+
+        return hashes;
+    }
+
+    private static void AddTreeHashes(IDictionary<string, string> hashes, string prefix, TreeAttribute tree)
+    {
+        foreach (string key in tree.Keys.Order(StringComparer.Ordinal))
+        {
+            TreeAttribute single = new();
+            StateRestore.TreeInPlace(single, TreeAttribute.CreateFromBytes(tree.ToBytes()), candidate => candidate == key);
+            hashes[prefix + key] = Hash(single.ToBytes());
+        }
+    }
+
+    private static string Hash(string value) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value)));
+
+    private static string Hash(byte[] value) => Convert.ToHexString(SHA256.HashData(value));
+
+    private static TreeAttribute FilteredTree(byte[] bytes, System.Func<string, bool> include)
+    {
+        TreeAttribute filtered = new();
+        StateRestore.TreeInPlace(filtered, TreeAttribute.CreateFromBytes(bytes), include);
+        return filtered;
+    }
 
     /// <summary>Captures <paramref name="player"/>. Runs on the game thread.</summary>
     public static PlayerEntityState From(IServerPlayer player)
@@ -57,8 +106,18 @@ internal sealed class PlayerEntityState
         }
 
         ServerWorldPlayerData data = (ServerWorldPlayerData)player.WorldData;
+        byte[] entityBytes;
+        using (MemoryStream stream = new())
+        using (BinaryWriter writer = new(stream))
+        {
+            entity.ToBytes(writer, forClient: false);
+            writer.Flush();
+            entityBytes = stream.ToArray();
+        }
+
         return new PlayerEntityState
         {
+            _entity = entityBytes,
             _watched = entity.WatchedAttributes.ToBytes(),
             _attributes = entity.Attributes.ToBytes(),
             _alive = entity.Alive,
@@ -79,6 +138,19 @@ internal sealed class PlayerEntityState
     {
         EntityPlayer entity = player.Entity;
 
+        // Give behaviors their normal load callback so mod-owned fields outside the attribute
+        // trees are restored too. Keep the engine's monotonic replication counters live.
+        if (filter.PlayerAttribute == null && _entity.Length > 0)
+        {
+            TreeAttribute liveWatched = TreeAttribute.CreateFromBytes(entity.WatchedAttributes.ToBytes());
+            TreeAttribute liveAttributes = TreeAttribute.CreateFromBytes(entity.Attributes.ToBytes());
+            using MemoryStream stream = new(_entity, writable: false);
+            using BinaryReader reader = new(stream);
+            entity.FromBytes(reader, isSync: false, serversideRemaps: null!);
+            StateRestore.TreeInPlace(entity.WatchedAttributes, liveWatched, key => s_liveWatchedKeys.Contains(key));
+            StateRestore.TreeInPlace(entity.Attributes, liveAttributes, key => s_liveAttributeKeys.Contains(key));
+        }
+
         // The vanilla respawn: alive again, with what behaviours do on a revive. The trees are
         // written over what it set.
         if (_alive && !entity.Alive) entity.Revive();
@@ -92,7 +164,9 @@ internal sealed class PlayerEntityState
         HealthInternals.Restore(entity, _maxHealthModifiers, filter.RestoresPlayerAttribute("health"), filter.RestoresPlayerAttribute(HealthInternals.EffectsKey));
         BreatheInternals.Refresh(entity);
 
-        entity.Alive = _alive;
+        // The setter writes an explicit entityDead=0 even when the saved tree had no key. Keep
+        // its runtime flag without changing the byte-exact attribute representation.
+        AliveInternals.Value(entity) = _alive;
 
         // What a load does: every modified listener runs once, and the whole tree goes to the
         // clients with the next physics tick.
@@ -148,11 +222,12 @@ internal sealed class PlayerEntityState
     /// <summary>The fields of a player's world data that its player data packet carries, and a few more.</summary>
     private sealed record WorldFields(
         float MoveSpeed, float PickingRange, float PreviousPickingRange, bool FreeMove, bool NoClip, int Deaths,
-        bool RenderMetaBlocks, int HotbarSlot, EnumFreeMovAxisLock PlaneLock, bool AreaSelection, bool DidSelectSkin)
+        bool RenderMetaBlocks, int ViewDistance, int HotbarSlot, EnumFreeMovAxisLock PlaneLock, bool AreaSelection, bool DidSelectSkin)
     {
         public static WorldFields From(ServerWorldPlayerData data, IServerPlayer player) => new(
             data.MoveSpeedMultiplier, data.PickingRange, data.PreviousPickingRange, data.FreeMove, data.NoClip, data.Deaths,
-            data.RenderMetaBlocks, player.InventoryManager.ActiveHotbarSlotNumber, data.FreeMovePlaneLock, data.AreaSelectionMode, data.DidSelectSkin);
+            data.RenderMetaBlocks, data.LastApprovedViewDistance, player.InventoryManager.ActiveHotbarSlotNumber,
+            data.FreeMovePlaneLock, data.AreaSelectionMode, data.DidSelectSkin);
 
         /// <summary>Writes the fields back and returns whether any changed.</summary>
         public bool RestoreInto(ServerWorldPlayerData data, IServerPlayer player)
@@ -166,6 +241,8 @@ internal sealed class PlayerEntityState
             ((IWorldPlayerData)data).NoClip = NoClip;
             data.Deaths = Deaths;
             data.RenderMetaBlocks = RenderMetaBlocks;
+            // The 1.22.7 engine setter assigns to itself and recurses. Restore its public backing field.
+            data.Viewdistance = ViewDistance;
             player.InventoryManager.ActiveHotbarSlotNumber = HotbarSlot;
             data.FreeMovePlaneLock = PlaneLock;
             data.AreaSelectionMode = AreaSelection;
@@ -197,6 +274,12 @@ internal sealed class PlayerEntityState
     {
         [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "floatStats")]
         public static extern ref IDictionary<string, EntityFloatStats> FloatStats(EntityStats stats);
+    }
+
+    private static class AliveInternals
+    {
+        [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "alive")]
+        public static extern ref bool Value(Entity entity);
     }
 
     /// <summary>The server data fields the game keeps internal.</summary>

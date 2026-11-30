@@ -83,9 +83,9 @@ public sealed partial class EmbeddedServerHost
 
     /// <summary>
     /// Waits until the server's background threads have no work queued: lighting, chunk loading
-    /// and generation, random block ticks, the creature spawner and async pathfinding. It does not
-    /// tick the server and does not move a virtual clock. What those threads hand to the game
-    /// thread (random ticks to run, creatures to spawn, chunk columns loaded) is done on the
+    /// and generation, off-thread world saves, random block ticks, the creature spawner and async
+    /// pathfinding. Waiting does not tick the server or move a virtual clock. The game thread
+    /// processes random ticks, creatures and loaded chunk columns handed off by those threads on
     /// following ticks.
     /// </summary>
     /// <param name="timeout">How long to wait; 30 seconds by default, scaled by <c>PHAROS_TIMEOUT_SCALE</c>.</param>

@@ -2,6 +2,7 @@ using System.Collections;
 using System.Reflection;
 using Vintagestory.API.Common;
 using Vintagestory.API.MathTools;
+using Vintagestory.API.Util;
 using Vintagestory.API.Server;
 
 namespace Zaldaryon.Pharos.Server;
@@ -149,7 +150,11 @@ public sealed class WeatherDriver
             regions[key] = (byte[])Member.Call(region, "ToBytes")!;
         }
 
-        return new Saved(regions, (float?)Member.Get(system, "OverridePrecipitation"), (double)Member.Get(system, "RainCloudDaysOffset")!, (bool)Member.Get(system, "autoChangePatterns")!);
+        return new Saved(
+            regions,
+            (float?)Member.Get(system, "OverridePrecipitation"),
+            (double)Member.Get(system, "RainCloudDaysOffset")!,
+            (bool)Member.Get(system, "autoChangePatterns")!);
     }
 
     /// <summary>
@@ -163,11 +168,10 @@ public sealed class WeatherDriver
         {
             if (!saved.Regions.TryGetValue(key, out byte[]? bytes)) continue;
 
-            // The region's snow accumulation comes back with it.
-            lock (SnowLock(region)) Member.Call(region, "FromBytes", bytes);
-            SettleWind(region);
+            object state = DeserializeWeatherState(system.GetType().Assembly, bytes);
+            RestoreRegion(region, state);
             Member.Call(region, "UpdateWeatherData");
-            Member.Call(region, "sendWeatherUpdatePacket");
+            SendFullWeatherState(system, region, state, key);
         }
 
         // Each setter writes the save game's mod data, so only a value that changed is set.
@@ -177,8 +181,72 @@ public sealed class WeatherDriver
         Member.Call(system, "broadCastConfigUpdate");
     }
 
+    private static void RestoreRegion(object region, object state)
+    {
+        SetPattern(region, "NewWePattern", "WeatherPatterns", Member.Get(state, "NewPattern"));
+        SetPattern(region, "OldWePattern", "WeatherPatterns", Member.Get(state, "OldPattern"));
+        SetPattern(region, "CurWindPattern", "WindPatterns", Member.Get(state, "WindPattern"));
+        SetPattern(region, "CurWeatherEvent", "WeatherEvents", Member.Get(state, "WeatherEvent"));
+        Member.Set(region, "Weight", Member.Get(state, "Weight"));
+        Member.Set(region, "TransitionDelay", Member.Get(state, "TransitionDelay"));
+        Member.Set(region, "Transitioning", Member.Get(state, "Transitioning"));
+        Member.Set(region, "LastUpdateTotalHours", Member.Get(state, "LastUpdateTotalHours"));
+
+        object random = Member.Get(region, "Rand")!;
+        Member.Set(random, "worldSeed", Member.Get(state, "LcgWorldSeed"));
+        Member.Set(random, "currentSeed", Member.Get(state, "LcgCurrentSeed"));
+        Member.Set(random, "mapGenSeed", Member.Get(state, "LcgMapGenSeed"));
+
+        object ring = Member.Get(region, "SnowAccumSnapshots")!;
+        int capacity = Convert.ToInt32(Member.Get(ring, "Length"));
+        Type ringType = ring.GetType();
+        object restoredRing = Activator.CreateInstance(ringType, capacity, Member.Get(state, "SnowAccumSnapshots"))!;
+        int end = Convert.ToInt32(Member.Get(state, "Ringarraycursor"));
+        Member.Set(restoredRing, "EndPosition", Math.Clamp(end, 0, capacity - 1));
+        Member.Set(region, "SnowAccumSnapshots", restoredRing);
+    }
+
+    private static void SetPattern(object region, string regionMember, string patternsMember, object? state)
+    {
+        if (state == null) return;
+        Array patterns = (Array)Member.Get(region, patternsMember)!;
+        int index = Convert.ToInt32(Member.Get(state, "Index"));
+        object pattern = patterns.GetValue(Math.Clamp(index, 0, patterns.Length - 1))!;
+        Member.Set(pattern, "State", state);
+        Member.Set(region, regionMember, pattern);
+    }
+
+    private void SendFullWeatherState(object system, object region, object state, long key)
+    {
+        Vec3i pos = Api.WorldManager.MapRegionPosFromIndex2D(key);
+        Member.Set(state, "RegionX", pos.X);
+        Member.Set(state, "RegionZ", pos.Z);
+        Member.Call(system, "SendWeatherStateUpdate", state);
+    }
+
+    private static object DeserializeWeatherState(Assembly assembly, byte[] bytes)
+    {
+        Type stateType = assembly.GetType("Vintagestory.GameContent.WeatherState", throwOnError: true)!;
+        MethodInfo deserialize = typeof(SerializerUtil).GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .Single(method => method.Name == nameof(SerializerUtil.Deserialize) && method.IsGenericMethodDefinition && method.GetParameters().Length == 1)
+            .MakeGenericMethod(stateType);
+        try
+        {
+            return deserialize.Invoke(null, [bytes])!;
+        }
+        catch (TargetInvocationException ex) when (ex.InnerException != null)
+        {
+            global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(ex.InnerException).Throw();
+            throw;
+        }
+    }
+
     /// <summary>The weather as a snapshot holds it.</summary>
-    internal sealed record Saved(IReadOnlyDictionary<long, byte[]> Regions, float? PrecipitationOverride, double RainCloudDaysOffset, bool AutoChange);
+    internal sealed record Saved(
+        IReadOnlyDictionary<long, byte[]> Regions,
+        float? PrecipitationOverride,
+        double RainCloudDaysOffset,
+        bool AutoChange);
 
     private ICoreServerAPI Api => (ICoreServerAPI)_host.Server.Api;
 

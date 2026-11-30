@@ -22,6 +22,85 @@ namespace Zaldaryon.Pharos.Assertions;
 /// </summary>
 public static class PharosAssert
 {
+    /// <summary>
+    /// Dirties a running server, restores its snapshot in place, and asserts that the built-in and
+    /// registered rollback participants return to their captured state.
+    /// </summary>
+    /// <param name="host">The running embedded server.</param>
+    /// <param name="dirty">The changes to make before restoring the snapshot.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="host"/> or <paramref name="dirty"/> is null.</exception>
+    /// <exception cref="PharosAssertException">A participant differs from its captured state after restore.</exception>
+    public static async Task RollsBackCleanly(EmbeddedServerHost host, Func<EmbeddedServerHost, Task> dirty)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        ArgumentNullException.ThrowIfNull(dirty);
+
+        await host.WaitForBackgroundWorkAsync().ConfigureAwait(false);
+        WorldSnapshot snapshot = host.TakeSnapshot();
+        Vintagestory.API.Common.ICoreAPI api = (Vintagestory.API.Common.ICoreAPI)host.Server.Api;
+        Zaldaryon.Pharos.XUnit.Execution.RollbackParticipants.Push(host, RollbackEvents.Captured, test: "PharosAssert.RollsBackCleanly", chunks: null);
+        RollbackParticipantCheckpoint participants = host.RunOnGameThread(() => RollbackStateParticipants.Capture(api));
+        Exception? dirtyFailure = null;
+        Exception? drainFailure = null;
+        WorldRestoreResult? restored = null;
+        IReadOnlyList<RollbackParticipantResult> registered = [];
+        try
+        {
+            await dirty(host).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            dirtyFailure = ex;
+        }
+
+        try
+        {
+            try
+            {
+                await host.WaitForBackgroundWorkAsync().ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                drainFailure = ex;
+            }
+
+            restored = host.RestoreSnapshot(snapshot, WorldRestoreFilter.All with { VerifyStateHash = true });
+            registered = host.RunOnGameThread(() => participants.RestoreAndVerify(api));
+            Zaldaryon.Pharos.XUnit.Execution.RollbackParticipants.Push(host, RollbackEvents.Restored, test: "PharosAssert.RollsBackCleanly", chunks: restored.ChunksRestored);
+            IReadOnlyList<RollbackParticipantResult> verified = host.RunOnGameThread(() => participants.Verify(api));
+            registered = [.. registered.Select(previous => previous.Status == "restored" ? verified.FirstOrDefault(current => current.Name == previous.Name) ?? previous : previous)];
+        }
+        catch (Exception restoreFailure)
+        {
+            List<Exception> failures = [.. new[] { dirtyFailure, drainFailure, restoreFailure }.OfType<Exception>()];
+            if (failures.Count > 1) throw new AggregateException("The dirty action, queue barrier, and rollback did not all complete.", failures);
+            throw;
+        }
+
+        if (dirtyFailure != null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(dirtyFailure).Throw();
+        if (drainFailure != null) throw new PharosAssertException("Background work did not drain before the rollback: " + drainFailure.Message);
+
+        string[] differences = [
+            .. restored!.Mismatches,
+            .. registered.Where(participant => participant.Status is "mismatch" or "failed").Select(participant => participant.Name),
+        ];
+        if (differences.Length > 0)
+        {
+            throw new PharosAssertException("Rollback left state different from the captured baseline: " + string.Join(", ", differences.Distinct(StringComparer.Ordinal)) + ".");
+        }
+    }
+
+    /// <summary>Synchronously dirties and restores a server to check rollback completeness.</summary>
+    public static Task RollsBackCleanly(EmbeddedServerHost host, Action<EmbeddedServerHost> dirty)
+    {
+        ArgumentNullException.ThrowIfNull(dirty);
+        return RollsBackCleanly(host, server =>
+        {
+            dirty(server);
+            return Task.CompletedTask;
+        });
+    }
+
     /// <summary>Asserts that a mod did not make any out-of-sandbox managed operation.</summary>
     /// <param name="sandbox">The active scenario sandbox.</param>
     /// <param name="modId">The mod ID to check.</param>
