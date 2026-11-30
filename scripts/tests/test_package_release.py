@@ -48,6 +48,24 @@ class PackageContentsTests(unittest.TestCase):
             for name, data in entries.items():
                 archive.writestr(name, data)
 
+    def create_cli_package(self, path: Path, extra: tuple[str, bytes] | None = None) -> None:
+        package_id = "Zaldaryon.Pharos.Cli"
+        entries = {
+            "_rels/.rels": b"<Relationships />",
+            f"{package_id}.nuspec": (
+                f"<package><metadata><id>{package_id}</id><version>0.8.0</version></metadata></package>".encode()
+            ),
+            "README.md": b"Pharos CLI",
+            "[Content_Types].xml": b'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types" />',
+            "package/services/metadata/core-properties/123.psmdcp": b"<metadata />",
+        }
+        entries.update({name: b"package dependency" for name in contents.PACKAGE_FILES[package_id]})
+        if extra is not None:
+            entries[extra[0]] = extra[1]
+        with zipfile.ZipFile(path, "w") as archive:
+            for name, data in entries.items():
+                archive.writestr(name, data)
+
     def test_package_with_expected_files_and_embedded_sbom_passes(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_directory:
             package = Path(temporary_directory) / "Zaldaryon.Pharos.0.8.0.nupkg"
@@ -61,6 +79,23 @@ class PackageContentsTests(unittest.TestCase):
             self.create_package(package, extra=("assets/world/blocktypes.json", b"{}"))
 
             self.assertIn("unexpected package file: assets/world/blocktypes.json", contents.validate_package(package))
+
+    def test_cli_package_accepts_required_xunit_runner_runtime_dependencies(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            package = Path(temporary_directory) / "Zaldaryon.Pharos.Cli.0.8.0.nupkg"
+            self.create_cli_package(package)
+
+            self.assertEqual([], contents.validate_package(package))
+
+    def test_cli_package_still_rejects_unlisted_runtime_dependencies(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            package = Path(temporary_directory) / "Zaldaryon.Pharos.Cli.0.8.0.nupkg"
+            self.create_cli_package(package, extra=("tools/net10.0/any/Unexpected.dll", b"unexpected"))
+
+            self.assertIn(
+                "unexpected package file: tools/net10.0/any/Unexpected.dll",
+                contents.validate_package(package),
+            )
 
     def test_known_game_assemblies_are_rejected_even_inside_expected_package_paths(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_directory:
