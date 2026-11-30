@@ -18,6 +18,21 @@ namespace Zaldaryon.Pharos.Tests.Server;
 public class LiveRollbackCompletenessTests : ServerScenarioBase
 {
     [ServerScenario]
+    public async Task PlayerWorldData_ViewDistanceRestoresWithoutCallingTheRecursiveEngineSetter()
+    {
+        ServerTestPlayer player = await CreateTestPlayerAsync("RbkViewDistance");
+        object worldData = player.Player!.WorldData;
+        FieldInfo viewDistance = worldData.GetType().GetField("Viewdistance", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
+            ?? throw new MissingFieldException(worldData.GetType().FullName, "Viewdistance");
+        int baseline = Server.RunOnGameThread(() => (int)viewDistance.GetValue(worldData)!);
+
+        await PharosAssert.RollsBackCleanly(Server, host => host.RunOnGameThread(() => viewDistance.SetValue(worldData, baseline + 1)));
+
+        int restored = Server.RunOnGameThread(() => (int)viewDistance.GetValue(worldData)!);
+        Assert.Equal(baseline, restored);
+    }
+
+    [ServerScenario]
     public async Task SecurityGroupsClaimsAndPvp_ReturnToTheirCapturedState()
     {
         ServerTestPlayer owner = await CreateTestPlayerAsync("RbkOwner");

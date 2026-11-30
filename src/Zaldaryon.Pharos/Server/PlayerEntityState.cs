@@ -241,7 +241,8 @@ internal sealed class PlayerEntityState
             ((IWorldPlayerData)data).NoClip = NoClip;
             data.Deaths = Deaths;
             data.RenderMetaBlocks = RenderMetaBlocks;
-            data.LastApprovedViewDistance = ViewDistance;
+            // The 1.22.7 engine setter assigns to itself and recurses. Restore its public backing field.
+            data.Viewdistance = ViewDistance;
             player.InventoryManager.ActiveHotbarSlotNumber = HotbarSlot;
             data.FreeMovePlaneLock = PlaneLock;
             data.AreaSelectionMode = AreaSelection;
