@@ -7,6 +7,7 @@ using Vintagestory.API.Common;
 using Vintagestory.API.MathTools;
 using Vintagestory.API.Server;
 using Vintagestory.Common;
+using Vintagestory.Common.Database;
 using Vintagestory.Server;
 using Xunit;
 using Xunit.Abstractions;
@@ -396,6 +397,40 @@ public class LiveVirtualClockTests : ServerScenarioBase
         await Host.WaitForBackgroundWorkAsync();
 
         Assert.False(savePending.GetValue(chunkThread) is true, "An off-thread world save was still using the database after background work settled");
+    }
+
+    [ServerScenario]
+    public void PlayerDataQueries_WaitForWorldDatabaseTransactions()
+    {
+        object chunkThread = (AccessTools.Field(typeof(ServerMain), "chunkThread")
+            ?? throw new MissingFieldException(typeof(ServerMain).FullName, "chunkThread"))
+            .GetValue(Host!.Server)!;
+        object database = (AccessTools.Field(chunkThread.GetType(), "gameDatabase")
+            ?? throw new MissingFieldException(chunkThread.GetType().FullName, "gameDatabase"))
+            .GetValue(chunkThread)!;
+        SQLiteDbConnectionv2 connection = (SQLiteDbConnectionv2)(AccessTools.Field(database.GetType(), "conn")
+            ?? throw new MissingFieldException(database.GetType().FullName, "conn"))
+            .GetValue(database)!;
+
+        using ManualResetEventSlim started = new();
+        Task<byte[]> read;
+        Monitor.Enter(connection.transactionLock);
+        try
+        {
+            read = Task.Run(() =>
+            {
+                started.Set();
+                return connection.GetPlayerData("pharos-lock-probe-" + Guid.NewGuid().ToString("N"));
+            });
+            Assert.True(started.Wait(TimeSpan.FromSeconds(2)), "The player-data query did not start");
+            Assert.False(read.Wait(TimeSpan.FromMilliseconds(100)), "Player-data queries should wait while a world database transaction owns the connection");
+        }
+        finally
+        {
+            Monitor.Exit(connection.transactionLock);
+        }
+
+        Assert.Null(read.GetAwaiter().GetResult());
     }
 
     private int BlockLight(BlockPos pos) => Host!.RunOnGameThread(() => ServerApi.World.BlockAccessor.GetLightLevel(pos, EnumLightLevelType.OnlyBlockLight));
