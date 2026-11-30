@@ -1,0 +1,12 @@
+#nullable enable
+Zaldaryon.Pharos.XUnit.AllLanguagesAttribute
+Zaldaryon.Pharos.XUnit.AllLanguagesAttribute.AllLanguagesAttribute() -> void
+Zaldaryon.Pharos.XUnit.AllLanguagesAttribute.Exclude.get -> string![]!
+Zaldaryon.Pharos.XUnit.AllLanguagesAttribute.Exclude.set -> void
+Zaldaryon.Pharos.XUnit.AllLanguagesAttribute.IncludePseudoLong.get -> bool
+Zaldaryon.Pharos.XUnit.AllLanguagesAttribute.IncludePseudoLong.set -> void
+Zaldaryon.Pharos.XUnit.LanguagesAttribute
+Zaldaryon.Pharos.XUnit.LanguagesAttribute.Languages.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.XUnit.LanguagesAttribute.LanguagesAttribute(params string![]! languages) -> void
+override Zaldaryon.Pharos.XUnit.AllLanguagesAttribute.GetData(System.Reflection.MethodInfo! testMethod) -> System.Collections.Generic.IEnumerable<object![]!>!
+override Zaldaryon.Pharos.XUnit.LanguagesAttribute.GetData(System.Reflection.MethodInfo! testMethod) -> System.Collections.Generic.IEnumerable<object![]!>!

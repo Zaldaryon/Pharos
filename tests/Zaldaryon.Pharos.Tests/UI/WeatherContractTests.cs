@@ -57,6 +57,7 @@ public sealed class UnjoinedWeatherContractTests : ClientScenarioBase
         BootMode = ClientBootMode.Engine,
         Width = 640,
         Height = 360,
+        LoadBridge = false,
     };
 
     [ClientScenario]

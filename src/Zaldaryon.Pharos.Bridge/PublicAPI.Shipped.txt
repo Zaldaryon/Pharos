@@ -1,0 +1,63 @@
+#nullable enable
+Zaldaryon.Pharos.Bridge.BridgeChannel
+Zaldaryon.Pharos.Bridge.BridgeChannel.BridgeChannel() -> void
+Zaldaryon.Pharos.Bridge.BridgeChannel.Drain() -> Zaldaryon.Pharos.Bridge.BridgeEvent?
+Zaldaryon.Pharos.Bridge.BridgeChannel.DrainAll() -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Bridge.BridgeEvent!>!
+Zaldaryon.Pharos.Bridge.BridgeChannel.PublishChunkTessellated(int chunkX, int chunkY, int chunkZ) -> void
+Zaldaryon.Pharos.Bridge.BridgeChannel.PublishFrameEnd(double dt) -> void
+Zaldaryon.Pharos.Bridge.BridgeChannel.PublishFrameStart(double dt) -> void
+Zaldaryon.Pharos.Bridge.BridgeChannel.PublishGuiStateChanged(string! screenName, bool isOpen = true) -> void
+Zaldaryon.Pharos.Bridge.BridgeEvent
+Zaldaryon.Pharos.Bridge.BridgeEvent.<Clone>$() -> Zaldaryon.Pharos.Bridge.BridgeEvent!
+Zaldaryon.Pharos.Bridge.BridgeEvent.BridgeEvent() -> void
+Zaldaryon.Pharos.Bridge.BridgeEvent.ChunkX.get -> int
+Zaldaryon.Pharos.Bridge.BridgeEvent.ChunkX.init -> void
+Zaldaryon.Pharos.Bridge.BridgeEvent.ChunkY.get -> int
+Zaldaryon.Pharos.Bridge.BridgeEvent.ChunkY.init -> void
+Zaldaryon.Pharos.Bridge.BridgeEvent.ChunkZ.get -> int
+Zaldaryon.Pharos.Bridge.BridgeEvent.ChunkZ.init -> void
+Zaldaryon.Pharos.Bridge.BridgeEvent.Dt.get -> double
+Zaldaryon.Pharos.Bridge.BridgeEvent.Dt.init -> void
+Zaldaryon.Pharos.Bridge.BridgeEvent.Equals(Zaldaryon.Pharos.Bridge.BridgeEvent? other) -> bool
+Zaldaryon.Pharos.Bridge.BridgeEvent.IsOpen.get -> bool
+Zaldaryon.Pharos.Bridge.BridgeEvent.IsOpen.init -> void
+Zaldaryon.Pharos.Bridge.BridgeEvent.Kind.get -> Zaldaryon.Pharos.Bridge.BridgeEventKind
+Zaldaryon.Pharos.Bridge.BridgeEvent.Kind.init -> void
+Zaldaryon.Pharos.Bridge.BridgeEvent.ScreenName.get -> string?
+Zaldaryon.Pharos.Bridge.BridgeEvent.ScreenName.init -> void
+Zaldaryon.Pharos.Bridge.BridgeEventKind
+Zaldaryon.Pharos.Bridge.BridgeEventKind.ChunkTessellated = 2 -> Zaldaryon.Pharos.Bridge.BridgeEventKind
+Zaldaryon.Pharos.Bridge.BridgeEventKind.FrameEnd = 1 -> Zaldaryon.Pharos.Bridge.BridgeEventKind
+Zaldaryon.Pharos.Bridge.BridgeEventKind.FrameStart = 0 -> Zaldaryon.Pharos.Bridge.BridgeEventKind
+Zaldaryon.Pharos.Bridge.BridgeEventKind.GuiStateChanged = 3 -> Zaldaryon.Pharos.Bridge.BridgeEventKind
+Zaldaryon.Pharos.Bridge.IBridgeChannel
+Zaldaryon.Pharos.Bridge.IBridgeChannel.PublishChunkTessellated(int chunkX, int chunkY, int chunkZ) -> void
+Zaldaryon.Pharos.Bridge.IBridgeChannel.PublishFrameEnd(double dt) -> void
+Zaldaryon.Pharos.Bridge.IBridgeChannel.PublishFrameStart(double dt) -> void
+Zaldaryon.Pharos.Bridge.IBridgeChannel.PublishGuiStateChanged(string! screenName, bool isOpen = true) -> void
+Zaldaryon.Pharos.Bridge.PhBridgeMod
+Zaldaryon.Pharos.Bridge.PhBridgeMod.OnRenderFrame(float deltaTime, Vintagestory.API.Client.EnumRenderStage stage) -> void
+Zaldaryon.Pharos.Bridge.PhBridgeMod.PhBridgeMod() -> void
+Zaldaryon.Pharos.Bridge.PhBridgeMod.RenderOrder.get -> double
+Zaldaryon.Pharos.Bridge.PhBridgeMod.RenderRange.get -> int
+Zaldaryon.Pharos.Bridge.PharosMetrics
+override Zaldaryon.Pharos.Bridge.BridgeEvent.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Bridge.BridgeEvent.GetHashCode() -> int
+override Zaldaryon.Pharos.Bridge.BridgeEvent.ToString() -> string!
+override Zaldaryon.Pharos.Bridge.PhBridgeMod.Dispose() -> void
+override Zaldaryon.Pharos.Bridge.PhBridgeMod.ShouldLoad(Vintagestory.API.Common.EnumAppSide forSide) -> bool
+override Zaldaryon.Pharos.Bridge.PhBridgeMod.StartClientSide(Vintagestory.API.Client.ICoreClientAPI! api) -> void
+static Zaldaryon.Pharos.Bridge.BridgeChannel.Activate(Zaldaryon.Pharos.Bridge.BridgeChannel! channel) -> void
+static Zaldaryon.Pharos.Bridge.BridgeChannel.Active.get -> Zaldaryon.Pharos.Bridge.BridgeChannel?
+static Zaldaryon.Pharos.Bridge.BridgeChannel.Deactivate() -> void
+static Zaldaryon.Pharos.Bridge.BridgeEvent.ChunkTessellated(int chunkX, int chunkY, int chunkZ) -> Zaldaryon.Pharos.Bridge.BridgeEvent!
+static Zaldaryon.Pharos.Bridge.BridgeEvent.FrameEnd(double dt) -> Zaldaryon.Pharos.Bridge.BridgeEvent!
+static Zaldaryon.Pharos.Bridge.BridgeEvent.FrameStart(double dt) -> Zaldaryon.Pharos.Bridge.BridgeEvent!
+static Zaldaryon.Pharos.Bridge.BridgeEvent.GuiStateChanged(string! screenName, bool isOpen = true) -> Zaldaryon.Pharos.Bridge.BridgeEvent!
+static Zaldaryon.Pharos.Bridge.BridgeEvent.operator !=(Zaldaryon.Pharos.Bridge.BridgeEvent? left, Zaldaryon.Pharos.Bridge.BridgeEvent? right) -> bool
+static Zaldaryon.Pharos.Bridge.BridgeEvent.operator ==(Zaldaryon.Pharos.Bridge.BridgeEvent? left, Zaldaryon.Pharos.Bridge.BridgeEvent? right) -> bool
+static Zaldaryon.Pharos.Bridge.PharosMetrics.Bytes(string! name, long bytes, string! direction = "lowerIsBetter", System.Collections.Generic.IReadOnlyDictionary<string!, string!>? tags = null) -> void
+static Zaldaryon.Pharos.Bridge.PharosMetrics.Count(string! name, long count, string! direction = "neutral", System.Collections.Generic.IReadOnlyDictionary<string!, string!>? tags = null) -> void
+static Zaldaryon.Pharos.Bridge.PharosMetrics.Record(string! name, double value, string! unit = "count", string! direction = "neutral", System.Collections.Generic.IReadOnlyDictionary<string!, string!>? tags = null) -> void
+static Zaldaryon.Pharos.Bridge.PharosMetrics.Recorded -> System.Action<string!, double, string!, string!, System.Collections.Generic.IReadOnlyDictionary<string!, string!>?>?
+static Zaldaryon.Pharos.Bridge.PharosMetrics.Time(string! name, string! direction = "lowerIsBetter", System.Collections.Generic.IReadOnlyDictionary<string!, string!>? tags = null) -> System.IDisposable!

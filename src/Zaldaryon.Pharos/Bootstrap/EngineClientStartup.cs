@@ -145,7 +145,15 @@ internal static class EngineClientStartup
 
         // ClientSettings is a process-wide singleton, created with whatever data path was current
         // the first time it was touched, so the mod folders are set explicitly for every boot.
-        ClientSettings.ModPaths = ["Mods", GamePaths.DataPathMods, .. options.ModPaths, .. BridgeModPaths(options)];
+        string[] bridgeModPaths = BridgeModPaths(options).ToArray();
+        if (bridgeModPaths.Length > 0)
+        {
+            // The game may defer loading client mods until a session starts, so validate the
+            // staged DLL itself instead of depending on the mod loader's lifecycle timing.
+            BridgeProtocolGuard.ValidateAssemblyFile(Path.Combine(bridgeModPaths[^1], BridgeAssemblyFile));
+        }
+
+        ClientSettings.ModPaths = ["Mods", GamePaths.DataPathMods, .. options.ModPaths, .. bridgeModPaths];
 
         screenManager.ClientIsOffline = true;
         s_loadModsMethod.Invoke(screenManager, null);
