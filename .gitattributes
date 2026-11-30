@@ -1,0 +1,2 @@
+*.cs text eol=lf
+PublicAPI.*.txt text eol=lf

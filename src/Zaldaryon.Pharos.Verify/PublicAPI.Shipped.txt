@@ -1,0 +1,14 @@
+#nullable enable
+Zaldaryon.Pharos.Verify.PharosVerify
+Zaldaryon.Pharos.Verify.PharosVerify.GameVersion
+Zaldaryon.Pharos.Verify.ServerSnapshot
+Zaldaryon.Pharos.Verify.VerifyExtensions
+static Zaldaryon.Pharos.Verify.PharosVerify.GameVersion.Suffix() -> string!
+static Zaldaryon.Pharos.Verify.PharosVerify.Initialize() -> void
+static Zaldaryon.Pharos.Verify.ServerSnapshot.Region(Zaldaryon.Pharos.Server.EmbeddedServerHost! host, Vintagestory.API.MathTools.BlockPos! min, Vintagestory.API.MathTools.BlockPos! max) -> string!
+static Zaldaryon.Pharos.Verify.VerifyExtensions.ScrubDataFilePorts(this VerifyTests.SettingsTask! task, System.Collections.Generic.IReadOnlyDictionary<string!, int>! ports) -> VerifyTests.SettingsTask!
+static Zaldaryon.Pharos.Verify.VerifyExtensions.ScrubDataFilePorts(this VerifyTests.VerifySettings! settings, System.Collections.Generic.IReadOnlyDictionary<string!, int>! ports) -> void
+static Zaldaryon.Pharos.Verify.VerifyExtensions.ScrubGameValue(this VerifyTests.SettingsTask! task, string! value, string! name) -> VerifyTests.SettingsTask!
+static Zaldaryon.Pharos.Verify.VerifyExtensions.ScrubGameValue(this VerifyTests.VerifySettings! settings, string! value, string! name) -> void
+static Zaldaryon.Pharos.Verify.VerifyExtensions.UniqueForGameVersion(this VerifyTests.SettingsTask! task, string! methodName = "") -> VerifyTests.SettingsTask!
+static Zaldaryon.Pharos.Verify.VerifyExtensions.UniqueForGameVersion(this VerifyTests.VerifySettings! settings, string! methodName = "") -> void

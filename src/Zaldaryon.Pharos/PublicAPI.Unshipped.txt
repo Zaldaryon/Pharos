@@ -1,0 +1,134 @@
+#nullable enable
+Zaldaryon.Pharos.Scenarios.Sandbox
+Zaldaryon.Pharos.Scenarios.Sandbox.Events.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Scenarios.SandboxEvent!>!
+Zaldaryon.Pharos.Scenarios.Sandbox.Mode.get -> Zaldaryon.Pharos.Scenarios.SandboxMode
+Zaldaryon.Pharos.Scenarios.Sandbox.Test.get -> string!
+Zaldaryon.Pharos.Scenarios.SandboxAttribute
+Zaldaryon.Pharos.Scenarios.SandboxAttribute.Mode.get -> Zaldaryon.Pharos.Scenarios.SandboxMode
+Zaldaryon.Pharos.Scenarios.SandboxAttribute.SandboxAttribute(Zaldaryon.Pharos.Scenarios.SandboxMode mode) -> void
+Zaldaryon.Pharos.Scenarios.SandboxEvent
+Zaldaryon.Pharos.Scenarios.SandboxEvent.<Clone>$() -> Zaldaryon.Pharos.Scenarios.SandboxEvent!
+Zaldaryon.Pharos.Scenarios.SandboxEvent.Blocked.get -> bool
+Zaldaryon.Pharos.Scenarios.SandboxEvent.Blocked.init -> void
+Zaldaryon.Pharos.Scenarios.SandboxEvent.Deconstruct(out string! Test, out string! Mod, out string! Operation, out string! Target, out bool Blocked) -> void
+Zaldaryon.Pharos.Scenarios.SandboxEvent.Equals(Zaldaryon.Pharos.Scenarios.SandboxEvent? other) -> bool
+Zaldaryon.Pharos.Scenarios.SandboxEvent.Mod.get -> string!
+Zaldaryon.Pharos.Scenarios.SandboxEvent.Mod.init -> void
+Zaldaryon.Pharos.Scenarios.SandboxEvent.Operation.get -> string!
+Zaldaryon.Pharos.Scenarios.SandboxEvent.Operation.init -> void
+Zaldaryon.Pharos.Scenarios.SandboxEvent.SandboxEvent(string! Test, string! Mod, string! Operation, string! Target, bool Blocked) -> void
+Zaldaryon.Pharos.Scenarios.SandboxEvent.Target.get -> string!
+Zaldaryon.Pharos.Scenarios.SandboxEvent.Target.init -> void
+Zaldaryon.Pharos.Scenarios.SandboxEvent.Test.get -> string!
+Zaldaryon.Pharos.Scenarios.SandboxEvent.Test.init -> void
+Zaldaryon.Pharos.Scenarios.SandboxMode
+Zaldaryon.Pharos.Scenarios.SandboxMode.Enforce = 2 -> Zaldaryon.Pharos.Scenarios.SandboxMode
+Zaldaryon.Pharos.Scenarios.SandboxMode.Off = 0 -> Zaldaryon.Pharos.Scenarios.SandboxMode
+Zaldaryon.Pharos.Scenarios.SandboxMode.Report = 1 -> Zaldaryon.Pharos.Scenarios.SandboxMode
+Zaldaryon.Pharos.Scenarios.SandboxViolationException
+Zaldaryon.Pharos.Scenarios.SandboxViolationException.SandboxViolationException(Zaldaryon.Pharos.Scenarios.SandboxEvent! violation) -> void
+Zaldaryon.Pharos.Scenarios.SandboxViolationException.Violation.get -> Zaldaryon.Pharos.Scenarios.SandboxEvent!
+Zaldaryon.Pharos.Scenarios.ScenarioAttemptEntry.SandboxEvents.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Scenarios.SandboxEvent!>?
+Zaldaryon.Pharos.Scenarios.ScenarioAttemptEntry.SandboxEvents.init -> void
+Zaldaryon.Pharos.Scenarios.ScenarioExecutionResult.SandboxEvents.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Scenarios.SandboxEvent!>!
+Zaldaryon.Pharos.Scenarios.ScenarioExecutionResult.SandboxEvents.init -> void
+Zaldaryon.Pharos.Translations.LanguageCatalog
+Zaldaryon.Pharos.Translations.LanguageDriver.LayoutReport(string? domain = null) -> Zaldaryon.Pharos.Translations.LanguageLayoutReport!
+Zaldaryon.Pharos.Translations.LanguageLayoutReport
+Zaldaryon.Pharos.Translations.LanguageLayoutReport.ByLanguage.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Translations.LanguageLayoutSummary!>!
+Zaldaryon.Pharos.Translations.LanguageLayoutReport.Domain.get -> string?
+Zaldaryon.Pharos.Translations.LanguageLayoutReport.Entries.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Translations.TextOverflowEntry!>!
+Zaldaryon.Pharos.Translations.LanguageLayoutReport.HasOverflows.get -> bool
+Zaldaryon.Pharos.Translations.LanguageLayoutReport.LanguageLayoutReport(string? domain, System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Translations.TextOverflowEntry!>! entries, System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Translations.LanguageLayoutWarning!>! warnings, System.Collections.Generic.IReadOnlyDictionary<string!, int>! checkedByLanguage) -> void
+Zaldaryon.Pharos.Translations.LanguageLayoutReport.Metrics() -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Metrics.MetricReading!>!
+Zaldaryon.Pharos.Translations.LanguageLayoutReport.ToMarkdown() -> string!
+Zaldaryon.Pharos.Translations.LanguageLayoutReport.Warnings.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Translations.LanguageLayoutWarning!>!
+Zaldaryon.Pharos.Translations.LanguageLayoutSummary
+Zaldaryon.Pharos.Translations.LanguageLayoutSummary.<Clone>$() -> Zaldaryon.Pharos.Translations.LanguageLayoutSummary!
+Zaldaryon.Pharos.Translations.LanguageLayoutSummary.CheckedElements.get -> int
+Zaldaryon.Pharos.Translations.LanguageLayoutSummary.CheckedElements.init -> void
+Zaldaryon.Pharos.Translations.LanguageLayoutSummary.Deconstruct(out string! Language, out int CheckedElements, out int OverflowCount, out double WorstOverflowPx, out string? WorstElementKey, out int WarningCount) -> void
+Zaldaryon.Pharos.Translations.LanguageLayoutSummary.Equals(Zaldaryon.Pharos.Translations.LanguageLayoutSummary? other) -> bool
+Zaldaryon.Pharos.Translations.LanguageLayoutSummary.Language.get -> string!
+Zaldaryon.Pharos.Translations.LanguageLayoutSummary.Language.init -> void
+Zaldaryon.Pharos.Translations.LanguageLayoutSummary.LanguageLayoutSummary(string! Language, int CheckedElements, int OverflowCount, double WorstOverflowPx, string? WorstElementKey, int WarningCount) -> void
+Zaldaryon.Pharos.Translations.LanguageLayoutSummary.OverflowCount.get -> int
+Zaldaryon.Pharos.Translations.LanguageLayoutSummary.OverflowCount.init -> void
+Zaldaryon.Pharos.Translations.LanguageLayoutSummary.WarningCount.get -> int
+Zaldaryon.Pharos.Translations.LanguageLayoutSummary.WarningCount.init -> void
+Zaldaryon.Pharos.Translations.LanguageLayoutSummary.WorstElementKey.get -> string?
+Zaldaryon.Pharos.Translations.LanguageLayoutSummary.WorstElementKey.init -> void
+Zaldaryon.Pharos.Translations.LanguageLayoutSummary.WorstOverflowPx.get -> double
+Zaldaryon.Pharos.Translations.LanguageLayoutSummary.WorstOverflowPx.init -> void
+Zaldaryon.Pharos.Translations.LanguageLayoutWarning
+Zaldaryon.Pharos.Translations.LanguageLayoutWarning.<Clone>$() -> Zaldaryon.Pharos.Translations.LanguageLayoutWarning!
+Zaldaryon.Pharos.Translations.LanguageLayoutWarning.Composer.get -> string!
+Zaldaryon.Pharos.Translations.LanguageLayoutWarning.Composer.init -> void
+Zaldaryon.Pharos.Translations.LanguageLayoutWarning.Deconstruct(out string! Dialog, out string! Composer, out string! ElementKey, out string! ElementType, out string! Language, out string! Message) -> void
+Zaldaryon.Pharos.Translations.LanguageLayoutWarning.Dialog.get -> string!
+Zaldaryon.Pharos.Translations.LanguageLayoutWarning.Dialog.init -> void
+Zaldaryon.Pharos.Translations.LanguageLayoutWarning.ElementKey.get -> string!
+Zaldaryon.Pharos.Translations.LanguageLayoutWarning.ElementKey.init -> void
+Zaldaryon.Pharos.Translations.LanguageLayoutWarning.ElementType.get -> string!
+Zaldaryon.Pharos.Translations.LanguageLayoutWarning.ElementType.init -> void
+Zaldaryon.Pharos.Translations.LanguageLayoutWarning.Equals(Zaldaryon.Pharos.Translations.LanguageLayoutWarning? other) -> bool
+Zaldaryon.Pharos.Translations.LanguageLayoutWarning.Language.get -> string!
+Zaldaryon.Pharos.Translations.LanguageLayoutWarning.Language.init -> void
+Zaldaryon.Pharos.Translations.LanguageLayoutWarning.LanguageLayoutWarning(string! Dialog, string! Composer, string! ElementKey, string! ElementType, string! Language, string! Message) -> void
+Zaldaryon.Pharos.Translations.LanguageLayoutWarning.Message.get -> string!
+Zaldaryon.Pharos.Translations.LanguageLayoutWarning.Message.init -> void
+Zaldaryon.Pharos.Translations.TextOverflowEntry
+Zaldaryon.Pharos.Translations.TextOverflowEntry.<Clone>$() -> Zaldaryon.Pharos.Translations.TextOverflowEntry!
+Zaldaryon.Pharos.Translations.TextOverflowEntry.Composer.get -> string!
+Zaldaryon.Pharos.Translations.TextOverflowEntry.Composer.init -> void
+Zaldaryon.Pharos.Translations.TextOverflowEntry.Deconstruct(out string! Dialog, out string! Composer, out string! ElementKey, out string! ElementType, out string! Language, out double HorizontalOverflowPx, out double VerticalOverflowPx, out string! Text) -> void
+Zaldaryon.Pharos.Translations.TextOverflowEntry.Dialog.get -> string!
+Zaldaryon.Pharos.Translations.TextOverflowEntry.Dialog.init -> void
+Zaldaryon.Pharos.Translations.TextOverflowEntry.ElementKey.get -> string!
+Zaldaryon.Pharos.Translations.TextOverflowEntry.ElementKey.init -> void
+Zaldaryon.Pharos.Translations.TextOverflowEntry.ElementType.get -> string!
+Zaldaryon.Pharos.Translations.TextOverflowEntry.ElementType.init -> void
+Zaldaryon.Pharos.Translations.TextOverflowEntry.Equals(Zaldaryon.Pharos.Translations.TextOverflowEntry? other) -> bool
+Zaldaryon.Pharos.Translations.TextOverflowEntry.HorizontalOverflowPx.get -> double
+Zaldaryon.Pharos.Translations.TextOverflowEntry.HorizontalOverflowPx.init -> void
+Zaldaryon.Pharos.Translations.TextOverflowEntry.Language.get -> string!
+Zaldaryon.Pharos.Translations.TextOverflowEntry.Language.init -> void
+Zaldaryon.Pharos.Translations.TextOverflowEntry.MaxOverflowPx.get -> double
+Zaldaryon.Pharos.Translations.TextOverflowEntry.Text.get -> string!
+Zaldaryon.Pharos.Translations.TextOverflowEntry.Text.init -> void
+Zaldaryon.Pharos.Translations.TextOverflowEntry.TextOverflowEntry(string! Dialog, string! Composer, string! ElementKey, string! ElementType, string! Language, double HorizontalOverflowPx, double VerticalOverflowPx, string! Text) -> void
+Zaldaryon.Pharos.Translations.TextOverflowEntry.VerticalOverflowPx.get -> double
+Zaldaryon.Pharos.Translations.TextOverflowEntry.VerticalOverflowPx.init -> void
+Zaldaryon.Pharos.XUnit.ClientScenarioBase.Sandbox.get -> Zaldaryon.Pharos.Scenarios.Sandbox!
+Zaldaryon.Pharos.XUnit.ClientServerScenarioBase.Sandbox.get -> Zaldaryon.Pharos.Scenarios.Sandbox!
+Zaldaryon.Pharos.XUnit.ServerScenarioBase.Sandbox.get -> Zaldaryon.Pharos.Scenarios.Sandbox!
+const Zaldaryon.Pharos.Translations.LanguageCatalog.PseudoLongLocale = "pseudo-long" -> string!
+override Zaldaryon.Pharos.Scenarios.SandboxEvent.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Scenarios.SandboxEvent.GetHashCode() -> int
+override Zaldaryon.Pharos.Scenarios.SandboxEvent.ToString() -> string!
+override Zaldaryon.Pharos.Translations.LanguageLayoutSummary.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Translations.LanguageLayoutSummary.GetHashCode() -> int
+override Zaldaryon.Pharos.Translations.LanguageLayoutSummary.ToString() -> string!
+override Zaldaryon.Pharos.Translations.LanguageLayoutWarning.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Translations.LanguageLayoutWarning.GetHashCode() -> int
+override Zaldaryon.Pharos.Translations.LanguageLayoutWarning.ToString() -> string!
+override Zaldaryon.Pharos.Translations.TextOverflowEntry.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Translations.TextOverflowEntry.GetHashCode() -> int
+override Zaldaryon.Pharos.Translations.TextOverflowEntry.ToString() -> string!
+static Zaldaryon.Pharos.Assertions.PharosAssert.CultureInvariant(System.Action! action) -> void
+static Zaldaryon.Pharos.Assertions.PharosAssert.CultureInvariant<T>(System.Func<T>! func, System.Collections.Generic.IEqualityComparer<T>? comparer = null) -> T
+static Zaldaryon.Pharos.Assertions.PharosAssert.NoTextOverflow(Zaldaryon.Pharos.Core.HeadlessClient! client, string! dialogNameOrType, double tolerance = 1) -> void
+static Zaldaryon.Pharos.Assertions.PharosAssert.NoTextOverflow<TDialog>(Zaldaryon.Pharos.Core.HeadlessClient! client, double tolerance = 1) -> void
+static Zaldaryon.Pharos.Assertions.PharosAssert.RightToLeftRendered(Zaldaryon.Pharos.Core.HeadlessClient! client, string! dialogNameOrType, bool strict = false) -> void
+static Zaldaryon.Pharos.Assertions.PharosAssert.RightToLeftRendered<TDialog>(Zaldaryon.Pharos.Core.HeadlessClient! client, bool strict = false) -> void
+static Zaldaryon.Pharos.Assertions.PharosAssert.SandboxClean(Zaldaryon.Pharos.Scenarios.Sandbox! sandbox, string! modId) -> void
+static Zaldaryon.Pharos.Scenarios.SandboxEvent.operator !=(Zaldaryon.Pharos.Scenarios.SandboxEvent? left, Zaldaryon.Pharos.Scenarios.SandboxEvent? right) -> bool
+static Zaldaryon.Pharos.Scenarios.SandboxEvent.operator ==(Zaldaryon.Pharos.Scenarios.SandboxEvent? left, Zaldaryon.Pharos.Scenarios.SandboxEvent? right) -> bool
+static Zaldaryon.Pharos.Translations.LanguageCatalog.AllLanguages() -> System.Collections.Generic.IReadOnlyList<string!>!
+static Zaldaryon.Pharos.Translations.LanguageCatalog.IsRightToLeft(string? languageCode) -> bool
+static Zaldaryon.Pharos.Translations.LanguageLayoutSummary.operator !=(Zaldaryon.Pharos.Translations.LanguageLayoutSummary? left, Zaldaryon.Pharos.Translations.LanguageLayoutSummary? right) -> bool
+static Zaldaryon.Pharos.Translations.LanguageLayoutSummary.operator ==(Zaldaryon.Pharos.Translations.LanguageLayoutSummary? left, Zaldaryon.Pharos.Translations.LanguageLayoutSummary? right) -> bool
+static Zaldaryon.Pharos.Translations.LanguageLayoutWarning.operator !=(Zaldaryon.Pharos.Translations.LanguageLayoutWarning? left, Zaldaryon.Pharos.Translations.LanguageLayoutWarning? right) -> bool
+static Zaldaryon.Pharos.Translations.LanguageLayoutWarning.operator ==(Zaldaryon.Pharos.Translations.LanguageLayoutWarning? left, Zaldaryon.Pharos.Translations.LanguageLayoutWarning? right) -> bool
+static Zaldaryon.Pharos.Translations.TextOverflowEntry.operator !=(Zaldaryon.Pharos.Translations.TextOverflowEntry? left, Zaldaryon.Pharos.Translations.TextOverflowEntry? right) -> bool
+static Zaldaryon.Pharos.Translations.TextOverflowEntry.operator ==(Zaldaryon.Pharos.Translations.TextOverflowEntry? left, Zaldaryon.Pharos.Translations.TextOverflowEntry? right) -> bool

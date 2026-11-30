@@ -93,7 +93,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.run == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
@@ -123,6 +123,22 @@ jobs:
         env:
           VINTAGE_STORY: ${{ steps.vs.outputs.path }}
         run: dotnet build Pharos.sln -c Release
+
+      - name: Validate package API compatibility
+        env:
+          VINTAGE_STORY: ${{ steps.vs.outputs.path }}
+        run: |
+          output="$RUNNER_TEMP/pharos-api-validation"
+          mkdir -p "$output"
+          for project in \
+            src/Zaldaryon.Pharos/Zaldaryon.Pharos.csproj \
+            src/Zaldaryon.Pharos.Bridge/Zaldaryon.Pharos.Bridge.csproj \
+            src/Zaldaryon.Pharos.XUnit/Zaldaryon.Pharos.XUnit.csproj \
+            src/Zaldaryon.Pharos.XUnit.V3/Zaldaryon.Pharos.XUnit.V3.csproj \
+            src/Zaldaryon.Pharos.Verify/Zaldaryon.Pharos.Verify.csproj \
+            src/Zaldaryon.Pharos.AtlasCompat/Zaldaryon.Pharos.AtlasCompat.csproj; do
+            dotnet pack "$project" -c Release --no-build -o "$output"
+          done
 
       - name: Build and install Pharos CLI
         run: |
@@ -438,7 +454,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      PharosVersion: 0.0.0-ci.${{ github.run_id }}.${{ github.run_attempt }}
+      PharosVersion: 0.8.1-ci.${{ github.run_id }}.${{ github.run_attempt }}
       RestoreAdditionalProjectSources: ${{ github.workspace }}/pharos-packages
     steps:
       - name: Checkout repository
@@ -494,7 +510,7 @@ jobs:
       os: '["ubuntu-latest", "windows-latest"]'
       smoke: ${{ matrix.project == 'ExampleMod.Tests' }}
       packages: pharos-packages-${{ github.run_attempt }}
-      pharos-version: 0.0.0-ci.${{ github.run_id }}.${{ github.run_attempt }}
+      pharos-version: 0.8.1-ci.${{ github.run_id }}.${{ github.run_attempt }}
       artifact-name: pharos-sample-${{ matrix.project }}
 
   benchmark-baselines:

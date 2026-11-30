@@ -1,0 +1,164 @@
+#nullable enable
+Zaldaryon.Pharos.XUnit.V3.ClientScenarioAttribute
+Zaldaryon.Pharos.XUnit.V3.ClientScenarioAttribute.Attempts.get -> int
+Zaldaryon.Pharos.XUnit.V3.ClientScenarioAttribute.Attempts.set -> void
+Zaldaryon.Pharos.XUnit.V3.ClientScenarioAttribute.ClientScenarioAttribute(string? sourceFilePath = null, int sourceLineNumber = 0) -> void
+Zaldaryon.Pharos.XUnit.V3.ClientScenarioAttribute.GetTraits() -> System.Collections.Generic.IReadOnlyCollection<System.Collections.Generic.KeyValuePair<string!, string!>>!
+Zaldaryon.Pharos.XUnit.V3.ClientScenarioAttribute.RequiredSuccesses.get -> int
+Zaldaryon.Pharos.XUnit.V3.ClientScenarioAttribute.RequiredSuccesses.set -> void
+Zaldaryon.Pharos.XUnit.V3.ClientScenarioAttribute.TimeoutMs.get -> int
+Zaldaryon.Pharos.XUnit.V3.ClientScenarioAttribute.TimeoutMs.set -> void
+Zaldaryon.Pharos.XUnit.V3.ClientServerScenarioAttribute
+Zaldaryon.Pharos.XUnit.V3.ClientServerScenarioAttribute.Attempts.get -> int
+Zaldaryon.Pharos.XUnit.V3.ClientServerScenarioAttribute.Attempts.set -> void
+Zaldaryon.Pharos.XUnit.V3.ClientServerScenarioAttribute.ClientServerScenarioAttribute(string? sourceFilePath = null, int sourceLineNumber = 0) -> void
+Zaldaryon.Pharos.XUnit.V3.ClientServerScenarioAttribute.GetTraits() -> System.Collections.Generic.IReadOnlyCollection<System.Collections.Generic.KeyValuePair<string!, string!>>!
+Zaldaryon.Pharos.XUnit.V3.ClientServerScenarioAttribute.Isolation.get -> Zaldaryon.Pharos.XUnit.Isolation
+Zaldaryon.Pharos.XUnit.V3.ClientServerScenarioAttribute.Isolation.set -> void
+Zaldaryon.Pharos.XUnit.V3.ClientServerScenarioAttribute.RequiredSuccesses.get -> int
+Zaldaryon.Pharos.XUnit.V3.ClientServerScenarioAttribute.RequiredSuccesses.set -> void
+Zaldaryon.Pharos.XUnit.V3.ClientServerScenarioAttribute.TimeoutMs.get -> int
+Zaldaryon.Pharos.XUnit.V3.ClientServerScenarioAttribute.TimeoutMs.set -> void
+Zaldaryon.Pharos.XUnit.V3.ClientServerScenarioAttribute.WaitForPlayerJoin.get -> bool
+Zaldaryon.Pharos.XUnit.V3.ClientServerScenarioAttribute.WaitForPlayerJoin.set -> void
+Zaldaryon.Pharos.XUnit.V3.ClientServerScenarioAttribute.WorldIsolation.get -> Zaldaryon.Pharos.XUnit.WorldIsolation
+Zaldaryon.Pharos.XUnit.V3.ClientServerScenarioAttribute.WorldIsolation.set -> void
+Zaldaryon.Pharos.XUnit.V3.ClientServerTheoryAttribute
+Zaldaryon.Pharos.XUnit.V3.ClientServerTheoryAttribute.Attempts.get -> int
+Zaldaryon.Pharos.XUnit.V3.ClientServerTheoryAttribute.Attempts.set -> void
+Zaldaryon.Pharos.XUnit.V3.ClientServerTheoryAttribute.ClientServerTheoryAttribute(string? sourceFilePath = null, int sourceLineNumber = 0) -> void
+Zaldaryon.Pharos.XUnit.V3.ClientServerTheoryAttribute.GetTraits() -> System.Collections.Generic.IReadOnlyCollection<System.Collections.Generic.KeyValuePair<string!, string!>>!
+Zaldaryon.Pharos.XUnit.V3.ClientServerTheoryAttribute.Isolation.get -> Zaldaryon.Pharos.XUnit.Isolation
+Zaldaryon.Pharos.XUnit.V3.ClientServerTheoryAttribute.Isolation.set -> void
+Zaldaryon.Pharos.XUnit.V3.ClientServerTheoryAttribute.RequiredSuccesses.get -> int
+Zaldaryon.Pharos.XUnit.V3.ClientServerTheoryAttribute.RequiredSuccesses.set -> void
+Zaldaryon.Pharos.XUnit.V3.ClientServerTheoryAttribute.TimeoutMs.get -> int
+Zaldaryon.Pharos.XUnit.V3.ClientServerTheoryAttribute.TimeoutMs.set -> void
+Zaldaryon.Pharos.XUnit.V3.ClientServerTheoryAttribute.WaitForPlayerJoin.get -> bool
+Zaldaryon.Pharos.XUnit.V3.ClientServerTheoryAttribute.WaitForPlayerJoin.set -> void
+Zaldaryon.Pharos.XUnit.V3.ClientServerTheoryAttribute.WorldIsolation.get -> Zaldaryon.Pharos.XUnit.WorldIsolation
+Zaldaryon.Pharos.XUnit.V3.ClientServerTheoryAttribute.WorldIsolation.set -> void
+Zaldaryon.Pharos.XUnit.V3.ClientSettingsMatrixAttribute
+Zaldaryon.Pharos.XUnit.V3.ClientSettingsMatrixAttribute.ClientSettingsMatrixAttribute(params string![]! presets) -> void
+Zaldaryon.Pharos.XUnit.V3.ClientSettingsMatrixAttribute.PresetNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.XUnit.V3.ClientSettingsMatrixAttribute.SkipPresets.get -> string![]!
+Zaldaryon.Pharos.XUnit.V3.ClientSettingsMatrixAttribute.SkipPresets.set -> void
+Zaldaryon.Pharos.XUnit.V3.ClientTheoryAttribute
+Zaldaryon.Pharos.XUnit.V3.ClientTheoryAttribute.Attempts.get -> int
+Zaldaryon.Pharos.XUnit.V3.ClientTheoryAttribute.Attempts.set -> void
+Zaldaryon.Pharos.XUnit.V3.ClientTheoryAttribute.ClientTheoryAttribute(string? sourceFilePath = null, int sourceLineNumber = 0) -> void
+Zaldaryon.Pharos.XUnit.V3.ClientTheoryAttribute.GetTraits() -> System.Collections.Generic.IReadOnlyCollection<System.Collections.Generic.KeyValuePair<string!, string!>>!
+Zaldaryon.Pharos.XUnit.V3.ClientTheoryAttribute.RequiredSuccesses.get -> int
+Zaldaryon.Pharos.XUnit.V3.ClientTheoryAttribute.RequiredSuccesses.set -> void
+Zaldaryon.Pharos.XUnit.V3.ClientTheoryAttribute.TimeoutMs.get -> int
+Zaldaryon.Pharos.XUnit.V3.ClientTheoryAttribute.TimeoutMs.set -> void
+Zaldaryon.Pharos.XUnit.V3.CommandPrivilegeMatrixAttribute
+Zaldaryon.Pharos.XUnit.V3.CommandPrivilegeMatrixAttribute.Command.get -> string!
+Zaldaryon.Pharos.XUnit.V3.CommandPrivilegeMatrixAttribute.CommandPrivilegeMatrixAttribute(string! command, params string![]! roles) -> void
+Zaldaryon.Pharos.XUnit.V3.CommandPrivilegeMatrixAttribute.Expected.get -> string?
+Zaldaryon.Pharos.XUnit.V3.CommandPrivilegeMatrixAttribute.Expected.set -> void
+Zaldaryon.Pharos.XUnit.V3.CommandPrivilegeMatrixAttribute.Roles.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.XUnit.V3.Execution.ScenarioFactDiscovererV3
+Zaldaryon.Pharos.XUnit.V3.Execution.ScenarioFactDiscovererV3.ScenarioFactDiscovererV3() -> void
+Zaldaryon.Pharos.XUnit.V3.Execution.ScenarioTestCaseRunnerV3
+Zaldaryon.Pharos.XUnit.V3.Execution.ScenarioTestCaseRunnerV3.ScenarioTestCaseRunnerV3() -> void
+Zaldaryon.Pharos.XUnit.V3.Execution.ScenarioTestCaseV3
+Zaldaryon.Pharos.XUnit.V3.Execution.ScenarioTestCaseV3.Run(Xunit.Sdk.ExplicitOption explicitOption, Xunit.v3.IMessageBus! messageBus, object?[]! constructorArguments, Xunit.v3.ExceptionAggregator aggregator, System.Threading.CancellationTokenSource! cancellationTokenSource) -> System.Threading.Tasks.ValueTask<Xunit.v3.RunSummary>
+Zaldaryon.Pharos.XUnit.V3.Execution.ScenarioTestCaseV3.ScenarioTestCaseV3() -> void
+Zaldaryon.Pharos.XUnit.V3.Execution.ScenarioTestCaseV3.ScenarioTestCaseV3(Xunit.v3.IXunitTestMethod! testMethod, string! testCaseDisplayName, string! uniqueID, bool explicit, System.Type![]? skipExceptions, string? skipReason, System.Type? skipType, string? skipUnless, string? skipWhen, System.Collections.Generic.Dictionary<string!, System.Collections.Generic.HashSet<string!>!>? traits, object?[]? testMethodArguments, string? sourceFilePath, int? sourceLineNumber, int? timeout) -> void
+Zaldaryon.Pharos.XUnit.V3.Execution.ScenarioTestRunnerV3
+Zaldaryon.Pharos.XUnit.V3.Execution.ScenarioTestRunnerV3.ScenarioTestRunnerV3() -> void
+Zaldaryon.Pharos.XUnit.V3.Execution.ScenarioTheoryDiscovererV3
+Zaldaryon.Pharos.XUnit.V3.Execution.ScenarioTheoryDiscovererV3.ScenarioTheoryDiscovererV3() -> void
+Zaldaryon.Pharos.XUnit.V3.GameVersionFactAttribute
+Zaldaryon.Pharos.XUnit.V3.GameVersionFactAttribute.GameVersionFactAttribute(string! range, string? sourceFilePath = null, int sourceLineNumber = 0) -> void
+Zaldaryon.Pharos.XUnit.V3.GameVersionFactAttribute.Range.get -> string!
+Zaldaryon.Pharos.XUnit.V3.GameVersionTheoryAttribute
+Zaldaryon.Pharos.XUnit.V3.GameVersionTheoryAttribute.GameVersionTheoryAttribute(string! range, string? sourceFilePath = null, int sourceLineNumber = 0) -> void
+Zaldaryon.Pharos.XUnit.V3.GameVersionTheoryAttribute.Range.get -> string!
+Zaldaryon.Pharos.XUnit.V3.LiveTraitAttribute
+Zaldaryon.Pharos.XUnit.V3.LiveTraitAttribute.GetTraits() -> System.Collections.Generic.IReadOnlyCollection<System.Collections.Generic.KeyValuePair<string!, string!>>!
+Zaldaryon.Pharos.XUnit.V3.LiveTraitAttribute.LiveTraitAttribute() -> void
+Zaldaryon.Pharos.XUnit.V3.ModConfigMatrixAttribute
+Zaldaryon.Pharos.XUnit.V3.ModConfigMatrixAttribute.Key.get -> string!
+Zaldaryon.Pharos.XUnit.V3.ModConfigMatrixAttribute.Kind.get -> Zaldaryon.Pharos.Scenarios.ScenarioConfigurationMatrixKind
+Zaldaryon.Pharos.XUnit.V3.ModConfigMatrixAttribute.ModConfigMatrixAttribute(string! destination, params string![]! values) -> void
+Zaldaryon.Pharos.XUnit.V3.ModConfigMatrixAttribute.Values.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.XUnit.V3.ModSmokeTest
+Zaldaryon.Pharos.XUnit.V3.ModSmokeTest.ModBootsJoinsAndPlays() -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.XUnit.V3.ModSmokeTest.ModSmokeTest() -> void
+Zaldaryon.Pharos.XUnit.V3.NotOptimumFactAttribute
+Zaldaryon.Pharos.XUnit.V3.NotOptimumFactAttribute.NotOptimumFactAttribute(string? sourceFilePath = null, int sourceLineNumber = 0) -> void
+Zaldaryon.Pharos.XUnit.V3.OptimumFactAttribute
+Zaldaryon.Pharos.XUnit.V3.OptimumFactAttribute.OptimumFactAttribute(string? sourceFilePath = null, int sourceLineNumber = 0) -> void
+Zaldaryon.Pharos.XUnit.V3.OptimumTheoryAttribute
+Zaldaryon.Pharos.XUnit.V3.OptimumTheoryAttribute.OptimumTheoryAttribute(string? sourceFilePath = null, int sourceLineNumber = 0) -> void
+Zaldaryon.Pharos.XUnit.V3.ServerConfigMatrixAttribute
+Zaldaryon.Pharos.XUnit.V3.ServerConfigMatrixAttribute.Key.get -> string!
+Zaldaryon.Pharos.XUnit.V3.ServerConfigMatrixAttribute.Kind.get -> Zaldaryon.Pharos.Scenarios.ScenarioConfigurationMatrixKind
+Zaldaryon.Pharos.XUnit.V3.ServerConfigMatrixAttribute.ServerConfigMatrixAttribute(string! key, params string![]! values) -> void
+Zaldaryon.Pharos.XUnit.V3.ServerConfigMatrixAttribute.Values.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.XUnit.V3.ServerScenarioAttribute
+Zaldaryon.Pharos.XUnit.V3.ServerScenarioAttribute.Attempts.get -> int
+Zaldaryon.Pharos.XUnit.V3.ServerScenarioAttribute.Attempts.set -> void
+Zaldaryon.Pharos.XUnit.V3.ServerScenarioAttribute.GetTraits() -> System.Collections.Generic.IReadOnlyCollection<System.Collections.Generic.KeyValuePair<string!, string!>>!
+Zaldaryon.Pharos.XUnit.V3.ServerScenarioAttribute.Isolation.get -> Zaldaryon.Pharos.XUnit.Isolation
+Zaldaryon.Pharos.XUnit.V3.ServerScenarioAttribute.Isolation.set -> void
+Zaldaryon.Pharos.XUnit.V3.ServerScenarioAttribute.RequiredSuccesses.get -> int
+Zaldaryon.Pharos.XUnit.V3.ServerScenarioAttribute.RequiredSuccesses.set -> void
+Zaldaryon.Pharos.XUnit.V3.ServerScenarioAttribute.ServerScenarioAttribute(string? sourceFilePath = null, int sourceLineNumber = 0) -> void
+Zaldaryon.Pharos.XUnit.V3.ServerScenarioAttribute.TimeoutMs.get -> int
+Zaldaryon.Pharos.XUnit.V3.ServerScenarioAttribute.TimeoutMs.set -> void
+Zaldaryon.Pharos.XUnit.V3.ServerScenarioAttribute.WorldIsolation.get -> Zaldaryon.Pharos.XUnit.WorldIsolation
+Zaldaryon.Pharos.XUnit.V3.ServerScenarioAttribute.WorldIsolation.set -> void
+Zaldaryon.Pharos.XUnit.V3.ServerTheoryAttribute
+Zaldaryon.Pharos.XUnit.V3.ServerTheoryAttribute.Attempts.get -> int
+Zaldaryon.Pharos.XUnit.V3.ServerTheoryAttribute.Attempts.set -> void
+Zaldaryon.Pharos.XUnit.V3.ServerTheoryAttribute.GetTraits() -> System.Collections.Generic.IReadOnlyCollection<System.Collections.Generic.KeyValuePair<string!, string!>>!
+Zaldaryon.Pharos.XUnit.V3.ServerTheoryAttribute.Isolation.get -> Zaldaryon.Pharos.XUnit.Isolation
+Zaldaryon.Pharos.XUnit.V3.ServerTheoryAttribute.Isolation.set -> void
+Zaldaryon.Pharos.XUnit.V3.ServerTheoryAttribute.RequiredSuccesses.get -> int
+Zaldaryon.Pharos.XUnit.V3.ServerTheoryAttribute.RequiredSuccesses.set -> void
+Zaldaryon.Pharos.XUnit.V3.ServerTheoryAttribute.ServerTheoryAttribute(string? sourceFilePath = null, int sourceLineNumber = 0) -> void
+Zaldaryon.Pharos.XUnit.V3.ServerTheoryAttribute.TimeoutMs.get -> int
+Zaldaryon.Pharos.XUnit.V3.ServerTheoryAttribute.TimeoutMs.set -> void
+Zaldaryon.Pharos.XUnit.V3.ServerTheoryAttribute.WorldIsolation.get -> Zaldaryon.Pharos.XUnit.WorldIsolation
+Zaldaryon.Pharos.XUnit.V3.ServerTheoryAttribute.WorldIsolation.set -> void
+Zaldaryon.Pharos.XUnit.V3.SoakTraitAttribute
+Zaldaryon.Pharos.XUnit.V3.SoakTraitAttribute.GetTraits() -> System.Collections.Generic.IReadOnlyCollection<System.Collections.Generic.KeyValuePair<string!, string!>>!
+Zaldaryon.Pharos.XUnit.V3.SoakTraitAttribute.SoakTraitAttribute() -> void
+Zaldaryon.Pharos.XUnit.V3.WindowSizesAttribute
+Zaldaryon.Pharos.XUnit.V3.WindowSizesAttribute.GuiScales.get -> float[]!
+Zaldaryon.Pharos.XUnit.V3.WindowSizesAttribute.GuiScales.set -> void
+Zaldaryon.Pharos.XUnit.V3.WindowSizesAttribute.Sizes.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.XUnit.V3.WindowSizesAttribute.SkipSizes.get -> string![]!
+Zaldaryon.Pharos.XUnit.V3.WindowSizesAttribute.SkipSizes.set -> void
+Zaldaryon.Pharos.XUnit.V3.WindowSizesAttribute.WindowSizesAttribute(params string![]! sizes) -> void
+Zaldaryon.Pharos.XUnit.V3.WorldConfigMatrixAttribute
+Zaldaryon.Pharos.XUnit.V3.WorldConfigMatrixAttribute.Key.get -> string!
+Zaldaryon.Pharos.XUnit.V3.WorldConfigMatrixAttribute.Kind.get -> Zaldaryon.Pharos.Scenarios.ScenarioConfigurationMatrixKind
+Zaldaryon.Pharos.XUnit.V3.WorldConfigMatrixAttribute.Values.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.XUnit.V3.WorldConfigMatrixAttribute.WorldConfigMatrixAttribute(string! key, params string![]! values) -> void
+const Zaldaryon.Pharos.XUnit.V3.ClientScenarioAttribute.DefaultTimeoutMs = 120000 -> int
+const Zaldaryon.Pharos.XUnit.V3.ClientServerScenarioAttribute.DefaultTimeoutMs = 180000 -> int
+const Zaldaryon.Pharos.XUnit.V3.ClientServerTheoryAttribute.DefaultTimeoutMs = 180000 -> int
+const Zaldaryon.Pharos.XUnit.V3.ClientTheoryAttribute.DefaultTimeoutMs = 120000 -> int
+const Zaldaryon.Pharos.XUnit.V3.Execution.ScenarioTestRunnerV3.MaxAttachmentSize = 10485760 -> long
+const Zaldaryon.Pharos.XUnit.V3.ServerScenarioAttribute.DefaultTimeoutMs = 120000 -> int
+const Zaldaryon.Pharos.XUnit.V3.ServerTheoryAttribute.DefaultTimeoutMs = 120000 -> int
+override Zaldaryon.Pharos.XUnit.V3.ClientSettingsMatrixAttribute.GetData(System.Reflection.MethodInfo! testMethod, Xunit.Sdk.DisposalTracker! disposalTracker) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyCollection<Xunit.ITheoryDataRow!>!>
+override Zaldaryon.Pharos.XUnit.V3.ClientSettingsMatrixAttribute.SupportsDiscoveryEnumeration() -> bool
+override Zaldaryon.Pharos.XUnit.V3.CommandPrivilegeMatrixAttribute.GetData(System.Reflection.MethodInfo! testMethod, Xunit.Sdk.DisposalTracker! disposalTracker) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyCollection<Xunit.ITheoryDataRow!>!>
+override Zaldaryon.Pharos.XUnit.V3.CommandPrivilegeMatrixAttribute.SupportsDiscoveryEnumeration() -> bool
+override Zaldaryon.Pharos.XUnit.V3.Execution.ScenarioTestCaseRunnerV3.RunTest(Xunit.v3.XunitTestCaseRunnerContext! ctxt, Xunit.v3.IXunitTest! test) -> System.Threading.Tasks.ValueTask<Xunit.v3.RunSummary>
+override Zaldaryon.Pharos.XUnit.V3.Execution.ScenarioTestRunnerV3.InvokeTest(Xunit.v3.XunitTestRunnerContext! ctxt, object? testClassInstance) -> System.Threading.Tasks.ValueTask<System.TimeSpan>
+override Zaldaryon.Pharos.XUnit.V3.ModConfigMatrixAttribute.GetData(System.Reflection.MethodInfo! testMethod, Xunit.Sdk.DisposalTracker! disposalTracker) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyCollection<Xunit.ITheoryDataRow!>!>
+override Zaldaryon.Pharos.XUnit.V3.ModConfigMatrixAttribute.SupportsDiscoveryEnumeration() -> bool
+override Zaldaryon.Pharos.XUnit.V3.ServerConfigMatrixAttribute.GetData(System.Reflection.MethodInfo! testMethod, Xunit.Sdk.DisposalTracker! disposalTracker) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyCollection<Xunit.ITheoryDataRow!>!>
+override Zaldaryon.Pharos.XUnit.V3.ServerConfigMatrixAttribute.SupportsDiscoveryEnumeration() -> bool
+override Zaldaryon.Pharos.XUnit.V3.WindowSizesAttribute.GetData(System.Reflection.MethodInfo! testMethod, Xunit.Sdk.DisposalTracker! disposalTracker) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyCollection<Xunit.ITheoryDataRow!>!>
+override Zaldaryon.Pharos.XUnit.V3.WindowSizesAttribute.SupportsDiscoveryEnumeration() -> bool
+override Zaldaryon.Pharos.XUnit.V3.WorldConfigMatrixAttribute.GetData(System.Reflection.MethodInfo! testMethod, Xunit.Sdk.DisposalTracker! disposalTracker) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyCollection<Xunit.ITheoryDataRow!>!>
+override Zaldaryon.Pharos.XUnit.V3.WorldConfigMatrixAttribute.SupportsDiscoveryEnumeration() -> bool
+static readonly Zaldaryon.Pharos.XUnit.V3.Execution.ScenarioTestCaseRunnerV3.Instance -> Zaldaryon.Pharos.XUnit.V3.Execution.ScenarioTestCaseRunnerV3!
+static readonly Zaldaryon.Pharos.XUnit.V3.Execution.ScenarioTestRunnerV3.Instance -> Zaldaryon.Pharos.XUnit.V3.Execution.ScenarioTestRunnerV3!

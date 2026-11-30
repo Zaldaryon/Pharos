@@ -1,4 +1,7 @@
+using System.Reflection;
 using Vintagestory.API.Common;
+
+[assembly: AssemblyMetadata("Zaldaryon.Pharos.Bridge.ProtocolVersion", "1")]
 
 // Lets the game load this assembly as a client-only code mod, so a headless client can stage it
 // like any other mod. The server never needs it.
