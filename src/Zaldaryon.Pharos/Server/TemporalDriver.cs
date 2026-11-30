@@ -1,5 +1,8 @@
+using System.Collections;
+using System.Reflection;
 using Vintagestory.API.Common;
 using Vintagestory.API.MathTools;
+using Vintagestory.API.Server;
 using Zaldaryon.Pharos.Core;
 using Zaldaryon.Pharos.XUnit;
 
@@ -54,7 +57,215 @@ public sealed class TemporalDriver
 
     private readonly EmbeddedServerHost _host;
 
+    private const BindingFlags InstanceFlags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+
     internal TemporalDriver(EmbeddedServerHost host) => _host = host;
+
+    /// <summary>Captures the built-in storm and rift state without retaining live mutable objects.</summary>
+    internal SnapshotState CaptureState()
+    {
+        long capturedAtElapsedMilliseconds = _host.Api.World.ElapsedMilliseconds;
+        object? temporalSystem = System(StabilitySystem);
+        object? stormData = temporalSystem == null ? null : GameMembers.TryGet(temporalSystem, "StormData");
+        StormState? storm = temporalSystem == null || stormData == null ? null : CaptureStormState(temporalSystem, stormData, capturedAtElapsedMilliseconds);
+
+        object? riftsSystem = System(RiftsSystem);
+        if (riftsSystem == null) return new SnapshotState(storm, null, null, null, capturedAtElapsedMilliseconds);
+
+        object? liveById = GameMembers.TryGet(riftsSystem, "riftsById");
+        object? liveServerRifts = GameMembers.TryGet(riftsSystem, "ServerRifts");
+        if (liveById is not IDictionary byId || liveServerRifts is not IEnumerable published)
+        {
+            return new SnapshotState(storm, null, null, null, capturedAtElapsedMilliseconds);
+        }
+
+        Dictionary<int, object> rifts = [];
+        IDictionaryEnumerator entries = byId.GetEnumerator();
+        while (entries.MoveNext())
+        {
+            if (entries.Value is { } rift) rifts.Add(Convert.ToInt32(entries.Key), CopyRift(rift));
+        }
+
+        object[] serverRifts = published.Cast<object>().Select(CopyRift).ToArray();
+        int nextId = Convert.ToInt32(GameMembers.Get(riftsSystem, "riftId"));
+        return new SnapshotState(
+            storm,
+            rifts,
+            serverRifts,
+            nextId,
+            capturedAtElapsedMilliseconds);
+    }
+
+    /// <summary>Restores captured state for the save-game keys allowed by <paramref name="filter"/>.</summary>
+    internal long? RestoreState(SnapshotState? snapshot, WorldRestoreFilter filter)
+    {
+        if (snapshot == null) return null;
+
+        long? stormRestoredAtElapsedMilliseconds = null;
+
+        if (snapshot.Storm is { } savedStorm && filter.RestoresModData("temporalStormData") && System(StabilitySystem) is { } temporalSystem)
+        {
+            object? liveStorm = GameMembers.TryGet(temporalSystem, "StormData");
+            if (liveStorm != null)
+            {
+                CopyStormDataInto(savedStorm.Data, liveStorm);
+                if (savedStorm.ModGlitchStrength is { } modGlitchStrength)
+                {
+                    GameMembers.Set(temporalSystem, "modGlitchStrength", modGlitchStrength);
+                }
+                if (savedStorm.NoBreakSpawns is { } noBreakSpawns)
+                {
+                    GameMembers.Set(temporalSystem, "nobreakSpawns", noBreakSpawns);
+                }
+                if (savedStorm.SpawnBreakRemainingMilliseconds is { } remainingMilliseconds)
+                {
+                    // This deadline is measured against elapsed wall time, which continues through a rollback.
+                    stormRestoredAtElapsedMilliseconds = _host.Api.World.ElapsedMilliseconds;
+                    GameMembers.Set(temporalSystem, "spawnBreakUntilMs", stormRestoredAtElapsedMilliseconds + remainingMilliseconds);
+                }
+                if (savedStorm.RareSpawnsCountByCodeByPlayer is { } rareSpawnsCountByCodeByPlayer)
+                {
+                    GameMembers.Set(temporalSystem, "rareSpawnsCountByCodeByPlayer", CopyMutable(rareSpawnsCountByCodeByPlayer));
+                }
+                BroadcastStorm(temporalSystem, liveStorm);
+            }
+        }
+
+        if (snapshot.RiftsById is { } savedRifts && snapshot.ServerRifts is { } savedPublishedRifts
+            && filter.RestoresModData("rifts") && System(RiftsSystem) is { } riftsSystem)
+        {
+            IDictionary liveById = (IDictionary)GameMembers.Get(riftsSystem, "riftsById")!;
+            liveById.Clear();
+            Dictionary<int, object> restoredById = [];
+            foreach ((int id, object savedRift) in savedRifts)
+            {
+                object rift = CopyRift(savedRift);
+                liveById.Add(id, rift);
+                restoredById.Add(id, rift);
+            }
+
+            object livePublished = GameMembers.Get(riftsSystem, "ServerRifts")!;
+            if (Activator.CreateInstance(livePublished.GetType()) is not IList published)
+            {
+                throw new InvalidOperationException($"The game's {livePublished.GetType().FullName} cannot be rebuilt.");
+            }
+
+            foreach (object savedRift in savedPublishedRifts)
+            {
+                int id = Convert.ToInt32(GameMembers.Get(savedRift, "RiftId"));
+                published.Add(restoredById.TryGetValue(id, out object? rift) ? rift : CopyRift(savedRift));
+            }
+
+            GameMembers.Set(riftsSystem, "serverRifts", published);
+            GameMembers.Set(riftsSystem, "riftId", snapshot.NextRiftId);
+            GameMembers.Call(riftsSystem, "BroadCastRifts", new object?[] { null });
+        }
+
+        return stormRestoredAtElapsedMilliseconds;
+    }
+
+    internal sealed record SnapshotState(
+        StormState? Storm,
+        IReadOnlyDictionary<int, object>? RiftsById,
+        object[]? ServerRifts,
+        int? NextRiftId,
+        long CapturedAtElapsedMilliseconds);
+
+    internal sealed record StormState(
+        object Data,
+        object? ModGlitchStrength,
+        object? NoBreakSpawns,
+        long? SpawnBreakRemainingMilliseconds,
+        object? RareSpawnsCountByCodeByPlayer);
+
+    private StormState CaptureStormState(object system, object data, long capturedAtElapsedMilliseconds)
+    {
+        object? breakUntil = GameMembers.TryGet(system, "spawnBreakUntilMs");
+        long? breakRemaining = breakUntil == null
+            ? null
+            : Math.Max(0, Convert.ToInt64(breakUntil) - capturedAtElapsedMilliseconds);
+
+        object? rareSpawnsCountByCodeByPlayer = GameMembers.TryGet(system, "rareSpawnsCountByCodeByPlayer");
+        return new StormState(
+            CopyStormData(data),
+            GameMembers.TryGet(system, "modGlitchStrength"),
+            GameMembers.TryGet(system, "nobreakSpawns"),
+            breakRemaining,
+            rareSpawnsCountByCodeByPlayer == null ? null : CopyMutable(rareSpawnsCountByCodeByPlayer));
+    }
+
+    private static object CopyStormData(object source)
+    {
+        object copy = MemberwiseClone(source);
+        foreach (FieldInfo field in source.GetType().GetFields(InstanceFlags))
+        {
+            if (field.GetValue(source) is IDictionary dictionary) field.SetValue(copy, CopyDictionary(dictionary));
+        }
+        return copy;
+    }
+
+    private static void CopyStormDataInto(object source, object target)
+    {
+        foreach (FieldInfo field in source.GetType().GetFields(InstanceFlags))
+        {
+            object? value = field.GetValue(source);
+            field.SetValue(target, value is IDictionary dictionary ? CopyDictionary(dictionary) : value);
+        }
+    }
+
+    private static object CopyRift(object source)
+    {
+        object copy = MemberwiseClone(source);
+        foreach (FieldInfo field in source.GetType().GetFields(InstanceFlags))
+        {
+            object? value = field.GetValue(source);
+            object? detached = CopyMutable(value);
+            if (!ReferenceEquals(value, detached)) field.SetValue(copy, detached);
+        }
+        return copy;
+    }
+
+    private static object? CopyMutable(object? value) => value switch
+    {
+        IDictionary dictionary => CopyDictionary(dictionary),
+        Vec3d position => new Vec3d(position.X, position.Y, position.Z),
+        _ => value,
+    };
+
+    private static IDictionary CopyDictionary(IDictionary source)
+    {
+        if (Activator.CreateInstance(source.GetType()) is not IDictionary copy)
+        {
+            throw new InvalidOperationException($"The game's {source.GetType().FullName} cannot be copied.");
+        }
+
+        IDictionaryEnumerator entries = source.GetEnumerator();
+        while (entries.MoveNext()) copy.Add(entries.Key, CopyMutable(entries.Value));
+        return copy;
+    }
+
+    private static object MemberwiseClone(object source) =>
+        typeof(object).GetMethod("MemberwiseClone", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(source, null)!;
+
+    private static void BroadcastStorm(object temporalSystem, object stormData)
+    {
+        object? channel = GameMembers.TryGet(temporalSystem, "serverChannel");
+        if (channel == null) return;
+
+        MethodInfo? broadcast = channel.GetType().GetInterfaces()
+            .SelectMany(type => type.GetMethods())
+            .FirstOrDefault(method => method.Name == "BroadcastPacket" && method.IsGenericMethodDefinition && method.GetParameters().Length == 2);
+        if (broadcast == null) throw new MissingMethodException(channel.GetType().FullName, "BroadcastPacket<T>");
+
+        try
+        {
+            broadcast.MakeGenericMethod(stormData.GetType()).Invoke(channel, [stormData, Array.Empty<IServerPlayer>()]);
+        }
+        catch (TargetInvocationException ex) when (ex.InnerException != null)
+        {
+            global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(ex.InnerException).Throw();
+        }
+    }
 
     /// <summary>
     /// How stable a place is, the way the game says it.

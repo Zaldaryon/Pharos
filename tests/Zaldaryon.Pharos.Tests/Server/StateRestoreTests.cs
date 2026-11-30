@@ -103,7 +103,7 @@ public class StateRestoreTests
             MapRegionsRestored = 1,
         };
 
-        Assert.Equal("rolled back (12 chunks, 1 player, 2 mod data keys, 1 map region, 3 listeners removed, 340 ms)", report.ToString());
+        Assert.Equal("rolled back (12 chunks, 1 player, 2 mod data keys, 1 map region, 3 listeners removed, 0 participants, 340 ms)", report.ToString());
     }
 
     [Fact]

@@ -1,6 +1,8 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Security.Cryptography;
+using System.Text;
 using Newtonsoft.Json;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
@@ -52,7 +54,12 @@ namespace Zaldaryon.Pharos.Server;
 /// and whether the weather changes on its own. Clients are sent the restored calendar and weather.
 /// </para>
 /// <para>
-/// Not restored: chunks first loaded after the snapshot and unloaded again, what mods keep in
+/// The built-in temporal storm and rift systems are restored too, including their runtime counters,
+/// and connected clients are sent the restored state. The <see cref="WorldRestoreFilter"/> can keep
+/// the live value of either system by refusing its save-game mod-data key.
+/// </para>
+/// <para>
+/// Not restored: chunks first loaded after the snapshot and unloaded again, what other mods keep in
 /// memory, and tick listeners or event handlers a test registered.
 /// </para>
 /// </remarks>
@@ -108,6 +115,12 @@ public sealed record WorldSnapshot : IWorldSnapshot
     private CalendarDriver.Saved? Calendar { get; init; }
 
     private WeatherDriver.Saved? Weather { get; init; }
+
+    private TemporalDriver.SnapshotState? Temporal { get; init; }
+
+    private RollbackRuntimeState? RuntimeState { get; init; }
+
+    internal IReadOnlyDictionary<string, string> CapturedStateHashes { get; private set; } = new Dictionary<string, string>();
 
     private WorldSnapshot(
         ServerWorldOptions options,
@@ -185,6 +198,8 @@ public sealed record WorldSnapshot : IWorldSnapshot
         {
             Calendar = host.Calendar.Capture(),
             Weather = host.Weather.Capture(),
+            Temporal = host.Temporal.CaptureState(),
+            RuntimeState = RollbackRuntimeState.Capture(host),
             SaveGameModData = StateRestore.Copy((api.WorldManager.SaveGame as SaveGame)?.ModData),
             WorldConfiguration = (api.WorldManager.SaveGame as SaveGame)?.WorldConfiguration is TreeAttribute worldConfiguration
                 ? worldConfiguration.ToBytes()
@@ -197,6 +212,8 @@ public sealed record WorldSnapshot : IWorldSnapshot
         {
             snapshot._mapRegions[index] = StateRestore.Copy(region.ModData);
         }
+
+        snapshot.CapturedStateHashes = snapshot.ComputeStateHashes();
 
         return snapshot;
     }
@@ -333,7 +350,12 @@ public sealed record WorldSnapshot : IWorldSnapshot
         int regions = RestoreMapRegions(server, filter);
         int modData = RestoreSaveGameModData(server, filter);
         if (Weather != null) host.Weather.Restore(Weather);
+        // Weather sync packets also update the persisted map-region weather key. Put the exact
+        // captured region data back after sending those packets; the runtime weather cache was
+        // restored from its own full snapshot above.
+        regions = Math.Max(regions, RestoreMapRegions(server, filter));
         RestorePlayerData(server);
+        RuntimeState?.PrepareWorldRestore(host);
 
         List<(long Index, ServerChunk Current, byte[] Saved)> changed = [];
         foreach ((long index, byte[] saved) in ChunkData)
@@ -372,7 +394,161 @@ public sealed record WorldSnapshot : IWorldSnapshot
         }
 
         int players = RestoreOnlinePlayers(server, filter);
-        return new WorldRestoreResult(restored, players, modData, regions);
+        long? temporalStormRestoredAtElapsedMilliseconds = host.Temporal.RestoreState(Temporal, filter);
+        RuntimeState?.FinishWorldRestore(host);
+        IReadOnlyList<RollbackParticipantResult> participants = RuntimeState?.Restore(host, filter) ?? [];
+        if (filter.VerifyStateHash)
+        {
+            WorldSnapshot current = CreateFrom(host);
+            long? elapsedSinceTemporalStormRestore = temporalStormRestoredAtElapsedMilliseconds is { } restoredAt
+                && current.Temporal is { } currentTemporal
+                ? Math.Max(0, currentTemporal.CapturedAtElapsedMilliseconds - restoredAt)
+                : null;
+            CapturedStateHashes = ComputeStateHashes(filter, elapsedSinceTemporalStormRestore);
+            IReadOnlyDictionary<string, string> after = current.ComputeStateHashes(filter);
+            List<RollbackParticipantResult> worldResults = [];
+            foreach (string name in CapturedStateHashes.Keys.Union(after.Keys, StringComparer.Ordinal).Order(StringComparer.Ordinal))
+            {
+                CapturedStateHashes.TryGetValue(name, out string? beforeHash);
+                after.TryGetValue(name, out string? afterHash);
+                worldResults.Add(new RollbackParticipantResult(name, beforeHash == afterHash ? "restored" : "mismatch", beforeHash, afterHash));
+            }
+            participants = [.. participants, .. worldResults];
+        }
+        return new WorldRestoreResult(restored, players, modData, regions) { Participants = participants };
+    }
+
+    private IReadOnlyDictionary<string, string> ComputeStateHashes(
+        WorldRestoreFilter? filter = null,
+        long? elapsedSinceTemporalStormRestore = null)
+    {
+        Dictionary<string, string> hashes = new(StringComparer.Ordinal)
+        {
+            ["world/chunks"] = HashProjection(hash =>
+            {
+                foreach ((long index, byte[] data) in _chunks.OrderBy(pair => pair.Key))
+                {
+                    AppendText(hash, "chunk", index.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                    AppendBytes(hash, "chunk-bytes", data);
+                }
+            }),
+            ["world/map-chunks"] = HashProjection(hash =>
+            {
+                foreach ((long index, MapChunkState state) in _mapChunks.OrderBy(pair => pair.Key))
+                {
+                    AppendText(hash, "map-chunk", index.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                    AppendText(hash, "map-chunk-state", JsonConvert.SerializeObject(state, Formatting.None));
+                }
+            }),
+            ["world/config"] = HashProjection(hash =>
+            {
+                AppendText(hash, "options", JsonConvert.SerializeObject(Options, Formatting.None));
+                AppendBytes(hash, "world-configuration", WorldConfiguration);
+                AppendText(hash, "server-configuration", ServerConfiguration);
+                AppendText(hash, "runtime-privileges", string.Join("\n", RuntimePrivilegeCodes.Order(StringComparer.Ordinal)));
+            }),
+            ["world/calendar"] = HashProjection(hash => AppendText(hash, "calendar", JsonConvert.SerializeObject(Calendar, Formatting.None))),
+            ["world/weather"] = HashProjection(hash => AppendText(hash, "weather", JsonConvert.SerializeObject(Weather, Formatting.None))),
+        };
+
+        bool restoreTemporalStorm = filter?.RestoresModData("temporalStormData") ?? true;
+        bool restoreRifts = filter?.RestoresModData("rifts") ?? true;
+        if (restoreTemporalStorm)
+        {
+            TemporalDriver.StormState? storm = Temporal?.Storm;
+            if (storm?.SpawnBreakRemainingMilliseconds is { } remainingMilliseconds
+                && elapsedSinceTemporalStormRestore is { } elapsedMilliseconds)
+            {
+                storm = storm with { SpawnBreakRemainingMilliseconds = Math.Max(0, remainingMilliseconds - elapsedMilliseconds) };
+            }
+
+            hashes["world/temporal/storm"] = HashProjection(hash =>
+                AppendText(hash, "temporal-storm", JsonConvert.SerializeObject(storm, Formatting.None)));
+        }
+
+        if (restoreRifts)
+        {
+            hashes["world/temporal/rifts"] = HashProjection(hash =>
+            {
+                AppendText(hash, "temporal-rifts-by-id", JsonConvert.SerializeObject(Temporal?.RiftsById, Formatting.None));
+                AppendText(hash, "temporal-server-rifts", JsonConvert.SerializeObject(Temporal?.ServerRifts, Formatting.None));
+                AppendText(hash, "temporal-next-rift-id", JsonConvert.SerializeObject(Temporal?.NextRiftId, Formatting.None));
+            });
+        }
+
+        if (RuntimeState != null)
+        {
+            hashes["world/runtime-systems"] = HashProjection(hash => AppendText(hash, "runtime-systems", RuntimeState.StateHashFor(filter)));
+        }
+
+        foreach ((string key, byte[] value) in SaveGameModData.OrderBy(pair => pair.Key, StringComparer.Ordinal))
+        {
+            if (filter != null && !filter.RestoresModData(key)) continue;
+            hashes["world/mod-data/save/" + key] = HashProjection(hash => AppendBytes(hash, "value", value));
+        }
+        foreach ((long index, Dictionary<string, byte[]> data) in _mapRegions.OrderBy(pair => pair.Key))
+        foreach ((string key, byte[] value) in data.OrderBy(pair => pair.Key, StringComparer.Ordinal))
+        {
+            if (filter != null && !filter.RestoresModData(key)) continue;
+            hashes[$"world/mod-data/region-{index}/{key}"] = HashProjection(hash => AppendBytes(hash, "value", value));
+        }
+        foreach ((string uid, byte[] data) in WorldPlayerData.OrderBy(pair => pair.Key, StringComparer.Ordinal))
+        {
+            string id = PlayerHashId(uid);
+            if (!OnlinePlayers.ContainsKey(uid)) hashes["world/player-data/world/" + id] = HashProjection(hash =>
+            {
+                AppendBytes(hash, "value", data);
+            });
+        }
+        foreach ((string uid, OnlinePlayerState state) in OnlinePlayers.OrderBy(pair => pair.Key, StringComparer.Ordinal))
+        {
+            string id = PlayerHashId(uid);
+            foreach ((string name, string value) in state.StateHashes(filter ?? WorldRestoreFilter.All))
+            {
+                hashes[$"world/player-data/online/{id}/{name}"] = value;
+            }
+        }
+        foreach ((string uid, string data) in ServerPlayerData.OrderBy(pair => pair.Key, StringComparer.Ordinal))
+        {
+            string id = PlayerHashId(uid);
+            hashes["world/player-data/server/" + id] = HashProjection(hash => AppendText(hash, "value", data));
+        }
+        return hashes;
+    }
+
+    private static string PlayerHashId(string uid) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(uid)))[..12];
+
+    private static string HashProjection(Action<IncrementalHash> append)
+    {
+        using IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        append(hash);
+        return Convert.ToHexString(hash.GetHashAndReset());
+    }
+
+    private static void AppendText(IncrementalHash hash, string label, string? value)
+    {
+        hash.AppendData(Encoding.UTF8.GetBytes(label));
+        hash.AppendData([0]);
+        hash.AppendData(Encoding.UTF8.GetBytes(value ?? "<null>"));
+        hash.AppendData([0]);
+    }
+
+    private static void AppendBytes(IncrementalHash hash, string label, byte[]? value)
+    {
+        hash.AppendData(Encoding.UTF8.GetBytes(label));
+        hash.AppendData([0]);
+        hash.AppendData(value ?? []);
+        hash.AppendData([0]);
+    }
+
+    private static void AppendModData(IncrementalHash hash, string label, IReadOnlyDictionary<string, byte[]> data, WorldRestoreFilter? filter)
+    {
+        foreach ((string key, byte[] value) in data.OrderBy(pair => pair.Key, StringComparer.Ordinal))
+        {
+            if (filter != null && !filter.RestoresModData(key)) continue;
+            AppendText(hash, label + "/key", key);
+            AppendBytes(hash, label + "/value", value);
+        }
     }
 
     private void RestoreServerConfiguration(ServerMain server)
@@ -430,7 +606,7 @@ public sealed record WorldSnapshot : IWorldSnapshot
         return changed;
     }
 
-    private static void RestoreChunk(ServerMain server, long index, ServerChunk current, byte[] saved)
+    internal static void RestoreChunk(ServerMain server, long index, ServerChunk current, byte[] saved)
     {
         // Players are not stored with the chunk; the restored copy must keep tracking them.
         List<Entity> kept = current.Entities?.Where(e => e is EntityPlayer).ToList() ?? [];
@@ -486,6 +662,28 @@ public sealed record WorldSnapshot : IWorldSnapshot
         ChunkPos pos = server.WorldMap.ChunkPosFromChunkIndex3D(index);
         server.BroadcastChunk(pos.X, pos.InternalY, pos.Z, onlyIfInRange: false);
         ServerInternals.TriggerChunkDirty(server, new Vec3i(pos.X, pos.InternalY, pos.Z), restored);
+    }
+
+    internal static void RemoveMiniDimensionChunk(ServerMain server, long index, ServerChunk current)
+    {
+        Type unloadType = typeof(ServerMain).Assembly.GetType("Vintagestory.Server.ServerSystemUnloadChunks", throwOnError: false)
+            ?? throw new InvalidOperationException("The game has no chunk unloading system for mini dimensions.");
+        MethodInfo unload = unloadType.GetMethod("TryUnloadChunk", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)
+            ?? throw new InvalidOperationException("The game cannot unload a mini-dimension chunk through its unload system.");
+        ParameterInfo[] parameters = unload.GetParameters();
+        Type chunkListType = parameters[3].ParameterType;
+        Type itemType = chunkListType.GetGenericArguments().Single();
+        object chunks = Activator.CreateInstance(typeof(List<>).MakeGenericType(itemType))!;
+        ChunkPos pos = server.WorldMap.ChunkPosFromChunkIndex3D(index);
+        try
+        {
+            if (unload.Invoke(null, [index, pos, current, chunks, server]) is true) current.Dispose();
+        }
+        catch (TargetInvocationException ex) when (ex.InnerException != null)
+        {
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(ex.InnerException).Throw();
+            throw;
+        }
     }
 
     private void RestorePlayerData(ServerMain server)
@@ -594,6 +792,27 @@ public sealed record WorldSnapshot : IWorldSnapshot
     {
         /// <summary>The player's entity state and the rest of its player data.</summary>
         public PlayerEntityState? Entity { get; init; }
+
+        public IReadOnlyDictionary<string, string> StateHashes(WorldRestoreFilter filter)
+        {
+            Dictionary<string, string> hashes = new(StringComparer.Ordinal)
+            {
+                ["position"] = HashProjection(hash => AppendText(hash, "value", string.Join(",", X.ToString("R", System.Globalization.CultureInfo.InvariantCulture), Y.ToString("R", System.Globalization.CultureInfo.InvariantCulture), Z.ToString("R", System.Globalization.CultureInfo.InvariantCulture)))),
+                ["rotation"] = HashProjection(hash => AppendText(hash, "value", string.Join(",", Yaw.ToString("R", System.Globalization.CultureInfo.InvariantCulture), Pitch.ToString("R", System.Globalization.CultureInfo.InvariantCulture)))),
+                ["dimension"] = HashProjection(hash => AppendText(hash, "value", Dimension.ToString(System.Globalization.CultureInfo.InvariantCulture))),
+                ["game-mode"] = HashProjection(hash => AppendText(hash, "value", ((int)GameMode).ToString(System.Globalization.CultureInfo.InvariantCulture))),
+            };
+            foreach ((string id, byte[] data) in Inventories.OrderBy(pair => pair.Key, StringComparer.Ordinal))
+            {
+                hashes["inventory/" + id] = HashProjection(hash => AppendBytes(hash, "value", data));
+            }
+            foreach ((string name, string value) in Entity?.StateHashes(filter) ?? new Dictionary<string, string>())
+            {
+                hashes["entity/" + name] = value;
+            }
+
+            return hashes;
+        }
 
         public static OnlinePlayerState From(IServerPlayer player)
         {

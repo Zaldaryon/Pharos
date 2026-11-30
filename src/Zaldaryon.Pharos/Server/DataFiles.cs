@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using Vintagestory.API.Common;
@@ -256,12 +257,14 @@ internal sealed class DataFileBaseline
 {
     private readonly string _root;
     private readonly IReadOnlyList<string> _destinations;
+    private readonly IReadOnlyList<string> _paths;
     private readonly Dictionary<string, byte[]> _files;
 
-    private DataFileBaseline(string root, IReadOnlyList<string> destinations, Dictionary<string, byte[]> files)
+    private DataFileBaseline(string root, IReadOnlyList<string> destinations, IReadOnlyList<string> paths, Dictionary<string, byte[]> files)
     {
         _root = root;
         _destinations = destinations;
+        _paths = paths;
         _files = files;
     }
 
@@ -273,13 +276,14 @@ internal sealed class DataFileBaseline
 
         List<string> destinations = set.DestinationsFor(side).ToList();
         if (includeServerConfig && side == EnumAppSide.Server) destinations.Add("serverconfig.json");
+        List<string> paths = Watched(dataPath, destinations).ToList();
         Dictionary<string, byte[]> files = new(PathComparer);
-        foreach (string path in Watched(dataPath, destinations))
+        foreach (string path in paths)
         {
             if (File.Exists(path)) files[path] = File.ReadAllBytes(path);
         }
 
-        return new DataFileBaseline(dataPath, destinations, files);
+        return new DataFileBaseline(dataPath, destinations, paths, files);
     }
 
     /// <summary>
@@ -306,6 +310,42 @@ internal sealed class DataFileBaseline
 
         return touched;
     }
+
+    /// <summary>Checks that the current watched files exactly match their captured state.</summary>
+    public RollbackParticipantResult Verify(string name)
+    {
+        string[] paths = _paths.Concat(Watched(_root, _destinations)).Distinct(PathComparer).Order(PathComparer).ToArray();
+        string before = Fingerprint(paths, _files);
+        StringBuilder current = new();
+        foreach (string path in paths)
+        {
+            string relative = Path.GetRelativePath(_root, path).Replace('\\', '/');
+            current.Append(relative).Append(':');
+            if (File.Exists(path)) current.Append(Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path))));
+            else current.Append("missing");
+            current.Append('\n');
+        }
+
+        string after = Hash(current.ToString());
+        return new RollbackParticipantResult(name, after == before ? "restored" : "mismatch", before, after);
+    }
+
+    private string Fingerprint(IEnumerable<string> paths, IReadOnlyDictionary<string, byte[]> files)
+    {
+        StringBuilder baseline = new();
+        foreach (string path in paths)
+        {
+            string relative = Path.GetRelativePath(_root, path).Replace('\\', '/');
+            baseline.Append(relative).Append(':');
+            if (files.TryGetValue(path, out byte[]? bytes)) baseline.Append(Convert.ToHexString(SHA256.HashData(bytes)));
+            else baseline.Append("missing");
+            baseline.Append('\n');
+        }
+
+        return Hash(baseline.ToString());
+    }
+
+    private static string Hash(string value) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value)));
 
     private static IEnumerable<string> Watched(string dataPath, IEnumerable<string> destinations)
     {

@@ -1,5 +1,13 @@
 namespace Zaldaryon.Pharos.Server;
 
+/// <summary>What a named state surface did during a rollback and how its state compared.</summary>
+/// <param name="Name">Stable name of the state surface.</param>
+/// <param name="Status">Whether it was restored, skipped, or still differed after restoration.</param>
+/// <param name="BeforeHash">The state hash captured after boot, when available.</param>
+/// <param name="AfterHash">The state hash measured after restoration, when available.</param>
+/// <param name="Detail">Why a surface was skipped or failed, without exposing its state.</param>
+public sealed record RollbackParticipantResult(string Name, string Status, string? BeforeHash, string? AfterHash, string? Detail = null);
+
 /// <summary>
 /// Which keys a <see cref="WorldSnapshot"/> restore puts back. A key the filter refuses keeps its
 /// live value, whether or not the snapshot had it.
@@ -16,6 +24,9 @@ namespace Zaldaryon.Pharos.Server;
 /// <remarks>The filters run on the server's game thread, during the restore.</remarks>
 public sealed record WorldRestoreFilter(Func<string, bool>? ModData = null, Func<string, bool>? PlayerAttribute = null)
 {
+    /// <summary>Whether to hash the complete captured snapshot projection after restore.</summary>
+    public bool VerifyStateHash { get; init; }
+
     /// <summary>A filter that puts back every key.</summary>
     public static WorldRestoreFilter All { get; } = new();
 
@@ -32,4 +43,11 @@ public sealed record WorldRestoreFilter(Func<string, bool>? ModData = null, Func
 /// </param>
 /// <param name="ModDataKeysRestored">How many save-game mod data keys were added back, changed back or removed.</param>
 /// <param name="MapRegionsRestored">How many loaded map regions had their mod data put back.</param>
-public sealed record WorldRestoreResult(int ChunksRestored, int PlayersRestored, int ModDataKeysRestored, int MapRegionsRestored);
+public sealed record WorldRestoreResult(int ChunksRestored, int PlayersRestored, int ModDataKeysRestored, int MapRegionsRestored)
+{
+    /// <summary>The named runtime state surfaces checked while restoring in-memory game systems.</summary>
+    public IReadOnlyList<RollbackParticipantResult> Participants { get; init; } = [];
+
+    /// <summary>The names of participants whose state still differed from the captured baseline.</summary>
+    public IReadOnlyList<string> Mismatches => Participants.Where(participant => participant.Status is "mismatch" or "failed").Select(participant => participant.Name).ToArray();
+}

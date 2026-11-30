@@ -279,6 +279,7 @@ public abstract class ServerScenarioBase : IScenarioLifecycle, IAsyncDisposable
                     _capturing = _pooled.Host;
                     OnRollbackCaptured();
                     _capturing = null;
+                    _pooled.CaptureStateParticipants();
 
                     // After the hook: what the class sets up there lives as long as the server.
                     _pooled.CaptureListeners();
@@ -487,7 +488,7 @@ public abstract class ServerScenarioBase : IScenarioLifecycle, IAsyncDisposable
                 IsolationReport? rolledBack = null;
                 if (fallback == null && EffectiveIsolation == Isolation.Rollback)
                 {
-                    (rolledBack, fallback) = _pooled.TryRollback(IsTestListener, new WorldRestoreFilter(ModData: RestoreModData), ScenarioTestInfo.Current?.DisplayName);
+                    (rolledBack, fallback) = await _pooled.TryRollbackAsync(IsTestListener, new WorldRestoreFilter(ModData: RestoreModData) { VerifyStateHash = StrictIsolation }, ScenarioTestInfo.Current?.DisplayName).ConfigureAwait(false);
                     fallback ??= RollbackParticipants.Try(nameof(OnRollbackRestored), OnRollbackRestored);
                     if (fallback != null) rolledBack = null;
                 }
@@ -639,6 +640,7 @@ public abstract class ServerScenarioBase : IScenarioLifecycle, IAsyncDisposable
         private ReinforcementDriver.Baseline? _reinforcement;
         private GroupDriver.Baseline? _groups;
         private ClimateDriver.Baseline? _climate;
+        private RollbackParticipantCheckpoint? _stateParticipants;
 
         public DataFileSet Files { get; } = files;
 
@@ -686,31 +688,69 @@ public abstract class ServerScenarioBase : IScenarioLifecycle, IAsyncDisposable
         /// <summary>Notes the listeners that live as long as the server; later ones are the tests'.</summary>
         public void CaptureListeners() => _listeners = RollbackParticipants.Capture(Host);
 
+        /// <summary>Captures mod-owned state after the captured lifecycle hooks have run.</summary>
+        public void CaptureStateParticipants() => _stateParticipants = Host.RunOnGameThread(() => RollbackStateParticipants.Capture((ICoreAPI)Host.Server.Api));
+
         /// <summary>
         /// Removes the listeners the test left, puts the world back as booted and tells the
         /// server's mods. Returns what it did, or why it failed.
         /// </summary>
-        public (IsolationReport? Report, string? Failure) TryRollback(System.Func<Delegate, bool> ownedByTest, WorldRestoreFilter filter, string? test)
+        public async Task<(IsolationReport? Report, string? Failure)> TryRollbackAsync(System.Func<Delegate, bool> ownedByTest, WorldRestoreFilter filter, string? test)
         {
             if (_baseline == null) return (null, "the world was never captured");
 
             int listeners = 0, chunks = 0, files = 0;
+            IReadOnlyList<Server.RollbackParticipantResult> registered = [];
             WorldRestoreResult? restored = null;
+            Server.RollbackParticipantResult? dataFiles = null;
             string? failure = null;
-            TimeSpan took = IsolationLog.Time(() =>
+            long started = System.Diagnostics.Stopwatch.GetTimestamp();
+            try
             {
+                await Host.WaitForBackgroundWorkAsync().ConfigureAwait(false);
                 failure = RollbackParticipants.Try("Removing the test's listeners", () => listeners = RollbackParticipants.Remove(Host, _listeners, ownedByTest))
                     ?? RollbackParticipants.Try("The rollback", () => chunks = (restored = Host.RestoreSnapshot(_baseline, filter)).ChunksRestored)
                     ?? (Host.IsRunning ? null : "the server stopped during the rollback")
                     ?? RollbackParticipants.Try("Restoring the data files", () => files = Host.RunOnGameThread(() => _dataFiles?.Restore() ?? 0))
+                    ?? RollbackParticipants.Try("Checking the restored data files", () => dataFiles = Host.RunOnGameThread(() =>
+                        _dataFiles?.Verify("data-files/server") ?? new Server.RollbackParticipantResult("data-files/server", "restored", null, null)))
                     ?? RollbackParticipants.Try("Restoring the land claims", () => _landClaims?.Restore())
                     ?? RollbackParticipants.Try("Restoring the PvP setting", () => _pvp?.Restore())
                     ?? RollbackParticipants.Try("Clearing the test's reinforcements", () => _reinforcement?.Restore())
                     ?? RollbackParticipants.Try("Removing the test's groups", () => _groups?.Restore())
                     ?? RollbackParticipants.Try("Ending the test's climate overrides", () => _climate?.Restore())
                     ?? RollbackParticipants.Try("Clearing the logs", Host.Logs.Clear)
-                    ?? RollbackParticipants.Try($"A {RollbackEvents.Restored} handler", () => RollbackParticipants.Push(Host, RollbackEvents.Restored, test, chunks));
-            });
+                    ?? RollbackParticipants.Try("Restoring mod rollback participants", () => registered = Host.RunOnGameThread(() => _stateParticipants?.RestoreAndVerify((ICoreAPI)Host.Server.Api) ?? []));
+                if (failure == null) await Host.WaitForBackgroundWorkAsync().ConfigureAwait(false);
+                if (failure == null) failure = RollbackParticipants.Try($"A {RollbackEvents.Restored} handler", () => RollbackParticipants.Push(Host, RollbackEvents.Restored, test, chunks));
+            }
+            catch (Exception ex)
+            {
+                failure = $"background work or rollback threw {ex.GetType().Name}: {ex.Message}";
+            }
+
+            TimeSpan took = System.Diagnostics.Stopwatch.GetElapsedTime(started);
+
+            if (failure == null && _stateParticipants != null)
+            {
+                IReadOnlyList<Server.RollbackParticipantResult> verified = Host.RunOnGameThread(() => _stateParticipants.Verify((ICoreAPI)Host.Server.Api));
+                registered = [.. registered.Select(previous => previous.Status == "restored" ? verified.FirstOrDefault(current => current.Name == previous.Name) ?? previous : previous)];
+            }
+
+            if (failure == null && registered.FirstOrDefault(participant => participant.Status is "mismatch" or "failed") is { } participantFailure)
+            {
+                failure = $"rollback participant '{participantFailure.Name}' {participantFailure.Status}: {participantFailure.Detail ?? "state differs from the captured baseline"}";
+            }
+
+            if (failure == null && dataFiles is { Status: "mismatch" })
+            {
+                failure = $"rollback participant '{dataFiles.Name}' mismatch: state differs from the captured baseline";
+            }
+
+            if (failure == null && restored?.Mismatches.Count > 0)
+            {
+                failure = "state differs after rollback: " + string.Join(", ", restored.Mismatches);
+            }
 
             return failure != null ? (null, failure) : (new IsolationReport(IsolationKind.RolledBack, null, chunks, listeners, took)
             {
@@ -718,6 +758,21 @@ public abstract class ServerScenarioBase : IScenarioLifecycle, IAsyncDisposable
                 PlayersRestored = restored?.PlayersRestored ?? 0,
                 ModDataKeysRestored = restored?.ModDataKeysRestored ?? 0,
                 MapRegionsRestored = restored?.MapRegionsRestored ?? 0,
+                Participants = [
+                    new Server.RollbackParticipantResult("listeners", "restored", null, null),
+                    new Server.RollbackParticipantResult("world-snapshot", "restored", null, null),
+                    .. restored?.Participants ?? [],
+                    dataFiles ?? new Server.RollbackParticipantResult("data-files/server", "restored", null, null),
+                    new Server.RollbackParticipantResult("claims", "restored", null, null),
+                    new Server.RollbackParticipantResult("pvp", "restored", null, null),
+                    new Server.RollbackParticipantResult("reinforcements", "restored", null, null),
+                    new Server.RollbackParticipantResult("groups", "restored", null, null),
+                    new Server.RollbackParticipantResult("climate", "restored", null, null),
+                    new Server.RollbackParticipantResult("logs", "restored", null, null),
+                    new Server.RollbackParticipantResult("background-queues", "drained", null, null),
+                    new Server.RollbackParticipantResult("rollback-events/server", "restored", null, null),
+                    .. registered,
+                ],
             }, null);
         }
 

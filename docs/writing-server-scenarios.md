@@ -225,11 +225,17 @@ Right after boot, the scenario takes a `WorldSnapshot`. When a test ends, its te
 
 What the snapshot holds:
 
-- **Chunks:** every loaded chunk, in the game's own save format (blocks, fluids, light, decor, block entities, the entities stored with the chunk, and mod data), plus the height maps of their map chunks. Chunks that load later are recorded as they were when they loaded.
+- **Chunks:** every loaded chunk, including non-main dimensions, in the game's own save format (blocks, fluids, light, decor, block entities, the entities stored with the chunk, and mod data), plus the height maps of their map chunks. Chunks that load later are recorded as they were when they loaded.
 - **Players:** the world and server data of every known player. For each connected player, also the entity's `WatchedAttributes` and `Attributes` trees, its stats exactly (every value, persistent or not, and each category's blend type), whether it is alive, its spawn point, game mode, inventories, position, mod data and runtime privileges.
 - **Mod data:** the save game's (`SaveGame.StoreData`) and each map region's. Map regions that load later are recorded as they were when they loaded.
 - **Calendar:** the time, its speed, and a freeze.
 - **Weather:** each loaded region's cloud pattern, wind, weather event and snow accumulation, the precipitation override, and whether the weather changes on its own.
+- **Server state:** world and server configuration, whitelist and ban lists and files, player groups and connected memberships, claims, PvP, reinforcements, and Pharos climate overrides.
+- **Native mod caches:** entity ownership, fish depletion, per-player journal and lore discovery state, and the mechanical network graph. Their captured in-memory values are restored even when the save did not yet contain their data keys.
+- **Mini dimensions:** each mini dimension registered with the server is restored with its chunk map, dirty chunks, position, selection state, and mass state. Mini dimensions created during a test are cleared and unregistered on rollback.
+- **Temporal systems:** storm data and spawn bookkeeping, plus rifts including their sizes and next ID. Connected clients receive the restored storm and visible rifts.
+- **Trader stock:** each loaded trader's in-memory inventory is restored with its stock and item references, alongside the trader entity and its chunk.
+- **Registered participants:** a mod can add any other in-memory state surface on the server or client to the snapshot and have it restored and hash-checked.
 
 What a restore does:
 
@@ -243,13 +249,16 @@ What a restore does:
 
   Its client is sent the whole entity and its player data, and the rollback waits until the client sees the player alive or dead as the server does, with the server's health and no death dialog.
 - **Mod data:** each key of the save game's and of each loaded map region's mod data is put back, removed if the snapshot did not have it. A region that changed is sent again to the clients that have it.
-- **Calendar and weather:** put back first, then sent to connected clients. Time can go backwards: a mod that keeps the time in memory resets on `pharos:rollback:restored`.
+- **Server state and native mod caches:** the captured values are restored and checked under stable participant names. Ownership and journal updates, mechanical network removal and state packets, and weather state are sent to connected clients.
+- **Calendar and weather:** put back before chunks, then sent to connected clients. Time can go backwards: a mod that keeps the time in memory resets on `pharos:rollback:restored`.
+- **Temporal systems:** restored after the world and players, then sent to connected clients. Refusing `temporalStormData` or `rifts` in `WorldRestoreFilter` also keeps that system's live runtime state.
+- **Background work:** Pharos waits for its tracked engine queues to become idle before and after the restore, so a pending lighting, chunk, random-tick, spawn or pathfinding job cannot write stale state after the rollback.
 
-Not restored: chunks first loaded after the snapshot and unloaded again, what mods keep in memory, and C# event handlers a test added (such as `Api.Event.PlayerJoin += ...`). A chunk that unloads during a test is saved with its changes. A restore that fails leaves the next test a freshly booted server.
+Not restored automatically: chunks first loaded after the snapshot and unloaded again, arbitrary state a mod has not registered, and C# event handlers a test added (such as `Api.Event.PlayerJoin += ...`). A chunk that unloads during a test is saved with its changes. A restore that fails leaves the next test a freshly booted server.
 
-Mod data comes back as bytes. Most mods, the game's included, read their save-game data once when the world loads and write it when the world saves, so a restore gives them the booted data to reload in a `pharos:rollback:restored` handler, but does not rewind what they hold in memory. The temporal storm and rift state is one such case (#339). Regions load and generate on the chunk thread, which may write a region's mod data while it is recorded; a region caught that way is left out. A key stored with null counts as absent. A world save during a test, such as a player leaving, rewrites the game's own keys, which then count in `ModDataKeysRestored`. The weather system writes a region's mod data whenever that region's weather changes, so while the weather changes on its own, regions may be counted in `MapRegionsRestored` and sent again after every rollback.
+Pharos snapshots the native runtime systems it knows about and restores their cached fields as well as their save-game bytes. Arbitrary mod-owned state cannot be inferred from serialized world data; register it with `RollbackStateParticipants` so every strict rollback can restore it and report a named hash comparison. A mod can also handle `pharos:rollback:restored` for transient state it deliberately does not include in a snapshot. Regions load and generate on the chunk thread, which may write a region's mod data while it is recorded; a region caught that way is left out. A key stored with null counts as absent. A world save during a test, such as a player leaving, rewrites the game's own keys, which then count in `ModDataKeysRestored`. The weather system writes a region's mod data whenever that region's weather changes, so while the weather changes on its own, regions may be counted in `MapRegionsRestored` and sent again after every rollback.
 
-The counters that order packets always keep their live value: `positionVersionNumber` and `onHurtCounter` in `WatchedAttributes`, `tick` and `tickDiff` in `Attributes`. The server config's temporary privileges (`GrantTemporaryPrivilege`) are restored; a player's view distance is not. The server drops a stat category a test added, but the client keeps it, with the test's values, because a client only overwrites the categories the server sends: client code that reads such a stat still sees the test's modifier. Modifiers a test added to a category that existed at boot are put back on the client too. Counters and timers a behaviour keeps in fields of its own, outside the trees, are not restored either; a mod with such state resets it on `pharos:rollback:restored`. A respawn the client requested before the rollback, still in flight, can land after it.
+The counters that order packets always keep their live value: `positionVersionNumber` and `onHurtCounter` in `WatchedAttributes`, `tick` and `tickDiff` in `Attributes`. The server config's temporary privileges (`GrantTemporaryPrivilege`) are restored. The server drops a stat category a test added, but the client keeps it, with the test's values, because a client only overwrites the categories the server sends: client code that reads such a stat still sees the test's modifier. Modifiers a test added to a category that existed at boot are put back on the client too. A respawn the client requested before the rollback, still in flight, can land after it.
 
 ### Opting keys out
 
@@ -298,6 +307,48 @@ api.Event.RegisterEventBusListener((string name, ref EnumHandling handling, IAtt
 
 The scenario class gets the same through `OnRollbackCaptured()` and `OnRollbackRestored()`, which it can override. Listeners the class registers in `OnRollbackCaptured()` live as long as the server; the ones a test registers are removed by the next rollback, so a listener a test registers for `restored` is gone before the event fires. A handler or hook that throws fails the rollback, and the next test boots a fresh server. What the handlers log counts against the next test. Do not step the server from a handler.
 
+### Registering mod-owned rollback state
+
+Register state that is not stored in the world snapshot, such as a mod's cache, dimension manager,
+network-channel view or work queue. A participant supplies an isolated snapshot, a restore operation
+and a stable state string. Pharos restores and verifies it on every scenario rollback and includes
+its name in `IsolationReport.Participants`:
+
+```csharp
+public sealed class EconomySystem : ModSystem
+{
+    private readonly Dictionary<string, int> _balances = [];
+    private IDisposable? _rollback;
+
+    public override void StartServerSide(ICoreServerAPI api)
+    {
+        _rollback = RollbackStateParticipants.Register(api, new EconomyRollback(_balances));
+    }
+
+    public override void Dispose() => _rollback?.Dispose();
+}
+
+public sealed class EconomyRollback(Dictionary<string, int> balances) : IRollbackStateParticipant
+{
+    public string Name => "mymod:economy";
+
+    public object Capture(ICoreAPI api) => new Dictionary<string, int>(balances);
+
+    public void Restore(ICoreAPI api, object? snapshot)
+    {
+        balances.Clear();
+        foreach ((string player, int amount) in (Dictionary<string, int>)snapshot!) balances[player] = amount;
+    }
+
+    public string StateHash(ICoreAPI api) => string.Join("\n", balances.OrderBy(pair => pair.Key)
+        .Select(pair => $"{pair.Key}:{pair.Value}"));
+}
+```
+
+Register on the client API too when the client keeps a separate cache. A participant must be
+registered before the rollback baseline is captured. `PharosAssert.RollsBackCleanly(host, dirty)`
+uses the same built-in and registered state checks for a focused live regression test.
+
 ### Isolation report
 
 `Isolation` tells a test how its server was made ready:
@@ -312,14 +363,14 @@ The scenario class gets the same through `OnRollbackCaptured()` and `OnRollbackR
 Each test's output ends with how it was made ready, how it left the server, and a summary of the class so far:
 
 ```
-isolation: rolled back (12 chunks, 1 player, 2 mod data keys, 1 map region, 3 listeners removed, 340 ms)
-after this test: rolled back (4 chunks, 0 listeners removed, 120 ms)
+isolation: rolled back (12 chunks, 1 player, 2 mod data keys, 1 map region, 3 listeners removed, 31 participants, 340 ms)
+after this test: rolled back (4 chunks, 0 listeners removed, 0 participants, 120 ms)
 MyTests so far: 1 first boot, 6 rolled back
 ```
 
-A test's output shows in test explorers, in trx files, and in the console with `--logger "console;verbosity=detailed"`. A failed test's `run.json` holds the report as `isolationReport`.
+A test's output shows in test explorers, in trx files, and in the console with `--logger "console;verbosity=detailed"`. `IsolationReport.Participants` lists the state surface names and their result; a failed test's `run.json` holds the report as `isolationReport`.
 
-With `[ServerWorld(StrictIsolation = true)]` or an override of `StrictIsolation`, a test after which the world cannot be rolled back fails with an `IsolationException` naming why, instead of the next test quietly booting a fresh server. A test that timed out, or whose sandbox is kept for inspection, is not failed for it. In a client-server class that overrides `WaitForPlayerJoinOnInit` to false, nothing is ever rolled back, so `StrictIsolation` has no effect there.
+With `[ServerWorld(StrictIsolation = true)]` or an override of `StrictIsolation`, every rollback compares captured state hashes and fails with the names of any participants that differ. If the restore itself fails, the test also fails with an `IsolationException` naming why, instead of the next test quietly booting a fresh server. A test that timed out, or whose sandbox is kept for inspection, is not failed for it. In a client-server class that overrides `WaitForPlayerJoinOnInit` to false, nothing is ever rolled back, so `StrictIsolation` has no effect there.
 
 The same works outside the scenario base:
 

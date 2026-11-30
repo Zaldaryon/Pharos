@@ -132,3 +132,39 @@ static Zaldaryon.Pharos.Translations.LanguageLayoutWarning.operator !=(Zaldaryon
 static Zaldaryon.Pharos.Translations.LanguageLayoutWarning.operator ==(Zaldaryon.Pharos.Translations.LanguageLayoutWarning? left, Zaldaryon.Pharos.Translations.LanguageLayoutWarning? right) -> bool
 static Zaldaryon.Pharos.Translations.TextOverflowEntry.operator !=(Zaldaryon.Pharos.Translations.TextOverflowEntry? left, Zaldaryon.Pharos.Translations.TextOverflowEntry? right) -> bool
 static Zaldaryon.Pharos.Translations.TextOverflowEntry.operator ==(Zaldaryon.Pharos.Translations.TextOverflowEntry? left, Zaldaryon.Pharos.Translations.TextOverflowEntry? right) -> bool
+Zaldaryon.Pharos.Server.RollbackParticipantResult
+Zaldaryon.Pharos.Server.RollbackParticipantResult.<Clone>$() -> Zaldaryon.Pharos.Server.RollbackParticipantResult!
+Zaldaryon.Pharos.Server.RollbackParticipantResult.AfterHash.get -> string?
+Zaldaryon.Pharos.Server.RollbackParticipantResult.AfterHash.init -> void
+Zaldaryon.Pharos.Server.RollbackParticipantResult.BeforeHash.get -> string?
+Zaldaryon.Pharos.Server.RollbackParticipantResult.BeforeHash.init -> void
+Zaldaryon.Pharos.Server.RollbackParticipantResult.Deconstruct(out string! Name, out string! Status, out string? BeforeHash, out string? AfterHash, out string? Detail) -> void
+Zaldaryon.Pharos.Server.RollbackParticipantResult.Detail.get -> string?
+Zaldaryon.Pharos.Server.RollbackParticipantResult.Detail.init -> void
+Zaldaryon.Pharos.Server.RollbackParticipantResult.Equals(Zaldaryon.Pharos.Server.RollbackParticipantResult? other) -> bool
+Zaldaryon.Pharos.Server.RollbackParticipantResult.Name.get -> string!
+Zaldaryon.Pharos.Server.RollbackParticipantResult.Name.init -> void
+Zaldaryon.Pharos.Server.RollbackParticipantResult.RollbackParticipantResult(string! Name, string! Status, string? BeforeHash, string? AfterHash, string? Detail = null) -> void
+Zaldaryon.Pharos.Server.RollbackParticipantResult.Status.get -> string!
+Zaldaryon.Pharos.Server.RollbackParticipantResult.Status.init -> void
+Zaldaryon.Pharos.Server.WorldRestoreFilter.VerifyStateHash.get -> bool
+Zaldaryon.Pharos.Server.WorldRestoreFilter.VerifyStateHash.init -> void
+Zaldaryon.Pharos.Server.WorldRestoreResult.Mismatches.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.Server.WorldRestoreResult.Participants.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.RollbackParticipantResult!>!
+Zaldaryon.Pharos.Server.WorldRestoreResult.Participants.init -> void
+Zaldaryon.Pharos.XUnit.IRollbackStateParticipant
+Zaldaryon.Pharos.XUnit.IRollbackStateParticipant.Capture(Vintagestory.API.Common.ICoreAPI! api) -> object?
+Zaldaryon.Pharos.XUnit.IRollbackStateParticipant.Name.get -> string!
+Zaldaryon.Pharos.XUnit.IRollbackStateParticipant.Restore(Vintagestory.API.Common.ICoreAPI! api, object? snapshot) -> void
+Zaldaryon.Pharos.XUnit.IRollbackStateParticipant.StateHash(Vintagestory.API.Common.ICoreAPI! api) -> string!
+Zaldaryon.Pharos.XUnit.IsolationReport.Participants.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.RollbackParticipantResult!>!
+Zaldaryon.Pharos.XUnit.IsolationReport.Participants.init -> void
+Zaldaryon.Pharos.XUnit.RollbackStateParticipants
+override Zaldaryon.Pharos.Server.RollbackParticipantResult.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.RollbackParticipantResult.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.RollbackParticipantResult.ToString() -> string!
+static Zaldaryon.Pharos.Assertions.PharosAssert.RollsBackCleanly(Zaldaryon.Pharos.Server.EmbeddedServerHost! host, System.Action<Zaldaryon.Pharos.Server.EmbeddedServerHost!>! dirty) -> System.Threading.Tasks.Task!
+static Zaldaryon.Pharos.Assertions.PharosAssert.RollsBackCleanly(Zaldaryon.Pharos.Server.EmbeddedServerHost! host, System.Func<Zaldaryon.Pharos.Server.EmbeddedServerHost!, System.Threading.Tasks.Task!>! dirty) -> System.Threading.Tasks.Task!
+static Zaldaryon.Pharos.Server.RollbackParticipantResult.operator !=(Zaldaryon.Pharos.Server.RollbackParticipantResult? left, Zaldaryon.Pharos.Server.RollbackParticipantResult? right) -> bool
+static Zaldaryon.Pharos.Server.RollbackParticipantResult.operator ==(Zaldaryon.Pharos.Server.RollbackParticipantResult? left, Zaldaryon.Pharos.Server.RollbackParticipantResult? right) -> bool
+static Zaldaryon.Pharos.XUnit.RollbackStateParticipants.Register(Vintagestory.API.Common.ICoreAPI! api, Zaldaryon.Pharos.XUnit.IRollbackStateParticipant! participant) -> System.IDisposable!

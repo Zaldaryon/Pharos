@@ -209,7 +209,6 @@ public sealed class CalendarDriver
     internal Saved Capture()
     {
         GameCalendar calendar = Calendar;
-        calendar.Tick();
         return new Saved(
             Internals.Timespan(calendar), Internals.TotalSecondsStart(calendar), new Dictionary<string, float>(calendar.TimeSpeedModifiers),
             calendar.CalendarSpeedMul, calendar.HoursPerDay, calendar.DaysPerMonth, _frozenMultiplier);
