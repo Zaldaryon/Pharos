@@ -103,6 +103,9 @@ public enum IsolationKind
 /// <param name="Duration">How long the boot or the rollback took.</param>
 public sealed record IsolationReport(IsolationKind Kind, string? Reason, int ChunksRestored, int ListenersRemoved, TimeSpan Duration)
 {
+    /// <summary>The named state surfaces that took part in this rollback and their verification result.</summary>
+    public IReadOnlyList<Server.RollbackParticipantResult> Participants { get; init; } = [];
+
     /// <summary>How many seeded data files and mod configs the rollback put back. See <see cref="DataFilesAttribute"/>.</summary>
     public int DataFilesRestored { get; init; }
 
@@ -125,7 +128,7 @@ public sealed record IsolationReport(IsolationKind Kind, string? Reason, int Chu
         string ms = Duration.TotalMilliseconds.ToString("0", CultureInfo.InvariantCulture) + " ms";
         return Kind switch
         {
-            IsolationKind.RolledBack => $"rolled back ({ChunksRestored} chunks, {Count(PlayersRestored, "player")}{Count(ModDataKeysRestored, "mod data key")}{Count(MapRegionsRestored, "map region")}{ListenersRemoved} listeners removed, {(DataFilesRestored > 0 ? $"{DataFilesRestored} data file{(DataFilesRestored == 1 ? "" : "s")} restored, " : "")}{ms})",
+            IsolationKind.RolledBack => $"rolled back ({ChunksRestored} chunks, {Count(PlayersRestored, "player")}{Count(ModDataKeysRestored, "mod data key")}{Count(MapRegionsRestored, "map region")}{ListenersRemoved} listeners removed, {(DataFilesRestored > 0 ? $"{DataFilesRestored} data file{(DataFilesRestored == 1 ? "" : "s")} restored, " : "")}{Participants.Count} participants, {ms})",
             IsolationKind.Recycled => "recycled",
             IsolationKind.FirstBoot => $"booted ({ms})",
             _ => Reason != null ? $"booted again: {Reason} ({ms})" : $"booted again ({ms})",

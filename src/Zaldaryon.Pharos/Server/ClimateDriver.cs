@@ -72,16 +72,32 @@ public sealed class ClimateDriver
     }
 
     /// <summary>Removes every override a test started, for a rollback.</summary>
-    internal Baseline Capture() => new(this);
+    internal Baseline Capture() => new(this, _host.RunOnGameThread(() => _active.Select(Clone).ToArray()));
+
+    internal string Fingerprint() => _host.RunOnGameThread(() => Fingerprint(_active));
 
     private IBlockAccessor ServerBlockAccessor => ((Vintagestory.API.Server.ICoreServerAPI)_host.Server.Api).World.BlockAccessor;
+
+    private static ClimatePatches.ClimateOverrideRule Clone(ClimatePatches.ClimateOverrideRule rule) => new(
+        new Cuboidi(rule.Region.X1, rule.Region.Y1, rule.Region.Z1, rule.Region.X2, rule.Region.Y2, rule.Region.Z2),
+        rule.Temperature,
+        rule.Rainfall);
+
+    private static string Fingerprint(IEnumerable<ClimatePatches.ClimateOverrideRule> rules) => string.Join(";", rules.Select(rule =>
+        $"{rule.Region.X1},{rule.Region.Y1},{rule.Region.Z1},{rule.Region.X2},{rule.Region.Y2},{rule.Region.Z2}:{rule.Temperature}:{rule.Rainfall}"));
 
     /// <summary>The overrides the world started with: none. A restore ends the ones a test started.</summary>
     internal sealed class Baseline
     {
         private readonly ClimateDriver _driver;
 
-        internal Baseline(ClimateDriver driver) => _driver = driver;
+        private readonly ClimatePatches.ClimateOverrideRule[] _rules;
+
+        internal Baseline(ClimateDriver driver, ClimatePatches.ClimateOverrideRule[] rules)
+        {
+            _driver = driver;
+            _rules = rules;
+        }
 
         /// <summary>Ends every override the driver started since the world started.</summary>
         public void Restore()
@@ -89,7 +105,14 @@ public sealed class ClimateDriver
             ClimatePatches.ClimateOverrideRule[] rules;
             lock (_driver._active) rules = _driver._active.ToArray();
             foreach (ClimatePatches.ClimateOverrideRule rule in rules) _driver.End(rule);
+            foreach (ClimatePatches.ClimateOverrideRule rule in _rules)
+            {
+                ClimatePatches.Add(rule);
+                lock (_driver._active) _driver._active.Add(rule);
+            }
         }
+
+        internal string Fingerprint => ClimateDriver.Fingerprint(_rules);
     }
 }
 

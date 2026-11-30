@@ -67,10 +67,13 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
     private IDisposable? _baselineTracking;
     private ListenerWatermark? _serverListeners;
     private ListenerWatermark? _clientListeners;
+    private RollbackParticipantCheckpoint? _serverParticipants;
+    private RollbackParticipantCheckpoint? _clientParticipants;
     private bool _setupFailed;
     private DataFileSet _files = DataFileSet.Empty;
     private DataFileBaseline? _serverFiles;
     private DataFileBaseline? _clientFiles;
+    private LandClaimDriver.LandClaimBaseline? _landClaims;
     private ScenarioConfiguration _configuration = ScenarioConfiguration.Empty;
     private ServerWorldOptions? _bootWorld;
     private ClientServerPoolKey? _poolKey;
@@ -515,8 +518,11 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
                 // After the hook: what the class sets up there lives as long as the pair.
                 _serverListeners = RollbackParticipants.Capture(_serverHost);
                 _clientListeners = RollbackParticipants.Capture(_client!);
+                _serverParticipants = _serverHost.RunOnGameThread(() => RollbackStateParticipants.Capture((ICoreAPI)_serverHost.Server.Api));
+                _clientParticipants = _client!.RunOnClientThread(() => RollbackStateParticipants.Capture(_client.Client.api));
                 _serverFiles = _serverHost.RunOnGameThread(() => DataFileBaseline.Capture(_sandbox!.RootPath, _files, EnumAppSide.Server, includeModConfig: true, includeServerConfig: true));
                 _clientFiles = _client!.RunOnClientThread(() => DataFileBaseline.Capture(_client.DataPath!, _files, EnumAppSide.Client, includeModConfig: true));
+                _landClaims = _serverHost.LandClaims.Capture();
             }
 
             IsolationReport = IsolationLog.Prepared(GetType(), reused: false, recycled: false, System.Diagnostics.Stopwatch.GetElapsedTime(bootStart));
@@ -998,6 +1004,7 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
 
         try
         {
+            await server.WaitForBackgroundWorkAsync().ConfigureAwait(false);
             if (!client.IsJoined) return (null, "the client is no longer in the world");
             if (server.RunOnGameThread(() => server.Server.GetClientByPlayername(PlayerName) == null)) return (null, "the player left the server");
 
@@ -1019,7 +1026,7 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
             int listeners = RollbackParticipants.Remove(server, _serverListeners, IsTestListener)
                 + RollbackParticipants.Remove(client, _clientListeners, IsTestListener);
 
-            WorldRestoreResult restored = server.RestoreSnapshot(_baseline, new WorldRestoreFilter(RestoreModData, RestorePlayerAttribute));
+            WorldRestoreResult restored = server.RestoreSnapshot(_baseline, new WorldRestoreFilter(RestoreModData, RestorePlayerAttribute) { VerifyStateHash = StrictIsolation });
             int chunks = restored.ChunksRestored;
 
             // The client has the world again once the server has sent every restored chunk.
@@ -1067,15 +1074,33 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
             if (!synced) return (null, "the client did not get the player's restored health and life within 600 frames");
             if (!session.IsConnected || !client.IsJoined) return (null, "the client was disconnected during the rollback");
 
+            await server.WaitForBackgroundWorkAsync().ConfigureAwait(false);
+
             int files;
+            Server.RollbackParticipantResult serverDataFiles;
+            Server.RollbackParticipantResult clientDataFiles;
             try
             {
                 files = server.RunOnGameThread(() => _serverFiles?.Restore() ?? 0) + client.RunOnClientThread(() => _clientFiles?.Restore() ?? 0);
+                serverDataFiles = server.RunOnGameThread(() => _serverFiles?.Verify("data-files/server")
+                    ?? new Server.RollbackParticipantResult("data-files/server", "restored", null, null));
+                clientDataFiles = client.RunOnClientThread(() => _clientFiles?.Verify("data-files/client")
+                    ?? new Server.RollbackParticipantResult("data-files/client", "restored", null, null));
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 return (null, $"a data file could not be restored: {ex.Message}");
             }
+
+            if (serverDataFiles.Status != "restored" || clientDataFiles.Status != "restored")
+            {
+                Server.RollbackParticipantResult failed = serverDataFiles.Status != "restored" ? serverDataFiles : clientDataFiles;
+                return (null, $"rollback participant '{failed.Name}' {failed.Status}: state differs from the captured baseline");
+            }
+
+            server.RunOnGameThread(() => _landClaims?.Restore());
+            IReadOnlyList<Server.RollbackParticipantResult> serverRegistered = server.RunOnGameThread(() => _serverParticipants?.RestoreAndVerify((ICoreAPI)server.Server.Api) ?? []);
+            IReadOnlyList<Server.RollbackParticipantResult> clientRegistered = client.RunOnClientThread(() => _clientParticipants?.RestoreAndVerify(client.Client.api) ?? []);
 
             // Told only once the pair is ready to be kept. What the handlers log counts against the
             // next test.
@@ -1084,6 +1109,18 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
                 ?? RollbackParticipants.Try($"A client {RollbackEvents.Restored} handler", () => RollbackParticipants.Push(client, RollbackEvents.Restored, test, chunks))
                 ?? RollbackParticipants.Try(nameof(OnRollbackRestored), OnRollbackRestored);
             if (failure != null) return (null, failure);
+            IReadOnlyList<Server.RollbackParticipantResult> serverVerified = server.RunOnGameThread(() => _serverParticipants?.Verify((ICoreAPI)server.Server.Api) ?? []);
+            IReadOnlyList<Server.RollbackParticipantResult> clientVerified = client.RunOnClientThread(() => _clientParticipants?.Verify(client.Client.api) ?? []);
+            List<Server.RollbackParticipantResult> registered = MergeParticipantResults(serverRegistered, serverVerified);
+            registered.AddRange(MergeParticipantResults(clientRegistered, clientVerified));
+            if (registered.FirstOrDefault(participant => participant.Status is "mismatch" or "failed") is { } participantFailure)
+            {
+                return (null, $"rollback participant '{participantFailure.Name}' {participantFailure.Status}: {participantFailure.Detail ?? "state differs from the captured baseline"}");
+            }
+            if (restored.Mismatches.Count > 0)
+            {
+                return (null, "state differs after rollback: " + string.Join(", ", restored.Mismatches));
+            }
 
             return (new IsolationReport(IsolationKind.RolledBack, null, chunks, listeners, System.Diagnostics.Stopwatch.GetElapsedTime(start))
             {
@@ -1091,6 +1128,20 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
                 PlayersRestored = restored.PlayersRestored,
                 ModDataKeysRestored = restored.ModDataKeysRestored,
                 MapRegionsRestored = restored.MapRegionsRestored,
+                Participants = [
+                    new Server.RollbackParticipantResult("listeners/server", "restored", null, null),
+                    new Server.RollbackParticipantResult("listeners/client", "restored", null, null),
+                    new Server.RollbackParticipantResult("world-snapshot", "restored", null, null),
+                    .. restored.Participants,
+                    new Server.RollbackParticipantResult("client/world-sync", "restored", null, null),
+                    serverDataFiles,
+                    clientDataFiles,
+                    new Server.RollbackParticipantResult("claims", "restored", null, null),
+                    new Server.RollbackParticipantResult("background-queues", "drained", null, null),
+                    new Server.RollbackParticipantResult("rollback-events/server", "restored", null, null),
+                    new Server.RollbackParticipantResult("rollback-events/client", "restored", null, null),
+                    .. registered,
+                ],
             }, null);
         }
         catch (Exception ex)
@@ -1098,6 +1149,13 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
             return (null, $"the rollback threw {ex.GetType().Name}: {ex.Message}");
         }
     }
+
+    private static List<Server.RollbackParticipantResult> MergeParticipantResults(
+        IReadOnlyList<Server.RollbackParticipantResult> restored,
+        IReadOnlyList<Server.RollbackParticipantResult> verified) =>
+        [.. restored.Select(previous => previous.Status == "restored"
+            ? verified.FirstOrDefault(current => current.Name == previous.Name) ?? previous
+            : previous)];
 
     /// <summary>
     /// Whether the server has sent the joined player's whole restored tree and the client sees the
@@ -1150,6 +1208,9 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
         _baselineTracking = pooled.BaselineTracking;
         _serverListeners = pooled.ServerListeners;
         _clientListeners = pooled.ClientListeners;
+        _serverParticipants = pooled.ServerParticipants;
+        _clientParticipants = pooled.ClientParticipants;
+        _landClaims = pooled.LandClaims;
         _files = pooled.Files;
         _serverFiles = pooled.ServerFiles;
         _clientFiles = pooled.ClientFiles;
@@ -1164,7 +1225,7 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
 
     private PooledClientServer Detach()
     {
-        PooledClientServer pooled = new(_sandbox!, _serverHost!, _client!, _session!, _clientModsDirectory, _baseline!, _baselineTracking, _serverListeners, _clientListeners, _files, _serverFiles, _clientFiles);
+        PooledClientServer pooled = new(_sandbox!, _serverHost!, _client!, _session!, _clientModsDirectory, _baseline!, _baselineTracking, _serverListeners, _clientListeners, _serverParticipants, _clientParticipants, _landClaims, _files, _serverFiles, _clientFiles);
         _sandbox = null;
         _serverHost = null;
         _client = null;
@@ -1173,6 +1234,9 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
         _baselineTracking = null;
         _serverListeners = null;
         _clientListeners = null;
+        _serverParticipants = null;
+        _clientParticipants = null;
+        _landClaims = null;
         return pooled;
     }
 
@@ -1191,6 +1255,9 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
         IDisposable? BaselineTracking,
         ListenerWatermark? ServerListeners,
         ListenerWatermark? ClientListeners,
+        RollbackParticipantCheckpoint? ServerParticipants,
+        RollbackParticipantCheckpoint? ClientParticipants,
+        LandClaimDriver.LandClaimBaseline? LandClaims,
         DataFileSet Files,
         DataFileBaseline? ServerFiles,
         DataFileBaseline? ClientFiles) : IDisposable

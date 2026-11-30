@@ -29,11 +29,12 @@ public class HudTests : ClientServerScenarioBase
         await Hud.WaitForAsync(h => h.Health.Max > 0, 120);
         HudStatbarSnapshot before = Hud.Health;
         IServerPlayer player = Server!.GetClientByPlayername(PlayerName)!.Player;
+        // Leave room for the game's damage modifiers while still testing a clear HUD update.
         Server!.RunOnGameThread(() => player.Entity.ReceiveDamage(new DamageSource
         {
             Source = EnumDamageSource.Internal,
             Type = EnumDamageType.Injury,
-        }, 6));
+        }, 8));
         await Hud.WaitForAsync(h => h.Health.Value <= before.Value - 5.9f, 120);
         Assert.True(Hud.Health.Visible);
         Assert.Equal(before.Max, Hud.Health.Max);

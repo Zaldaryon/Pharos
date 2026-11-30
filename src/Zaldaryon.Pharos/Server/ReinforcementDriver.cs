@@ -58,7 +58,9 @@ public sealed class ReinforcementDriver
     }
 
     /// <summary>Records the reinforcements the driver has placed so far, to be removed by <see cref="Baseline.Restore"/>.</summary>
-    internal Baseline Capture() => new(this);
+    internal Baseline Capture() => new(this, _host.RunOnGameThread(() => _placed.ToHashSet()));
+
+    internal string Fingerprint() => _host.RunOnGameThread(() => string.Join(";", _placed.OrderBy(pos => pos.X).ThenBy(pos => pos.Y).ThenBy(pos => pos.Z).Select(pos => $"{pos.X},{pos.Y},{pos.Z}")));
 
     private object SurvivalSystem()
     {
@@ -81,14 +83,32 @@ public sealed class ReinforcementDriver
         _placed.Clear();
     }
 
+    private void RestorePlaced(IReadOnlySet<(int X, int Y, int Z)> baseline)
+    {
+        foreach ((int x, int y, int z) in _placed.Where(pos => !baseline.Contains(pos)).ToArray())
+        {
+            GameMembers.Call(SurvivalSystem(), "ClearReinforcement", new BlockPos(x, y, z));
+        }
+
+        _placed.Clear();
+        foreach ((int x, int y, int z) in baseline) _placed.Add((x, y, z));
+    }
+
     /// <summary>The reinforcements the world started with: none. A restore removes the ones a test placed.</summary>
     internal sealed class Baseline
     {
         private readonly ReinforcementDriver _driver;
+        private readonly HashSet<(int X, int Y, int Z)> _baseline;
 
-        internal Baseline(ReinforcementDriver driver) => _driver = driver;
+        internal Baseline(ReinforcementDriver driver, HashSet<(int X, int Y, int Z)> baseline)
+        {
+            _driver = driver;
+            _baseline = baseline;
+        }
 
         /// <summary>Clears every reinforcement the driver placed since the world started.</summary>
-        public void Restore() => _driver._host.RunOnGameThread(_driver.ClearPlaced);
+        public void Restore() => _driver._host.RunOnGameThread(() => _driver.RestorePlaced(_baseline));
+
+        internal string Fingerprint => string.Join(";", _baseline.OrderBy(pos => pos.X).ThenBy(pos => pos.Y).ThenBy(pos => pos.Z).Select(pos => $"{pos.X},{pos.Y},{pos.Z}"));
     }
 }
