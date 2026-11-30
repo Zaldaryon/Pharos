@@ -382,6 +382,22 @@ public class LiveVirtualClockTests : ServerScenarioBase
         Assert.True(BlockLight(beside) > 0, "The torch lit nothing once the relight thread was idle");
     }
 
+    [ServerScenario]
+    public async Task WaitForBackgroundWork_SettlesOffThreadSave()
+    {
+        object chunkThread = (AccessTools.Field(typeof(ServerMain), "chunkThread")
+            ?? throw new MissingFieldException(typeof(ServerMain).FullName, "chunkThread"))
+            .GetValue(Host!.Server)!;
+        FieldInfo savePending = AccessTools.Field(chunkThread.GetType(), "runOffThreadSaveNow")
+            ?? throw new MissingFieldException(chunkThread.GetType().FullName, "runOffThreadSaveNow");
+
+        Host.RunOnGameThread(() => Host.Server.EventManager.TriggerGameWorldBeingSaved());
+        Assert.True(savePending.GetValue(chunkThread) is true, "The world save did not queue its off-thread database write");
+        await Host.WaitForBackgroundWorkAsync();
+
+        Assert.False(savePending.GetValue(chunkThread) is true, "An off-thread world save was still using the database after background work settled");
+    }
+
     private int BlockLight(BlockPos pos) => Host!.RunOnGameThread(() => ServerApi.World.BlockAccessor.GetLightLevel(pos, EnumLightLevelType.OnlyBlockLight));
 
     private (long World, long Events, long Uptime) Readings() =>
