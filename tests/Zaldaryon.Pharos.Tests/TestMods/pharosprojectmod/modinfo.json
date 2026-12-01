@@ -1,0 +1,10 @@
+{
+  "type": "code",
+  "modid": "pharosprojectmod",
+  "name": "Pharos Project Mod",
+  "version": "1.0.0",
+  "side": "Universal",
+  "description": "DLL mod fixture for FromProject integration tests.",
+  "authors": ["Pharos"],
+  "dependencies": { "game": "" }
+}
