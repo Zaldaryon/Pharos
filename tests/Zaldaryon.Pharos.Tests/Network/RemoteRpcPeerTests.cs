@@ -258,7 +258,6 @@ public sealed class RemoteRpcPeerTests
     {
         private readonly TaskCompletionSource _payloadWritten = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private readonly TaskCompletionSource _allowWriteCompletion = new(TaskCreationOptions.None);
-        private readonly CancellationTokenSource _disposed = new();
         private int _writeCount;
         private int _isDisposed;
 
@@ -288,15 +287,14 @@ public sealed class RemoteRpcPeerTests
             if (!isPayload) return;
 
             _payloadWritten.TrySetResult();
-            await _allowWriteCompletion.Task.WaitAsync(_disposed.Token);
+            await _allowWriteCompletion.Task;
         }
 
         public override async ValueTask DisposeAsync()
         {
             if (Interlocked.Exchange(ref _isDisposed, 1) != 0) return;
-            _disposed.Cancel();
+            _allowWriteCompletion.TrySetResult();
             await inner.DisposeAsync();
-            _disposed.Dispose();
         }
     }
 
