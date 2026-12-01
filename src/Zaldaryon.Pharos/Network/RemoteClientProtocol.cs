@@ -17,7 +17,7 @@ internal static class RemoteClientProtocol
     internal const int MaximumScriptCommands = 128;
     internal const int MaximumWaitFrames = 36_000;
     internal const int MaximumTextLength = 16_384;
-    private static readonly TimeSpan s_cancelledWriteCompletionGrace = TimeSpan.FromMilliseconds(500);
+    private static readonly TimeSpan s_cancelledWriteCompletionGrace = TimeSpan.FromSeconds(5);
 
     private static readonly JsonSerializerOptions s_json = new()
     {
@@ -83,8 +83,8 @@ internal static class RemoteClientProtocol
             catch (OperationCanceledException) when (ct.IsCancellationRequested)
             {
                 // A named-pipe reader can consume the last payload bytes before Windows reports
-                // completion of the corresponding write. Let that completion settle briefly so
-                // cancellation after a complete frame does not close an otherwise healthy peer.
+                // completion of the corresponding write. Give the completion callback a bounded
+                // window to run under scheduler load so a complete frame does not close a healthy peer.
                 bool writeCompleted = false;
                 try
                 {
