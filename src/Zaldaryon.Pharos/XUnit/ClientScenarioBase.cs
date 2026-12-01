@@ -353,6 +353,7 @@ public abstract class ClientScenarioBase : IScenarioLifecycle, IAsyncDisposable
         TimedOut = timedOut,
         Exception = exception,
         Client = client,
+        RemoteClients = test.RemoteClients,
         // A fixture-mode client renders on the test's own thread: after a timeout the body may
         // still hold its GL context. An engine-mode client's capture queues on its own thread.
         ClientReachable = !_run.Abandoned && !(timedOut && client?.BootMode == ClientBootMode.Fixture),

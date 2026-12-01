@@ -169,3 +169,225 @@ static Zaldaryon.Pharos.Assertions.PharosAssert.RollsBackCleanly(Zaldaryon.Pharo
 static Zaldaryon.Pharos.Server.RollbackParticipantResult.operator !=(Zaldaryon.Pharos.Server.RollbackParticipantResult? left, Zaldaryon.Pharos.Server.RollbackParticipantResult? right) -> bool
 static Zaldaryon.Pharos.Server.RollbackParticipantResult.operator ==(Zaldaryon.Pharos.Server.RollbackParticipantResult? left, Zaldaryon.Pharos.Server.RollbackParticipantResult? right) -> bool
 static Zaldaryon.Pharos.XUnit.RollbackStateParticipants.Register(Vintagestory.API.Common.ICoreAPI! api, Zaldaryon.Pharos.XUnit.IRollbackStateParticipant! participant) -> System.IDisposable!
+Zaldaryon.Pharos.Network.RemoteBlockSnapshot
+Zaldaryon.Pharos.Network.RemoteBlockSnapshot.<Clone>$() -> Zaldaryon.Pharos.Network.RemoteBlockSnapshot!
+Zaldaryon.Pharos.Network.RemoteBlockSnapshot.BlockId.get -> int
+Zaldaryon.Pharos.Network.RemoteBlockSnapshot.BlockId.init -> void
+Zaldaryon.Pharos.Network.RemoteBlockSnapshot.Code.get -> string!
+Zaldaryon.Pharos.Network.RemoteBlockSnapshot.Code.init -> void
+Zaldaryon.Pharos.Network.RemoteBlockSnapshot.Deconstruct(out int BlockId, out string! Code) -> void
+Zaldaryon.Pharos.Network.RemoteBlockSnapshot.Equals(Zaldaryon.Pharos.Network.RemoteBlockSnapshot? other) -> bool
+Zaldaryon.Pharos.Network.RemoteBlockSnapshot.RemoteBlockSnapshot(int BlockId, string! Code) -> void
+Zaldaryon.Pharos.Network.RemoteClient
+Zaldaryon.Pharos.Network.RemoteClient.Blocks.get -> Zaldaryon.Pharos.Network.RemoteClientBlocks!
+Zaldaryon.Pharos.Network.RemoteClient.CaptureFrameAsync(System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Core.FramebufferSnapshot!>!
+Zaldaryon.Pharos.Network.RemoteClient.Controls.get -> Zaldaryon.Pharos.Network.RemoteClientControls!
+Zaldaryon.Pharos.Network.RemoteClient.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Zaldaryon.Pharos.Network.RemoteClient.Entities.get -> Zaldaryon.Pharos.Network.RemoteClientEntities!
+Zaldaryon.Pharos.Network.RemoteClient.FramesPerSecond.get -> int
+Zaldaryon.Pharos.Network.RemoteClient.Host.get -> string!
+Zaldaryon.Pharos.Network.RemoteClient.Hud.get -> Zaldaryon.Pharos.Network.RemoteClientHud!
+Zaldaryon.Pharos.Network.RemoteClient.Input.get -> Zaldaryon.Pharos.Network.RemoteClientInput!
+Zaldaryon.Pharos.Network.RemoteClient.IsRunning.get -> bool
+Zaldaryon.Pharos.Network.RemoteClient.Logs.get -> Zaldaryon.Pharos.Network.RemoteClientLogs!
+Zaldaryon.Pharos.Network.RemoteClient.ModNetwork.get -> Zaldaryon.Pharos.Network.RemoteClientModNetwork!
+Zaldaryon.Pharos.Network.RemoteClient.PlayerName.get -> string!
+Zaldaryon.Pharos.Network.RemoteClient.Port.get -> int
+Zaldaryon.Pharos.Network.RemoteClient.RunAsync(Zaldaryon.Pharos.Network.RemoteClientScript! script, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Network.RemoteClient.SnapshotAsync(System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Network.RemoteClientSnapshot!>!
+Zaldaryon.Pharos.Network.RemoteClient.Sounds.get -> Zaldaryon.Pharos.Network.RemoteClientSounds!
+Zaldaryon.Pharos.Network.RemoteClient.TryWaitForAsync(Zaldaryon.Pharos.Network.RemoteClientCondition! condition, int maxFrames = 600, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Zaldaryon.Pharos.Network.RemoteClient.Ui.get -> Zaldaryon.Pharos.Network.RemoteClientUi!
+Zaldaryon.Pharos.Network.RemoteClient.WaitForAsync(Zaldaryon.Pharos.Network.RemoteClientCondition! condition, int maxFrames = 600, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Network.RemoteClientBlocks
+Zaldaryon.Pharos.Network.RemoteClientBlocks.GetAsync(int x, int y, int z, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Network.RemoteBlockSnapshot!>!
+Zaldaryon.Pharos.Network.RemoteClientCommand
+Zaldaryon.Pharos.Network.RemoteClientCommand.<Clone>$() -> Zaldaryon.Pharos.Network.RemoteClientCommand!
+Zaldaryon.Pharos.Network.RemoteClientCommand.Equals(Zaldaryon.Pharos.Network.RemoteClientCommand? other) -> bool
+Zaldaryon.Pharos.Network.RemoteClientCommand.Kind.get -> string!
+Zaldaryon.Pharos.Network.RemoteClientCommand.Pressed.get -> bool
+Zaldaryon.Pharos.Network.RemoteClientCommand.Value.get -> string?
+Zaldaryon.Pharos.Network.RemoteClientCommand.X.get -> int
+Zaldaryon.Pharos.Network.RemoteClientCommand.Y.get -> int
+Zaldaryon.Pharos.Network.RemoteClientCondition
+Zaldaryon.Pharos.Network.RemoteClientCondition.<Clone>$() -> Zaldaryon.Pharos.Network.RemoteClientCondition!
+Zaldaryon.Pharos.Network.RemoteClientCondition.EntityId.get -> long?
+Zaldaryon.Pharos.Network.RemoteClientCondition.Equals(Zaldaryon.Pharos.Network.RemoteClientCondition? other) -> bool
+Zaldaryon.Pharos.Network.RemoteClientCondition.Kind.get -> string!
+Zaldaryon.Pharos.Network.RemoteClientCondition.Value.get -> string?
+Zaldaryon.Pharos.Network.RemoteClientControls
+Zaldaryon.Pharos.Network.RemoteClientControls.ReleaseAllAsync(System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Network.RemoteClientControls.SetAsync(Zaldaryon.Pharos.Player.PlayerAction action, bool pressed, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Network.RemoteClientEntities
+Zaldaryon.Pharos.Network.RemoteClientEntities.AnimationsAsync(long entityId, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Inspection.AnimationSnapshot!>!>!
+Zaldaryon.Pharos.Network.RemoteClientException
+Zaldaryon.Pharos.Network.RemoteClientException.Method.get -> string!
+Zaldaryon.Pharos.Network.RemoteClientException.RemoteClientException(string! method, string! message) -> void
+Zaldaryon.Pharos.Network.RemoteClientHostRuntime
+Zaldaryon.Pharos.Network.RemoteClientHud
+Zaldaryon.Pharos.Network.RemoteClientHud.ElementsAsync(System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
+Zaldaryon.Pharos.Network.RemoteClientInput
+Zaldaryon.Pharos.Network.RemoteClientInput.ClickAsync(int x, int y, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Network.RemoteClientInput.KeyAsync(Zaldaryon.Pharos.Input.VirtualKey key, bool pressed, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Network.RemoteClientInput.MouseButtonAsync(Zaldaryon.Pharos.Input.VirtualMouseButton button, bool pressed, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Network.RemoteClientInput.TypeTextAsync(string! text, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Network.RemoteClientLogs
+Zaldaryon.Pharos.Network.RemoteClientLogs.EntriesAsync(System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Reporting.LogEntry!>!>!
+Zaldaryon.Pharos.Network.RemoteClientModNetwork
+Zaldaryon.Pharos.Network.RemoteClientModNetwork.MessagesAsync(string? channel = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Network.ModMessage!>!>!
+Zaldaryon.Pharos.Network.RemoteClientOptions
+Zaldaryon.Pharos.Network.RemoteClientOptions.<Clone>$() -> Zaldaryon.Pharos.Network.RemoteClientOptions!
+Zaldaryon.Pharos.Network.RemoteClientOptions.Client.get -> Zaldaryon.Pharos.Bootstrap.HeadlessClientOptions!
+Zaldaryon.Pharos.Network.RemoteClientOptions.Client.init -> void
+Zaldaryon.Pharos.Network.RemoteClientOptions.ClientHostPath.get -> string?
+Zaldaryon.Pharos.Network.RemoteClientOptions.ClientHostPath.init -> void
+Zaldaryon.Pharos.Network.RemoteClientOptions.Equals(Zaldaryon.Pharos.Network.RemoteClientOptions? other) -> bool
+Zaldaryon.Pharos.Network.RemoteClientOptions.FramesPerSecond.get -> int
+Zaldaryon.Pharos.Network.RemoteClientOptions.FramesPerSecond.init -> void
+Zaldaryon.Pharos.Network.RemoteClientOptions.KeepDataPath.get -> bool
+Zaldaryon.Pharos.Network.RemoteClientOptions.KeepDataPath.init -> void
+Zaldaryon.Pharos.Network.RemoteClientOptions.RemoteClientOptions() -> void
+Zaldaryon.Pharos.Network.RemoteClientOptions.StartVirtualDisplay.get -> bool
+Zaldaryon.Pharos.Network.RemoteClientOptions.StartVirtualDisplay.init -> void
+Zaldaryon.Pharos.Network.RemoteClientOptions.StartupTimeout.get -> System.TimeSpan
+Zaldaryon.Pharos.Network.RemoteClientOptions.StartupTimeout.init -> void
+Zaldaryon.Pharos.Network.RemoteClientOptions.StepEmbeddedSession.get -> bool
+Zaldaryon.Pharos.Network.RemoteClientOptions.StepEmbeddedSession.init -> void
+Zaldaryon.Pharos.Network.RemoteClientScript
+Zaldaryon.Pharos.Network.RemoteClientScript.<Clone>$() -> Zaldaryon.Pharos.Network.RemoteClientScript!
+Zaldaryon.Pharos.Network.RemoteClientScript.Commands.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Network.RemoteClientCommand!>!
+Zaldaryon.Pharos.Network.RemoteClientScript.Commands.init -> void
+Zaldaryon.Pharos.Network.RemoteClientScript.Deconstruct(out System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Network.RemoteClientCommand!>! Commands) -> void
+Zaldaryon.Pharos.Network.RemoteClientScript.Equals(Zaldaryon.Pharos.Network.RemoteClientScript? other) -> bool
+Zaldaryon.Pharos.Network.RemoteClientScript.RemoteClientScript(System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Network.RemoteClientCommand!>! Commands) -> void
+Zaldaryon.Pharos.Network.RemoteClientSnapshot
+Zaldaryon.Pharos.Network.RemoteClientSnapshot.<Clone>$() -> Zaldaryon.Pharos.Network.RemoteClientSnapshot!
+Zaldaryon.Pharos.Network.RemoteClientSnapshot.CreatedSounds.get -> int
+Zaldaryon.Pharos.Network.RemoteClientSnapshot.CreatedSounds.init -> void
+Zaldaryon.Pharos.Network.RemoteClientSnapshot.Deconstruct(out long Frame, out System.Collections.Generic.IReadOnlyList<string!>! OpenDialogs, out System.Collections.Generic.IReadOnlyList<string!>! HudElements, out int CreatedSounds, out int StartedSounds, out int ModMessages, out bool IsJoined) -> void
+Zaldaryon.Pharos.Network.RemoteClientSnapshot.Equals(Zaldaryon.Pharos.Network.RemoteClientSnapshot? other) -> bool
+Zaldaryon.Pharos.Network.RemoteClientSnapshot.Frame.get -> long
+Zaldaryon.Pharos.Network.RemoteClientSnapshot.Frame.init -> void
+Zaldaryon.Pharos.Network.RemoteClientSnapshot.HudElements.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.Network.RemoteClientSnapshot.HudElements.init -> void
+Zaldaryon.Pharos.Network.RemoteClientSnapshot.IsJoined.get -> bool
+Zaldaryon.Pharos.Network.RemoteClientSnapshot.IsJoined.init -> void
+Zaldaryon.Pharos.Network.RemoteClientSnapshot.ModMessages.get -> int
+Zaldaryon.Pharos.Network.RemoteClientSnapshot.ModMessages.init -> void
+Zaldaryon.Pharos.Network.RemoteClientSnapshot.OpenDialogs.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.Network.RemoteClientSnapshot.OpenDialogs.init -> void
+Zaldaryon.Pharos.Network.RemoteClientSnapshot.RemoteClientSnapshot(long Frame, System.Collections.Generic.IReadOnlyList<string!>! OpenDialogs, System.Collections.Generic.IReadOnlyList<string!>! HudElements, int CreatedSounds, int StartedSounds, int ModMessages, bool IsJoined) -> void
+Zaldaryon.Pharos.Network.RemoteClientSnapshot.StartedSounds.get -> int
+Zaldaryon.Pharos.Network.RemoteClientSnapshot.StartedSounds.init -> void
+Zaldaryon.Pharos.Network.RemoteClientSounds
+Zaldaryon.Pharos.Network.RemoteClientSounds.SnapshotAsync(System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Network.RemoteSoundSnapshot!>!
+Zaldaryon.Pharos.Network.RemoteClientUi
+Zaldaryon.Pharos.Network.RemoteClientUi.ClickAsync(string! nameOrType, string! elementKey, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Network.RemoteClientUi.LayoutAsync(string! nameOrType, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.UI.DialogLayout!>!
+Zaldaryon.Pharos.Network.RemoteClientUi.SnapshotAsync(System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.UI.GuiSnapshot!>!
+Zaldaryon.Pharos.Network.RemoteClientUi.TypeIntoAsync(string! nameOrType, string! elementKey, string! text, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Network.RemoteSound
+Zaldaryon.Pharos.Network.RemoteSound.<Clone>$() -> Zaldaryon.Pharos.Network.RemoteSound!
+Zaldaryon.Pharos.Network.RemoteSound.Deconstruct(out string! Location, out float? X, out float? Y, out float? Z, out float Volume, out float Range, out string! Type, out bool Loop, out long Sequence) -> void
+Zaldaryon.Pharos.Network.RemoteSound.Equals(Zaldaryon.Pharos.Network.RemoteSound? other) -> bool
+Zaldaryon.Pharos.Network.RemoteSound.Location.get -> string!
+Zaldaryon.Pharos.Network.RemoteSound.Location.init -> void
+Zaldaryon.Pharos.Network.RemoteSound.Loop.get -> bool
+Zaldaryon.Pharos.Network.RemoteSound.Loop.init -> void
+Zaldaryon.Pharos.Network.RemoteSound.Range.get -> float
+Zaldaryon.Pharos.Network.RemoteSound.Range.init -> void
+Zaldaryon.Pharos.Network.RemoteSound.RemoteSound(string! Location, float? X, float? Y, float? Z, float Volume, float Range, string! Type, bool Loop, long Sequence) -> void
+Zaldaryon.Pharos.Network.RemoteSound.Sequence.get -> long
+Zaldaryon.Pharos.Network.RemoteSound.Sequence.init -> void
+Zaldaryon.Pharos.Network.RemoteSound.Type.get -> string!
+Zaldaryon.Pharos.Network.RemoteSound.Type.init -> void
+Zaldaryon.Pharos.Network.RemoteSound.Volume.get -> float
+Zaldaryon.Pharos.Network.RemoteSound.Volume.init -> void
+Zaldaryon.Pharos.Network.RemoteSound.X.get -> float?
+Zaldaryon.Pharos.Network.RemoteSound.X.init -> void
+Zaldaryon.Pharos.Network.RemoteSound.Y.get -> float?
+Zaldaryon.Pharos.Network.RemoteSound.Y.init -> void
+Zaldaryon.Pharos.Network.RemoteSound.Z.get -> float?
+Zaldaryon.Pharos.Network.RemoteSound.Z.init -> void
+Zaldaryon.Pharos.Network.RemoteSoundSnapshot
+Zaldaryon.Pharos.Network.RemoteSoundSnapshot.<Clone>$() -> Zaldaryon.Pharos.Network.RemoteSoundSnapshot!
+Zaldaryon.Pharos.Network.RemoteSoundSnapshot.Created.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Network.RemoteSound!>!
+Zaldaryon.Pharos.Network.RemoteSoundSnapshot.Created.init -> void
+Zaldaryon.Pharos.Network.RemoteSoundSnapshot.Deconstruct(out System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Network.RemoteSound!>! Created, out System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Network.RemoteSound!>! Started) -> void
+Zaldaryon.Pharos.Network.RemoteSoundSnapshot.Equals(Zaldaryon.Pharos.Network.RemoteSoundSnapshot? other) -> bool
+Zaldaryon.Pharos.Network.RemoteSoundSnapshot.RemoteSoundSnapshot(System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Network.RemoteSound!>! Created, System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Network.RemoteSound!>! Started) -> void
+Zaldaryon.Pharos.Network.RemoteSoundSnapshot.Started.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Network.RemoteSound!>!
+Zaldaryon.Pharos.Network.RemoteSoundSnapshot.Started.init -> void
+override Zaldaryon.Pharos.Network.RemoteBlockSnapshot.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Network.RemoteBlockSnapshot.GetHashCode() -> int
+override Zaldaryon.Pharos.Network.RemoteBlockSnapshot.ToString() -> string!
+override Zaldaryon.Pharos.Network.RemoteClientCommand.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Network.RemoteClientCommand.GetHashCode() -> int
+override Zaldaryon.Pharos.Network.RemoteClientCommand.ToString() -> string!
+override Zaldaryon.Pharos.Network.RemoteClientCondition.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Network.RemoteClientCondition.GetHashCode() -> int
+override Zaldaryon.Pharos.Network.RemoteClientCondition.ToString() -> string!
+override Zaldaryon.Pharos.Network.RemoteClientOptions.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Network.RemoteClientOptions.GetHashCode() -> int
+override Zaldaryon.Pharos.Network.RemoteClientOptions.ToString() -> string!
+override Zaldaryon.Pharos.Network.RemoteClientScript.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Network.RemoteClientScript.GetHashCode() -> int
+override Zaldaryon.Pharos.Network.RemoteClientScript.ToString() -> string!
+override Zaldaryon.Pharos.Network.RemoteClientSnapshot.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Network.RemoteClientSnapshot.GetHashCode() -> int
+override Zaldaryon.Pharos.Network.RemoteClientSnapshot.ToString() -> string!
+override Zaldaryon.Pharos.Network.RemoteSound.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Network.RemoteSound.GetHashCode() -> int
+override Zaldaryon.Pharos.Network.RemoteSound.ToString() -> string!
+override Zaldaryon.Pharos.Network.RemoteSoundSnapshot.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Network.RemoteSoundSnapshot.GetHashCode() -> int
+override Zaldaryon.Pharos.Network.RemoteSoundSnapshot.ToString() -> string!
+static Zaldaryon.Pharos.Network.RemoteBlockSnapshot.operator !=(Zaldaryon.Pharos.Network.RemoteBlockSnapshot? left, Zaldaryon.Pharos.Network.RemoteBlockSnapshot? right) -> bool
+static Zaldaryon.Pharos.Network.RemoteBlockSnapshot.operator ==(Zaldaryon.Pharos.Network.RemoteBlockSnapshot? left, Zaldaryon.Pharos.Network.RemoteBlockSnapshot? right) -> bool
+static Zaldaryon.Pharos.Network.RemoteClientCommand.Click(int x, int y) -> Zaldaryon.Pharos.Network.RemoteClientCommand!
+static Zaldaryon.Pharos.Network.RemoteClientCommand.Control(string! action, bool pressed = true) -> Zaldaryon.Pharos.Network.RemoteClientCommand!
+static Zaldaryon.Pharos.Network.RemoteClientCommand.Key(string! key, bool pressed = true) -> Zaldaryon.Pharos.Network.RemoteClientCommand!
+static Zaldaryon.Pharos.Network.RemoteClientCommand.TypeText(string! text) -> Zaldaryon.Pharos.Network.RemoteClientCommand!
+static Zaldaryon.Pharos.Network.RemoteClientCommand.operator !=(Zaldaryon.Pharos.Network.RemoteClientCommand? left, Zaldaryon.Pharos.Network.RemoteClientCommand? right) -> bool
+static Zaldaryon.Pharos.Network.RemoteClientCommand.operator ==(Zaldaryon.Pharos.Network.RemoteClientCommand? left, Zaldaryon.Pharos.Network.RemoteClientCommand? right) -> bool
+static Zaldaryon.Pharos.Network.RemoteClientCondition.AnimationActive(long entityId, string! animationCode) -> Zaldaryon.Pharos.Network.RemoteClientCondition!
+static Zaldaryon.Pharos.Network.RemoteClientCondition.DialogOpen(string! nameOrType) -> Zaldaryon.Pharos.Network.RemoteClientCondition!
+static Zaldaryon.Pharos.Network.RemoteClientCondition.HudElementActive(string! nameOrType) -> Zaldaryon.Pharos.Network.RemoteClientCondition!
+static Zaldaryon.Pharos.Network.RemoteClientCondition.ModMessageReceived(string! channel) -> Zaldaryon.Pharos.Network.RemoteClientCondition!
+static Zaldaryon.Pharos.Network.RemoteClientCondition.SoundStarted(string! location) -> Zaldaryon.Pharos.Network.RemoteClientCondition!
+static Zaldaryon.Pharos.Network.RemoteClientCondition.operator !=(Zaldaryon.Pharos.Network.RemoteClientCondition? left, Zaldaryon.Pharos.Network.RemoteClientCondition? right) -> bool
+static Zaldaryon.Pharos.Network.RemoteClientCondition.operator ==(Zaldaryon.Pharos.Network.RemoteClientCondition? left, Zaldaryon.Pharos.Network.RemoteClientCondition? right) -> bool
+static Zaldaryon.Pharos.Network.RemoteClientHostRuntime.RunAsync(System.IO.Stream! stream, string! expectedHandshake) -> System.Threading.Tasks.Task<int>!
+static Zaldaryon.Pharos.Network.RemoteClientOptions.operator !=(Zaldaryon.Pharos.Network.RemoteClientOptions? left, Zaldaryon.Pharos.Network.RemoteClientOptions? right) -> bool
+static Zaldaryon.Pharos.Network.RemoteClientOptions.operator ==(Zaldaryon.Pharos.Network.RemoteClientOptions? left, Zaldaryon.Pharos.Network.RemoteClientOptions? right) -> bool
+static Zaldaryon.Pharos.Network.RemoteClientScript.From(params Zaldaryon.Pharos.Network.RemoteClientCommand![]! commands) -> Zaldaryon.Pharos.Network.RemoteClientScript!
+static Zaldaryon.Pharos.Network.RemoteClientScript.operator !=(Zaldaryon.Pharos.Network.RemoteClientScript? left, Zaldaryon.Pharos.Network.RemoteClientScript? right) -> bool
+static Zaldaryon.Pharos.Network.RemoteClientScript.operator ==(Zaldaryon.Pharos.Network.RemoteClientScript? left, Zaldaryon.Pharos.Network.RemoteClientScript? right) -> bool
+static Zaldaryon.Pharos.Network.RemoteClientSnapshot.operator !=(Zaldaryon.Pharos.Network.RemoteClientSnapshot? left, Zaldaryon.Pharos.Network.RemoteClientSnapshot? right) -> bool
+static Zaldaryon.Pharos.Network.RemoteClientSnapshot.operator ==(Zaldaryon.Pharos.Network.RemoteClientSnapshot? left, Zaldaryon.Pharos.Network.RemoteClientSnapshot? right) -> bool
+static Zaldaryon.Pharos.Network.RemoteSound.operator !=(Zaldaryon.Pharos.Network.RemoteSound? left, Zaldaryon.Pharos.Network.RemoteSound? right) -> bool
+static Zaldaryon.Pharos.Network.RemoteSound.operator ==(Zaldaryon.Pharos.Network.RemoteSound? left, Zaldaryon.Pharos.Network.RemoteSound? right) -> bool
+static Zaldaryon.Pharos.Network.RemoteSoundSnapshot.operator !=(Zaldaryon.Pharos.Network.RemoteSoundSnapshot? left, Zaldaryon.Pharos.Network.RemoteSoundSnapshot? right) -> bool
+static Zaldaryon.Pharos.Network.RemoteSoundSnapshot.operator ==(Zaldaryon.Pharos.Network.RemoteSoundSnapshot? left, Zaldaryon.Pharos.Network.RemoteSoundSnapshot? right) -> bool
+Zaldaryon.Pharos.Network.RemoteClientInput.MouseDeltaAsync(int deltaX, int deltaY, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Network.RemoteClientInput.MouseMoveAsync(int x, int y, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Network.RemoteClientInput.ScrollAsync(int amount, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Network.RemoteClientModNetwork.ReceivedAsync(string? channel = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Network.ModMessage!>!>!
+Zaldaryon.Pharos.Network.RemoteClientOptions.Settings.get -> Zaldaryon.Pharos.Core.ClientSettingsProfile?
+Zaldaryon.Pharos.Network.RemoteClientOptions.Settings.init -> void
+Zaldaryon.Pharos.XUnit.ServerWorldAttribute.ListenPort.get -> int
+Zaldaryon.Pharos.XUnit.ServerWorldAttribute.ListenPort.set -> void
+static Zaldaryon.Pharos.Network.RemoteClientCommand.MouseDelta(int deltaX, int deltaY) -> Zaldaryon.Pharos.Network.RemoteClientCommand!
+static Zaldaryon.Pharos.Network.RemoteClientCommand.Scroll(int amount) -> Zaldaryon.Pharos.Network.RemoteClientCommand!
+Zaldaryon.Pharos.XUnit.ClientServerScenarioBase.JoinRemoteClientAsync(Zaldaryon.Pharos.Network.ClientAuth! auth) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Network.RemoteClient!>!
+Zaldaryon.Pharos.XUnit.ClientServerScenarioBase.JoinRemoteClientAsync(Zaldaryon.Pharos.Network.ClientAuth! auth, Zaldaryon.Pharos.Network.RemoteClientOptions! options) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Network.RemoteClient!>!
+Zaldaryon.Pharos.XUnit.ClientServerScenarioBase.JoinRemoteClientAsync(Zaldaryon.Pharos.Network.ClientAuth! auth, Zaldaryon.Pharos.Network.RemoteClientOptions? options, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Network.RemoteClient!>!
+static Zaldaryon.Pharos.Network.RemoteClient.JoinAsync(Zaldaryon.Pharos.Server.EmbeddedServerHost! server, Zaldaryon.Pharos.Network.ClientAuth! auth) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Network.RemoteClient!>!
+static Zaldaryon.Pharos.Network.RemoteClient.JoinAsync(Zaldaryon.Pharos.Server.EmbeddedServerHost! server, Zaldaryon.Pharos.Network.ClientAuth! auth, Zaldaryon.Pharos.Network.RemoteClientOptions! options) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Network.RemoteClient!>!
+static Zaldaryon.Pharos.Network.RemoteClient.JoinAsync(Zaldaryon.Pharos.Server.EmbeddedServerHost! server, Zaldaryon.Pharos.Network.ClientAuth! auth, Zaldaryon.Pharos.Network.RemoteClientOptions? options, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Network.RemoteClient!>!
+Zaldaryon.Pharos.XUnit.ClientServerScenarioBase.JoinRemoteClientAsync(string! playerName) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Network.RemoteClient!>!
+Zaldaryon.Pharos.XUnit.ClientServerScenarioBase.JoinRemoteClientAsync(string! playerName, Zaldaryon.Pharos.Network.RemoteClientOptions! options) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Network.RemoteClient!>!
+Zaldaryon.Pharos.XUnit.ClientServerScenarioBase.JoinRemoteClientAsync(string! playerName, Zaldaryon.Pharos.Network.RemoteClientOptions? options, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Network.RemoteClient!>!
+static Zaldaryon.Pharos.Network.RemoteClient.JoinAsync(Zaldaryon.Pharos.Server.EmbeddedServerHost! server, string! playerName) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Network.RemoteClient!>!
+static Zaldaryon.Pharos.Network.RemoteClient.JoinAsync(Zaldaryon.Pharos.Server.EmbeddedServerHost! server, string! playerName, Zaldaryon.Pharos.Network.RemoteClientOptions! options) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Network.RemoteClient!>!
+static Zaldaryon.Pharos.Network.RemoteClient.JoinAsync(Zaldaryon.Pharos.Server.EmbeddedServerHost! server, string! playerName, Zaldaryon.Pharos.Network.RemoteClientOptions? options, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Network.RemoteClient!>!

@@ -50,6 +50,7 @@ internal static class ScenarioAttributes
             WorldConfigurationJson = world.WorldConfigurationJson ?? options.WorldConfigurationJson,
             SaveFile = world.SaveFile,
             Preset = world.Preset,
+            ListenPort = world.ListenPort >= 0 ? world.ListenPort : options.ListenPort,
         };
     }
 

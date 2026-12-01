@@ -220,6 +220,10 @@ public static class ScenarioEngine
                     reason => { skipped = true; skipReason = reason; },
                     request.OnArtifact).ConfigureAwait(false);
 
+                Exception? remoteClientDisposalError = null;
+                try { await info.DisposeRemoteClientsAsync().ConfigureAwait(false); }
+                catch (Exception ex) { remoteClientDisposalError = ex; }
+
                 if (instance is IScenarioLifecycle disposableLifecycle)
                 {
                     await disposableLifecycle.DisposeAsync().ConfigureAwait(false);
@@ -232,10 +236,18 @@ public static class ScenarioEngine
                 {
                     disposable.Dispose();
                 }
+
+                if (remoteClientDisposalError != null)
+                {
+                    attemptException = Combine(attemptException, remoteClientDisposalError);
+                }
             }
             catch (Exception ex)
             {
                 attemptException = Combine(attemptException, ex);
+                try { await info.DisposeRemoteClientsAsync().ConfigureAwait(false); }
+                catch (Exception cleanupError) { attemptException = Combine(attemptException, cleanupError); }
+
                 if (instance is IScenarioLifecycle fallbackLifecycle)
                 {
                     try { await fallbackLifecycle.DisposeAsync().ConfigureAwait(false); } catch { /* best effort */ }
