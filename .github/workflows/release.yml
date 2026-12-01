@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Version to release, such as 0.5.0. Every package must already carry it.
+        description: "Version to release, such as 0.5.0. Create a checklist issue from .github/ISSUE_TEMPLATE/release_checklist.md first."
         required: true
         type: string
 

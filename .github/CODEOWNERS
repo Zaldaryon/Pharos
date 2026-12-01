@@ -1,0 +1,11 @@
+# The repository is maintained by its owner. GitHub teams are not configured for this personal repository.
+* @Zaldaryon
+
+# Keep area ownership explicit so it can move to teams if the project adds them.
+/src/Zaldaryon.Pharos/ @Zaldaryon
+/src/Zaldaryon.Pharos.Cli/ @Zaldaryon
+/src/Zaldaryon.Pharos.XUnit/ @Zaldaryon
+/src/Zaldaryon.Pharos.XUnit.V3/ @Zaldaryon
+/tests/ @Zaldaryon
+/docs/ @Zaldaryon
+/.github/ @Zaldaryon
