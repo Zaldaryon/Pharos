@@ -1,7 +1,7 @@
 name: Bug Report
 description: Report an issue or unexpected behavior in Pharos.
 title: "[Bug]: "
-labels: ["bug"]
+labels: ["type: bug"]
 body:
   - type: markdown
     attributes:
@@ -14,6 +14,36 @@ body:
       description: Provide a clear and concise description of the bug.
     validations:
       required: true
+  - type: input
+    id: pharos-version
+    attributes:
+      label: Pharos Version or Commit
+      description: Include the package version or commit SHA under test.
+      placeholder: "0.8.0 or 0123456789abcdef"
+    validations:
+      required: true
+  - type: dropdown
+    id: framework
+    attributes:
+      label: Test Framework
+      options:
+        - xUnit v2
+        - xUnit v3
+        - Other or no framework
+    validations:
+      required: true
+  - type: dropdown
+    id: boot-mode
+    attributes:
+      label: Boot Mode
+      options:
+        - Engine
+        - Fixture
+        - Embedded server only
+        - CLI smoke
+        - Other
+    validations:
+      required: true
   - type: dropdown
     id: os
     attributes:
@@ -21,8 +51,8 @@ body:
       options:
         - Windows (x64)
         - Linux (x64)
-        - Linux (ARM64)
-        - macOS
+        - Linux (ARM64, not in standard CI)
+        - macOS (unsupported)
     validations:
       required: true
   - type: input
@@ -78,6 +108,18 @@ body:
       label: Logs and Stack Traces
       description: Paste relevant logs or exception stack traces here.
       render: shell
+  - type: textarea
+    id: doctor-json
+    attributes:
+      label: "`pharos doctor --json` output"
+      description: Run this from the failing environment and paste the JSON. Remove private paths or identifiers first.
+      render: json
+  - type: textarea
+    id: artifacts
+    attributes:
+      label: Failure artifacts
+      description: Name the `run.json` and artifact files. After creating the issue, attach them by dragging them into the comment box or provide a private download link. Remove secrets first.
+      placeholder: "run.json, screenshot.png, server.log"
   - type: checkboxes
     id: checks
     attributes:

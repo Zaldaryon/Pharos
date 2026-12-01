@@ -1,0 +1,48 @@
+name: Coverage gap
+description: Report a game surface that Pharos does not let a mod author test.
+title: "[Coverage gap]: "
+labels: ["type: core", "phase: inspection"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Report a missing driver or proving test for a Vintage Story class, hook, event, or surface.
+  - type: input
+    id: surface
+    attributes:
+      label: Game surface
+      description: Name the game class, hook, event, dialog, or API.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Client
+        - Server
+        - World generation
+        - Mod loading
+        - CLI or reporting
+        - Documentation or samples
+    validations:
+      required: true
+  - type: textarea
+    id: expected-driver
+    attributes:
+      label: Expected driver or assertion
+      description: Explain how a mod author should be able to inspect or exercise this surface.
+    validations:
+      required: true
+  - type: textarea
+    id: current-gap
+    attributes:
+      label: Current limitation
+      description: Include the relevant game version and what cannot currently be tested.
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: References
+      description: Link vanilla documentation, source signatures, or a reproducible mod test.

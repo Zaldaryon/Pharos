@@ -1,0 +1,49 @@
+name: Game version break
+description: Report a Pharos regression caused by a Vintage Story update.
+title: "[Game version break]: "
+labels: ["type: platform", "phase: connection"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form when Pharos worked on one Vintage Story version and fails on a newer version.
+  - type: input
+    id: pharos-version
+    attributes:
+      label: Pharos version or commit
+    validations:
+      required: true
+  - type: input
+    id: previous-game-version
+    attributes:
+      label: Last working Vintage Story version
+    validations:
+      required: true
+  - type: input
+    id: current-game-version
+    attributes:
+      label: Failing Vintage Story version
+    validations:
+      required: true
+  - type: textarea
+    id: failing-tests
+    attributes:
+      label: Failing tests and command
+      description: Include the exact test names and the command used to run them.
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: compatibility-run
+    attributes:
+      label: Compatibility workflow run
+      description: Link the Compatibility workflow run if one exists.
+      placeholder: "https://github.com/Zaldaryon/Pharos/actions/runs/..."
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Failure evidence
+      description: Paste the first relevant exception and attach `run.json` or logs after creating the issue. Remove secrets and personal data.
+      render: shell
+    validations:
+      required: true

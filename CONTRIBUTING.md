@@ -5,9 +5,11 @@ This document describes how to contribute to the Pharos test harness for Vintage
 ## Getting Started
 
 1. Fork the repository and clone your fork.
-2. Install the .NET 8.0 SDK.
-3. Set the `VINTAGE_STORY` environment variable to your Vintage Story installation directory.
-4. Run `dotnet build Pharos.sln` to verify your setup.
+2. Install the .NET 10 SDK.
+3. Install the Vintage Story version listed as primary in [the compatibility matrix](docs/compatibility.md).
+4. Set `VINTAGE_STORY` to that game installation directory.
+5. Install the Pharos CLI with `dotnet tool install -g Zaldaryon.Pharos.Cli`.
+6. Build with `dotnet build Pharos.sln -c Release`.
 
 ## Development Workflow
 
@@ -22,12 +24,12 @@ fix/issue-number-description
 
 ### Pull Request Process
 
-1. Create a feature branch from `main`.
-2. Make your changes with clear, focused commits.
-3. Run the test suite locally: `dotnet test Pharos.sln -c Release`
-4. Push your branch and open a pull request targeting `main`.
-5. Address any review feedback.
-6. Once approved and CI passes, your PR will be merged.
+1. Create a topic branch from `main`, such as `feat/short-description` or `fix/issue-123-short-description`.
+2. Make a focused change and add a regression test for each confirmed defect.
+3. Run the applicable gates below and include their results in the pull request.
+4. Open a pull request targeting `main`. Link related issues and state whether the change affects a public API or documented behavior.
+5. Address review feedback and keep the branch current with `main`.
+6. A pull request merges after required checks and review pass.
 
 ## Coding Standards
 
@@ -48,6 +50,16 @@ Follow the existing code style in the repository:
 
 - Add XML documentation comments to public APIs.
 - Keep comments concise and focused on why, not what.
+- Put long-form product guidance in `docs/` and release notes in `docs/releases/v<version>.md`.
+- Keep code examples compilable. Run `dotnet test tests/Zaldaryon.Pharos.Docs.Tests -c Release` after changing documentation snippets.
+
+### Adding a driver
+
+Put inspection drivers under `src/Zaldaryon.Pharos/Inspection/` and expose them through the appropriate client or server facade. Read the matching vanilla game contract before adding reflection or Harmony hooks. Add tests for the driver, document its public API, and update the relevant scenario guide. When the surface coverage API from #301 is available, declare the covered game surface with its `[Covers]` attribute. Until then, name the game hook or surface in the test and documentation so reviewers can trace what the driver exercises.
+
+### Public API changes
+
+Every packable library tracks its public API in `PublicAPI.Shipped.txt` and `PublicAPI.Unshipped.txt`. Build the solution to run the API analyzers, review every new public member and its compatibility impact, and add unshipped entries for intentional additions. Do not accept an API removal without a migration path and release note. See [package versioning](docs/versioning.md).
 
 ## Test Requirements
 
@@ -55,16 +67,18 @@ All code changes require tests:
 
 - New features must include tests demonstrating the feature.
 - Bug fixes must include a test that would have caught the bug.
-- Tests use xUnit with FluentAssertions.
+- Tests use xUnit. Follow the assertion style already used in the surrounding test project.
 - Test class names follow `{ClassName}Tests`.
 - Test method names follow `{Method}_{Scenario}_{ExpectedResult}`.
 
 ### Running Tests
 
-Run the full test suite:
+Build and run the quick lane locally:
 
 ```bash
-dotnet test Pharos.sln -c Release
+dotnet build Pharos.sln -c Release
+pharos run tests/Zaldaryon.Pharos.Tests --filter "Category!=Live&Category!=Benchmark&Category!=Soak"
+dotnet test tests/Zaldaryon.Pharos.XUnit.V3.Tests -c Release
 ```
 
 On Linux without a display, use the headless script:
@@ -77,17 +91,17 @@ This script configures Mesa software rendering with llvmpipe and runs tests insi
 
 ## CI Pipeline
 
-CI runs in two lanes.
+CI runs a quick lane for pull requests and a full lane for release and platform coverage.
 
-- **Quick lane:** every pull request runs it. It builds the solution and runs, on Linux, every test that does not boot a real client or server or measure throughput (`Category!=Live&Category!=Benchmark`). It takes a few minutes.
-- **Full lane:** it runs the whole suite on Linux with Mesa under Xvfb, on Windows, and against a dedicated server in Docker. It runs:
+- **Quick lane:** every pull request runs it. It builds the solution and runs, on Linux, tests that do not boot a real client or server, measure throughput, or soak (`Category!=Live&Category!=Benchmark&Category!=Soak`).
+- **Full lane:** it runs the non-soak suite on Linux with Mesa under Xvfb, on Windows, and against a dedicated server in Docker. It runs:
   - on every push to `main`;
   - every night;
   - by hand, from the Actions tab;
   - for a pull request labeled `full-ci`;
   - before every release.
 
-The soak tests (`Category=Soak`) are the exception to the full lane: it leaves them out. They run in their own job, every night and by hand with the `soak` input set.
+The soak tests (`Category=Soak`) are excluded from the full lane. They run in their own job every night and by hand with the `soak` input set.
 
 Pull requests that only change documentation skip the build. A new push to a pull request cancels the run in progress.
 
@@ -96,7 +110,7 @@ Keep `full-ci` for pull requests that need the full platform checks before mergi
 Tests marked with a scenario attribute are `Category=Live` on their own. A test class that boots a client or a server without one says so with `[Trait(PharosTraits.Category, PharosTraits.Live)]`. Run the quick lane locally with:
 
 ```bash
-dotnet test Pharos.sln -c Release --filter "Category!=Live&Category!=Benchmark"
+dotnet test Pharos.sln -c Release --filter "Category!=Live&Category!=Benchmark&Category!=Soak"
 ```
 
 On Windows, build once against your Vintage Story installation and reuse that build for local tests:
@@ -106,11 +120,12 @@ $env:VINTAGE_STORY = 'C:\Games\VintageStory'
 $env:VSLANG = '1033'
 $env:DOTNET_CLI_UI_LANGUAGE = 'en-US'
 dotnet build Pharos.sln -c Release
-dotnet test Pharos.sln -c Release --no-build --filter 'Category!=Live&Category!=Benchmark'
+dotnet test Pharos.sln -c Release --no-build --filter 'Category!=Live&Category!=Benchmark&Category!=Soak'
 
-# Full suite, or one of the same shards used by CI:
-dotnet test Pharos.sln -c Release --no-build
-pharos run tests/Zaldaryon.Pharos.Tests --parallel 3 --shard 1/4
+# Full local scenario suite, including live tests:
+pharos run tests/Zaldaryon.Pharos.Tests --parallel 3
+dotnet test tests/Zaldaryon.Pharos.XUnit.V3.Tests -c Release
+dotnet test tests/Zaldaryon.Pharos.Docs.Tests -c Release
 ```
 
 Local Windows tests provide feedback before pushing. The full CI also checks Linux native dependencies, Mesa rendering and the dedicated server.
@@ -123,11 +138,17 @@ The test jobs need a cached Vintage Story installation. The cache is keyed by ve
 
 ## Releasing
 
-1. Merge a pull request that bumps `<Version>` in every package's `.csproj` and `Version` in `src/Zaldaryon.Pharos.Bridge/ModInfo.cs`.
-2. Add the release notes as `docs/releases/v<version>.md`. Without them, GitHub generates notes from the merged pull requests.
-3. Run the **Release** workflow from the Actions tab on `main`, with the version.
+1. Create a release checklist issue from `.github/ISSUE_TEMPLATE/release_checklist.md` and select the target milestone.
+2. Merge a pull request that bumps `<Version>` in every package's `.csproj` and `Version` in `src/Zaldaryon.Pharos.Bridge/ModInfo.cs`.
+3. Add the release notes as `docs/releases/v<version>.md` and update `CHANGELOG.md` with a summary and link.
+4. Update [the compatibility matrix](docs/compatibility.md) when the supported game range changes.
+5. Run the **Release** workflow from the Actions tab on `main`, with the version.
 
-The workflow checks that the packages carry the version and that the tag is new, then runs the full CI. Only when all of it passes does it publish the packages to NuGet and create the GitHub release, with its tag on the commit it tested.
+The workflow checks that the packages carry the version and that the tag is new, then runs the full CI. Only when all of it passes does it publish the packages to NuGet and create the GitHub release, with its tag on the commit it tested. The workflow accepts a version only; create and complete a separate checklist issue from the template before dispatching it.
+
+## Issue triage
+
+Choose an issue type label and the applicable `phase:*` area labels. Add the current GitHub milestone when the work is part of a release plan. Use the game update break and coverage gap templates for compatibility regressions and missing test surfaces.
 
 ## Questions
 
