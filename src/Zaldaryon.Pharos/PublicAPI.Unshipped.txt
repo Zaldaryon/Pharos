@@ -1,4 +1,5 @@
 #nullable enable
+Zaldaryon.Pharos.Core.HeadlessClient.ReloadModAsync(string! modId, bool allowErrors = false, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Core.ReloadResult!>!>!
 Zaldaryon.Pharos.Scenarios.Sandbox
 Zaldaryon.Pharos.Scenarios.Sandbox.Events.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Scenarios.SandboxEvent!>!
 Zaldaryon.Pharos.Scenarios.Sandbox.Mode.get -> Zaldaryon.Pharos.Scenarios.SandboxMode

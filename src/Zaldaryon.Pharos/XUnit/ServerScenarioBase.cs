@@ -236,7 +236,7 @@ public abstract class ServerScenarioBase : IScenarioLifecycle, IAsyncDisposable
             IReadOnlyList<string> mods = ScenarioAttributes.ServerMods(GetType());
             DataFileSet files = ScenarioAttributes.DataFiles(GetType(), configuration, EnumAppSide.Server);
             ScenarioAttributes.RecordConfiguration(configuration, options, files);
-            ServerPoolKey key = new(options, string.Join("|", mods), EffectiveIsolation, files.Key, configuration.Key);
+            ServerPoolKey key = new(options, ScenarioAttributes.ServerModsKey(GetType(), mods), EffectiveIsolation, files.Key, configuration.Key);
 
             _pooled = EffectiveIsolation is Isolation.Recycle or Isolation.Rollback
                 ? ScenarioHostPool.Take<PooledServer>(GetType(), key)
@@ -253,7 +253,7 @@ public abstract class ServerScenarioBase : IScenarioLifecycle, IAsyncDisposable
                 ServerSandbox sandbox = new();
                 try
                 {
-                    ScenarioAttributes.StageMods(mods, sandbox.ModsPath);
+                    ScenarioAttributes.StageServerMods(GetType(), mods, sandbox.ModsPath);
                     files.WriteTo(sandbox.RootPath, EnumAppSide.Server);
                     configuration.WriteServerConfig(sandbox.RootPath);
                     _pooled = new PooledServer(sandbox, EmbeddedServerHost.Boot(sandbox, options), key, files);
