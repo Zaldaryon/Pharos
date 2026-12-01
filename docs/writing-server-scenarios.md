@@ -155,6 +155,10 @@ Entity wolf = await Host.Entities.SpawnAsync("game:wolf-male", pos, entity =>
 IReadOnlyList<string> active = Host.Entities.ActiveTasks(wolf);
 Host.Entities.StartTask(wolf, "seekentity");
 Host.Entities.StopTask(wolf, "seekentity");
+Host.Entities.Notify(wolf, "pharos-test:alert", new object());
+Host.Entities.Ignite(wolf);
+Host.Entities.InLiquid(wolf, feetInLiquid: true, swimming: false);
+Host.Entities.InLiquid(wolf, feetInLiquid: false, swimming: false);
 
 await Host.Entities.WaitUntilAtAsync(wolf, Player.Entity!.Pos.XYZ, radius: 2, maxTicks: 600);
 EntityDied death = await Host.Entities.WaitForDeathAsync(wolf, maxTicks: 600);
@@ -166,6 +170,14 @@ has no ID. `StartTask` and `StopTask` accept either value. If a task code matche
 configured task, give those tasks unique IDs in the entity definition before controlling them.
 `StartTask` calls the task's game readiness predicate first and throws if it is not ready, such as
 when a seek task has no target. It also throws when a game execution callback vetoes the start.
+`SpawnAndKeepOnlyTaskAsync` keeps one configured task for later AI ticks. Vintage Story initializes
+all configured tasks and calls their spawn hooks before Pharos removes the other tasks. It throws
+if the code or ID does not select exactly one enabled task already configured for the entity.
+
+`Notify` broadcasts a key and payload to the entity's behaviors and AI tasks. `Ignite` invokes the
+entity's game hook. `InLiquid` sets the bottom-of-hitbox and swimming flags independently and drives
+the entry or exit hook when the contact state changes. It does not add or remove a liquid block from
+the world, so use a real fluid block when a scenario needs to test physics.
 All AI task access runs on the game thread.
 
 `PathfindAsync(from, to, entityCode)` submits the request to Vintage Story's async pathfinding

@@ -18,6 +18,53 @@ public sealed class ServerEntityDriver
 
     internal ServerEntityDriver(EmbeddedServerHost host) => _host = host;
 
+    /// <summary>Broadcasts a notification to the entity's behaviors and AI tasks on the server game thread.</summary>
+    /// <param name="entity">The entity that receives the notification.</param>
+    /// <param name="key">The notification key.</param>
+    /// <param name="data">The notification payload.</param>
+    public void Notify(Entity entity, string key, object data)
+    {
+        ArgumentNullException.ThrowIfNull(entity);
+        ArgumentException.ThrowIfNullOrWhiteSpace(key);
+        ArgumentNullException.ThrowIfNull(data);
+
+        _host.RunOnGameThread(() => entity.Notify(key, data));
+    }
+
+    /// <summary>Ignites an entity on the server game thread.</summary>
+    /// <param name="entity">The entity to ignite.</param>
+    public void Ignite(Entity entity)
+    {
+        ArgumentNullException.ThrowIfNull(entity);
+        _host.RunOnGameThread(entity.Ignite);
+    }
+
+    /// <summary>
+    /// Sets the entity's liquid-contact state and invokes a transition hook on the server game thread.
+    /// This drives the entity hooks directly; it does not place or remove liquid blocks in the world.
+    /// </summary>
+    /// <param name="entity">The entity whose liquid state changes.</param>
+    /// <param name="feetInLiquid">Whether the bottom of the entity's collision box is in liquid.</param>
+    /// <param name="swimming">Whether at least two-thirds of the entity's collision box is submerged.</param>
+    /// <exception cref="ArgumentException"><paramref name="swimming"/> is true while <paramref name="feetInLiquid"/> is false.</exception>
+    public void InLiquid(Entity entity, bool feetInLiquid, bool swimming)
+    {
+        ArgumentNullException.ThrowIfNull(entity);
+        if (swimming && !feetInLiquid)
+            throw new ArgumentException("An entity cannot be swimming when its feet are outside liquid.", nameof(swimming));
+
+        _host.RunOnGameThread(() =>
+        {
+            bool entering = !entity.FeetInLiquid && feetInLiquid;
+            bool exiting = !feetInLiquid && (entity.FeetInLiquid || entity.Swimming);
+
+            entity.FeetInLiquid = feetInLiquid;
+            entity.Swimming = swimming;
+            if (entering) entity.OnCollideWithLiquid();
+            else if (exiting) entity.OnExitedLiquid();
+        });
+    }
+
     /// <summary>Creates and spawns an entity on the server game thread.</summary>
     /// <param name="entityCode">The entity code, such as <c>game:chicken-hen</c>.</param>
     /// <param name="pos">The spawn position.</param>
@@ -48,6 +95,54 @@ public sealed class ServerEntityDriver
             created.Pos.SetPos(pos);
             configure?.Invoke(created);
             api.World.SpawnEntity(created);
+            return created;
+        });
+
+        return Task.FromResult(entity);
+    }
+
+    /// <summary>Spawns an entity and keeps only the selected configured AI task for later ticks.</summary>
+    /// <param name="entityCode">The entity code whose task configuration contains <paramref name="taskCode"/>.</param>
+    /// <param name="taskCode">The registered task code or configured task ID to keep.</param>
+    /// <param name="pos">The spawn position.</param>
+    /// <param name="configure">An optional action applied after creation and before spawning.</param>
+    /// <remarks>
+    /// The game initializes all configured tasks and calls their spawn hooks before this method removes the other tasks.
+    /// Only task ticks after this method returns are isolated.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">The entity has no task AI behavior or the task is missing or ambiguous.</exception>
+    public Task<Entity> SpawnAndKeepOnlyTaskAsync(string entityCode, string taskCode, Vec3d pos, Action<Entity>? configure = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(entityCode);
+        ArgumentException.ThrowIfNullOrWhiteSpace(taskCode);
+        ArgumentNullException.ThrowIfNull(pos);
+
+        Entity entity = _host.RunOnGameThread(() =>
+        {
+            ICoreServerAPI api = ServerApi;
+            EntityProperties properties = api.World.GetEntityType(new AssetLocation(entityCode))
+                ?? throw new InvalidOperationException($"Entity code '{entityCode}' could not be resolved.");
+            ConfiguredAiTask selectedTask = EnsureConfiguredTask(properties, taskCode);
+            Entity created = api.World.ClassRegistry.CreateEntity(properties);
+            created.Pos.SetPos(pos);
+            configure?.Invoke(created);
+            api.World.SpawnEntity(created);
+            try
+            {
+                KeepOnlyTask(created, selectedTask);
+            }
+            catch (Exception selectionError)
+            {
+                try
+                {
+                    api.World.DespawnEntity(created, new EntityDespawnData { Reason = EnumDespawnReason.Removed });
+                }
+                catch (Exception cleanupError)
+                {
+                    throw new AggregateException("Task isolation failed, and the spawned entity could not be removed.", selectionError, cleanupError);
+                }
+                throw;
+            }
             return created;
         });
 
@@ -370,12 +465,102 @@ public sealed class ServerEntityDriver
         };
     }
 
+    private static ConfiguredAiTask EnsureConfiguredTask(EntityProperties properties, string taskCode)
+    {
+        JsonObject? taskAi = properties.Server?.BehaviorsAsJsonObj?
+            .SingleOrDefault(behavior => behavior["code"].AsString() == AiBehaviorCode);
+        if (taskAi is null)
+            throw new InvalidOperationException($"Entity '{properties.Code}' has no '{AiBehaviorCode}' behavior.");
+
+        JsonObject[] tasks = taskAi["aitasks"].Exists ? taskAi["aitasks"].AsArray() ?? [] : [];
+        bool IsEnabled(JsonObject task) => task["enabled"].AsBool(true);
+        JsonObject[] codeMatches = tasks.Where(task => IsEnabled(task)
+            && string.Equals(task["code"].AsString(), taskCode, StringComparison.Ordinal)).ToArray();
+        JsonObject[] idMatches = tasks.Where(task => IsEnabled(task)
+            && string.Equals(task["id"].AsString(), taskCode, StringComparison.Ordinal)).ToArray();
+        JsonObject[] matches = codeMatches;
+        if (matches.Length == 0 && RegisteredTaskType(taskCode) is Type requestedType)
+        {
+            JsonObject[] typeMatches = tasks.Where(task => IsEnabled(task)
+                && RegisteredTaskType(task["code"].AsString() ?? string.Empty) == requestedType).ToArray();
+            if (typeMatches.Length > 0 && idMatches.Any(idMatch => !typeMatches.Contains(idMatch)))
+                throw new InvalidOperationException($"AI task '{taskCode}' is ambiguous between a registered task alias and a configured task ID on entity '{properties.Code}'.");
+            matches = typeMatches.Length > 0 ? typeMatches : idMatches;
+        }
+        else if (matches.Length == 0) matches = idMatches;
+        if (matches.Length == 0)
+            throw new InvalidOperationException($"AI task '{taskCode}' is not configured on entity '{properties.Code}'.");
+        if (matches.Length > 1)
+            throw new InvalidOperationException($"AI task '{taskCode}' identifies multiple tasks on entity '{properties.Code}'. Add unique 'id' values to the entity's task configuration.");
+
+        JsonObject selected = matches[0];
+        string? configuredCode = selected["code"].AsString();
+        if (string.IsNullOrWhiteSpace(configuredCode))
+            throw new InvalidOperationException($"AI task '{taskCode}' on entity '{properties.Code}' has no task code.");
+        Type taskType = RegisteredTaskType(configuredCode)
+            ?? throw new InvalidOperationException($"AI task code '{configuredCode}' on entity '{properties.Code}' is not registered.");
+        string? configuredId = selected["id"].AsString();
+        if (string.IsNullOrWhiteSpace(configuredId)) configuredId = null;
+        return new ConfiguredAiTask(configuredCode, configuredId, taskType);
+    }
+
+    private static void KeepOnlyTask(Entity entity, ConfiguredAiTask selectedTask)
+    {
+        object manager = GetTaskManager(entity);
+        object? configured = RequiredProperty(manager.GetType(), "AllTasks").GetValue(manager);
+        if (configured is not IEnumerable tasks) throw ApiMismatch("AllTasks is not enumerable");
+
+        List<object> allTasks = tasks.OfType<object>().ToList();
+        string identity = selectedTask.Id ?? selectedTask.Code;
+        List<object> idMatches = selectedTask.Id is null
+            ? []
+            : allTasks.Where(task => string.Equals(ReadTaskId(task), selectedTask.Id, StringComparison.Ordinal)).ToList();
+        if (idMatches.Count > 1) throw AmbiguousTask(identity, entity.EntityId);
+        List<object> typeMatches = idMatches.Count == 1
+            ? idMatches
+            : allTasks.Where(task => task.GetType() == selectedTask.TaskType).ToList();
+        if (typeMatches.Count == 0)
+            throw new InvalidOperationException($"AI task '{identity}' is not configured on entity {entity.EntityId}.");
+        if (typeMatches.Count > 1) throw AmbiguousTask(identity, entity.EntityId);
+
+        MethodInfo removeTask = manager.GetType().GetMethods(BindingFlags.Instance | BindingFlags.Public)
+            .FirstOrDefault(method => method.Name == "RemoveTask"
+                && method.GetParameters() is [{ ParameterType: var parameter }]
+                && parameter.IsInstanceOfType(allTasks[0]))
+            ?? throw ApiMismatch($"{manager.GetType().FullName}.RemoveTask(task) is unavailable");
+        object selected = typeMatches[0];
+        foreach (object task in allTasks)
+        {
+            if (!ReferenceEquals(task, selected)) removeTask.Invoke(manager, [task]);
+        }
+    }
+
     private static InvalidOperationException AmbiguousTask(string code, long entityId) =>
         new($"AI task '{code}' identifies multiple tasks on entity {entityId}. Add unique 'id' values to the entity's task configuration.");
+
+    private sealed record ConfiguredAiTask(string Code, string? Id, Type TaskType);
 
     private static bool TaskMatches(object task, string id) =>
         string.Equals(ReadTaskId(task), id, StringComparison.Ordinal)
         || string.Equals(TaskCode(task), id, StringComparison.Ordinal);
+
+    private static Type? RegisteredTaskType(string code)
+    {
+        foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
+        {
+            try
+            {
+                Type? registry = assembly.GetType("Vintagestory.GameContent.AiTaskRegistry", throwOnError: false);
+                FieldInfo? field = registry?.GetField("TaskTypes", BindingFlags.Public | BindingFlags.Static);
+                if (field?.GetValue(null) is IDictionary taskTypes && taskTypes[code] is Type taskType) return taskType;
+            }
+            catch (Exception ex) when (ex is TypeLoadException or FileNotFoundException or TargetInvocationException)
+            {
+                // The assembly can be present without loading its optional game content.
+            }
+        }
+        return null;
+    }
 
     private static string TaskIdentity(object task) => ReadTaskId(task) ?? TaskCode(task);
 

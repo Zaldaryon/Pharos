@@ -153,6 +153,10 @@ Zaldaryon.Pharos.Server.WorldRestoreFilter.VerifyStateHash.init -> void
 Zaldaryon.Pharos.Server.WorldRestoreResult.Mismatches.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Zaldaryon.Pharos.Server.WorldRestoreResult.Participants.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.RollbackParticipantResult!>!
 Zaldaryon.Pharos.Server.WorldRestoreResult.Participants.init -> void
+Zaldaryon.Pharos.Server.ServerEntityDriver.Ignite(Vintagestory.API.Common.Entities.Entity! entity) -> void
+Zaldaryon.Pharos.Server.ServerEntityDriver.InLiquid(Vintagestory.API.Common.Entities.Entity! entity, bool feetInLiquid, bool swimming) -> void
+Zaldaryon.Pharos.Server.ServerEntityDriver.Notify(Vintagestory.API.Common.Entities.Entity! entity, string! key, object! data) -> void
+Zaldaryon.Pharos.Server.ServerEntityDriver.SpawnAndKeepOnlyTaskAsync(string! entityCode, string! taskCode, Vintagestory.API.MathTools.Vec3d! pos, System.Action<Vintagestory.API.Common.Entities.Entity!>? configure = null) -> System.Threading.Tasks.Task<Vintagestory.API.Common.Entities.Entity!>!
 Zaldaryon.Pharos.XUnit.IRollbackStateParticipant
 Zaldaryon.Pharos.XUnit.IRollbackStateParticipant.Capture(Vintagestory.API.Common.ICoreAPI! api) -> object?
 Zaldaryon.Pharos.XUnit.IRollbackStateParticipant.Name.get -> string!
