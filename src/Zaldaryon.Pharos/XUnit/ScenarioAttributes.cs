@@ -1,5 +1,8 @@
 using System.Globalization;
+using System.IO.Compression;
 using System.Reflection;
+using System.Security.Cryptography;
+using System.Text;
 using Newtonsoft.Json.Linq;
 using Zaldaryon.Pharos.Core;
 using Zaldaryon.Pharos.Scenarios;
@@ -196,7 +199,39 @@ internal static class ScenarioAttributes
     /// its assembly.
     /// </summary>
     public static IReadOnlyList<string> ServerMods(Type testClass) =>
-        Collect<ServerModsAttribute>(testClass, a => a.ModPaths);
+        Collect<ServerModsAttribute>(testClass, a => a.ModPaths)
+            .Concat(ServerModProjects(testClass).Select(project => project.OutputDirectory))
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
+
+    /// <summary>Resolved project-backed server mods declared for this scenario.</summary>
+    internal static IReadOnlyList<ResolvedServerModProject> ServerModProjects(Type testClass)
+    {
+        string assemblyDirectory = Path.GetDirectoryName(testClass.Assembly.Location)
+            ?? throw new InvalidOperationException($"Could not resolve the test assembly directory for {testClass.FullName}.");
+        return CollectAttributes<ServerModsAttribute>(testClass)
+            .Where(attribute => attribute.FromProject != null || attribute.HotReload)
+            .Select(attribute => ResolvedServerModProject.Resolve(attribute, assemblyDirectory))
+            .ToArray();
+    }
+
+    /// <summary>Includes project identity and hot-reload behavior in pooled server keys.</summary>
+    internal static string ServerModsKey(Type testClass, IEnumerable<string> modPaths, string? overrideRoot = null)
+    {
+        HashSet<string> selectedPaths = modPaths.Select(Path.GetFullPath).ToHashSet(PathComparer);
+        string ordinary = string.Join("|", selectedPaths.Order(StringComparer.Ordinal));
+        overrideRoot ??= Environment.GetEnvironmentVariable(OverrideVariable);
+        string projects = string.Join("|", ServerModProjects(testClass)
+            .Where(project => selectedPaths.Contains(Path.GetFullPath(project.OutputDirectory)))
+            .OrderBy(project => project.ProjectPath, StringComparer.Ordinal)
+            .Select(project =>
+            {
+                string? selectedOverride = FindProjectOverride(project, overrideRoot);
+                string overrideFingerprint = selectedOverride == null ? string.Empty : FingerprintOverride(selectedOverride);
+                return $"{project.ProjectPath}={project.ModId}={project.HotReload}={ProjectOutputFingerprint(project.OutputDirectory)}={selectedOverride}={overrideFingerprint}";
+            }));
+        return ordinary + "#" + projects + "@" + overrideRoot;
+    }
 
     /// <summary>
     /// Mod paths from every <see cref="PharosModsAttribute"/> on the class, its base classes and
@@ -239,6 +274,209 @@ internal static class ScenarioAttributes
         }
     }
 
+    /// <summary>Stages ordinary mods and project-backed mods into separate, mod-id-named folders.</summary>
+    internal static IReadOnlyList<HotReloadModSource> StageServerMods(
+        Type testClass,
+        IEnumerable<string> modPaths,
+        string modsDirectory,
+        string? overrideRoot = null)
+    {
+        overrideRoot ??= Environment.GetEnvironmentVariable(OverrideVariable);
+        Directory.CreateDirectory(modsDirectory);
+        HashSet<string> selectedPaths = modPaths.Select(Path.GetFullPath).ToHashSet(PathComparer);
+        ResolvedServerModProject[] projects = [.. ServerModProjects(testClass)
+            .Where(project => selectedPaths.Contains(Path.GetFullPath(project.OutputDirectory)))];
+        HashSet<string> projectPaths = projects.Select(project => Path.GetFullPath(project.OutputDirectory)).ToHashSet(PathComparer);
+        StageMods(modPaths.Where(path => !projectPaths.Contains(Path.GetFullPath(path))), modsDirectory, overrideRoot);
+
+        HashSet<string> stagedIds = new(StringComparer.OrdinalIgnoreCase);
+        List<HotReloadModSource> hotReloadSources = [];
+        foreach (ResolvedServerModProject project in projects)
+        {
+            if (!stagedIds.Add(project.ModId))
+                throw new InvalidOperationException($"More than one [ServerMods(FromProject=...)] declaration stages mod id '{project.ModId}'.");
+
+            string destination = Path.Combine(modsDirectory, project.ModId);
+            if (Directory.Exists(destination) || File.Exists(destination))
+            {
+                throw new InvalidOperationException(
+                    $"Project-backed mod '{project.ModId}' would collide with an already staged ordinary mod at '{destination}'. Give the mods distinct staging directory names.");
+            }
+
+            string? projectOverride = FindProjectOverride(project, overrideRoot);
+            string sourceDirectory = StageProjectMod(project, projectOverride, destination, modsDirectory);
+            if (project.HotReload)
+            {
+                HotReloadModSource source = new(
+                    project.ModId,
+                    Path.Combine(sourceDirectory, "assets"),
+                    destination);
+                HotReloadModAssets.Sync(source, CancellationToken.None);
+                hotReloadSources.Add(source);
+            }
+        }
+
+        return hotReloadSources;
+    }
+
+    /// <summary>Copies project metadata and, when hot reload is off, root assets alongside build output.</summary>
+    private static void CopyProjectModFiles(string projectDirectory, string destination, bool hotReload)
+    {
+        string sourceModInfo = Path.Combine(projectDirectory, "modinfo.json");
+        string destinationModInfo = Path.Combine(destination, "modinfo.json");
+        if (!File.Exists(destinationModInfo) && File.Exists(sourceModInfo))
+        {
+            File.Copy(sourceModInfo, destinationModInfo, overwrite: true);
+        }
+
+        string sourceAssets = Path.Combine(projectDirectory, "assets");
+        if (hotReload)
+        {
+            return;
+        }
+        if (Directory.Exists(sourceAssets))
+        {
+            CopyDirectory(sourceAssets, Path.Combine(destination, "assets"));
+        }
+    }
+
+    private static string StageProjectMod(ResolvedServerModProject project, string? projectOverride, string destination, string modsDirectory)
+    {
+        if (projectOverride == null)
+        {
+            CopyDirectory(project.OutputDirectory, destination);
+            CopyProjectModFiles(project.ProjectDirectory, destination, project.HotReload);
+            return project.ProjectDirectory;
+        }
+
+        string sourceDirectory;
+        if (Directory.Exists(projectOverride))
+        {
+            sourceDirectory = projectOverride;
+        }
+        else if (Path.GetExtension(projectOverride).Equals(".zip", StringComparison.OrdinalIgnoreCase))
+        {
+            sourceDirectory = Path.Combine(Path.GetDirectoryName(modsDirectory)!, ".pharos-project-overrides", project.ModId);
+            if (Directory.Exists(sourceDirectory)) Directory.Delete(sourceDirectory, recursive: true);
+            Directory.CreateDirectory(sourceDirectory);
+            ZipFile.ExtractToDirectory(projectOverride, sourceDirectory, overwriteFiles: true);
+        }
+        else if (Path.GetExtension(projectOverride).Equals(".dll", StringComparison.OrdinalIgnoreCase))
+        {
+            string expectedAssembly = Path.GetFileName(project.AssemblyPath);
+            if (!Path.GetFileName(projectOverride).Equals(expectedAssembly, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException(
+                    $"The project mod override DLL must be named '{expectedAssembly}' to replace '{project.ModId}', but was '{Path.GetFileName(projectOverride)}'.");
+            }
+
+            CopyDirectory(project.OutputDirectory, destination);
+            CopyProjectModFiles(project.ProjectDirectory, destination, project.HotReload);
+            File.Copy(projectOverride, Path.Combine(destination, expectedAssembly), overwrite: true);
+            string projectPdb = Path.ChangeExtension(project.AssemblyPath, ".pdb");
+            string stagedPdb = Path.Combine(destination, Path.GetFileName(projectPdb));
+            if (File.Exists(stagedPdb)) File.Delete(stagedPdb);
+            return project.ProjectDirectory;
+        }
+        else
+        {
+            throw new InvalidOperationException(
+                $"Project-backed mod '{project.ModId}' can be compared against a mod folder, .zip, or matching .dll override; unsupported override '{projectOverride}'.");
+        }
+
+        string overrideModId = ReadModId(sourceDirectory, projectOverride);
+        if (!overrideModId.Equals(project.ModId, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidDataException(
+                $"The project mod override '{projectOverride}' has mod id '{overrideModId}', but project '{project.ProjectPath}' declares '{project.ModId}'.");
+        }
+
+        CopyDirectory(sourceDirectory, destination);
+        return sourceDirectory;
+    }
+
+    internal static string? FindProjectOverride(ResolvedServerModProject project, string? overrideRoot)
+    {
+        if (string.IsNullOrWhiteSpace(overrideRoot) || !Directory.Exists(overrideRoot)) return null;
+        string assemblyOverride = Path.Combine(overrideRoot, Path.GetFileName(project.AssemblyPath));
+        if (File.Exists(assemblyOverride)) return assemblyOverride;
+
+        string[] names =
+        [
+            project.ModId,
+            new DirectoryInfo(project.ProjectDirectory).Name,
+            Path.GetFileNameWithoutExtension(project.AssemblyPath),
+            Path.GetFileNameWithoutExtension(project.ProjectPath),
+        ];
+        foreach (string name in names.Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            string candidate = Path.Combine(overrideRoot, name);
+            if (Directory.Exists(candidate) || File.Exists(candidate)) return candidate;
+            string zip = candidate + ".zip";
+            if (File.Exists(zip)) return zip;
+            string dll = candidate + ".dll";
+            if (File.Exists(dll)) return dll;
+        }
+
+        return null;
+    }
+
+    private static string ReadModId(string directory, string source)
+    {
+        string modInfoPath = Path.Combine(directory, "modinfo.json");
+        if (!File.Exists(modInfoPath))
+        {
+            throw new FileNotFoundException($"Project mod override '{source}' does not contain a root modinfo.json.", modInfoPath);
+        }
+
+        string? modId = JObject.Parse(File.ReadAllText(modInfoPath)).Value<string>("modid");
+        return !string.IsNullOrWhiteSpace(modId)
+            ? modId
+            : throw new InvalidDataException($"Project mod override '{source}' has no non-empty modid in modinfo.json.");
+    }
+
+    private static string FileFingerprint(string path)
+    {
+        using FileStream stream = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        return Convert.ToHexString(SHA256.HashData(stream));
+    }
+
+    internal static string ProjectOutputFingerprint(string outputDirectory)
+    {
+        using IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        string[] outputFiles = Directory.GetFiles(outputDirectory, "*", SearchOption.AllDirectories)
+            .OrderBy(path => Path.GetRelativePath(outputDirectory, path), StringComparer.Ordinal)
+            .ToArray();
+        foreach (string file in outputFiles)
+        {
+            string relativePath = Path.GetRelativePath(outputDirectory, file).Replace(Path.DirectorySeparatorChar, '/');
+            hash.AppendData(Encoding.UTF8.GetBytes(relativePath));
+            hash.AppendData([0]);
+            hash.AppendData(Convert.FromHexString(FileFingerprint(file)));
+        }
+
+        return Convert.ToHexString(hash.GetHashAndReset());
+    }
+
+    private static string FingerprintOverride(string path)
+    {
+        if (File.Exists(path)) return FileFingerprint(path);
+
+        using IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        string[] files = Directory.GetFiles(path, "*", SearchOption.AllDirectories)
+            .OrderBy(file => Path.GetRelativePath(path, file), StringComparer.Ordinal)
+            .ToArray();
+        foreach (string file in files)
+        {
+            string relativePath = Path.GetRelativePath(path, file).Replace(Path.DirectorySeparatorChar, '/');
+            hash.AppendData(Encoding.UTF8.GetBytes(relativePath));
+            hash.AppendData([0]);
+            hash.AppendData(Convert.FromHexString(FileFingerprint(file)));
+        }
+
+        return Convert.ToHexString(hash.GetHashAndReset());
+    }
+
     /// <summary>The environment variable that swaps a declared mod build for another one.</summary>
     public const string OverrideVariable = "PHAROS_MOD_OVERRIDE";
 
@@ -259,12 +497,16 @@ internal static class ScenarioAttributes
         return File.Exists(candidate) || Directory.Exists(candidate) ? candidate : null;
     }
 
-    private static IReadOnlyList<string> Collect<T>(Type testClass, Func<T, IEnumerable<string>> paths) where T : Attribute
+    private static IReadOnlyList<string> Collect<T>(Type testClass, Func<T, IEnumerable<string>> paths) where T : Attribute =>
+        CollectAttributes<T>(testClass).SelectMany(paths).Distinct(StringComparer.Ordinal).ToList();
+
+    private static IEnumerable<T> CollectAttributes<T>(Type testClass) where T : Attribute
     {
-        IEnumerable<T> attributes = testClass.Assembly.GetCustomAttributes<T>()
+        return testClass.Assembly.GetCustomAttributes<T>()
             .Concat(testClass.GetCustomAttributes<T>(inherit: true));
-        return attributes.SelectMany(paths).Distinct(StringComparer.Ordinal).ToList();
     }
+
+    private static StringComparer PathComparer => OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
 
     private static void CopyDirectory(string source, string target)
     {

@@ -23,10 +23,14 @@ public sealed class ServerModsAttribute : Attribute
     /// </summary>
     public IReadOnlyList<string> ModPaths { get; }
 
-    /// <summary>Loads the mod from a project file's build output (with PDB) instead of staging a zip, enabling Edit and Continue.</summary>
+    /// <summary>Builds the project and stages its output with PDBs, enabling Edit and Continue.</summary>
     public string? FromProject { get; set; }
 
-    /// <summary>When true with <see cref="FromProject"/>, reloads asset-only changes without a full rebuild/boot.</summary>
+    /// <summary>
+    /// When true with <see cref="FromProject"/>, <c>HeadlessClient.ReloadModAsync</c> syncs changes from the project's root
+    /// <c>assets/</c> directory and reloads client assets without a full rebuild or boot. Assets generated only in the build
+    /// output are staged at boot but are not refreshed from this source directory.
+    /// </summary>
     public bool HotReload { get; set; }
 
     /// <summary>

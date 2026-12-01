@@ -43,6 +43,7 @@ public sealed class HeadlessClient : IDisposable
     private int _sessionActivityRegistered;
     private readonly string? _tempDataPath;
     private bool _retainDataPath;
+    private readonly Dictionary<string, HotReloadModSource> _hotReloadMods = new(StringComparer.OrdinalIgnoreCase);
 
     // A reconnect swaps in the next game session's objects; the window, platform and drivers stay.
     private volatile ClientMain _game;
@@ -344,6 +345,56 @@ public sealed class HeadlessClient : IDisposable
         }
 
         return results;
+    }
+
+    /// <summary>
+    /// Copies the current files under the mod project's root <c>assets/</c> directory for a
+    /// project-backed <c>[ServerMods(HotReload = true)]</c> declaration into the running client, then reloads the engine's
+    /// language, shape, texture and shader assets, following the vanilla <c>.reload</c> path.
+    /// Assets found only in the project's build output remain staged but are not refreshed. The mod
+    /// assembly is not unloaded or replaced, and no <c>ModSystem</c> lifecycle phase is rerun.
+    /// </summary>
+    /// <param name="modId">The mod's <c>modid</c> from its <c>modinfo.json</c>.</param>
+    /// <param name="allowErrors">Whether a reload that reported errors returns its results instead of throwing.</param>
+    /// <param name="ct">Cancels the file sync or the frame after the reload.</param>
+    /// <exception cref="ArgumentException"><paramref name="modId"/> is empty.</exception>
+    /// <exception cref="InvalidOperationException">The client is not joined, is not in engine mode, or the mod was not declared with <c>HotReload = true</c>.</exception>
+    public async Task<IReadOnlyList<ReloadResult>> ReloadModAsync(string modId, bool allowErrors = false, CancellationToken ct = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(modId);
+        ct.ThrowIfCancellationRequested();
+        if (!IsEngineMode) throw new InvalidOperationException("Mod assets are reloaded on an engine-mode client only.");
+        if (!RunOnClientThread(() => IsJoined)) throw new InvalidOperationException("Mod assets can only be reloaded after the client has joined the server.");
+        if (!_hotReloadMods.TryGetValue(modId, out HotReloadModSource? source))
+        {
+            throw new InvalidOperationException($"Mod '{modId}' was not declared with [ServerMods(FromProject = ..., HotReload = true)] for this client.");
+        }
+
+        ReloadResult[] results = RunOnClientThread(() =>
+        {
+            HotReloadModAssets.Sync(source, ct);
+            return AssetReloader.All.Select(category => AssetReloader.Reload(Client, category, _lang)).ToArray();
+        });
+        await FrameAsync(ct: ct).ConfigureAwait(false);
+        if (!allowErrors && results.FirstOrDefault(result => !result.Succeeded) is { } failed)
+        {
+            throw new InvalidOperationException($"Reloading assets for mod '{modId}' reported errors in {failed.Category.Code}; see the client log.");
+        }
+
+        return results;
+    }
+
+    /// <summary>Registers project-backed mods that this scenario allows <see cref="ReloadModAsync"/> to refresh.</summary>
+    internal void ConfigureHotReloadMods(IEnumerable<HotReloadModSource> sources)
+    {
+        _hotReloadMods.Clear();
+        foreach (HotReloadModSource source in sources)
+        {
+            if (!_hotReloadMods.TryAdd(source.ModId, source))
+            {
+                throw new InvalidOperationException($"More than one hot-reload project was registered for mod id '{source.ModId}'.");
+            }
+        }
     }
 
     /// <summary>

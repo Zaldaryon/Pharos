@@ -684,9 +684,10 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
         // The server's mods go to both sides: a real client needs every universal mod the server
         // runs, and an in-memory client has no mod download step to fetch them.
         IReadOnlyList<string> serverMods = ServerModPaths;
-        ScenarioAttributes.StageMods(serverMods, _sandbox.ModsPath);
+        ScenarioAttributes.StageServerMods(GetType(), serverMods, _sandbox.ModsPath);
         _clientModsDirectory = Path.Combine(_sandbox.RootPath, "ClientMods");
-        ScenarioAttributes.StageMods([.. serverMods, .. ClientModPaths], _clientModsDirectory);
+        IReadOnlyList<HotReloadModSource> hotReloadMods = ScenarioAttributes.StageServerMods(
+            GetType(), [.. serverMods, .. ClientModPaths], _clientModsDirectory);
         _files.WriteTo(_sandbox.RootPath, EnumAppSide.Server);
         _configuration.WriteServerConfig(_sandbox.RootPath);
         if (_files.HasFilesFor(EnumAppSide.Client) && ClientOptions.DataPath != null)
@@ -720,6 +721,7 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
             LoadBridge = clientOptions.LoadBridge,
             ModPaths = [.. clientOptions.ModPaths, _clientModsDirectory],
         });
+        _client.ConfigureHotReloadMods(hotReloadMods);
 
         // The client's mods start when it joins: its files go in before.
         _files.WriteTo(_client.DataPath!, EnumAppSide.Client);
@@ -755,7 +757,7 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
         HeadlessClientOptions client = ClientOptions;
         return new ClientServerPoolKey(
             world,
-            string.Join("|", ServerModPaths),
+            ScenarioAttributes.ServerModsKey(GetType(), ServerModPaths),
             string.Join("|", [.. ClientModPaths, .. client.ModPaths]),
             PlayerName,
             client.BootMode,
