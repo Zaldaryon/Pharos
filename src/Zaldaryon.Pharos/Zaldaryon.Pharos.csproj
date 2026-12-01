@@ -37,7 +37,7 @@
 
   <Target Name="BuildRemoteClientHostForPackage" BeforeTargets="_GetPackageFiles">
     <MSBuild Projects="$(MSBuildThisFileDirectory)..\Zaldaryon.Pharos.ClientHost\Zaldaryon.Pharos.ClientHost.csproj"
-             Targets="Publish"
+             Targets="Restore;Publish"
              Properties="Configuration=$(Configuration);TargetFramework=net10.0;PublishDir=$(RemoteClientHostOutput)" />
     <ItemGroup>
       <RemoteClientHostFile Include="$(RemoteClientHostOutput)**/*" />
