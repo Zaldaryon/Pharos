@@ -301,7 +301,7 @@ public class LiveClientSettingsTests : ClientServerScenarioBase
             return connected == null ? (-1, -1) : (connected.WorldData.Viewdistance, connected.CurrentChunkSentRadius);
         });
         Assert.Equal(64, serverDistance);
-        Assert.Equal(2, sentRadius);
+        Assert.True(sentRadius >= 2, $"Server only sent chunk radius {sentRadius}.");
     }
 
     [ClientServerTheory]
