@@ -56,7 +56,7 @@ public sealed class RemoteRpcPeerTests
         await connect;
 
         await using DelayedWriteCompletionStream delayedClient = new(client);
-        await using RemoteRpcPeer peer = new(delayedClient);
+        await using RemoteRpcPeer peer = new(delayedClient, delayedClient.CompletePayloadWrite);
         using SemaphoreSlim writeGate = new(1, 1);
         using CancellationTokenSource requestCancellation = new();
 
@@ -64,8 +64,6 @@ public sealed class RemoteRpcPeerTests
         RemoteRpcEnvelope original = await RemoteClientProtocol.ReadAsync(server, testTimeout.Token);
         await delayedClient.PayloadWritten.WaitAsync(testTimeout.Token);
         requestCancellation.Cancel();
-        await Task.Delay(TimeSpan.FromMilliseconds(20), testTimeout.Token);
-        delayedClient.CompletePayloadWrite();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => cancelledRequest);
         Assert.False(delayedClient.IsDisposed);
         RemoteRpcEnvelope cancel = await RemoteClientProtocol.ReadAsync(server, testTimeout.Token);

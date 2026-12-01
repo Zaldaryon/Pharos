@@ -17,7 +17,7 @@ internal static class RemoteClientProtocol
     internal const int MaximumScriptCommands = 128;
     internal const int MaximumWaitFrames = 36_000;
     internal const int MaximumTextLength = 16_384;
-    private static readonly TimeSpan s_cancelledWriteCompletionGrace = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan s_cancelledWriteCompletionGrace = TimeSpan.FromMilliseconds(500);
 
     private static readonly JsonSerializerOptions s_json = new()
     {
@@ -54,7 +54,12 @@ internal static class RemoteClientProtocol
         element.Deserialize<T>(s_json)
         ?? throw new InvalidDataException("The remote-client response result was empty.");
 
-    internal static async Task WriteAsync(Stream stream, RemoteRpcEnvelope envelope, SemaphoreSlim gate, CancellationToken ct)
+    internal static async Task WriteAsync(
+        Stream stream,
+        RemoteRpcEnvelope envelope,
+        SemaphoreSlim gate,
+        CancellationToken ct,
+        Action? onCancellationObserved = null)
     {
         using LimitedBufferWriter buffer = new(MaximumMessageBytes);
         using (Utf8JsonWriter writer = new(buffer))
@@ -83,8 +88,9 @@ internal static class RemoteClientProtocol
             catch (OperationCanceledException) when (ct.IsCancellationRequested)
             {
                 // A named-pipe reader can consume the last payload bytes before Windows reports
-                // completion of the corresponding write. Give the completion callback a bounded
-                // window to run under scheduler load so a complete frame does not close a healthy peer.
+                // completion of the corresponding write. Let that completion settle briefly so
+                // cancellation after a complete frame does not close an otherwise healthy peer.
+                onCancellationObserved?.Invoke();
                 bool writeCompleted = false;
                 try
                 {
@@ -217,6 +223,7 @@ internal static class RemoteClientProtocol
 internal sealed class RemoteRpcPeer : IAsyncDisposable
 {
     private readonly Stream _stream;
+    private readonly Action? _onWriteCancellationObserved;
     private readonly SemaphoreSlim _writeGate = new(1, 1);
     private readonly CancellationTokenSource _shutdown = new();
     private readonly ConcurrentDictionary<long, TaskCompletionSource<RemoteRpcEnvelope>> _pending = new();
@@ -230,9 +237,10 @@ internal sealed class RemoteRpcPeer : IAsyncDisposable
     private long _nextId;
     private Exception? _closedError;
 
-    internal RemoteRpcPeer(Stream stream)
+    internal RemoteRpcPeer(Stream stream, Action? onWriteCancellationObserved = null)
     {
         _stream = stream;
+        _onWriteCancellationObserved = onWriteCancellationObserved;
         _readTask = ReadLoopAsync();
     }
 
@@ -256,7 +264,7 @@ internal sealed class RemoteRpcPeer : IAsyncDisposable
                 Id = id,
                 Method = method,
                 Payload = RemoteClientProtocol.ToElement(payload),
-            }, _writeGate, ct).ConfigureAwait(false);
+            }, _writeGate, ct, _onWriteCancellationObserved).ConfigureAwait(false);
 
             RemoteRpcEnvelope response = await completion.Task.WaitAsync(ct).ConfigureAwait(false);
             if (response.Type != "response" || response.Id != id)
