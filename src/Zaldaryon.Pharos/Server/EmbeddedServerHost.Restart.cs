@@ -96,6 +96,9 @@ public sealed partial class EmbeddedServerHost
 
     private void KillCore()
     {
+        try { ReleaseSessionPauseCore(); }
+        catch (Exception ex) { ServerMain.Logger?.Warning("Resuming the session-paused server before crash teardown failed: {0}", ex.Message); }
+
         ModNetwork.Detach();
         ServerMain server = Server;
 

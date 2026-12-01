@@ -41,6 +41,7 @@ public sealed partial class ClientServerLoopbackSession : IDisposable
     private bool _isDisconnected;
     private int _frameCount;
     private int _serverTickCount;
+    private readonly Func<bool> _shouldPauseServerForBreak;
 
     /// <summary>Gets the headless client in this loopback session.</summary>
     public HeadlessClient Client { get; }
@@ -63,7 +64,10 @@ public sealed partial class ClientServerLoopbackSession : IDisposable
         || string.Equals(Environment.GetEnvironmentVariable("PHAROS_DEBUG"), "1", StringComparison.Ordinal);
 
     private long _testThreadHeartbeat = Stopwatch.GetTimestamp();
-    /// <summary>Call from the test thread to keep the heartbeat alive; the server checks it.</summary>
+    /// <summary>
+    /// Call during long-running test work that does not advance the session. Each session step
+    /// also refreshes the heartbeat.
+    /// </summary>
     public void Heartbeat() => Interlocked.Exchange(ref _testThreadHeartbeat, Stopwatch.GetTimestamp());
 
     /// <summary>True when the test thread appears stopped (no heartbeat for ~2 seconds).</summary>
@@ -207,6 +211,7 @@ public sealed partial class ClientServerLoopbackSession : IDisposable
     internal ClientServerLoopbackSession(HeadlessClient client, AtlasServerHost server)
     {
         Client = client ?? throw new ArgumentNullException(nameof(client));
+        _shouldPauseServerForBreak = ShouldPauseServerForBreak;
 #pragma warning disable CS0618 // Suppress obsolete warning for internal use
         Server = server ?? throw new ArgumentNullException(nameof(server));
 #pragma warning restore CS0618
@@ -302,6 +307,8 @@ public sealed partial class ClientServerLoopbackSession : IDisposable
         if (_link == null || _playerName == null) throw new NotSupportedException("Only a client joined over the in-memory link can follow a restarted server.");
         if (!old.IsRunning) throw new InvalidOperationException("The server has stopped.");
 
+        old.ReleaseSessionPause();
+
         // The client leaves its game session before the server goes, as a player does when the connection drops.
         if (!Client.Client.disposed) Client.Controls.ReleaseAll();
         Client.RunOnClientThread(() => Bootstrap.EngineGameSession.End(Client));
@@ -354,6 +361,7 @@ public sealed partial class ClientServerLoopbackSession : IDisposable
     internal ClientServerLoopbackSession(HeadlessClient client, EmbeddedServerHost server)
     {
         Client = client ?? throw new ArgumentNullException(nameof(client));
+        _shouldPauseServerForBreak = ShouldPauseServerForBreak;
         NativeServer = server ?? throw new ArgumentNullException(nameof(server));
 #pragma warning disable CS0618 // Suppress obsolete warning for internal use
         Server = null;
@@ -369,9 +377,12 @@ public sealed partial class ClientServerLoopbackSession : IDisposable
     private Task ServerStepAsync(CancellationToken ct)
     {
         if (!_disposed && !Client.IsDisposed) return StepAsync(ct: ct);
+        NativeServer!.ReleaseSessionPause();
         NativeServer!.Tick();
         return Task.CompletedTask;
     }
+
+    private bool ShouldPauseServerForBreak() => PauseOnBreak && TestThreadAppearsStopped;
 
     // What the client's drivers step while they wait, so the server ticks too.
     private readonly Func<CancellationToken, Task> _stepper;
@@ -402,6 +413,7 @@ public sealed partial class ClientServerLoopbackSession : IDisposable
     public void Step(float dt = 1f / 60f, int serverTicksPerFrame = 1)
     {
         if (_disposed) return;
+        Heartbeat();
 
         if (serverTicksPerFrame < 1)
         {
@@ -416,7 +428,7 @@ public sealed partial class ClientServerLoopbackSession : IDisposable
         {
             if (NativeServer != null)
             {
-                NativeServer.Tick();
+                if (!NativeServer.TickForSession(_shouldPauseServerForBreak)) return;
             }
             else
             {
@@ -631,6 +643,7 @@ public sealed partial class ClientServerLoopbackSession : IDisposable
     public async Task StepAsync(float dt = 1f / 60f, int serverTicksPerFrame = 1, CancellationToken ct = default)
     {
         if (_disposed) return;
+        Heartbeat();
 
         ct.ThrowIfCancellationRequested();
 
@@ -646,7 +659,7 @@ public sealed partial class ClientServerLoopbackSession : IDisposable
         {
             if (NativeServer != null)
             {
-                NativeServer.Tick();
+                if (!NativeServer.TickForSession(_shouldPauseServerForBreak)) return;
             }
             else
             {
@@ -990,6 +1003,7 @@ public sealed partial class ClientServerLoopbackSession : IDisposable
     {
         if (_isDisconnected) return;
         _isDisconnected = true;
+        NativeServer?.ReleaseSessionPause();
 
         try
         {

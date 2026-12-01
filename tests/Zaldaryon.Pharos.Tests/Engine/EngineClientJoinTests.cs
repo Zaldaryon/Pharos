@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using System.Reflection;
 using Vintagestory.API.Server;
 using Xunit;
 using Zaldaryon.Pharos.Bootstrap;
@@ -65,6 +67,116 @@ public class EngineClientJoinTests
         Assert.Equal("commoner", serverClient.Entityplayer.WatchedAttributes.GetString("characterClass"));
         session.StepFrames(5);
         Assert.Equal(EnumClientState.Playing, serverClient.State);
+    }
+
+    [Fact]
+    public async Task ConnectLoopback_PauseOnBreak_SuspendsAtTickBoundaryAndResumesOnHeartbeat()
+    {
+        using EmbeddedServerHost server = EmbeddedServerHost.Boot(World("PharosPauseOnBreak"));
+        using HeadlessClient client = HeadlessClientBootstrap.Boot(EngineOptions);
+        using ClientServerLoopbackSession session = client.ConnectLoopback(server, "PausePilot");
+
+        Assert.True(session.WaitForPlayerJoined(JoinTimeout), "Client did not join");
+        session.PauseOnBreak = true;
+
+        FieldInfo heartbeatField = typeof(ClientServerLoopbackSession).GetField(
+            "_testThreadHeartbeat",
+            BindingFlags.Instance | BindingFlags.NonPublic)!;
+        bool stoppedHeartbeat = false;
+        Action ageHeartbeat = () =>
+        {
+            if (stoppedHeartbeat) return;
+            stoppedHeartbeat = true;
+            heartbeatField.SetValue(session, Stopwatch.GetTimestamp() - Stopwatch.Frequency * 3);
+        };
+
+        int before = server.TickCount;
+        int sessionTicksBefore = session.ServerTickCount;
+        int framesBefore = session.FrameCount;
+        server.TickProcessed += ageHeartbeat;
+        try
+        {
+            session.Step();
+        }
+        finally
+        {
+            server.TickProcessed -= ageHeartbeat;
+        }
+
+        Assert.True(stoppedHeartbeat, "The session did not process the tick used to age its heartbeat");
+        Assert.Equal(before + 1, server.TickCount);
+        Assert.Equal(sessionTicksBefore + 1, session.ServerTickCount);
+        Assert.Equal(framesBefore + 1, session.FrameCount);
+        Assert.True(server.RunOnGameThread(() => server.Server.Suspended));
+
+        int pausedAt = server.TickCount;
+        Assert.True(session.TestThreadAppearsStopped);
+        MethodInfo tickForSession = typeof(EmbeddedServerHost).GetMethod(
+            "TickForSession",
+            BindingFlags.Instance | BindingFlags.NonPublic)!;
+        bool advancedWhileStopped = (bool)tickForSession.Invoke(
+            server,
+            [new Func<bool>(() => session.PauseOnBreak && session.TestThreadAppearsStopped)])!;
+        Assert.False(advancedWhileStopped);
+        Assert.Equal(pausedAt, server.TickCount);
+        Assert.Equal(sessionTicksBefore + 1, session.ServerTickCount);
+        Assert.Equal(framesBefore + 1, session.FrameCount);
+
+        session.Heartbeat();
+        Assert.False(session.TestThreadAppearsStopped);
+        session.Step();
+
+        Assert.Equal(pausedAt + 1, server.TickCount);
+        Assert.Equal(sessionTicksBefore + 2, session.ServerTickCount);
+        Assert.Equal(framesBefore + 2, session.FrameCount);
+        Assert.False(server.RunOnGameThread(() => server.Server.Suspended));
+
+        Assert.True(server.RunOnGameThread(() => server.Server.Suspend(true, 10000)));
+        int independentlyPausedAt = server.TickCount;
+        int independentlyPausedFrames = session.FrameCount;
+        try
+        {
+            session.Step();
+            Assert.Equal(independentlyPausedAt, server.TickCount);
+            Assert.Equal(independentlyPausedFrames, session.FrameCount);
+            Assert.True(server.RunOnGameThread(() => server.Server.Suspended));
+        }
+        finally
+        {
+            server.RunOnGameThread(() =>
+            {
+                if (server.Server.Suspended) server.Server.Suspend(false);
+            });
+        }
+
+        session.Step();
+
+        bool secondHeartbeatStopped = false;
+        Action ageSecondHeartbeat = () =>
+        {
+            if (secondHeartbeatStopped) return;
+            secondHeartbeatStopped = true;
+            heartbeatField.SetValue(session, Stopwatch.GetTimestamp() - Stopwatch.Frequency * 3);
+        };
+
+        server.TickProcessed += ageSecondHeartbeat;
+        try
+        {
+            session.Step();
+        }
+        finally
+        {
+            server.TickProcessed -= ageSecondHeartbeat;
+        }
+
+        Assert.True(secondHeartbeatStopped, "The second tick did not age the heartbeat before crash teardown");
+        Assert.True(server.RunOnGameThread(() => server.Server.Suspended));
+
+        await server.CrashAsync();
+        string[] shutdownMessages = server.Logs.Entries.Select(entry => entry.Message).ToArray();
+        int resumedAt = Array.FindLastIndex(shutdownMessages, message => message.Contains("Server ticking has been resumed", StringComparison.Ordinal));
+        int shutdownAt = Array.FindIndex(shutdownMessages, message => message.Contains("Server stop requested, begin shutdown sequence. Stop reason: Pharos crash", StringComparison.Ordinal));
+        Assert.True(resumedAt >= 0 && shutdownAt > resumedAt, "Crash teardown did not resume the session-owned pause before stopping the server");
     }
 
     [Fact]
