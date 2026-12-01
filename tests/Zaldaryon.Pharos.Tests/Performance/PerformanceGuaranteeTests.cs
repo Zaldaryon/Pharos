@@ -168,8 +168,7 @@ public sealed class PerformanceGuaranteeTests
         int granite = worldState.Granite;
         int[] originalBlocks = worldState.OriginalBlocks;
         int[] changedBlocks = originalBlocks.Select(original => original == granite ? 0 : granite).ToArray();
-        WorldSnapshot snapshot = server.TakeSnapshot();
-        Assert.True(snapshot.ChunkData.Count >= 9, $"The rollback snapshot contains only {snapshot.ChunkData.Count} loaded chunks.");
+        WorldSnapshot snapshot = CaptureChunkSnapshot(server, loaded);
 
         void DirtyArea()
         {
@@ -182,18 +181,15 @@ public sealed class PerformanceGuaranteeTests
             });
         }
 
-        void RestoreArea()
-        {
-            int restored = server.RestoreSnapshot(snapshot);
-            Assert.True(restored >= 9, $"The 3x3 rollback restored {restored} chunks.");
-        }
+        int RestoreArea() => server.RestoreChunkSnapshot(snapshot);
 
         for (int sample = 0; sample < warmupSamples + sampleCount; sample++)
         {
             DirtyArea();
             Stopwatch elapsed = Stopwatch.StartNew();
-            RestoreArea();
+            int restored = RestoreArea();
             elapsed.Stop();
+            Assert.Equal(9, restored);
             if (sample >= warmupSamples)
             {
                 timings.Add(elapsed.Elapsed.TotalSeconds);
@@ -206,13 +202,45 @@ public sealed class PerformanceGuaranteeTests
         for (int rollback = 0; rollback < RollbackWindows; rollback++)
         {
             DirtyArea();
-            RestoreArea();
+            Assert.Equal(9, RestoreArea());
         }
 
         ForceFullCollection();
         process.Refresh();
         long after = process.WorkingSet64;
         return (after - before) / Megabyte;
+    }
+
+    private static WorldSnapshot CaptureChunkSnapshot(EmbeddedServerHost server, IReadOnlyList<ChunkPos> chunks)
+    {
+        HashSet<(int X, int Y, int Z)> targetPositions = chunks
+            .Select(chunk => (chunk.X, chunk.Y, chunk.Z))
+            .ToHashSet();
+        Assert.Equal(9, targetPositions.Count);
+
+        WorldSnapshot fullSnapshot = server.TakeSnapshot();
+        HashSet<long> targetIndices = fullSnapshot.ChunkData
+            .Where(entry =>
+            {
+                Vintagestory.Common.Database.ChunkPos position = server.Server.WorldMap.ChunkPosFromChunkIndex3D(entry.Key);
+                return targetPositions.Contains((position.X, position.Y, position.Z));
+            })
+            .Select(entry => entry.Key)
+            .ToHashSet();
+        Assert.Equal(9, targetIndices.Count);
+        HashSet<(int X, int Y, int Z)> capturedPositions = targetIndices
+            .Select(index => server.Server.WorldMap.ChunkPosFromChunkIndex3D(index))
+            .Select(position => (position.X, position.Y, position.Z))
+            .ToHashSet();
+        Assert.True(targetPositions.SetEquals(capturedPositions), "The rollback snapshot must contain only the nine target chunks.");
+
+        HashSet<long> targetMapChunkIndices = targetIndices
+            .Select(server.Server.WorldMap.ChunkIndex3dToIndex2d)
+            .ToHashSet();
+        Assert.Equal(9, targetMapChunkIndices.Count);
+        WorldSnapshot snapshot = fullSnapshot.CreateChunkOnly(targetIndices, targetMapChunkIndices);
+        Assert.Equal(9, snapshot.ChunkData.Count);
+        return snapshot;
     }
 
     private static void ForceFullCollection()

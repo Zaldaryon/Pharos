@@ -16,6 +16,13 @@ from check_compatibility_results import main, read_results, validate_coverage  #
 
 
 class CompatibilityResultsTests(unittest.TestCase):
+    def test_windows_gpu_support_matches_tested_software_rendering(self) -> None:
+        compatibility = (REPO_ROOT / "docs/compatibility.md").read_text(encoding="utf-8")
+
+        self.assertIn("Windows support covers the Mesa software OpenGL setup used by CI.", compatibility)
+        self.assertIn("NVIDIA and AMD vendor drivers are not covered", compatibility)
+        self.assertNotIn("Any GPU driver that supports OpenGL 4.3+ works.", compatibility)
+
     def test_failed_build_blocks_supported_version_gate(self) -> None:
         results = [
             {"version": "1.22.7", "status": "pass"},
