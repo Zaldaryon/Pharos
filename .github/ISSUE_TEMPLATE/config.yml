@@ -1,5 +1,11 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Pharos documentation
+    url: https://github.com/Zaldaryon/Pharos/tree/main/docs
+    about: Read the guides, compatibility matrix, diagnostics, and API reference material.
+  - name: Pharos Discussions
+    url: https://github.com/Zaldaryon/Pharos/discussions
+    about: Ask questions and discuss test-harness design with the maintainers and community.
   - name: Stratum Community Discord
     url: https://discord.gg/pd24fawhsD
     about: Ask questions and collaborate with the Stratum development community.
