@@ -35,6 +35,9 @@ public sealed class ServerWorldAttribute : Attribute
     /// </summary>
     public string WorldType { get; }
 
+    /// <summary>TCP and UDP listen port for scenarios that use a separate network client; 0 picks a free port. The default -1 disables listening.</summary>
+    public int ListenPort { get; set; } = -1;
+
     /// <summary>Optional cached world preset.</summary>
     public Server.WorldPreset Preset { get; set; }
 

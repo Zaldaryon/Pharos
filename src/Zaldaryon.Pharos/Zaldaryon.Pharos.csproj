@@ -27,11 +27,25 @@
     <PackageTags>vintagestory;testing;headless;xunit;game-testing</PackageTags>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <RemoteClientHostOutput>$(MSBuildProjectDirectory)/obj/$(Configuration)/$(TargetFramework)/remote-client-host/</RemoteClientHostOutput>
   </PropertyGroup>
 
   <ItemGroup>
     <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+    <None Include="buildTransitive\Zaldaryon.Pharos.targets" Pack="true" PackagePath="buildTransitive\Zaldaryon.Pharos.targets" />
   </ItemGroup>
+
+  <Target Name="BuildRemoteClientHostForPackage" BeforeTargets="_GetPackageFiles">
+    <MSBuild Projects="$(MSBuildThisFileDirectory)..\Zaldaryon.Pharos.ClientHost\Zaldaryon.Pharos.ClientHost.csproj"
+             Targets="Restore;Publish"
+             Properties="Configuration=$(Configuration);TargetFramework=net10.0;PublishDir=$(RemoteClientHostOutput)" />
+    <ItemGroup>
+      <RemoteClientHostFile Include="$(RemoteClientHostOutput)**/*" />
+      <None Include="@(RemoteClientHostFile)" Pack="true">
+        <PackagePath>buildTransitive/pharos-client-host/%(Filename)%(Extension)</PackagePath>
+      </None>
+    </ItemGroup>
+  </Target>
 
   <ItemGroup>
     <InternalsVisibleTo Include="Zaldaryon.Pharos.Tests" />
