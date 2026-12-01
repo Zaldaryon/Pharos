@@ -56,7 +56,7 @@ public sealed class RemoteRpcPeerTests
         await connect;
 
         await using DelayedWriteCompletionStream delayedClient = new(client);
-        await using RemoteRpcPeer peer = new(delayedClient, delayedClient.CompletePayloadWrite);
+        await using RemoteRpcPeer peer = new(delayedClient, delayedClient.CompletePayloadWriteAndWaitForFrameAsync);
         using SemaphoreSlim writeGate = new(1, 1);
         using CancellationTokenSource requestCancellation = new();
 
@@ -64,7 +64,7 @@ public sealed class RemoteRpcPeerTests
         RemoteRpcEnvelope original = await RemoteClientProtocol.ReadAsync(server, testTimeout.Token);
         await delayedClient.PayloadWritten.WaitAsync(testTimeout.Token);
         requestCancellation.Cancel();
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => cancelledRequest);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => cancelledRequest.WaitAsync(TimeSpan.FromSeconds(8)));
         Assert.False(delayedClient.IsDisposed);
         RemoteRpcEnvelope cancel = await RemoteClientProtocol.ReadAsync(server, testTimeout.Token);
         Assert.Equal("cancel", cancel.Type);
@@ -255,7 +255,7 @@ public sealed class RemoteRpcPeerTests
     private sealed class DelayedWriteCompletionStream(Stream inner) : Stream
     {
         private readonly TaskCompletionSource _payloadWritten = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        private readonly TaskCompletionSource _allowWriteCompletion = new(TaskCreationOptions.None);
+        private readonly TaskCompletionSource _allowWriteCompletion = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private int _writeCount;
         private int _isDisposed;
 
@@ -277,6 +277,12 @@ public sealed class RemoteRpcPeerTests
         public override void Write(byte[] buffer, int offset, int count) => inner.Write(buffer, offset, count);
 
         public void CompletePayloadWrite() => _allowWriteCompletion.TrySetResult();
+
+        public Task CompletePayloadWriteAndWaitForFrameAsync(Task writeTask)
+        {
+            CompletePayloadWrite();
+            return writeTask;
+        }
 
         public override async ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
         {

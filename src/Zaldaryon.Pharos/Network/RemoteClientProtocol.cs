@@ -59,7 +59,7 @@ internal static class RemoteClientProtocol
         RemoteRpcEnvelope envelope,
         SemaphoreSlim gate,
         CancellationToken ct,
-        Action? onCancellationObserved = null)
+        Func<Task, Task>? testWriteCancellationObserver = null)
     {
         using LimitedBufferWriter buffer = new(MaximumMessageBytes);
         using (Utf8JsonWriter writer = new(buffer))
@@ -90,7 +90,12 @@ internal static class RemoteClientProtocol
                 // A named-pipe reader can consume the last payload bytes before Windows reports
                 // completion of the corresponding write. Let that completion settle briefly so
                 // cancellation after a complete frame does not close an otherwise healthy peer.
-                onCancellationObserved?.Invoke();
+                if (testWriteCancellationObserver is not null)
+                {
+                    // The regression test releases its delayed stream and waits for this frame.
+                    await testWriteCancellationObserver(writeTask).ConfigureAwait(false);
+                }
+
                 bool writeCompleted = false;
                 try
                 {
@@ -223,7 +228,7 @@ internal static class RemoteClientProtocol
 internal sealed class RemoteRpcPeer : IAsyncDisposable
 {
     private readonly Stream _stream;
-    private readonly Action? _onWriteCancellationObserved;
+    private readonly Func<Task, Task>? _testWriteCancellationObserver;
     private readonly SemaphoreSlim _writeGate = new(1, 1);
     private readonly CancellationTokenSource _shutdown = new();
     private readonly ConcurrentDictionary<long, TaskCompletionSource<RemoteRpcEnvelope>> _pending = new();
@@ -237,10 +242,10 @@ internal sealed class RemoteRpcPeer : IAsyncDisposable
     private long _nextId;
     private Exception? _closedError;
 
-    internal RemoteRpcPeer(Stream stream, Action? onWriteCancellationObserved = null)
+    internal RemoteRpcPeer(Stream stream, Func<Task, Task>? testWriteCancellationObserver = null)
     {
         _stream = stream;
-        _onWriteCancellationObserved = onWriteCancellationObserved;
+        _testWriteCancellationObserver = testWriteCancellationObserver;
         _readTask = ReadLoopAsync();
     }
 
@@ -264,7 +269,7 @@ internal sealed class RemoteRpcPeer : IAsyncDisposable
                 Id = id,
                 Method = method,
                 Payload = RemoteClientProtocol.ToElement(payload),
-            }, _writeGate, ct, _onWriteCancellationObserved).ConfigureAwait(false);
+            }, _writeGate, ct, _testWriteCancellationObserver).ConfigureAwait(false);
 
             RemoteRpcEnvelope response = await completion.Task.WaitAsync(ct).ConfigureAwait(false);
             if (response.Type != "response" || response.Id != id)
