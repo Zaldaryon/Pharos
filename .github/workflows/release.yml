@@ -96,7 +96,6 @@ jobs:
         run: |
           set -euo pipefail
           calibration=pharos-baselines.json
-          source_sha=$(jq -er '.guarantees.calibration.sourceCommit' "$calibration")
           run_url=$(jq -er '.guarantees.calibration.workflowRunUrl' "$calibration")
           attempt=$(jq -er '.guarantees.calibration.runAttempt' "$calibration")
           [[ "$run_url" =~ /actions/runs/([0-9]+)$ ]] || {
@@ -104,17 +103,10 @@ jobs:
             exit 1
           }
           run_id=${BASH_REMATCH[1]}
-          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id")
-          jq -e --arg sha "$source_sha" --argjson attempt "$attempt" '
-            .head_sha == $sha
-            and .run_attempt == $attempt
-            and .status == "completed"
-            and .conclusion == "success"
-            and .path == ".github/workflows/ci.yml"
-          ' <<< "$run" > /dev/null || {
-            echo "::error::The cited 0.9 CI run did not pass on the calibrated source commit."
-            exit 1
-          }
+          run_path="$RUNNER_TEMP/pharos-performance-calibration-run.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id" > "$run_path"
+          python3 scripts/check_performance_calibration.py \
+            run pharos-baselines.json "$run_path"
 
           report_dir="$RUNNER_TEMP/pharos-performance-calibration"
           mkdir -p "$report_dir"

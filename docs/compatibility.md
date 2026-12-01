@@ -40,13 +40,13 @@ Most discrete GPUs from 2012 or later support OpenGL 4.5. Software rendering via
 
 | Platform | Rendering | Status | Notes |
 |----------|-----------|--------|-------|
-| Windows | Hidden GLFW window with FBO | Supported | Requires any GPU or software fallback |
+| Windows | Hidden GLFW window with FBO | Supported with Mesa software rendering | CI uses Mesa software OpenGL; vendor GPU drivers are not covered |
 | Linux | Xvfb with Mesa llvmpipe | Supported | No GPU needed, works in CI |
 | macOS | N/A | Not supported | GLFW cannot create headless contexts |
 
 ### Windows
 
-Pharos creates a hidden GLFW window with an offscreen FBO. The window never becomes visible but must exist for OpenGL context creation. Any GPU driver that supports OpenGL 4.3+ works.
+Pharos creates a hidden GLFW window with an offscreen FBO. The window never becomes visible but must exist for OpenGL context creation. Windows support covers the Mesa software OpenGL setup used by CI. NVIDIA and AMD vendor drivers are not covered by the current compatibility runs.
 
 ### Linux
 

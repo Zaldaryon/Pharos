@@ -79,6 +79,40 @@ def calibration_errors(
     return errors
 
 
+def calibration_run_errors(baseline: dict[str, Any], workflow_run: dict[str, Any]) -> list[str]:
+    guarantees = baseline.get("guarantees")
+    if not isinstance(guarantees, dict):
+        return ["pharos-baselines.json has no guarantees object"]
+    calibration = guarantees.get("calibration")
+    if not isinstance(calibration, dict):
+        return ["performance calibration evidence is missing"]
+
+    errors: list[str] = []
+    run_url = calibration.get("workflowRunUrl")
+    match = _RUN_URL.fullmatch(run_url) if isinstance(run_url, str) else None
+    if match is None:
+        errors.append("performance calibration must cite its GitHub Actions run")
+        expected_id = None
+    else:
+        expected_id = int(match.group("id"))
+
+    if workflow_run.get("id") != expected_id:
+        errors.append("cited CI run ID does not match the calibration URL")
+    if workflow_run.get("head_sha") != calibration.get("sourceCommit"):
+        errors.append("cited CI run head does not match the calibrated source commit")
+    if workflow_run.get("head_branch") != "main":
+        errors.append("performance calibration CI run must come from the main branch")
+    if workflow_run.get("event") not in {"push", "workflow_dispatch", "schedule"}:
+        errors.append("performance calibration CI run must be a push, manual, or scheduled main run")
+    if workflow_run.get("run_attempt") != calibration.get("runAttempt"):
+        errors.append("cited CI run attempt does not match the calibration metadata")
+    if workflow_run.get("status") != "completed" or workflow_run.get("conclusion") != "success":
+        errors.append("cited CI run did not complete successfully")
+    if workflow_run.get("path") != ".github/workflows/ci.yml":
+        errors.append("performance calibration must cite the Pharos CI workflow")
+    return errors
+
+
 def _report_errors(
     report: dict[str, Any],
     guarantees: dict[str, Any],
@@ -195,9 +229,31 @@ def _report_errors(
 
 
 def main(args: list[str]) -> int:
+    if len(args) == 3 and args[0] == "run":
+        try:
+            baseline = json.loads(Path(args[1]).read_text(encoding="utf-8"))
+            workflow_run = json.loads(Path(args[2]).read_text(encoding="utf-8"))
+            if not isinstance(baseline, dict):
+                raise ValueError("baseline root must be an object")
+            if not isinstance(workflow_run, dict):
+                raise ValueError("workflow run root must be an object")
+            errors = calibration_run_errors(baseline, workflow_run)
+        except (OSError, json.JSONDecodeError, ValueError) as error:
+            print(f"Invalid performance calibration run: {error}", file=sys.stderr)
+            return 2
+
+        if errors:
+            for error in errors:
+                print(f"::error::{error}", file=sys.stderr)
+            return 1
+
+        print("Performance calibration cites a successful full CI run on main.")
+        return 0
+
     if len(args) != 3:
         print(
-            "Usage: check_performance_calibration.py <release-version> <baseline-file> <performance-report>",
+            "Usage: check_performance_calibration.py run <baseline-file> <workflow-run>\n"
+            "   or: check_performance_calibration.py <release-version> <baseline-file> <performance-report>",
             file=sys.stderr,
         )
         return 2

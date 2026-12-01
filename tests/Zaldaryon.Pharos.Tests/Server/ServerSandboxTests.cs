@@ -466,6 +466,23 @@ public class ServerSandboxTests : IDisposable
     }
 
     [Fact]
+    public void WorldSnapshot_CreateChunkOnly_KeepsOnlyRequestedChunks()
+    {
+        WorldSnapshot snapshot = WorldSnapshot.CreateWithData(new ServerWorldOptions(), new Dictionary<long, byte[]>
+        {
+            [1] = [1],
+            [2] = [2],
+            [3] = [3]
+        });
+
+        WorldSnapshot chunkOnly = snapshot.CreateChunkOnly(new HashSet<long> { 2 }, new HashSet<long>());
+
+        Assert.Equal([2L], chunkOnly.ChunkData.Keys);
+        Assert.Equal(new byte[] { 2 }, chunkOnly.ChunkData[2]);
+        Assert.Throws<ArgumentException>(() => snapshot.CreateChunkOnly(new HashSet<long> { 2 }, new HashSet<long> { 99 }));
+    }
+
+    [Fact]
     public void WorldSnapshot_CreateFrom_ThrowsOnNullHost()
     {
         Assert.Throws<ArgumentNullException>(() => WorldSnapshot.CreateFrom(null!));

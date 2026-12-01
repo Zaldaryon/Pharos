@@ -816,6 +816,18 @@ public sealed partial class EmbeddedServerHost : IDisposable, IAsyncDisposable
     /// <exception cref="InvalidOperationException">The server is not running.</exception>
     public int RestoreSnapshot(WorldSnapshot snapshot) => RestoreSnapshot(snapshot, WorldRestoreFilter.All).ChunksRestored;
 
+    /// <summary>Restores only chunk and map chunk data in a scoped snapshot.</summary>
+    internal int RestoreChunkSnapshot(WorldSnapshot snapshot)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+        if (!IsRunning)
+        {
+            throw new InvalidOperationException("Cannot restore a chunk snapshot to a stopped server.");
+        }
+
+        return _gameThread.Invoke(() => snapshot.RestoreChunksOnly(this));
+    }
+
     /// <summary>
     /// Puts the world back as it was when <paramref name="snapshot"/> was taken, in place, on the
     /// game thread, leaving the keys <paramref name="filter"/> refuses as they are. The server keeps

@@ -8,7 +8,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
-from check_performance_calibration import calibration_errors  # noqa: E402
+from check_performance_calibration import calibration_errors, calibration_run_errors  # noqa: E402
 
 
 class PerformanceCalibrationTests(unittest.TestCase):
@@ -50,6 +50,16 @@ class PerformanceCalibrationTests(unittest.TestCase):
             "rollbacksInMemoryWindow": 200,
             "budgetEnforcement": "calibration-pending",
             "metrics": [],
+        }
+        self.workflow_run = {
+            "id": 1234,
+            "head_sha": "a" * 40,
+            "head_branch": "main",
+            "event": "workflow_dispatch",
+            "run_attempt": 1,
+            "status": "completed",
+            "conclusion": "success",
+            "path": ".github/workflows/ci.yml",
         }
         for name, unit, limit_kind, limit, samples in (
             ("server.boot.superflat.noMods", "seconds", "p95", 1.2, [1.0] * 20),
@@ -93,6 +103,35 @@ class PerformanceCalibrationTests(unittest.TestCase):
 
     def test_complete_calibration_metadata_and_samples_pass(self) -> None:
         self.assertEqual([], calibration_errors("1.0.0", self.baseline, self.report))
+
+    def test_successful_main_ci_run_passes_calibration_provenance(self) -> None:
+        self.assertEqual([], calibration_run_errors(self.baseline, self.workflow_run))
+
+    def test_release_workflow_validates_the_cited_run_before_download(self) -> None:
+        workflow = (REPO_ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
+
+        self.assertIn("run pharos-baselines.json \"$run_path\"", workflow)
+
+    def test_feature_branch_run_cannot_calibrate_release_limits(self) -> None:
+        self.workflow_run["head_branch"] = "perf-calibration"
+
+        errors = calibration_run_errors(self.baseline, self.workflow_run)
+
+        self.assertIn("performance calibration CI run must come from the main branch", errors)
+
+    def test_pull_request_run_cannot_calibrate_release_limits(self) -> None:
+        self.workflow_run["event"] = "pull_request"
+
+        errors = calibration_run_errors(self.baseline, self.workflow_run)
+
+        self.assertIn("performance calibration CI run must be a push, manual, or scheduled main run", errors)
+
+    def test_wrong_run_sha_cannot_calibrate_release_limits(self) -> None:
+        self.workflow_run["head_sha"] = "b" * 40
+
+        errors = calibration_run_errors(self.baseline, self.workflow_run)
+
+        self.assertIn("cited CI run head does not match the calibrated source commit", errors)
 
     def test_1x_release_rejects_incomplete_provenance(self) -> None:
         calibration = self.baseline["guarantees"]["calibration"]

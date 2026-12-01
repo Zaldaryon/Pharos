@@ -230,6 +230,34 @@ public sealed record WorldSnapshot : IWorldSnapshot
     internal static WorldSnapshot CreateWithData(ServerWorldOptions options, IReadOnlyDictionary<long, byte[]> chunkData) =>
         new(options, chunkData);
 
+    /// <summary>
+    /// Creates a chunk-only snapshot containing the selected chunks and map chunks.
+    /// Use it only with <see cref="EmbeddedServerHost.RestoreChunkSnapshot"/>; it omits other world state.
+    /// </summary>
+    internal WorldSnapshot CreateChunkOnly(IReadOnlySet<long> chunkIndices, IReadOnlySet<long> mapChunkIndices)
+    {
+        ArgumentNullException.ThrowIfNull(chunkIndices);
+        ArgumentNullException.ThrowIfNull(mapChunkIndices);
+
+        Dictionary<long, byte[]> chunks = _chunks
+            .Where(entry => chunkIndices.Contains(entry.Key))
+            .ToDictionary(entry => entry.Key, entry => entry.Value);
+        if (chunks.Count != chunkIndices.Count)
+        {
+            throw new ArgumentException("The requested snapshot contains a chunk that was not captured.", nameof(chunkIndices));
+        }
+
+        Dictionary<long, MapChunkState> mapChunks = _mapChunks
+            .Where(entry => mapChunkIndices.Contains(entry.Key))
+            .ToDictionary(entry => entry.Key, entry => entry.Value);
+        if (mapChunks.Count != mapChunkIndices.Count)
+        {
+            throw new ArgumentException("The requested snapshot contains a map chunk that was not captured.", nameof(mapChunkIndices));
+        }
+
+        return new WorldSnapshot(Options, chunks, mapChunks);
+    }
+
     /// <inheritdoc/>
     public void Restore(EmbeddedServerHost host) => RestoreCore(host, WorldRestoreFilter.All);
 
@@ -324,6 +352,57 @@ public sealed record WorldSnapshot : IWorldSnapshot
         _loadedLater.Clear();
     }
 
+    /// <summary>Restores only the captured chunk and map chunk data on the server's game thread.</summary>
+    internal int RestoreChunksOnly(EmbeddedServerHost host)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        if (!host.IsRunning)
+        {
+            throw new InvalidOperationException("Cannot restore a chunk snapshot to a stopped server.");
+        }
+
+        return RestoreChunks(host.Server);
+    }
+
+    private int RestoreChunks(ServerMain server)
+    {
+        List<(long Index, ServerChunk Current, byte[] Saved)> changed = [];
+        foreach ((long index, byte[] saved) in ChunkData)
+        {
+            ServerChunk? current = server.GetLoadedChunk(index);
+            if (current == null || current.ToBytes().AsSpan().SequenceEqual(saved)) continue;
+
+            changed.Add((index, current, saved));
+        }
+
+        if (changed.Count > 0)
+        {
+            // The lighting thread may hold tasks for the chunks about to be replaced. Hold it between passes while the
+            // chunks are restored, then drop the tasks for those chunks, so none lights a chunk after the rollback.
+            using (LightingThread.Pause(server))
+            {
+                foreach ((long index, ServerChunk current, byte[] saved) in changed) RestoreChunk(server, index, current, saved);
+                LightingThread.DropQueued(server, changed.Select(c => c.Index).ToHashSet());
+
+                // The map's one-chunk lookup cache may still hold a chunk object the restore just replaced.
+                ForgetCachedChunk(server);
+            }
+        }
+
+        foreach ((long mapIndex, MapChunkState state) in _mapChunks)
+        {
+            if (server.WorldMap.GetMapChunk(state.ChunkX, state.ChunkZ) is ServerMapChunk mapChunk && state.RestoreInto(mapChunk))
+            {
+                foreach (ConnectedClient client in server.Clients.Values)
+                {
+                    if (client.DidSendMapChunk(mapIndex)) client.forceSendMapChunks.Add(mapIndex);
+                }
+            }
+        }
+
+        return changed.Count;
+    }
+
     /// <summary>
     /// Restores the world, putting back the keys <paramref name="filter"/> allows, and returns what
     /// it put back. Runs on the calling thread, which must be the server's game thread.
@@ -357,41 +436,7 @@ public sealed record WorldSnapshot : IWorldSnapshot
         RestorePlayerData(server);
         RuntimeState?.PrepareWorldRestore(host);
 
-        List<(long Index, ServerChunk Current, byte[] Saved)> changed = [];
-        foreach ((long index, byte[] saved) in ChunkData)
-        {
-            ServerChunk? current = server.GetLoadedChunk(index);
-            if (current == null || current.ToBytes().AsSpan().SequenceEqual(saved)) continue;
-
-            changed.Add((index, current, saved));
-        }
-
-        if (changed.Count > 0)
-        {
-            // The lighting thread may hold tasks for the chunks about to be replaced. Hold it between passes while the
-            // chunks are restored, then drop the tasks for those chunks, so none lights a chunk after the rollback.
-            using (LightingThread.Pause(server))
-            {
-                foreach ((long index, ServerChunk current, byte[] saved) in changed) RestoreChunk(server, index, current, saved);
-                LightingThread.DropQueued(server, changed.Select(c => c.Index).ToHashSet());
-
-                // The map's one-chunk lookup cache may still hold a chunk object the restore just replaced.
-                ForgetCachedChunk(server);
-            }
-        }
-
-        int restored = changed.Count;
-
-        foreach ((long mapIndex, MapChunkState state) in _mapChunks)
-        {
-            if (server.WorldMap.GetMapChunk(state.ChunkX, state.ChunkZ) is ServerMapChunk mapChunk && state.RestoreInto(mapChunk))
-            {
-                foreach (ConnectedClient client in server.Clients.Values)
-                {
-                    if (client.DidSendMapChunk(mapIndex)) client.forceSendMapChunks.Add(mapIndex);
-                }
-            }
-        }
+        int restored = RestoreChunks(server);
 
         int players = RestoreOnlinePlayers(server, filter);
         long? temporalStormRestoredAtElapsedMilliseconds = host.Temporal.RestoreState(Temporal, filter);
