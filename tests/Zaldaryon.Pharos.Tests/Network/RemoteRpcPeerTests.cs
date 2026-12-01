@@ -283,18 +283,18 @@ public sealed class RemoteRpcPeerTests
         public override async ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
         {
             bool isPayload = Interlocked.Increment(ref _writeCount) == 2;
-            await inner.WriteAsync(buffer, cancellationToken);
+            await inner.WriteAsync(buffer, cancellationToken).ConfigureAwait(false);
             if (!isPayload) return;
 
             _payloadWritten.TrySetResult();
-            await _allowWriteCompletion.Task;
+            await _allowWriteCompletion.Task.ConfigureAwait(false);
         }
 
         public override async ValueTask DisposeAsync()
         {
             if (Interlocked.Exchange(ref _isDisposed, 1) != 0) return;
             _allowWriteCompletion.TrySetResult();
-            await inner.DisposeAsync();
+            await inner.DisposeAsync().ConfigureAwait(false);
         }
     }
 
