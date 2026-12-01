@@ -8,7 +8,12 @@ Zaldaryon.Pharos.XUnit.V3.AllLanguagesAttribute.IncludePseudoLong.set -> void
 Zaldaryon.Pharos.XUnit.V3.LanguagesAttribute
 Zaldaryon.Pharos.XUnit.V3.LanguagesAttribute.Languages.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Zaldaryon.Pharos.XUnit.V3.LanguagesAttribute.LanguagesAttribute(params string![]! languages) -> void
+Zaldaryon.Pharos.XUnit.V3.ClientSettingsPairwiseAttribute
+Zaldaryon.Pharos.XUnit.V3.ClientSettingsPairwiseAttribute.ClientSettingsPairwiseAttribute(System.Type! spaceType) -> void
+Zaldaryon.Pharos.XUnit.V3.ClientSettingsPairwiseAttribute.SpaceType.get -> System.Type!
 override Zaldaryon.Pharos.XUnit.V3.AllLanguagesAttribute.GetData(System.Reflection.MethodInfo! testMethod, Xunit.Sdk.DisposalTracker! disposalTracker) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyCollection<Xunit.ITheoryDataRow!>!>
+override Zaldaryon.Pharos.XUnit.V3.ClientSettingsPairwiseAttribute.GetData(System.Reflection.MethodInfo! testMethod, Xunit.Sdk.DisposalTracker! disposalTracker) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyCollection<Xunit.ITheoryDataRow!>!>
+override Zaldaryon.Pharos.XUnit.V3.ClientSettingsPairwiseAttribute.SupportsDiscoveryEnumeration() -> bool
 override Zaldaryon.Pharos.XUnit.V3.AllLanguagesAttribute.SupportsDiscoveryEnumeration() -> bool
 override Zaldaryon.Pharos.XUnit.V3.Execution.ScenarioTestRunnerV3.DisposeTestClassInstance(Xunit.v3.XunitTestRunnerContext! ctxt, object? testClassInstance) -> System.Threading.Tasks.ValueTask
 override Zaldaryon.Pharos.XUnit.V3.Execution.ScenarioTestRunnerV3.RunTest(Xunit.v3.XunitTestRunnerContext! ctxt) -> System.Threading.Tasks.ValueTask<System.TimeSpan>

@@ -889,13 +889,11 @@ namespace Zaldaryon.Pharos.Docs.Generated.engine_mode.Snippet_15
 
         public async Task ExecuteSnippetAsync()
         {
-#line 374 "docs/engine-mode.md"
-HotkeyInfo open = Client!.Hotkeys.Require("mymod:openpanel");
-Assert.Equal(HotkeyBinding.Of(GlKeys.P, ctrl: true), open.Current);
-
-HotkeyTriggerResult result = await Client.Hotkeys.TriggerAsync("mymod:openpanel");
-Assert.True(result.Fired);
-Assert.Null(Client.Hotkeys.ConflictWith("mymod:openpanel"));
+#line 391 "docs/engine-mode.md"
+object previous = client.Settings.Get("viewDistance")!;
+using IDisposable restore = client.Settings.Apply(ClientSettingsProfile.Of("view distance baseline", ("viewDistance", previous)));
+await client.Settings.SetAsync("viewDistance", 64);
+await session.WaitForChunkRadiusAsync(2);
 #line default
         }
     }
@@ -943,18 +941,24 @@ namespace Zaldaryon.Pharos.Docs.Generated.engine_mode.Snippet_16
         protected ICoreServerAPI api => Api;
         protected HeadlessClient client => Client;
 
-
-        public async Task ExecuteSnippetAsync()
-        {
 #line 398 "docs/engine-mode.md"
-ClientCommandResult result = await Client!.Commands.ExecuteAsync(".mymod status");
-Assert.Equal(EnumCommandStatus.Success, result.Status);
-Assert.Equal("ready", result.Message);
+public sealed class ModDialogSettings : IClientSettingsSpace
+{
+    public IReadOnlyList<ClientSettingsFactor> Factors { get; } = [
+        new("guiScale", 0.5f, 1f, 4f),
+        new("fontSize", 0.75f, 1f, 1.25f),
+        new("showBlockInfoHud", false, true),
+    ];
+}
 
-await Client.Commands.ExecuteSuccessAsync(".clientconfig viewDistance 64");
-Assert.True(Client.Commands.Exists("mymod"));
+[DocExample]
+public async Task DialogFits(ClientSettingsProfile profile)
+{
+    using IDisposable restore = Client!.Settings.Apply(profile);
+    await Session!.StepFramesAsync(2);
+    Assert.NotNull(Client.CaptureFrame());
+}
 #line default
-        }
     }
 }
 
@@ -1003,9 +1007,13 @@ namespace Zaldaryon.Pharos.Docs.Generated.engine_mode.Snippet_17
 
         public async Task ExecuteSnippetAsync()
         {
-#line 428 "docs/engine-mode.md"
-await client.Window.ResizeAsync(1280, 720);   // runs the frame after the resize
-Assert.Equal(1280, client.CaptureFrame().Width);
+#line 423 "docs/engine-mode.md"
+HotkeyInfo open = Client!.Hotkeys.Require("mymod:openpanel");
+Assert.Equal(HotkeyBinding.Of(GlKeys.P, ctrl: true), open.Current);
+
+HotkeyTriggerResult result = await Client.Hotkeys.TriggerAsync("mymod:openpanel");
+Assert.True(result.Fired);
+Assert.Null(Client.Hotkeys.ConflictWith("mymod:openpanel"));
 #line default
         }
     }
@@ -1053,20 +1061,18 @@ namespace Zaldaryon.Pharos.Docs.Generated.engine_mode.Snippet_18
         protected ICoreServerAPI api => Api;
         protected HeadlessClient client => Client;
 
-#line 443 "docs/engine-mode.md"
-[DocExample]
-[WindowSizes("1280x720", "1920x1080", GuiScales = [1f, 1.5f])]
-public async Task PanelFitsOnScreen(WindowLayout layout)
-{
-    await using IAsyncDisposable _ = await Client!.Window.UseAsync(layout);
-    await Client.Hotkeys.TriggerAsync("mymod:openpanel");
-    await Session!.StepFramesAsync(2);
 
-    DialogLayout panel = Client.Ui!.Layout("GuiDialogMyPanel");
-    PharosAssert.DialogOnScreen(panel);
-    PharosAssert.NoOverlappingElements(panel);
-}
+        public async Task ExecuteSnippetAsync()
+        {
+#line 447 "docs/engine-mode.md"
+ClientCommandResult result = await Client!.Commands.ExecuteAsync(".mymod status");
+Assert.Equal(EnumCommandStatus.Success, result.Status);
+Assert.Equal("ready", result.Message);
+
+await Client.Commands.ExecuteSuccessAsync(".clientconfig viewDistance 64");
+Assert.True(Client.Commands.Exists("mymod"));
 #line default
+        }
     }
 }
 
@@ -1115,9 +1121,9 @@ namespace Zaldaryon.Pharos.Docs.Generated.engine_mode.Snippet_19
 
         public async Task ExecuteSnippetAsync()
         {
-#line 485 "docs/engine-mode.md"
-await client.ReloadAsync(AssetCategory.shaders);
-Assert.Equal("ok", (await client.Commands.ExecuteSuccessAsync(".mymod shaderstate")).Message);
+#line 477 "docs/engine-mode.md"
+await client.Window.ResizeAsync(1280, 720);   // runs the frame after the resize
+Assert.Equal(1280, client.CaptureFrame().Width);
 #line default
         }
     }
@@ -1165,19 +1171,20 @@ namespace Zaldaryon.Pharos.Docs.Generated.engine_mode.Snippet_20
         protected ICoreServerAPI api => Api;
         protected HeadlessClient client => Client;
 
-
-        public async Task ExecuteSnippetAsync()
-        {
-#line 505 "docs/engine-mode.md"
-using (client.Lang.Use("pt-br"))
+#line 492 "docs/engine-mode.md"
+[DocExample]
+[WindowSizes("1280x720", "1920x1080", GuiScales = [1f, 1.5f])]
+public async Task PanelFitsOnScreen(WindowLayout layout)
 {
-    PharosAssert.AllTranslated(client, domain: "mymod");
-    // ... open the mod's dialogs, look at its items ...
-}
+    await using IAsyncDisposable _ = await Client!.Window.UseAsync(layout);
+    await Client.Hotkeys.TriggerAsync("mymod:openpanel");
+    await Session!.StepFramesAsync(2);
 
-Assert.Empty(client.Lang.MissingKeysOf("mymod"));
+    DialogLayout panel = Client.Ui!.Layout("GuiDialogMyPanel");
+    PharosAssert.DialogOnScreen(panel);
+    PharosAssert.NoOverlappingElements(panel);
+}
 #line default
-        }
     }
 }
 
@@ -1223,19 +1230,14 @@ namespace Zaldaryon.Pharos.Docs.Generated.engine_mode.Snippet_21
         protected ICoreServerAPI api => Api;
         protected HeadlessClient client => Client;
 
-#line 536 "docs/engine-mode.md"
-[DocExample]
-[Languages("de", "ar", "ja", "th")]
-public async Task Dialog_fits_in_every_language(string lang)
-{
-    using IDisposable _ = client.Lang.Use(lang);
-    await client.Hotkeys.TriggerAsync("mymod:opendialog");
-    await session.StepFramesAsync(2);
 
-    PharosAssert.NoTextOverflow(client, "MyDialog");
-    PharosAssert.RightToLeftRendered(client, "MyDialog");
-}
+        public async Task ExecuteSnippetAsync()
+        {
+#line 534 "docs/engine-mode.md"
+await client.ReloadAsync(AssetCategory.shaders);
+Assert.Equal("ok", (await client.Commands.ExecuteSuccessAsync(".mymod shaderstate")).Message);
 #line default
+        }
     }
 }
 
@@ -1284,8 +1286,14 @@ namespace Zaldaryon.Pharos.Docs.Generated.engine_mode.Snippet_22
 
         public async Task ExecuteSnippetAsync()
         {
-#line 550 "docs/engine-mode.md"
-PharosAssert.CultureInvariant(() => double.Parse("1.5", System.Globalization.CultureInfo.InvariantCulture));
+#line 554 "docs/engine-mode.md"
+using (client.Lang.Use("pt-br"))
+{
+    PharosAssert.AllTranslated(client, domain: "mymod");
+    // ... open the mod's dialogs, look at its items ...
+}
+
+Assert.Empty(client.Lang.MissingKeysOf("mymod"));
 #line default
         }
     }
@@ -1333,10 +1341,120 @@ namespace Zaldaryon.Pharos.Docs.Generated.engine_mode.Snippet_23
         protected ICoreServerAPI api => Api;
         protected HeadlessClient client => Client;
 
+#line 585 "docs/engine-mode.md"
+[DocExample]
+[Languages("de", "ar", "ja", "th")]
+public async Task Dialog_fits_in_every_language(string lang)
+{
+    using IDisposable _ = client.Lang.Use(lang);
+    await client.Hotkeys.TriggerAsync("mymod:opendialog");
+    await session.StepFramesAsync(2);
+
+    PharosAssert.NoTextOverflow(client, "MyDialog");
+    PharosAssert.RightToLeftRendered(client, "MyDialog");
+}
+#line default
+    }
+}
+
+
+namespace Zaldaryon.Pharos.Docs.Generated.engine_mode.Snippet_24
+{
+
+    public class ScenarioContainer : ClientServerScenarioBase
+    {
+
+        protected BlockPos nearClient => new(10, 64, 10);
+        protected BlockPos nearAlice => new(10, 64, 10);
+        protected BlockPos chestPos => new(10, 64, 10);
+        protected BlockPos pos => new(10, 64, 10);
+        protected BlockPos lamp => new(10, 64, 10);
+        protected BlockPos lever => new(10, 64, 10);
+        protected BlockPos doorPos => new(10, 64, 10);
+        protected new string PlayerName => "TestPlayer";
+        protected PlayerVitals vitals => null!;
+        protected ClientVitals clientVitals => Player.Vitals;
+        protected ServerTestPlayer player => null!;
+        protected ClientServerLoopbackSession session => Session;
+        protected EmbeddedServerHost serverHost => Server;
+        protected BlockPos ground => new(10, 64, 10);
+        protected long wolfId => 1;
+        protected Entity wolf => null!;
+        protected int SparkColor => 0;
+        protected List<BlockPos> expectedBlocks => [];
+        protected ICoreServerAPI sapi => Api;
+        protected string playerUid => "playerUid";
+        protected ServerTestPlayer alice => null!;
+        protected ServerTestPlayer bob => null!;
+        protected Entity entity => null!;
+        protected BotResult used => new(true);
+        protected List<string> myCache => [];
+        protected DoorMock Door(BlockPos pos) => new();
+        protected string DumpInventory() => string.Empty;
+        protected string _lastFailure = string.Empty;
+        protected List<BlockPos> marked => [];
+        protected new int DataFilePort(string name) => 8080;
+        protected EmbeddedServerHost host => ServerHost;
+        protected EmbeddedServerHost Host => ServerHost;
+        protected ICoreServerAPI api => Api;
+        protected HeadlessClient client => Client;
+
 
         public async Task ExecuteSnippetAsync()
         {
-#line 561 "docs/engine-mode.md"
+#line 599 "docs/engine-mode.md"
+PharosAssert.CultureInvariant(() => double.Parse("1.5", System.Globalization.CultureInfo.InvariantCulture));
+#line default
+        }
+    }
+}
+
+
+namespace Zaldaryon.Pharos.Docs.Generated.engine_mode.Snippet_25
+{
+
+    public class ScenarioContainer : ClientServerScenarioBase
+    {
+
+        protected BlockPos nearClient => new(10, 64, 10);
+        protected BlockPos nearAlice => new(10, 64, 10);
+        protected BlockPos chestPos => new(10, 64, 10);
+        protected BlockPos pos => new(10, 64, 10);
+        protected BlockPos lamp => new(10, 64, 10);
+        protected BlockPos lever => new(10, 64, 10);
+        protected BlockPos doorPos => new(10, 64, 10);
+        protected new string PlayerName => "TestPlayer";
+        protected PlayerVitals vitals => null!;
+        protected ClientVitals clientVitals => Player.Vitals;
+        protected ServerTestPlayer player => null!;
+        protected ClientServerLoopbackSession session => Session;
+        protected EmbeddedServerHost serverHost => Server;
+        protected BlockPos ground => new(10, 64, 10);
+        protected long wolfId => 1;
+        protected Entity wolf => null!;
+        protected int SparkColor => 0;
+        protected List<BlockPos> expectedBlocks => [];
+        protected ICoreServerAPI sapi => Api;
+        protected string playerUid => "playerUid";
+        protected ServerTestPlayer alice => null!;
+        protected ServerTestPlayer bob => null!;
+        protected Entity entity => null!;
+        protected BotResult used => new(true);
+        protected List<string> myCache => [];
+        protected DoorMock Door(BlockPos pos) => new();
+        protected string DumpInventory() => string.Empty;
+        protected string _lastFailure = string.Empty;
+        protected List<BlockPos> marked => [];
+        protected new int DataFilePort(string name) => 8080;
+        protected EmbeddedServerHost host => ServerHost;
+        protected EmbeddedServerHost Host => ServerHost;
+        protected ICoreServerAPI api => Api;
+        protected HeadlessClient client => Client;
+
+
+        public async Task ExecuteSnippetAsync()
+        {
+#line 610 "docs/engine-mode.md"
 var server = EmbeddedServerHost.Boot(new ServerWorldOptions { ListenPort = 0 });   // 0 picks a free port
 var session = client.ConnectTcp(server, ClientAuth.Offline("Alice"));             // ticks the server in lockstep
 #line default

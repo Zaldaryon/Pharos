@@ -1,5 +1,24 @@
 #nullable enable
 Zaldaryon.Pharos.Core.HeadlessClient.ReloadModAsync(string! modId, bool allowErrors = false, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Core.ReloadResult!>!>!
+Zaldaryon.Pharos.Core.ClientSettingsFactor
+Zaldaryon.Pharos.Core.ClientSettingsFactor.ClientSettingsFactor(string! key, params object![]! values) -> void
+Zaldaryon.Pharos.Core.ClientSettingsFactor.Key.get -> string!
+Zaldaryon.Pharos.Core.ClientSettingsFactor.Values.get -> System.Collections.Generic.IReadOnlyList<object!>!
+Zaldaryon.Pharos.Core.ClientSettingsDriver.SetAsync(string! key, object! value, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Core.ClientSettingsDriver.UseColorPresetAsync(int presetId, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.IAsyncDisposable!>!
+Zaldaryon.Pharos.Server.ClientServerLoopbackSession.WaitForChunkRadiusAsync(int radius, int maxFrames = 600, float dt = 0.016666668, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Core.IClientSettingsSpace
+Zaldaryon.Pharos.Core.IClientSettingsSpace.Factors.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Core.ClientSettingsFactor!>!
+Zaldaryon.Pharos.Core.SettingsSpaces
+Zaldaryon.Pharos.Core.SettingsSpaces.Extremes
+Zaldaryon.Pharos.Core.SettingsSpaces.Extremes.Extremes() -> void
+Zaldaryon.Pharos.Core.SettingsSpaces.Extremes.Factors.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Core.ClientSettingsFactor!>!
+Zaldaryon.Pharos.Core.SettingsSpaces.Graphics
+Zaldaryon.Pharos.Core.SettingsSpaces.Graphics.Factors.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Core.ClientSettingsFactor!>!
+Zaldaryon.Pharos.Core.SettingsSpaces.Graphics.Graphics() -> void
+Zaldaryon.Pharos.Core.SettingsSpaces.Interface
+Zaldaryon.Pharos.Core.SettingsSpaces.Interface.Factors.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Core.ClientSettingsFactor!>!
+Zaldaryon.Pharos.Core.SettingsSpaces.Interface.Interface() -> void
 Zaldaryon.Pharos.Scenarios.Sandbox
 Zaldaryon.Pharos.Scenarios.Sandbox.Events.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Scenarios.SandboxEvent!>!
 Zaldaryon.Pharos.Scenarios.Sandbox.Mode.get -> Zaldaryon.Pharos.Scenarios.SandboxMode

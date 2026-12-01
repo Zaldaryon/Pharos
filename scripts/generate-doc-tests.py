@@ -336,10 +336,11 @@ for doc_path in docs:
             def replace_bracket(match):
                 inner = match.group(1)
                 inner = re.sub(
-                    r'\b(ClientScenario|ServerScenario|ClientServerScenario|AtlasScenario|ClientTheory|ServerTheory|AtlasTheory|Fact|Theory|InlineData|MemberData|ClassData|ClientSettingsMatrix|ServerSettingsMatrix|WorldConfig|ServerConfig|WorldConfigMatrix|ServerConfigMatrix|ModConfigMatrix|AllLanguages|Languages)\b(\s*\([^)]*\))?',
+                    r'\b(ClientScenario|ServerScenario|ClientServerScenario|AtlasScenario|ClientTheory|ServerTheory|AtlasTheory|Fact|Theory|InlineData|MemberData|ClassData|ClientSettingsMatrix|ClientSettingsPairwise|ServerSettingsMatrix|WorldConfig|ServerConfig|WorldConfigMatrix|ServerConfigMatrix|ModConfigMatrix|AllLanguages|Languages)\b(\s*\((?:[^()]|\([^()]*\))*\))?',
                     'DocExample',
                     inner
                 )
+                inner = re.sub(r'\bDocExample\b(?:\s*,\s*\bDocExample\b)+', 'DocExample', inner)
                 return f'[{inner}]'
 
             cleaned_code = sub_code(r'\[([^\]]+)\]', replace_bracket, cleaned_code, lex_csharp(cleaned_code))
