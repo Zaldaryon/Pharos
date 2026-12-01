@@ -8,6 +8,11 @@ using Zaldaryon.Pharos.XUnit;
 
 namespace Zaldaryon.Pharos.Tests.UI;
 
+public sealed class WindowSettingsSpace : IClientSettingsSpace
+{
+    public IReadOnlyList<ClientSettingsFactor> Factors { get; } = [new("guiScale", 1f, 2f)];
+}
+
 public class WindowLayoutTests
 {
     [Theory]
@@ -29,10 +34,17 @@ public class WindowLayoutTests
     [Fact]
     public void WindowSizes_GivesEverySizeAtEveryScale()
     {
-        WindowSizesAttribute sizes = new("1280x720", "800x600") { GuiScales = [1f, 1.5f] };
+        WindowSizesAttribute sizes = new("800x600", "1280x720", "2560x1080", "3840x2160") { GuiScales = [0.5f, 1.5f, 4f] };
         string[] rows = [.. sizes.GetData(typeof(WindowLayoutTests).GetMethod(nameof(WindowSizes_GivesEverySizeAtEveryScale))!).Select(r => r[0].ToString()!)];
 
-        Assert.Equal(["1280x720@1", "1280x720@1.5", "800x600@1", "800x600@1.5"], rows);
+        Assert.Equal(
+            [
+                "800x600@0.5", "800x600@1.5", "800x600@4",
+                "1280x720@0.5", "1280x720@1.5", "1280x720@4",
+                "2560x1080@0.5", "2560x1080@1.5", "2560x1080@4",
+                "3840x2160@0.5", "3840x2160@1.5", "3840x2160@4",
+            ],
+            rows);
     }
 
     [Fact]
@@ -50,11 +62,27 @@ public class WindowLayoutTests
     {
     }
 
+#pragma warning disable xUnit1008 // This method exists only to test an invalid data-attribute combination.
+    [WindowSizes("1280x720")]
+    [ClientSettingsPairwise(typeof(WindowSettingsSpace))]
+    private static void CombinedPairwise()
+    {
+    }
+#pragma warning restore xUnit1008
+
     [Fact]
     public void WindowSizes_RefusesToBeCombinedWithASettingsMatrix()
     {
         MethodInfo combined = typeof(WindowLayoutTests).GetMethod(nameof(Combined), BindingFlags.NonPublic | BindingFlags.Static)!;
         Assert.Throws<ArgumentException>(() => new WindowSizesAttribute("1280x720").GetData(combined).ToList());
+    }
+
+    [Fact]
+    public void WindowSizes_RefusesToBeCombinedWithAPairwiseSettingsMatrix()
+    {
+        MethodInfo combined = typeof(WindowLayoutTests).GetMethod(nameof(CombinedPairwise), BindingFlags.NonPublic | BindingFlags.Static)!;
+        ArgumentException error = Assert.Throws<ArgumentException>(() => new WindowSizesAttribute("1280x720").GetData(combined).ToList());
+        Assert.Contains("[ClientSettingsPairwise]", error.Message);
     }
 
     [Fact]
@@ -154,6 +182,49 @@ public class LiveWindowLayoutTests : ClientServerScenarioBase
         Assert.Equal(layout.GuiScale, dialog.GuiScale);
         PharosAssert.DialogOnScreen(dialog);
         PharosAssert.NoOverlappingElements(dialog);
+    }
+
+    [ClientServerScenario]
+    public async Task ADialogFitsAtSupportedWindowSizesAndGuiScaleExtremes()
+    {
+        (int Width, int Height)[] sizes = [(800, 600), (1280, 720)];
+        float[] scales = [0.5f, 4f];
+
+        foreach ((int width, int height) in sizes)
+        {
+            foreach (float scale in scales)
+            {
+                await using IAsyncDisposable _ = await Client!.Window.UseAsync(new WindowLayout(width, height, scale));
+                DialogLayout dialog = await OpenAsync("ok");
+
+                Assert.Equal((width, height), (dialog.ScreenWidth, dialog.ScreenHeight));
+                Assert.Equal(scale, dialog.GuiScale);
+                if (scale == 4f)
+                {
+                    Assert.Contains("does not fit on screen", Assert.Throws<PharosAssertException>(() => PharosAssert.DialogOnScreen(dialog)).Message);
+                }
+                else
+                {
+                    PharosAssert.DialogOnScreen(dialog);
+                    PharosAssert.NoOverlappingElements(dialog);
+                }
+
+            }
+        }
+    }
+
+    [ClientServerScenario]
+    public async Task WindowLayoutRestoreCanRetryAfterAnInnerSettingsHandleIsDisposed()
+    {
+        IAsyncDisposable layout = await Client!.Window.UseAsync(new WindowLayout(800, 600, 2f));
+        IDisposable inner = Client.Settings.Apply(ClientSettingsProfile.Of("inner setting", ("pharos:inner-window-setting", true)));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(async () => await layout.DisposeAsync());
+        inner.Dispose();
+        await layout.DisposeAsync();
+
+        Assert.Equal((640, 360), (Client.Window.CurrentWidth, Client.Window.CurrentHeight));
+        Assert.Null(Client.Settings.Get("pharos:inner-window-setting"));
     }
 
     [ClientServerScenario]

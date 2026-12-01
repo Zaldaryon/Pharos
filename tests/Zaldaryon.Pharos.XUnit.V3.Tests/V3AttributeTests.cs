@@ -10,6 +10,11 @@ namespace Zaldaryon.Pharos.XUnit.V3.Tests;
 
 public class V3AttributeTests
 {
+    public sealed class AttributeSpace : IClientSettingsSpace
+    {
+        public IReadOnlyList<ClientSettingsFactor> Factors { get; } = [new("guiScale", 1f, 2f), new("fontSize", 1f, 1.2f)];
+    }
+
     [Fact]
     public void ClientScenarioAttribute_HasLiveTrait()
     {
@@ -106,6 +111,46 @@ public class V3AttributeTests
         Assert.True(attr.SupportsDiscoveryEnumeration());
     }
 
+    [Fact]
+    public async Task ClientSettingsPairwiseAttribute_ProvidesDataRows()
+    {
+        ClientSettingsPairwiseAttribute attr = new(typeof(AttributeSpace));
+        MethodInfo method = typeof(V3AttributeTests).GetMethod(nameof(ClientSettingsPairwiseAttribute_ProvidesDataRows))!;
+        IReadOnlyCollection<ITheoryDataRow> rows = await attr.GetData(method, new Xunit.Sdk.DisposalTracker());
+
+        Assert.Equal(4, rows.Count);
+        Assert.All(rows, row => Assert.Null(row.TestDisplayName));
+        Assert.All(rows, row => Assert.IsType<ClientSettingsProfile>(row.GetData()[0]));
+        Assert.True(attr.SupportsDiscoveryEnumeration());
+    }
+
+    [Theory]
+    [ClientSettingsPairwise(typeof(AttributeSpace))]
+    public void ClientSettingsPairwise_ExecutesTheDiscoveredProfiles(ClientSettingsProfile profile)
+    {
+        Assert.Equal(["fontSize", "guiScale"], profile.Values.Keys.OrderBy(key => key));
+    }
+
+    [Fact]
+    public async Task WindowSizesAttribute_RejectsPairwiseMatrixOnTheSameTheory()
+    {
+        MethodInfo method = typeof(V3AttributeTests).GetMethod(nameof(CombinedPairwise), BindingFlags.NonPublic | BindingFlags.Static)!;
+        WindowSizesAttribute attr = new("1280x720");
+
+        ArgumentException error = await Assert.ThrowsAsync<ArgumentException>(async () =>
+            await attr.GetData(method, new Xunit.Sdk.DisposalTracker()));
+
+        Assert.Contains("[ClientSettingsPairwise]", error.Message);
+    }
+
+#pragma warning disable xUnit1008 // This method exists only to test an invalid data-attribute combination.
+    [WindowSizes("1280x720")]
+    [ClientSettingsPairwise(typeof(AttributeSpace))]
+    private static void CombinedPairwise()
+    {
+    }
+#pragma warning restore xUnit1008
+
     [Theory]
     [ClientSettingsMatrix("minimum", "guiScale:1.5")]
     public void ClientSettingsMatrix_DefaultName_IncludesMethodAndProfile(ClientSettingsProfile profile)
@@ -120,14 +165,19 @@ public class V3AttributeTests
     [Fact]
     public async Task WindowSizesAttribute_ProvidesDataRows()
     {
-        WindowSizesAttribute attr = new("1280x720", "1920x1080") { GuiScales = [1f, 1.5f] };
+        WindowSizesAttribute attr = new("800x600", "1280x720", "2560x1080", "3840x2160") { GuiScales = [0.5f, 1.5f] };
         var method = typeof(V3AttributeTests).GetMethod(nameof(WindowSizesAttribute_ProvidesDataRows))!;
         var rows = await attr.GetData(method, new Xunit.Sdk.DisposalTracker());
 
-        Assert.Equal(4, rows.Count);
+        Assert.Equal(8, rows.Count);
         Assert.All(rows, row => Assert.Null(row.TestDisplayName));
         Assert.Equal(
-            ["1280x720@1", "1280x720@1.5", "1920x1080@1", "1920x1080@1.5"],
+            [
+                "800x600@0.5", "800x600@1.5",
+                "1280x720@0.5", "1280x720@1.5",
+                "2560x1080@0.5", "2560x1080@1.5",
+                "3840x2160@0.5", "3840x2160@1.5",
+            ],
             rows.Select(row => Assert.IsType<WindowLayout>(row.GetData()[0]).ToString()));
 
         WindowSizesAttribute unscaledAttr = new("1280x720");

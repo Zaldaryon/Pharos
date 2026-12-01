@@ -8,5 +8,9 @@ Zaldaryon.Pharos.XUnit.AllLanguagesAttribute.IncludePseudoLong.set -> void
 Zaldaryon.Pharos.XUnit.LanguagesAttribute
 Zaldaryon.Pharos.XUnit.LanguagesAttribute.Languages.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Zaldaryon.Pharos.XUnit.LanguagesAttribute.LanguagesAttribute(params string![]! languages) -> void
+Zaldaryon.Pharos.XUnit.ClientSettingsPairwiseAttribute
+Zaldaryon.Pharos.XUnit.ClientSettingsPairwiseAttribute.ClientSettingsPairwiseAttribute(System.Type! spaceType) -> void
+Zaldaryon.Pharos.XUnit.ClientSettingsPairwiseAttribute.SpaceType.get -> System.Type!
 override Zaldaryon.Pharos.XUnit.AllLanguagesAttribute.GetData(System.Reflection.MethodInfo! testMethod) -> System.Collections.Generic.IEnumerable<object![]!>!
+override Zaldaryon.Pharos.XUnit.ClientSettingsPairwiseAttribute.GetData(System.Reflection.MethodInfo! testMethod) -> System.Collections.Generic.IEnumerable<object![]!>!
 override Zaldaryon.Pharos.XUnit.LanguagesAttribute.GetData(System.Reflection.MethodInfo! testMethod) -> System.Collections.Generic.IEnumerable<object![]!>!

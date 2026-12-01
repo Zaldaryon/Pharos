@@ -319,34 +319,51 @@ public sealed class HeadlessWindow : IDisposable
     private sealed class LayoutRestore(HeadlessWindow window, HeadlessClient client, (int Width, int Height) size, IDisposable scale) : IAsyncDisposable
     {
         private bool _disposed;
+        private bool _sizeRestored;
+        private bool _scaleRestored;
 
         public async ValueTask DisposeAsync()
         {
             if (_disposed) return;
-            _disposed = true;
-            if (client.IsDisposed) return;
+            if (client.IsDisposed)
+            {
+                _disposed = true;
+                return;
+            }
 
             // The scale is put back even when the size cannot be, and its own failure does not
             // hide the size's.
-            try
-            {
-                client.RunOnClientThread(() => window.ApplySize(client, size.Width, size.Height));
-            }
-            catch
+            if (!_sizeRestored)
             {
                 try
                 {
-                    scale.Dispose();
+                    client.RunOnClientThread(() => window.ApplySize(client, size.Width, size.Height));
+                    _sizeRestored = true;
                 }
                 catch
                 {
-                }
+                    try
+                    {
+                        scale.Dispose();
+                        _scaleRestored = true;
+                    }
+                    catch
+                    {
+                        // Keep the handle retryable if an inner settings scope is still active.
+                    }
 
-                throw;
+                    throw;
+                }
             }
 
-            scale.Dispose();
+            if (!_scaleRestored)
+            {
+                scale.Dispose();
+                _scaleRestored = true;
+            }
+
             await client.Frame().ConfigureAwait(false);
+            _disposed = true;
         }
     }
 }

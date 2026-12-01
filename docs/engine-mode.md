@@ -374,7 +374,7 @@ The errors are taken when the test body ends, before teardown, so what the game 
 
 ## Client settings
 
-`HeadlessClient.Settings` reads and changes settings live, by their keys in `clientsettings.json`, as the settings menu does. Watchers fire, and a graphics change rebuilds the frame buffers and reloads the shaders. `Apply` returns a handle that puts the previous values back:
+`HeadlessClient.Settings` reads and changes settings live, by their keys in `clientsettings.json`, as the settings menu does. Watchers fire, and a graphics change rebuilds the frame buffers and reloads the shaders. `Apply` returns a handle that puts the previous values back; dispose overlapping handles in reverse application order:
 
 ```csharp
 using (client.Settings.Apply(ClientSettingsProfile.Of("far", ("viewDistance", 256))))
@@ -391,6 +391,55 @@ public async Task WorldRenders(ClientSettingsProfile profile)
 {
     using IDisposable _ = Client!.Settings.Apply(profile);
     await Session!.StepFramesAsync(10);
+}
+```
+
+For combinations of several settings, implement `IClientSettingsSpace` with one
+`ClientSettingsFactor` per setting and use `[ClientSettingsPairwise]`. It gives every value at
+least one row and covers every pair of values across settings. The built-in
+`SettingsSpaces.Graphics`, `SettingsSpaces.Interface`, and `SettingsSpaces.Extremes` spaces cover
+common graphics, interface, and scale settings. A theory still applies and restores each profile
+itself. The Graphics space also varies `transparentRenderPass`, which gates the engine's OIT pass.
+Window dimensions use a separate `[WindowSizes]` theory because xUnit does not combine rows from
+two data attributes. `WindowSizes` combines each size with every scale you provide; include 800x600,
+3840x2160, 2560x1080, and scales 0.5 and 4 to enumerate minimum, 4K, ultra-wide, and UI-scale
+extremes. The data tests cover all of those combinations. Live window-resize tests should stay
+within the runner's display and the game's framebuffer limits; on Vintage Story 1.22.7, rendering
+at 4K fails while the world-map framebuffer is rebuilt.
+
+The game's `guiColorsPreset` is the three-preset wireframe color map exposed by
+`ICoreClientAPI.ColorPreset`; changing it notifies the game and restoration does too. Use
+`UseColorPresetAsync(2)` to scope one of the three numeric presets through a frame. The game does not
+expose semantic preset names or let Pharos infer whether an arbitrary dialog uses those colors, so
+this setting alone cannot assert that a dialog is accessible. `SettingsSpaces.Extremes` varies GUI
+scale and font size; use `[WindowSizes]` separately for resolution extremes.
+
+In a client-server scenario, change view distance and wait until the resulting chunk radius is
+loaded and meshed before inspecting the client:
+
+```csharp
+object previous = client.Settings.Get("viewDistance")!;
+using IDisposable restore = client.Settings.Apply(ClientSettingsProfile.Of("view distance baseline", ("viewDistance", previous)));
+await client.Settings.SetAsync("viewDistance", 64);
+await session.WaitForChunkRadiusAsync(2);
+```
+
+```csharp
+public sealed class ModDialogSettings : IClientSettingsSpace
+{
+    public IReadOnlyList<ClientSettingsFactor> Factors { get; } = [
+        new("guiScale", 0.5f, 1f, 4f),
+        new("fontSize", 0.75f, 1f, 1.25f),
+        new("showBlockInfoHud", false, true),
+    ];
+}
+
+[Theory, ClientSettingsPairwise(typeof(ModDialogSettings))]
+public async Task DialogFits(ClientSettingsProfile profile)
+{
+    using IDisposable restore = Client!.Settings.Apply(profile);
+    await Session!.StepFramesAsync(2);
+    Assert.NotNull(Client.CaptureFrame());
 }
 ```
 
