@@ -55,13 +55,17 @@ public sealed class RemoteRpcPeerTests
         await server.WaitForConnectionAsync(testTimeout.Token);
         await connect;
 
-        await using RemoteRpcPeer peer = new(client);
+        await using DelayedWriteCompletionStream delayedClient = new(client);
+        await using RemoteRpcPeer peer = new(delayedClient);
         using SemaphoreSlim writeGate = new(1, 1);
         using CancellationTokenSource requestCancellation = new();
 
         Task<int> cancelledRequest = peer.RequestAsync<int, int>("slow", 1, requestCancellation.Token);
         RemoteRpcEnvelope original = await RemoteClientProtocol.ReadAsync(server, testTimeout.Token);
+        await delayedClient.PayloadWritten.WaitAsync(testTimeout.Token);
         requestCancellation.Cancel();
+        await Task.Delay(TimeSpan.FromMilliseconds(20), testTimeout.Token);
+        delayedClient.CompletePayloadWrite();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => cancelledRequest);
         RemoteRpcEnvelope cancel = await RemoteClientProtocol.ReadAsync(server, testTimeout.Token);
         Assert.Equal("cancel", cancel.Type);
@@ -247,6 +251,51 @@ public sealed class RemoteRpcPeerTests
             Error = oversized,
         }, gate, CancellationToken.None));
         Assert.Equal(0, stream.Length);
+    }
+
+    private sealed class DelayedWriteCompletionStream(Stream inner) : Stream
+    {
+        private readonly TaskCompletionSource _payloadWritten = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private readonly TaskCompletionSource _allowWriteCompletion = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private readonly CancellationTokenSource _disposed = new();
+        private int _writeCount;
+        private int _isDisposed;
+
+        public Task PayloadWritten => _payloadWritten.Task;
+
+        public override bool CanRead => inner.CanRead;
+        public override bool CanSeek => false;
+        public override bool CanWrite => inner.CanWrite;
+        public override long Length => throw new NotSupportedException();
+        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+        public override int Read(byte[] buffer, int offset, int count) => inner.Read(buffer, offset, count);
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default) =>
+            inner.ReadAsync(buffer, cancellationToken);
+        public override void Flush() => inner.Flush();
+        public override Task FlushAsync(CancellationToken cancellationToken) => inner.FlushAsync(cancellationToken);
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => inner.Write(buffer, offset, count);
+
+        public void CompletePayloadWrite() => _allowWriteCompletion.TrySetResult();
+
+        public override async ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            bool isPayload = Interlocked.Increment(ref _writeCount) == 2;
+            await inner.WriteAsync(buffer, cancellationToken);
+            if (!isPayload) return;
+
+            _payloadWritten.TrySetResult();
+            await _allowWriteCompletion.Task.WaitAsync(_disposed.Token);
+        }
+
+        public override async ValueTask DisposeAsync()
+        {
+            if (Interlocked.Exchange(ref _isDisposed, 1) != 0) return;
+            _disposed.Cancel();
+            await inner.DisposeAsync();
+            _disposed.Dispose();
+        }
     }
 
     private sealed class BlockingWriteStream(Stream inner) : Stream
