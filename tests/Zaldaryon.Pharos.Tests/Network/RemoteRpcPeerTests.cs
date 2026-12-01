@@ -30,12 +30,12 @@ public sealed class RemoteRpcPeerTests
         await using RemoteRpcPeer peer = new(blockingClient);
         using CancellationTokenSource requestCancellation = new();
 
+        Task<RemoteRpcEnvelope> incompleteFrameRead = RemoteClientProtocol.ReadAsync(server, testTimeout.Token);
         Task<int> cancelledRequest = peer.RequestAsync<int, int>("slow", 1, requestCancellation.Token);
         await blockingClient.PayloadWriteStarted.WaitAsync(testTimeout.Token);
         requestCancellation.Cancel();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => cancelledRequest.WaitAsync(testTimeout.Token));
-        await Assert.ThrowsAnyAsync<IOException>(async () =>
-            await RemoteClientProtocol.ReadAsync(server, testTimeout.Token));
+        await Assert.ThrowsAnyAsync<IOException>(() => incompleteFrameRead);
     }
 
     [Fact]

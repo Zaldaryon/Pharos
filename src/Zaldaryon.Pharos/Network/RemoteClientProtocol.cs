@@ -102,7 +102,6 @@ internal static class RemoteClientProtocol
     {
         await stream.WriteAsync(header, CancellationToken.None).ConfigureAwait(false);
         await stream.WriteAsync(payload, CancellationToken.None).ConfigureAwait(false);
-        await stream.FlushAsync(CancellationToken.None).ConfigureAwait(false);
     }
 
     private static async ValueTask AbortStreamAsync(Stream stream)
