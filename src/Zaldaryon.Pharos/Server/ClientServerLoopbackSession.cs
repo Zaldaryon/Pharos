@@ -785,6 +785,46 @@ public sealed partial class ClientServerLoopbackSession : IDisposable
     }
 
     /// <summary>
+    /// Advances the loopback client and server until the client's current view distance is accepted
+    /// by the server and the requested chunk radius around the player is loaded and meshed.
+    /// </summary>
+    public async Task WaitForChunkRadiusAsync(int radius, int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)
+    {
+        if (radius < 0) throw new ArgumentOutOfRangeException(nameof(radius), "Radius must be non-negative.");
+        EmbeddedServerHost server = NativeServer ?? throw new NotSupportedException("Waiting for a server-approved chunk radius needs an embedded server session.");
+        string playerName = Client.RunOnClientThread(() => Client.Client.player?.PlayerName)
+            ?? throw new InvalidOperationException("The client has not joined the server.");
+        int requestedViewDistance = Convert.ToInt32(Client.Settings.Get("viewDistance"), System.Globalization.CultureInfo.InvariantCulture);
+
+        (int ViewDistance, int SentRadius) ServerState() => server.RunOnGameThread(() =>
+        {
+            Vintagestory.Server.ConnectedClient? connected = server.Server.GetClientByPlayername(playerName);
+            return connected == null
+                ? (-1, -1)
+                : (connected.WorldData.Viewdistance, connected.CurrentChunkSentRadius);
+        });
+
+        for (int frame = 0; frame < maxFrames; frame++)
+        {
+            (int viewDistance, int sentRadius) = ServerState();
+            if (viewDistance == requestedViewDistance
+                && sentRadius >= radius
+                && Client.FrameController.IsWorldReady(radius, out _)) return;
+
+            await StepAsync(dt, ct: ct).ConfigureAwait(false);
+        }
+
+        (int actualViewDistance, int actualSentRadius) = ServerState();
+        if (actualViewDistance == requestedViewDistance
+            && actualSentRadius >= radius
+            && Client.FrameController.IsWorldReady(radius, out _)) return;
+
+        throw new PharosTimeoutException(
+            $"Server did not approve client view distance {requestedViewDistance} and load/mesh chunk radius {radius} within {maxFrames} frames. " +
+            $"Server view distance={actualViewDistance}, sent radius={actualSentRadius}.");
+    }
+
+    /// <summary>
     /// Advances server and client in lockstep until the specified chunk radius around the player is loaded and meshed.
     /// Returns false if not ready within maxFrames without throwing.
     /// </summary>

@@ -42,6 +42,12 @@ public sealed class WindowSizesAttribute(params string[] sizes) : DataAttribute
                 "[WindowSizes] and [ClientSettingsMatrix] cannot be combined on one theory: xUnit does not combine their rows. " +
                 "Give the GUI scales to [WindowSizes] with GuiScales, or write them as \"1280x720@1.5\".");
         }
+        if (testMethod.GetCustomAttribute<ClientSettingsPairwiseAttribute>() != null)
+        {
+            throw new ArgumentException(
+                "[WindowSizes] and [ClientSettingsPairwise] cannot be combined on one theory: xUnit does not combine their rows. " +
+                "Use [WindowSizes] on a separate theory for window layouts.");
+        }
 
         foreach (string size in Sizes)
         {
