@@ -34,6 +34,9 @@ jobs:
     name: Check the release
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
     outputs:
       tag: ${{ steps.check.outputs.tag }}
     steps:
@@ -84,6 +87,45 @@ jobs:
           done
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "Releasing $tag from $GITHUB_SHA"
+
+      - name: Verify the 0.9 performance calibration artifact
+        if: startsWith(inputs.version, '1.')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          calibration=pharos-baselines.json
+          source_sha=$(jq -er '.guarantees.calibration.sourceCommit' "$calibration")
+          run_url=$(jq -er '.guarantees.calibration.workflowRunUrl' "$calibration")
+          attempt=$(jq -er '.guarantees.calibration.runAttempt' "$calibration")
+          [[ "$run_url" =~ /actions/runs/([0-9]+)$ ]] || {
+            echo "::error::The performance calibration URL is invalid."
+            exit 1
+          }
+          run_id=${BASH_REMATCH[1]}
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id")
+          jq -e --arg sha "$source_sha" --argjson attempt "$attempt" '
+            .head_sha == $sha
+            and .run_attempt == $attempt
+            and .status == "completed"
+            and .conclusion == "success"
+            and .path == ".github/workflows/ci.yml"
+          ' <<< "$run" > /dev/null || {
+            echo "::error::The cited 0.9 CI run did not pass on the calibrated source commit."
+            exit 1
+          }
+
+          report_dir="$RUNNER_TEMP/pharos-performance-calibration"
+          mkdir -p "$report_dir"
+          gh run download "$run_id" --repo "$GITHUB_REPOSITORY" \
+            --name "pharos-performance-$attempt" --dir "$report_dir"
+          test -f "$report_dir/performance.json" || {
+            echo "::error::The cited CI run has no performance report artifact."
+            exit 1
+          }
+          python3 scripts/check_performance_calibration.py \
+            "$VERSION" pharos-baselines.json "$report_dir/performance.json"
 
   ci:
     name: Full CI

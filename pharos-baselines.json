@@ -13,5 +13,26 @@
     "BfsThroughput_ViewDistance64": 5.0,
     "BfsThroughput_ViewDistance128": 20.0,
     "BfsThroughput_ViewDistance256": 80.0
+  },
+  "guarantees": {
+    "testbed": "ubuntu-latest/llvmpipe",
+    "gameVersion": "1.22.7",
+    "sampleCount": 20,
+    "warmupSamples": 2,
+    "calibration": {
+      "status": "pending",
+      "sourcePharosVersion": null,
+      "sourceCommit": null,
+      "workflowRunUrl": null,
+      "runAttempt": null,
+      "measuredAtUtc": null
+    },
+    "limits": {
+      "server.boot.superflat.noMods": { "p95Seconds": 12.0 },
+      "client.engine.join": { "p95Seconds": 45.0 },
+      "rollback.3x3": { "p95Seconds": 1.5 },
+      "process.workingSetMb": { "max": 3072.0 },
+      "process.workingSetGrowthAfter200RollbacksMb": { "max": 128.0 }
+    }
   }
 }

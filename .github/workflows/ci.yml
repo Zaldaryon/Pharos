@@ -75,7 +75,7 @@ jobs:
             # Documentation alone needs no build.
             if ! git diff --name-only "$BASE_SHA" "$HEAD_SHA" | grep -qvE '(\.md$|^docs/|^LICENSE$)'; then run=false; fi
           fi
-          isolation_filter="FullyQualifiedName!~TheSmokeCommand_FailsWhenAModCatchesBlockedNetworkAccess"
+          isolation_filter="FullyQualifiedName!~TheSmokeCommand_FailsWhenAModCatchesBlockedNetworkAccess&Category!=PerformanceGate&Category!=PerformanceGateSample"
           filter="Category!=Soak&$isolation_filter"
           [ "$full" = "true" ] || filter="Category!=Live&Category!=Benchmark&Category!=Soak&$isolation_filter"
           echo "run=$run" >> "$GITHUB_OUTPUT"
@@ -93,7 +93,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.run == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: ${{ matrix.shard == 1 && needs.plan.outputs.full == 'true' && 90 || 45 }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
@@ -178,6 +178,28 @@ jobs:
           filter_arg=""
           if [ -n "$TEST_FILTER" ]; then filter_arg="--filter $TEST_FILTER"; fi
           pharos run tests/Zaldaryon.Pharos.Tests --no-build --parallel 3 --shard ${{ matrix.shard }}/${{ matrix.total }} $filter_arg --json artifacts/pharos/run-${{ matrix.shard }}.json --trx artifacts/pharos/shard-${{ matrix.shard }}.trx
+
+      - name: Run end-to-end performance gates
+        if: needs.plan.outputs.full == 'true' && matrix.shard == 1
+        env:
+          VINTAGE_STORY: ${{ steps.vs.outputs.path }}
+          PHAROS_PERFORMANCE_GAME_VERSION: ${{ env.VS_VERSION }}
+          PHAROS_PERFORMANCE_RESULTS: ${{ github.workspace }}/artifacts/performance/performance.json
+        run: |
+          mkdir -p artifacts/performance
+          dotnet test tests/Zaldaryon.Pharos.Tests -c Release --no-build \
+            --filter "Category=PerformanceGate" \
+            --logger "trx;LogFileName=performance-gate.trx" \
+            --results-directory artifacts/performance
+
+      - name: Upload performance report
+        if: always() && needs.plan.outputs.full == 'true' && matrix.shard == 1
+        uses: actions/upload-artifact@v4
+        with:
+          name: pharos-performance-${{ github.run_attempt }}
+          path: ${{ github.workspace }}/artifacts/performance/performance.json
+          if-no-files-found: warn
+          retention-days: 90
 
       - name: Test enforced mod network sandbox in an offline namespace
         if: matrix.shard == 1
