@@ -57,6 +57,7 @@ public sealed partial class EmbeddedServerHost : IDisposable, IAsyncDisposable
     private readonly bool _ownsDataPath;
     private readonly MethodInfo? _waitOnBuildServerAssetsPacket;
     private int _tickCount;
+    private bool _sessionPauseOwned;
     private ServerSimulation? _simulation;
     private ServerReplay? _replay;
     private StateHashRecorder? _stateHash;
@@ -855,13 +856,28 @@ public sealed partial class EmbeddedServerHost : IDisposable, IAsyncDisposable
     /// <exception cref="ServerCrashedException">The server previously crashed during tick processing.</exception>
     public void Tick()
     {
+        _ = TickCore(null);
+    }
+
+    /// <summary>
+    /// Advances one session tick, pausing at the boundary when the session's test-thread
+    /// heartbeat has stopped. Returns false when a paused or independently suspended server
+    /// cannot advance.
+    /// </summary>
+    internal bool TickForSession(Func<bool> shouldPause)
+    {
+        ArgumentNullException.ThrowIfNull(shouldPause);
+        return TickCore(shouldPause);
+    }
+
+    private bool TickCore(Func<bool>? shouldPause)
+    {
         RequireOutsideBatch();
-        if (_disposed) return;
+        if (_disposed) return false;
 
         if (!_gameThread.IsCurrent)
         {
-            _gameThread.Invoke(Tick);
-            return;
+            return _gameThread.Invoke(() => TickCore(shouldPause));
         }
 
         // Check for prior crash
@@ -869,6 +885,8 @@ public sealed partial class EmbeddedServerHost : IDisposable, IAsyncDisposable
         {
             throw ServerCrashedException.FromServerException(_serverException);
         }
+
+        if (shouldPause is not null && !PrepareSessionTick(shouldPause)) return false;
 
         // Drain pending game thread actions before the tick
         DrainGameThreadQueue();
@@ -895,6 +913,64 @@ public sealed partial class EmbeddedServerHost : IDisposable, IAsyncDisposable
 
         // Drain any actions queued during the tick
         DrainGameThreadQueue();
+
+        if (shouldPause is not null && shouldPause() && !Server.Suspended)
+        {
+            PauseForSession();
+        }
+
+        return true;
+    }
+
+    private bool PrepareSessionTick(Func<bool> shouldPause)
+    {
+        if (_sessionPauseOwned)
+        {
+            if (shouldPause()) return false;
+            ReleaseSessionPauseCore();
+        }
+        else if (Server.Suspended)
+        {
+            // Do not take ownership of a pause initiated by the engine or another caller.
+            return false;
+        }
+        else if (shouldPause())
+        {
+            PauseForSession();
+            return false;
+        }
+
+        return true;
+    }
+
+    private void PauseForSession()
+    {
+        bool paused = Server.Suspend(true, 10000);
+        _sessionPauseOwned = Server.Suspended;
+        if (!paused)
+        {
+            throw new InvalidOperationException("Vintage Story could not suspend the server at the loopback tick boundary.");
+        }
+    }
+
+    /// <summary>Releases a debugger pause owned by this session, if any.</summary>
+    internal void ReleaseSessionPause()
+    {
+        if (_disposed) return;
+        if (!_gameThread.IsCurrent)
+        {
+            _gameThread.Invoke(ReleaseSessionPauseCore);
+            return;
+        }
+
+        ReleaseSessionPauseCore();
+    }
+
+    private void ReleaseSessionPauseCore()
+    {
+        if (!_sessionPauseOwned) return;
+        if (Server.Suspended) Server.Suspend(false);
+        _sessionPauseOwned = false;
     }
 
     /// <summary>
@@ -1275,6 +1351,9 @@ public sealed partial class EmbeddedServerHost : IDisposable, IAsyncDisposable
 
     private void DrainAndDisposeCore()
     {
+        try { ReleaseSessionPauseCore(); }
+        catch (Exception ex) { ServerMain.Logger?.Warning("Resuming the session-paused server before teardown failed: {0}", ex.Message); }
+
         ModNetwork.Detach();
         var logger = ServerMain.Logger;
 
