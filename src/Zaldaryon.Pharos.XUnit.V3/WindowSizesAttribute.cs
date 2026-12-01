@@ -47,7 +47,6 @@ public sealed class WindowSizesAttribute(params string[] sizes) : DataAttribute
             {
                 TheoryDataRow<WindowLayout> row = new(layout)
                 {
-                    TestDisplayName = layout.ToString(),
                     Skip = skipReason
                 };
                 rows.Add(row);
@@ -69,7 +68,6 @@ public sealed class WindowSizesAttribute(params string[] sizes) : DataAttribute
 
                 TheoryDataRow<WindowLayout> row = new(scaledLayout)
                 {
-                    TestDisplayName = scaledLayout.ToString(),
                     Skip = scaleSkipReason
                 };
                 rows.Add(row);
