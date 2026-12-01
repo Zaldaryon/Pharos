@@ -63,12 +63,15 @@ public sealed class RemoteRpcPeerTests
         Task<int> cancelledRequest = peer.RequestAsync<int, int>("slow", 1, requestCancellation.Token);
         RemoteRpcEnvelope original = await RemoteClientProtocol.ReadAsync(server, testTimeout.Token);
         await delayedClient.PayloadWritten.WaitAsync(testTimeout.Token);
+        Task<RemoteRpcEnvelope> cancelMessage = RemoteClientProtocol.ReadAsync(server, testTimeout.Token);
         requestCancellation.Cancel();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => cancelledRequest.WaitAsync(TimeSpan.FromSeconds(8)));
-        Assert.False(delayedClient.IsDisposed);
-        RemoteRpcEnvelope cancel = await RemoteClientProtocol.ReadAsync(server, testTimeout.Token);
+        await delayedClient.WriteCancellationObserverEntered.WaitAsync(testTimeout.Token);
+        await delayedClient.WriteCancellationObserverCompleted.WaitAsync(testTimeout.Token);
+        RemoteRpcEnvelope cancel = await cancelMessage;
         Assert.Equal("cancel", cancel.Type);
         Assert.Equal(original.Id.ToString(System.Globalization.CultureInfo.InvariantCulture), cancel.Method);
+        Assert.False(delayedClient.IsDisposed);
 
         await RemoteClientProtocol.WriteAsync(server, new RemoteRpcEnvelope
         {
@@ -255,11 +258,15 @@ public sealed class RemoteRpcPeerTests
     private sealed class DelayedWriteCompletionStream(Stream inner) : Stream
     {
         private readonly TaskCompletionSource _payloadWritten = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private readonly TaskCompletionSource _writeCancellationObserverEntered = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private readonly TaskCompletionSource _writeCancellationObserverCompleted = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private readonly TaskCompletionSource _allowWriteCompletion = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private int _writeCount;
         private int _isDisposed;
 
         public Task PayloadWritten => _payloadWritten.Task;
+        public Task WriteCancellationObserverEntered => _writeCancellationObserverEntered.Task;
+        public Task WriteCancellationObserverCompleted => _writeCancellationObserverCompleted.Task;
         public bool IsDisposed => Volatile.Read(ref _isDisposed) != 0;
 
         public override bool CanRead => inner.CanRead;
@@ -278,10 +285,12 @@ public sealed class RemoteRpcPeerTests
 
         public void CompletePayloadWrite() => _allowWriteCompletion.TrySetResult();
 
-        public Task CompletePayloadWriteAndWaitForFrameAsync(Task writeTask)
+        public async Task CompletePayloadWriteAndWaitForFrameAsync(Task writeTask)
         {
+            _writeCancellationObserverEntered.TrySetResult();
             CompletePayloadWrite();
-            return writeTask;
+            await writeTask.ConfigureAwait(false);
+            _writeCancellationObserverCompleted.TrySetResult();
         }
 
         public override async ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
