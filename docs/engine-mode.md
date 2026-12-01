@@ -54,10 +54,39 @@ Set `CompleteCharacterSelection = false` to drive the dialog from the test inste
 - every block, item and entity type the server sent is loaded,
 - the client has told the server it is ready to play.
 
+## A second rendering client
+
+`RemoteClient` runs a second engine-mode client in its own process and joins the embedded server over TCP. Set `ListenPort = 0` to let the operating system choose an available port. The scenario helper stages the same client mods and client data files as the in-process client, but gives the child its own data folder.
+
+```csharp
+protected override ServerWorldOptions WorldOptions => new()
+{
+    WorldType = "superflat",
+    ListenPort = 0,
+};
+
+[Fact]
+[ClientServerScenario]
+public async Task AnotherClientCanObserveTheWorld()
+{
+    await using RemoteClient second = await JoinRemoteClientAsync("SecondPilot");
+
+    RemoteClientSnapshot state = await second.SnapshotAsync();
+    Assert.True(state.IsJoined);
+    FramebufferSnapshot image = await second.CaptureFrameAsync();
+}
+```
+
+The child owns its engine, renderer and game statics. It advances at `RemoteClientOptions.FramesPerSecond` (60 by default). Tests drive it through bounded `RemoteClientScript` commands or the `Input`, `Controls`, `Blocks`, `Ui` and `Hud` proxies; `Entities` reads animation state, and `ModNetwork`, `Sounds` and `Logs` expose recorded client activity. `WaitForAsync` accepts a closed `RemoteClientCondition`, checks it on the child engine thread after rendered frames and stops at the requested frame budget. It does not send delegates or game objects across the process boundary. Scripts allow up to 128 commands and cap each text value at 16,384 characters. `Logs.EntriesAsync` returns up to the latest 512 entries, with each message capped at 2048 characters. RPC messages are limited to 16 MiB. Captured frames use raw RGBA over the private pipe and are limited to 11 MiB; choose a smaller window resolution if the configured dimensions exceed that limit.
+
+The matching `Zaldaryon.Pharos.ClientHost` executable is included in the Pharos package and copied beside test output. It resolves game assemblies from the consuming test application's output and the supplied Vintage Story install; the package does not include game binaries. On Linux, the host uses `xvfb-run` by default. Set `StartVirtualDisplay = false` to use an existing display.
+
+Scenarios close registered remote clients during teardown. On failure, remote framebuffer captures, captured log entries and child process output join the normal failure artifacts. `KeepDataPath = true` preserves the child's isolated data folder for inspection.
+
 ## Limits
 
 - Timing is real, not deterministic: the engine's worker threads run on their own schedule. Use fixture mode when a test needs bit-exact frame stepping. `[Seeded]` makes the random draws replayable, not the timing; see `docs/writing-server-scenarios.md`, "Seeded randomness".
-- One engine-mode client at a time per process. The engine keeps static state (`ScreenManager.Platform`, `ClientSystemStartup.instance`, the shader registry). Clients booted one after another in the same process work. For multiplayer, join headless players (`EmbeddedServerHost.JoinPlayerAsync`) next to the one rendering client. The rendering client sees them as other players.
+- The engine keeps static state (`ScreenManager.Platform`, `ClientSystemStartup.instance`, the shader registry), so only one engine-mode client can run in each process. Use `RemoteClient` for another renderer; clients booted one after another in the same process remain supported. For multiplayer without another renderer, join headless players (`EmbeddedServerHost.JoinPlayerAsync`) and observe them from the rendering client.
 
 ## Input
 

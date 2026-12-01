@@ -12,6 +12,7 @@ using Zaldaryon.Pharos.Core;
 using Zaldaryon.Pharos.Server;
 using Zaldaryon.Pharos.Visual;
 using Zaldaryon.Pharos.Scenarios;
+using Zaldaryon.Pharos.Network;
 
 namespace Zaldaryon.Pharos.Reporting;
 
@@ -35,6 +36,9 @@ internal sealed record ScenarioFailure
 
     /// <summary>The client, when the scenario has one.</summary>
     public HeadlessClient? Client { get; init; }
+
+    /// <summary>Separate rendering clients created during this scenario.</summary>
+    public IReadOnlyList<RemoteClient> RemoteClients { get; init; } = [];
 
     /// <summary>The server, when the scenario has one.</summary>
     public EmbeddedServerHost? Server { get; init; }
@@ -204,10 +208,37 @@ internal static class FailureArtifactWriter
         List<string> kept = [];
         List<string> problems = [];
         List<LogEntry> errors = [];
+        Dictionary<RemoteClient, RemoteArtifactData> remoteArtifacts = [];
 
         foreach (LogCapture? logs in new[] { failure.Client?.Logs, failure.Server?.Logs })
         {
             if (logs != null) errors.AddRange(logs.Errors);
+        }
+
+        foreach (RemoteClient remote in failure.RemoteClients)
+        {
+            RemoteArtifactData snapshot = remote.CachedArtifacts;
+            if (remote.IsRunning)
+            {
+                using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(5));
+                try
+                {
+                    snapshot = remote.CaptureFailureArtifactsAsync(timeout.Token)
+                        .WaitAsync(timeout.Token).GetAwaiter().GetResult();
+                }
+                catch (Exception ex) when (ex is OperationCanceledException or IOException or TimeoutException or RemoteClientException or ObjectDisposedException)
+                {
+                    snapshot = remote.CachedArtifacts with
+                    {
+                        ProcessOutput = string.IsNullOrWhiteSpace(remote.CachedArtifacts.ProcessOutput)
+                            ? ex.Message
+                            : remote.CachedArtifacts.ProcessOutput + Environment.NewLine + ex.Message,
+                    };
+                }
+            }
+
+            remoteArtifacts[remote] = snapshot;
+            errors.AddRange(snapshot.Logs.Where(entry => entry.IsError));
         }
 
         string directory;
@@ -230,6 +261,23 @@ internal static class FailureArtifactWriter
             SaveScreenshot(client, Path.Combine(directory, "screenshot.png"), files, problems);
         }
 
+        if (artifacts.HasFlag(FailureArtifacts.Screenshot))
+        {
+            int index = 0;
+            foreach ((RemoteClient remote, RemoteArtifactData snapshot) in remoteArtifacts)
+            {
+                string name = $"remote-{++index}-{Sanitize(remote.PlayerName)}.png";
+                if (snapshot.Rgba is not { Length: > 0 } rgba || snapshot.Width <= 0 || snapshot.Height <= 0)
+                {
+                    problems.Add($"{name} (the child exited or stopped rendering before a frame was cached)");
+                    continue;
+                }
+
+                Step(name, files, problems, () => new FramebufferSnapshot(rgba, snapshot.Width, snapshot.Height)
+                    .SaveToPng(Path.Combine(directory, name)));
+            }
+        }
+
         if (artifacts.HasFlag(FailureArtifacts.Logs))
         {
             if (failure.Client != null)
@@ -241,6 +289,20 @@ internal static class FailureArtifactWriter
             if (failure.Server != null)
             {
                 Step("server.log", files, problems, () => WriteLog(failure.Server.Logs, Path.Combine(directory, "server.log")));
+            }
+
+            int index = 0;
+            foreach ((RemoteClient remote, RemoteArtifactData snapshot) in remoteArtifacts)
+            {
+                string prefix = $"remote-{++index}-{Sanitize(remote.PlayerName)}";
+                Step(prefix + ".log", files, problems, () => WriteLog(snapshot.Logs, Path.Combine(directory, prefix + ".log")));
+                if (!string.IsNullOrWhiteSpace(snapshot.ProcessOutput))
+                {
+                    Step(prefix + "-process.txt", files, problems, () => File.WriteAllText(
+                        Path.Combine(directory, prefix + "-process.txt"), snapshot.ProcessOutput + Environment.NewLine, new UTF8Encoding(false)));
+                }
+
+                CopyGameLogs(remote.ArtifactDataPath, Path.Combine(directory, prefix + "-logs"), prefix + "-logs", files, problems);
             }
 
             CopyGameLogs(failure.Server?.DataPath ?? failure.ServerDataPath, Path.Combine(directory, "server-logs"), "server-logs", files, problems);
@@ -449,9 +511,12 @@ internal static class FailureArtifactWriter
     }
 
     private static void WriteLog(LogCapture logs, string path)
+        => WriteLog(logs.Entries, path);
+
+    private static void WriteLog(IReadOnlyList<LogEntry> entries, string path)
     {
         using StreamWriter writer = new(path, append: false, new UTF8Encoding(false));
-        foreach (LogEntry entry in logs.Entries)
+        foreach (LogEntry entry in entries)
         {
             writer.WriteLine(entry.ToString());
         }

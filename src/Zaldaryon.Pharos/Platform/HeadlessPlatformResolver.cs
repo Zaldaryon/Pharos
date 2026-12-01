@@ -87,6 +87,9 @@ public static class HeadlessPlatformResolver
     }
 
     public static void Initialize(HeadlessClientOptions? options = null)
+        => Initialize(options, buildOutputDirectory: null);
+
+    internal static void Initialize(HeadlessClientOptions? options, string? buildOutputDirectory)
     {
         lock (_initLock)
         {
@@ -98,6 +101,9 @@ public static class HeadlessPlatformResolver
             options ??= new HeadlessClientOptions();
             string gamePath = ResolveGamePath(options.GameInstallPath);
             string libDir = Path.Combine(gamePath, "Lib");
+            string buildPath = string.IsNullOrWhiteSpace(buildOutputDirectory)
+                ? AppContext.BaseDirectory
+                : Path.GetFullPath(buildOutputDirectory);
 
             // Add Lib folder to PATH for unmanaged dependency resolution using platform path separator
             string currentPath = Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
@@ -138,9 +144,12 @@ public static class HeadlessPlatformResolver
             // Register Vintage Story managed assembly resolver as fallback
             AppDomain.CurrentDomain.AssemblyResolve += AssemblyResolver.AssemblyResolve;
 
+            // Check the assemblies the test application was built with before staging the game API
+            // beside a packaged ClientHost. Otherwise that staged copy would hide a version mismatch.
+            CheckGameMatchesBuild(gamePath, buildPath);
+
             // Stage software GL before OpenTK can initialize GLFW, including in tool/runner hosts.
-            EnsureStagedBinaries(gamePath);
-            CheckGameMatchesBuild(gamePath, AppContext.BaseDirectory);
+            EnsureStagedBinaries(gamePath, forceGameApi: !string.IsNullOrWhiteSpace(buildOutputDirectory));
 
             // Only now can OpenTK load from the game's Lib folder: a test project need not
             // reference it.
@@ -236,6 +245,11 @@ public static class HeadlessPlatformResolver
     public static void EnsureStagedBinaries(string? customGamePath = null)
     {
         string gamePath = ResolveGamePath(customGamePath);
+        EnsureStagedBinaries(gamePath, forceGameApi: false);
+    }
+
+    private static void EnsureStagedBinaries(string gamePath, bool forceGameApi)
+    {
         string baseDir = AppContext.BaseDirectory;
 
         // A copy made from another install, or from this one before it was updated, is staged again.
@@ -243,8 +257,44 @@ public static class HeadlessPlatformResolver
         LinkOrCopyDirectory(Path.Combine(gamePath, "Lib"), Path.Combine(baseDir, "Lib"), fingerprint);
         LinkOrCopyDirectory(Path.Combine(gamePath, "Mods"), Path.Combine(baseDir, "Mods"), fingerprint);
         LinkOrCopyDirectory(Path.Combine(gamePath, "assets"), Path.Combine(baseDir, "assets"), fingerprint);
+        StageGameApi(gamePath, baseDir, forceGameApi);
         EnsureAssetsPath(Path.Combine(gamePath, "assets"));
         StageSoftwareGl(Path.Combine(gamePath, "Lib"), baseDir);
+    }
+
+    /// <summary>
+    /// The game mod compiler resolves its API reference from the runtime base directory. A normal
+    /// test output already has this assembly as a project reference; the packaged remote host does
+    /// not, so stage the install's API beside the host before mods are loaded.
+    /// </summary>
+    private static void StageGameApi(string gamePath, string baseDir, bool force)
+    {
+        string source = Path.Combine(gamePath, "VintagestoryAPI.dll");
+        string target = Path.Combine(baseDir, "VintagestoryAPI.dll");
+        if (!File.Exists(source) || (File.Exists(target) && !force)) return;
+
+        string staging = target + ".staging-" + Environment.ProcessId;
+        try
+        {
+            File.Copy(source, staging, overwrite: true);
+            try
+            {
+                File.Move(staging, target, overwrite: force);
+            }
+            catch (IOException) when (File.Exists(target))
+            {
+                // Another client host staged the same game API at the same time.
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Startup will report the game mod compiler's missing-API error with the original path.
+        }
+        finally
+        {
+            try { if (File.Exists(staging)) File.Delete(staging); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
     }
 
     /// <summary>

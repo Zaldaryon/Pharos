@@ -8,6 +8,7 @@ using Vintagestory.Server;
 using Zaldaryon.Pharos.Bootstrap;
 using Zaldaryon.Pharos.Core;
 using Zaldaryon.Pharos.Metrics;
+using Zaldaryon.Pharos.Network;
 using Zaldaryon.Pharos.Platform;
 using Zaldaryon.Pharos.Player;
 using Zaldaryon.Pharos.Reporting;
@@ -132,6 +133,73 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
     /// </summary>
     /// <exception cref="InvalidOperationException">The server API is accessed before scenario initialization.</exception>
     protected ICoreServerAPI Api => (ICoreServerAPI)Server.Server.Api;
+
+    /// <summary>Starts another engine-mode renderer in a child process and joins this scenario's TCP server.</summary>
+    protected Task<RemoteClient> JoinRemoteClientAsync(string playerName) =>
+        JoinRemoteClientAsync(ClientAuth.Offline(playerName), new RemoteClientOptions(), CancellationToken.None);
+
+    /// <summary>Starts another engine-mode renderer with explicit remote-client options.</summary>
+    protected Task<RemoteClient> JoinRemoteClientAsync(string playerName, RemoteClientOptions options) =>
+        JoinRemoteClientAsync(ClientAuth.Offline(playerName), options, CancellationToken.None);
+
+    /// <summary>Starts another engine-mode renderer with options and cancellation.</summary>
+    protected Task<RemoteClient> JoinRemoteClientAsync(string playerName, RemoteClientOptions? options, CancellationToken ct) =>
+        JoinRemoteClientAsync(ClientAuth.Offline(playerName), options, ct);
+
+    /// <summary>Starts another engine-mode renderer with the supplied identity and scenario client mods/files.</summary>
+    protected Task<RemoteClient> JoinRemoteClientAsync(ClientAuth auth) =>
+        JoinRemoteClientAsync(auth, new RemoteClientOptions(), CancellationToken.None);
+
+    /// <summary>Starts another engine-mode renderer with explicit remote-client options.</summary>
+    protected Task<RemoteClient> JoinRemoteClientAsync(ClientAuth auth, RemoteClientOptions options) =>
+        JoinRemoteClientAsync(auth, options, CancellationToken.None);
+
+    /// <summary>Starts another engine-mode renderer with the supplied identity and scenario client mods/files.</summary>
+    protected Task<RemoteClient> JoinRemoteClientAsync(
+        ClientAuth auth,
+        RemoteClientOptions? options,
+        CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(auth);
+        string modDirectory = _clientModsDirectory
+            ?? throw new InvalidOperationException("The scenario has not initialized its client mods yet.");
+        HeadlessClientOptions requested = options?.Client ?? ClientOptions;
+        if (options?.Client.DataPath is { Length: > 0 } && _files.HasFilesFor(EnumAppSide.Client))
+        {
+            throw new ArgumentException("Scenario client files require an isolated remote data folder; leave RemoteClientOptions.Client.DataPath unset.", nameof(options));
+        }
+
+        HeadlessClientOptions client = new()
+        {
+            Width = requested.Width,
+            Height = requested.Height,
+            GameInstallPath = requested.GameInstallPath ?? ClientOptions.GameInstallPath,
+            DataPath = options == null ? null : requested.DataPath,
+            AssetsPath = requested.AssetsPath ?? ClientOptions.AssetsPath,
+            DisableAudio = requested.DisableAudio,
+            UseNullAudioDevice = requested.UseNullAudioDevice,
+            ConfigureMesaEnvironment = requested.ConfigureMesaEnvironment,
+            ForceSoftwareRendering = requested.ForceSoftwareRendering,
+            MesaGlVersionOverride = requested.MesaGlVersionOverride,
+            MesaGlslVersionOverride = requested.MesaGlslVersionOverride,
+            LinuxDisplay = requested.LinuxDisplay,
+            BootMode = ClientBootMode.Engine,
+            CompleteCharacterSelection = requested.CompleteCharacterSelection,
+            CharacterClass = requested.CharacterClass,
+            ModPaths = [.. requested.ModPaths, modDirectory],
+            LoadBridge = requested.LoadBridge,
+        };
+
+        RemoteClientOptions remoteOptions = (options ?? new RemoteClientOptions()) with
+        {
+            Client = client,
+            Settings = options?.Settings ?? ScenarioAttributes.ClientSettings(GetType()),
+            PrepareDataPath = _files.HasFilesFor(EnumAppSide.Client)
+                ? path => _files.WriteTo(path, EnumAppSide.Client)
+                : null,
+        };
+        return RemoteClient.JoinAsync(Server, auth, remoteOptions, ct);
+    }
 
     /// <summary>Sets a block at the specified position by block code.</summary>
     protected void SetBlock(BlockPos pos, string blockCode) => Server.SetBlock(pos, blockCode);
@@ -659,6 +727,7 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
         TimedOut = timedOut,
         Exception = exception,
         Client = _client,
+        RemoteClients = test.RemoteClients,
         ClientReachable = !_run.Abandoned,
         Server = _serverHost,
         ServerDataPath = _sandbox?.RootPath,

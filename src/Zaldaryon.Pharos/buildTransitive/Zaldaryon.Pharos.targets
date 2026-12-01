@@ -1,0 +1,11 @@
+<Project>
+  <Target Name="CopyPharosClientHostToOutput" BeforeTargets="Build"
+          Condition="Exists('$(MSBuildThisFileDirectory)pharos-client-host')">
+    <ItemGroup>
+      <_PharosClientHostFile Include="$(MSBuildThisFileDirectory)pharos-client-host/**/*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_PharosClientHostFile)"
+          DestinationFiles="@(_PharosClientHostFile->'$(TargetDir)pharos-client-host/%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+</Project>

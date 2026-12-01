@@ -407,6 +407,7 @@ public abstract class ServerScenarioBase : IScenarioLifecycle, IAsyncDisposable
         TimedOut = timedOut,
         Exception = exception,
         Server = server,
+        RemoteClients = test.RemoteClients,
         ServerDataPath = server?.DataPath ?? sandbox?.RootPath,
         Sandbox = sandbox,
         World = WorldOptions,

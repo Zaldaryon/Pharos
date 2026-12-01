@@ -17,6 +17,7 @@
   <ItemGroup>
     <PackageReference Include="Verify.Xunit" Version="31.12.5" />
     <ProjectReference Include="..\..\src\Zaldaryon.Pharos.Verify\Zaldaryon.Pharos.Verify.csproj" />
+    <ProjectReference Include="..\..\src\Zaldaryon.Pharos.ClientHost\Zaldaryon.Pharos.ClientHost.csproj" ReferenceOutputAssembly="false" />
     <Compile Include="..\Snapshots\SnapshotTests.cs" Link="Snapshots\SnapshotTests.cs" />
     <Compile Include="..\Snapshots\LiveSnapshotTests.cs" Link="Snapshots\LiveSnapshotTests.cs" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
@@ -101,5 +102,14 @@
       <Visible>false</Visible>
     </Content>
   </ItemGroup>
+
+  <Target Name="CopyRemoteClientHostToTestOutput" AfterTargets="Build">
+    <ItemGroup>
+      <RemoteClientHostFile Include="$(MSBuildThisFileDirectory)..\..\src\Zaldaryon.Pharos.ClientHost\bin\$(Configuration)\net10.0\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(RemoteClientHostFile)"
+          DestinationFiles="@(RemoteClientHostFile->'$(TargetDir)pharos-client-host/%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
 
 </Project>
