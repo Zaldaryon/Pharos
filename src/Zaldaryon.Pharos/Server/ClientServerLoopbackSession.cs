@@ -819,9 +819,17 @@ public sealed partial class ClientServerLoopbackSession : IDisposable
             && actualSentRadius >= radius
             && Client.FrameController.IsWorldReady(radius, out _)) return;
 
+        bool clientReady = Client.FrameController.IsWorldReady(radius, out List<ChunkPos> unmeshed);
+        string unmeshedSummary = unmeshed.Count <= 10
+            ? string.Join(", ", unmeshed)
+            : $"{string.Join(", ", unmeshed.Take(10))}... ({unmeshed.Count} total)";
+
         throw new PharosTimeoutException(
             $"Server did not approve client view distance {requestedViewDistance} and load/mesh chunk radius {radius} within {maxFrames} frames. " +
-            $"Server view distance={actualViewDistance}, sent radius={actualSentRadius}.");
+            $"Server view distance={actualViewDistance}, sent radius={actualSentRadius}, client ready={clientReady}. " +
+            $"Unmeshed chunks remaining ({unmeshed.Count}): [{unmeshedSummary}]. " +
+            $"Queues: awaitingTesselation={Vintagestory.Client.RuntimeStats.chunksAwaitingTesselation}, awaitingPooling={Vintagestory.Client.RuntimeStats.chunksAwaitingPooling}, " +
+            $"dirtyPriority={Client.FrameController.DirtyChunksPriorityCount}, dirtyNormal={Client.FrameController.DirtyChunksCount}.");
     }
 
     /// <summary>
