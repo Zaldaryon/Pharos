@@ -55,6 +55,9 @@ Each Pharos minor release records its supported Vintage Story versions in the
 CI-tested version, best-effort versions, and versions that have dropped out of support. A release
 must update the matrix when its supported game range changes.
 
+The [support policy](policies/support.md) describes supported platforms, runtimes, test frameworks,
+LTS periods, and the status of performance guarantees.
+
 ## Bridge protocol
 
 The bridge is loaded into the Pharos test process and communicates through shared in-process

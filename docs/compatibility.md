@@ -1,20 +1,20 @@
 # Compatibility Matrix
 
-Pharos runs inside a real Vintage Story client, so it depends on the game's runtime, rendering API, and internal structures. This document lists tested configurations and known limitations.
+Pharos runs inside a real Vintage Story client, so it depends on the game's runtime, rendering API, and internal structures. This document lists tested configurations and known limitations. The [support policy](policies/support.md) defines the supported feature, platform, runtime, and release combinations.
 
 ## Vintage Story Versions
 
 | VS Version | .NET Runtime | Support Level | Notes |
 |------------|--------------|---------------|-------|
-| 1.22.7 | .NET 10 | Primary | Fully tested, CI verified |
-| 1.22.0 to 1.22.6 | .NET 10 | Best effort | Should work, not CI tested |
-| 1.21.x | .NET 8 | Best effort | API differences possible |
+| 1.22.7 | .NET 10 | Primary | Latest compatibility run passed 635 tests with 7 skipped |
+| 1.22.0 | .NET 10 | Unsupported | Latest compatibility run failed to build |
+| 1.22.1 to 1.22.6 | .NET 10 | Unverified | Not included in the latest compatibility run |
 
-Primary support means the CI pipeline tests against that version on every commit. Best effort means it should work but is not continuously verified.
+Primary support means the required CI suite passes on that version. Best effort means the compatibility workflow has passed, but the version is not in the required CI lane. Unverified means there is no recent compatibility result. Unsupported means the latest compatibility result failed a required build or test. See the [latest compatibility run](https://github.com/Zaldaryon/Pharos/actions/runs/46458681357) for the result behind this table.
 
 ### Checked every week
 
-`.github/workflows/compat.yml` builds Pharos against several game versions and runs its live suite on each, every Monday and on demand (Actions, "Compatibility", "Run workflow", with a JSON array of versions such as `["1.21.6","1.22.0","1.22.7"]`). Each version builds against its own install, so a version whose API moved shows as a failed build rather than as failed tests. The run's summary and its `compatibility-table` artifact hold the table: the build, the passed, failed and skipped tests, and the first failing tests of each version. To update the table below, copy it from the latest run. A pre-release such as `1.22.0-rc.3` is downloaded from the unstable channel.
+`.github/workflows/compat.yml` builds Pharos against the requested game versions and runs its live suite on each, every Monday and on demand from the Actions tab. Each version builds against its own install, so an API mismatch appears as a build failure. The run summary and `compatibility-table` artifact report the build, passed, failed and skipped tests, and the first failing tests of each version. The workflow fails if a requested result is missing or a required supported version does not pass. `scripts/compatibility-supported-versions.json` defines the versions that must be covered and pass. Other requested versions are diagnostic; a failure there appears in the table but does not fail the support gate. The scheduled matrix includes 1.22.0 for diagnostics and 1.22.7 as the required supported version. A pre-release such as `1.22.0-rc.3` is downloaded from the unstable channel.
 
 ### Tests that need a version
 
@@ -22,7 +22,7 @@ Primary support means the CI pipeline tests against that version on every commit
 
 Every scenario's output starts with the game and Pharos versions it ran with, `pharos run` prints the install it uses, and a failure's `run.json` names the version and the install.
 
-Pharos follows Vintage Story releases. When VS 1.23 ships, 1.22.x becomes best effort and 1.21.x drops to unsupported.
+For the support promise on future 1.x releases, including the current and previous Vintage Story minor, see the [support policy](policies/support.md). A version is listed as supported only after its compatibility result passes and the required-version gate includes it.
 
 Optimum builds are supported too; see [optimum.md](optimum.md).
 
