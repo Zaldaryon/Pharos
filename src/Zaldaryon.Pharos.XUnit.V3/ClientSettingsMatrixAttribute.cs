@@ -34,7 +34,6 @@ public sealed class ClientSettingsMatrixAttribute(params string[] presets) : Dat
             skipReasons.TryGetValue(p.Name, out string? skipReason);
             return (ITheoryDataRow)new TheoryDataRow<ClientSettingsProfile>(p)
             {
-                TestDisplayName = p.Name,
                 Skip = skipReason
             };
         }).ToList();

@@ -8,7 +8,7 @@ xUnit v3 brings several improvements:
 
 - **Microsoft Testing Platform (MTP)**: Native support for the new test platform with better parallel execution, quarantine, and sharding
 - **`TestContext`**: Access to test metadata, cancellation tokens, attachments, and warnings
-- **`TheoryDataRow` with labels and skip**: Per-row display names and conditional skips for matrix theories
+- **Theory rows**: xUnit v3 supports custom per-row display names and skips; Pharos matrix attributes use the default method-and-argument names and support per-row skips
 - **`ValueTask` lifecycle**: Modern async pattern in `IAsyncLifetime`
 - **Deprecation**: xUnit v2 will age out of IDE support and the Verify package it uses is deprecated
 
@@ -46,7 +46,7 @@ All scenario attributes work identically:
 |-----------|-------|
 | `[ClientScenario]`, `[ServerScenario]`, `[ClientServerScenario]` | Same behavior |
 | `[ClientTheory]`, `[ServerTheory]`, `[ClientServerTheory]` | Same behavior |
-| `[WindowSizes]`, `[ClientSettingsMatrix]` | Now with per-row labels and skip |
+| `[WindowSizes]`, `[ClientSettingsMatrix]` | Test Explorer names include the theory method and readable row values; both support per-row skips |
 | `[WorldConfigMatrix]`, `[ServerConfigMatrix]`, `[ModConfigMatrix]` | Same behavior |
 | `[CommandPrivilegeMatrix]` | Same behavior |
 | `[GameVersion]` | Same behavior |
@@ -71,7 +71,7 @@ The Pharos watchdog remains the authority; xUnit's timeout stays off. The test's
 
 ### Per-Row Skip in Theories
 
-Matrix attributes now support per-row skip with labels:
+Matrix attributes support conditional per-row skips. Their generated names include the method and row values:
 
 ```text
 [ClientTheory]

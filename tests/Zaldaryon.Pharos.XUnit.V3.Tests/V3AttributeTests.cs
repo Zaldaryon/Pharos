@@ -101,7 +101,20 @@ public class V3AttributeTests
         var rows = await attr.GetData(method, new Xunit.Sdk.DisposalTracker());
 
         Assert.Equal(2, rows.Count);
+        Assert.All(rows, row => Assert.Null(row.TestDisplayName));
+        Assert.Equal(["minimum", "guiScale:1.5"], rows.Select(row => Assert.IsType<ClientSettingsProfile>(row.GetData()[0]).ToString()));
         Assert.True(attr.SupportsDiscoveryEnumeration());
+    }
+
+    [Theory]
+    [ClientSettingsMatrix("minimum", "guiScale:1.5")]
+    public void ClientSettingsMatrix_DefaultName_IncludesMethodAndProfile(ClientSettingsProfile profile)
+    {
+        Xunit.v3.XunitTest test = Assert.IsAssignableFrom<Xunit.v3.XunitTest>(TestContext.Current.Test);
+        string displayName = test.TestDisplayName;
+
+        Assert.Contains(nameof(ClientSettingsMatrix_DefaultName_IncludesMethodAndProfile), displayName);
+        Assert.Contains(profile.Name, displayName);
     }
 
     [Fact]
@@ -112,7 +125,29 @@ public class V3AttributeTests
         var rows = await attr.GetData(method, new Xunit.Sdk.DisposalTracker());
 
         Assert.Equal(4, rows.Count);
+        Assert.All(rows, row => Assert.Null(row.TestDisplayName));
+        Assert.Equal(
+            ["1280x720@1", "1280x720@1.5", "1920x1080@1", "1920x1080@1.5"],
+            rows.Select(row => Assert.IsType<WindowLayout>(row.GetData()[0]).ToString()));
+
+        WindowSizesAttribute unscaledAttr = new("1280x720");
+        var unscaledRows = await unscaledAttr.GetData(method, new Xunit.Sdk.DisposalTracker());
+
+        ITheoryDataRow unscaledRow = Assert.Single(unscaledRows);
+        Assert.Null(unscaledRow.TestDisplayName);
+        Assert.Equal("1280x720@1", Assert.IsType<WindowLayout>(unscaledRow.GetData()[0]).ToString());
         Assert.True(attr.SupportsDiscoveryEnumeration());
+    }
+
+    [Theory]
+    [WindowSizes("1280x720", GuiScales = [1f, 1.5f])]
+    public void WindowSizes_DefaultName_IncludesMethodAndLayout(WindowLayout layout)
+    {
+        Xunit.v3.XunitTest test = Assert.IsAssignableFrom<Xunit.v3.XunitTest>(TestContext.Current.Test);
+        string displayName = test.TestDisplayName;
+
+        Assert.Contains(nameof(WindowSizes_DefaultName_IncludesMethodAndLayout), displayName);
+        Assert.Contains(layout.ToString(), displayName);
     }
 
     [Fact]
