@@ -67,6 +67,7 @@ public sealed class RemoteRpcPeerTests
         await Task.Delay(TimeSpan.FromMilliseconds(20), testTimeout.Token);
         delayedClient.CompletePayloadWrite();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => cancelledRequest);
+        Assert.False(delayedClient.IsDisposed);
         RemoteRpcEnvelope cancel = await RemoteClientProtocol.ReadAsync(server, testTimeout.Token);
         Assert.Equal("cancel", cancel.Type);
         Assert.Equal(original.Id.ToString(System.Globalization.CultureInfo.InvariantCulture), cancel.Method);
@@ -256,12 +257,13 @@ public sealed class RemoteRpcPeerTests
     private sealed class DelayedWriteCompletionStream(Stream inner) : Stream
     {
         private readonly TaskCompletionSource _payloadWritten = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        private readonly TaskCompletionSource _allowWriteCompletion = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private readonly TaskCompletionSource _allowWriteCompletion = new(TaskCreationOptions.None);
         private readonly CancellationTokenSource _disposed = new();
         private int _writeCount;
         private int _isDisposed;
 
         public Task PayloadWritten => _payloadWritten.Task;
+        public bool IsDisposed => Volatile.Read(ref _isDisposed) != 0;
 
         public override bool CanRead => inner.CanRead;
         public override bool CanSeek => false;

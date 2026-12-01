@@ -17,7 +17,7 @@ internal static class RemoteClientProtocol
     internal const int MaximumScriptCommands = 128;
     internal const int MaximumWaitFrames = 36_000;
     internal const int MaximumTextLength = 16_384;
-    private static readonly TimeSpan s_cancelledWriteCompletionGrace = TimeSpan.FromMilliseconds(100);
+    private static readonly TimeSpan s_cancelledWriteCompletionGrace = TimeSpan.FromMilliseconds(500);
 
     private static readonly JsonSerializerOptions s_json = new()
     {
