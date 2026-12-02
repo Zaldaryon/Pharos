@@ -56,6 +56,7 @@ public sealed partial class EmbeddedServerHost : IDisposable, IAsyncDisposable
     private int _sessionActivityRegistered;
     private readonly bool _ownsDataPath;
     private readonly MethodInfo? _waitOnBuildServerAssetsPacket;
+    private readonly Lazy<TestPlotGrid> _plots;
     private int _tickCount;
     private bool _sessionPauseOwned;
     private ServerSimulation? _simulation;
@@ -70,6 +71,9 @@ public sealed partial class EmbeddedServerHost : IDisposable, IAsyncDisposable
 
     /// <summary>The underlying Vintage Story server instance.</summary>
     public ServerMain Server { get; }
+
+    /// <summary>Allocates reusable, isolated areas for structure tests in this world.</summary>
+    public TestPlotGrid Plots => _plots.Value;
 
     /// <summary>Stable text snapshots of loaded block regions.</summary>
     public RegionSnapshotDriver Snapshot => new(this);
@@ -503,6 +507,7 @@ public sealed partial class EmbeddedServerHost : IDisposable, IAsyncDisposable
         EngineThread gameThread)
     {
         _gameThread = gameThread;
+        _plots = new Lazy<TestPlotGrid>(() => new TestPlotGrid(this), LazyThreadSafetyMode.ExecutionAndPublication);
         _players = new HeadlessPlayers(this);
         Server = server;
         ModNetwork = new ServerModNetworkDriver(this);
@@ -804,6 +809,20 @@ public sealed partial class EmbeddedServerHost : IDisposable, IAsyncDisposable
 
         return _gameThread.Invoke(() => WorldSnapshot.CreateFrom(this));
     }
+
+    internal WorldSnapshot TakeChunkSnapshot(IReadOnlyList<Zaldaryon.Pharos.Timing.ChunkPos> chunks, System.Action? beforeCapture = null)
+    {
+        ArgumentNullException.ThrowIfNull(chunks);
+        if (!IsRunning) throw new InvalidOperationException("Cannot take a chunk snapshot from a stopped server.");
+        return _gameThread.Invoke(() =>
+        {
+            beforeCapture?.Invoke();
+            return WorldSnapshot.CreateChunkRegion(this, chunks);
+        });
+    }
+
+    internal Task ResetPlotsAsync(CancellationToken cancellationToken) =>
+        _plots.IsValueCreated ? _plots.Value.ResetOutstandingAsync(cancellationToken) : Task.CompletedTask;
 
     /// <summary>
     /// Puts the world back as it was when <paramref name="snapshot"/> was taken, in place, on the

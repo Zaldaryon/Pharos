@@ -218,6 +218,34 @@ public sealed record WorldSnapshot : IWorldSnapshot
         return snapshot;
     }
 
+    /// <summary>Captures only the selected, already-loaded chunks and their map chunks.</summary>
+    internal static WorldSnapshot CreateChunkRegion(EmbeddedServerHost host, IReadOnlyList<Zaldaryon.Pharos.Timing.ChunkPos> coordinates)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        ArgumentNullException.ThrowIfNull(coordinates);
+        if (!host.IsRunning) throw new InvalidOperationException("Cannot capture chunks from a stopped server.");
+
+        ServerMain server = host.Server;
+        Dictionary<long, byte[]> chunks = [];
+        Dictionary<long, MapChunkState> mapChunks = [];
+        foreach (Zaldaryon.Pharos.Timing.ChunkPos coordinate in coordinates)
+        {
+            long index = server.WorldMap.ChunkIndex3D(coordinate.X, coordinate.Y, coordinate.Z);
+            ServerChunk chunk = server.GetLoadedChunk(index)
+                ?? throw new InvalidOperationException($"Chunk {coordinate} was not loaded before the plot snapshot was captured.");
+            chunks[index] = chunk.ToBytes();
+
+            long mapIndex = server.WorldMap.ChunkIndex3dToIndex2d(index);
+            if (!mapChunks.ContainsKey(mapIndex) && chunk.serverMapChunk is { } mapChunk)
+            {
+                Vintagestory.Common.Database.ChunkPos mapPosition = server.WorldMap.ChunkPosFromChunkIndex3D(index);
+                mapChunks[mapIndex] = MapChunkState.From(mapPosition.X, mapPosition.Z, mapChunk);
+            }
+        }
+
+        return new WorldSnapshot(host.Options, chunks, mapChunks);
+    }
+
     /// <summary>
     /// Creates an empty snapshot with the specified options, for tests.
     /// </summary>

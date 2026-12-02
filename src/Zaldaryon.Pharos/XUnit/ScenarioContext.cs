@@ -83,6 +83,11 @@ public sealed class ScenarioContext
             try { await _cleanups[i](cancellationToken); }
             catch (Exception ex) { failures.Add(ex); }
         }
+        if (Server != null)
+        {
+            try { await Server.ResetPlotsAsync(cancellationToken); }
+            catch (Exception ex) { failures.Add(ex); }
+        }
         _cleanups.Clear();
         if (failures.Count == 1) _cleanupFailure = failures[0];
         else if (failures.Count > 1) _cleanupFailure = new AggregateException("Scenario environment cleanup failed.", failures);
