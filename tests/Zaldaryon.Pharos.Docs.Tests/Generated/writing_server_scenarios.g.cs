@@ -299,6 +299,10 @@ Entity wolf = await Host.Entities.SpawnAsync("game:wolf-male", pos, entity =>
 IReadOnlyList<string> active = Host.Entities.ActiveTasks(wolf);
 Host.Entities.StartTask(wolf, "seekentity");
 Host.Entities.StopTask(wolf, "seekentity");
+Host.Entities.Notify(wolf, "pharos-test:alert", new object());
+Host.Entities.Ignite(wolf);
+Host.Entities.InLiquid(wolf, feetInLiquid: true, swimming: false);
+Host.Entities.InLiquid(wolf, feetInLiquid: false, swimming: false);
 
 await Host.Entities.WaitUntilAtAsync(wolf, Player.Entity!.Pos.XYZ, radius: 2, maxTicks: 600);
 EntityDied death = await Host.Entities.WaitForDeathAsync(wolf, maxTicks: 600);
@@ -310,33 +314,6 @@ EntityDespawned despawn = await Host.Entities.WaitForDespawnAsync(wolf, maxTicks
 
 
 namespace Zaldaryon.Pharos.Docs.Generated.writing_server_scenarios.Snippet_8
-{
-
-#line 217 "docs/writing-server-scenarios.md"
-[ServerWorld(seed: 42, Isolation = Isolation.Recycle)]
-public class ReadOnlyTests : ServerScenarioBase { }
-#line default
-}
-
-
-namespace Zaldaryon.Pharos.Docs.Generated.writing_server_scenarios.Snippet_9
-{
-
-#line 258 "docs/writing-server-scenarios.md"
-[ServerWorld(Isolation = Isolation.Rollback)]
-public class EconomyTests : ClientServerScenarioBase
-{
-    // Save-game, map region and player mod data keys.
-    protected override bool RestoreModData(string key) => key != "mymod:lifetimeStats";
-
-    // Top-level keys of the joined player's WatchedAttributes and Attributes.
-    protected override bool RestorePlayerAttribute(string key) => key != "mymod:reputation";
-}
-#line default
-}
-
-
-namespace Zaldaryon.Pharos.Docs.Generated.writing_server_scenarios.Snippet_10
 {
 
     public class ScenarioContainer : ClientServerScenarioBase
@@ -380,14 +357,43 @@ namespace Zaldaryon.Pharos.Docs.Generated.writing_server_scenarios.Snippet_10
 
         public async Task ExecuteSnippetAsync()
         {
-#line 292 "docs/writing-server-scenarios.md"
-api.Event.RegisterEventBusListener((string name, ref EnumHandling handling, IAttribute data) =>
-{
-    if (name == "pharos:rollback:restored") myCache.Clear();
-});
+#line 181 "docs/writing-server-scenarios.md"
+Entity wolf = await Host.Entities.SpawnWithOnlyTaskAsync(
+    "game:wolf-male",
+    JsonObject.FromJson("""{"code":"seekentity","entityCodes":["player"],"priority":1.5,"seekingRange":20,"movespeed":0.035}"""),
+    pos.ToVec3d());
+
+Assert.Equal("seekentity", Assert.Single(Host.Entities.ActiveTasks(wolf)));
 #line default
         }
     }
+}
+
+
+namespace Zaldaryon.Pharos.Docs.Generated.writing_server_scenarios.Snippet_9
+{
+
+#line 247 "docs/writing-server-scenarios.md"
+[ServerWorld(seed: 42, Isolation = Isolation.Recycle)]
+public class ReadOnlyTests : ServerScenarioBase { }
+#line default
+}
+
+
+namespace Zaldaryon.Pharos.Docs.Generated.writing_server_scenarios.Snippet_10
+{
+
+#line 297 "docs/writing-server-scenarios.md"
+[ServerWorld(Isolation = Isolation.Rollback)]
+public class EconomyTests : ClientServerScenarioBase
+{
+    // Save-game, map region and player mod data keys.
+    protected override bool RestoreModData(string key) => key != "mymod:lifetimeStats";
+
+    // Top-level keys of the joined player's WatchedAttributes and Attributes.
+    protected override bool RestorePlayerAttribute(string key) => key != "mymod:reputation";
+}
+#line default
 }
 
 
@@ -435,10 +441,11 @@ namespace Zaldaryon.Pharos.Docs.Generated.writing_server_scenarios.Snippet_11
 
         public async Task ExecuteSnippetAsync()
         {
-#line 326 "docs/writing-server-scenarios.md"
-WorldSnapshot snapshot = host.TakeSnapshot();
-// ... change the world ...
-int restoredChunks = host.RestoreSnapshot(snapshot);
+#line 331 "docs/writing-server-scenarios.md"
+api.Event.RegisterEventBusListener((string name, ref EnumHandling handling, IAttribute data) =>
+{
+    if (name == "pharos:rollback:restored") myCache.Clear();
+});
 #line default
         }
     }
@@ -486,18 +493,34 @@ namespace Zaldaryon.Pharos.Docs.Generated.writing_server_scenarios.Snippet_12
         protected ICoreServerAPI api => Api;
         protected HeadlessClient client => Client;
 
-#line 336 "docs/writing-server-scenarios.md"
-[DocExample]
-public async Task Player_CanReceiveItems()
+#line 347 "docs/writing-server-scenarios.md"
+public sealed class EconomySystem : ModSystem
 {
-    ServerTestPlayer player = await CreateTestPlayerAsync("TestPlayer");
+    private readonly Dictionary<string, int> _balances = [];
+    private IDisposable? _rollback;
 
-    player.GiveItem("game:stick", 5);
-    Assert.True(player.HasItem("game:stick", 5));
+    public override void StartServerSide(ICoreServerAPI api)
+    {
+        _rollback = RollbackStateParticipants.Register(api, new EconomyRollback(_balances));
+    }
 
-    player.GrantPrivilege("worldedit");
-    await player.TeleportTo(100.0, 64.0, 100.0);
-    await player.SayAsync("/time set day"); // runs as a command with the player as caller
+    public override void Dispose() => _rollback?.Dispose();
+}
+
+public sealed class EconomyRollback(Dictionary<string, int> balances) : IRollbackStateParticipant
+{
+    public string Name => "mymod:economy";
+
+    public object Capture(ICoreAPI api) => new Dictionary<string, int>(balances);
+
+    public void Restore(ICoreAPI api, object? snapshot)
+    {
+        balances.Clear();
+        foreach ((string player, int amount) in (Dictionary<string, int>)snapshot!) balances[player] = amount;
+    }
+
+    public string StateHash(ICoreAPI api) => string.Join("\n", balances.OrderBy(pair => pair.Key)
+        .Select(pair => $"{pair.Key}:{pair.Value}"));
 }
 #line default
     }
@@ -548,10 +571,10 @@ namespace Zaldaryon.Pharos.Docs.Generated.writing_server_scenarios.Snippet_13
 
         public async Task ExecuteSnippetAsync()
         {
-#line 361 "docs/writing-server-scenarios.md"
-var alice = await CreateTestPlayerAsync("Alice");
-var bob = await CreateTestPlayerAsync("Bob");
-Assert.Equal(2, Host.TestPlayers.Count);
+#line 407 "docs/writing-server-scenarios.md"
+WorldSnapshot snapshot = host.TakeSnapshot();
+// ... change the world ...
+int restoredChunks = host.RestoreSnapshot(snapshot);
 #line default
         }
     }
@@ -599,26 +622,20 @@ namespace Zaldaryon.Pharos.Docs.Generated.writing_server_scenarios.Snippet_14
         protected ICoreServerAPI api => Api;
         protected HeadlessClient client => Client;
 
+#line 417 "docs/writing-server-scenarios.md"
+[DocExample]
+public async Task Player_CanReceiveItems()
+{
+    ServerTestPlayer player = await CreateTestPlayerAsync("TestPlayer");
 
-        public async Task ExecuteSnippetAsync()
-        {
-#line 377 "docs/writing-server-scenarios.md"
-await alice.SayAsync("hello");
-Assert.Contains(bob.Received.ChatMessages, m => m.Contains("hello"));
+    player.GiveItem("game:stick", 5);
+    Assert.True(player.HasItem("game:stick", 5));
 
-Entity hen = this.SpawnEntity("game:chicken-hen", nearAlice);
-await Host.TickUntilAsync(() => alice.Received.KnowsEntity(hen.EntityId));
-
-Assert.True(alice.Received.HasReceivedPlayerData(bob.PlayerUID));
-Assert.NotEmpty(alice.Received.Particles);
-Assert.Contains(alice.Received.Sounds, s => s.Name.Contains("planks"));
-Assert.Equal(marked, alice.Received.HighlightedBlocks(slotId: 7));
-Assert.Contains(alice.Received.BlockChanges, c => c.Position.Equals(pos));
-
-// A mod's own network channel, deserialized by message type
-var pings = Host.ModPackets<MyPing>(alice, "mymod");
+    player.GrantPrivilege("worldedit");
+    await player.TeleportTo(100.0, 64.0, 100.0);
+    await player.SayAsync("/time set day"); // runs as a command with the player as caller
+}
 #line default
-        }
     }
 }
 
@@ -667,11 +684,10 @@ namespace Zaldaryon.Pharos.Docs.Generated.writing_server_scenarios.Snippet_15
 
         public async Task ExecuteSnippetAsync()
         {
-#line 415 "docs/writing-server-scenarios.md"
-using VirtualClock clock = Host!.UseVirtualClock(tickMs: 1000);
-bob.Network.Freeze();
-clock.Advance(TimeSpan.FromSeconds(160), TimeSpan.FromSeconds(1));
-Assert.False(bob.IsConnected);
+#line 442 "docs/writing-server-scenarios.md"
+var alice = await CreateTestPlayerAsync("Alice");
+var bob = await CreateTestPlayerAsync("Bob");
+Assert.Equal(2, Host.TestPlayers.Count);
 #line default
         }
     }
@@ -722,21 +738,21 @@ namespace Zaldaryon.Pharos.Docs.Generated.writing_server_scenarios.Snippet_16
 
         public async Task ExecuteSnippetAsync()
         {
-#line 433 "docs/writing-server-scenarios.md"
-ServerTestPlayer bob = await CreateTestPlayerAsync("Bob");
-BotResult walk = await bob.Bot.WalkToAsync(new Vec3d(12, 4, 10), maxTicks: 600);
-Assert.True(walk.Accepted, walk.Error?.Code ?? walk.Reason);
+#line 458 "docs/writing-server-scenarios.md"
+await alice.SayAsync("hello");
+Assert.Contains(bob.Received.ChatMessages, m => m.Contains("hello"));
 
-BotResult selected = await bob.Bot.SelectSlotAsync(0);
-BotResult broken = await bob.Bot.BreakBlockAsync(pos);
-Assert.True(selected.Accepted, selected.Error?.Code ?? selected.Reason);
-Assert.True(broken.Accepted, broken.Error?.Code ?? broken.Reason);
+Entity hen = this.SpawnEntity("game:chicken-hen", nearAlice);
+await Host.TickUntilAsync(() => alice.Received.KnowsEntity(hen.EntityId));
 
-BotResult used = await bob.Bot.UseBlockAsync(chestPos);
-IInventory chest = ((IBlockEntityContainer)GetBlockEntity(chestPos)!).Inventory;
-IInventory hotbar = bob.Player!.InventoryManager.GetHotbarInventory();
-BotResult moved = await bob.Bot.MoveSlotAsync(hotbar.InventoryID, 0, chest.InventoryID, 3, quantity: 1);
-Assert.True(used.Accepted && moved.Accepted);
+Assert.True(alice.Received.HasReceivedPlayerData(bob.PlayerUID));
+Assert.NotEmpty(alice.Received.Particles);
+Assert.Contains(alice.Received.Sounds, s => s.Name.Contains("planks"));
+Assert.Equal(marked, alice.Received.HighlightedBlocks(slotId: 7));
+Assert.Contains(alice.Received.BlockChanges, c => c.Position.Equals(pos));
+
+// A mod's own network channel, deserialized by message type
+var pings = Host.ModPackets<MyPing>(alice, "mymod");
 #line default
         }
     }
@@ -787,12 +803,11 @@ namespace Zaldaryon.Pharos.Docs.Generated.writing_server_scenarios.Snippet_17
 
         public async Task ExecuteSnippetAsync()
         {
-#line 467 "docs/writing-server-scenarios.md"
-Entity boat = this.SpawnEntity("game:boat-raft-aged", nearClient);
-Assert.True(await Session!.Entities.UseAsync(boat));
-Assert.True(await Session.StepUntilAsync(
-    () => Session.Player.MountedOn?.Entity?.EntityId == boat.EntityId
-        && ServerHost!.RunOnGameThread(() => ServerHost.Server.GetClientByPlayername(PlayerName)?.Entityplayer?.MountedOn?.Entity?.EntityId == boat.EntityId)));
+#line 496 "docs/writing-server-scenarios.md"
+using VirtualClock clock = Host!.UseVirtualClock(tickMs: 1000);
+bob.Network.Freeze();
+clock.Advance(TimeSpan.FromSeconds(160), TimeSpan.FromSeconds(1));
+Assert.False(bob.IsConnected);
 #line default
         }
     }
@@ -802,32 +817,65 @@ Assert.True(await Session.StepUntilAsync(
 namespace Zaldaryon.Pharos.Docs.Generated.writing_server_scenarios.Snippet_18
 {
 
-#line 479 "docs/writing-server-scenarios.md"
-[ServerWorld(seed: 4242, playStyle: "surviveandbuild")]
-public class HungerTests : ServerScenarioBase
-{
-    [DocExample]
-    public async Task Eating_RaisesSatietyAndTheProteinLevel()
+    public class ScenarioContainer : ClientServerScenarioBase
     {
-        ServerTestPlayer player = await CreateTestPlayerAsync("Alice");
-        PlayerVitals vitals = player.Vitals;
 
-        Assert.Equal(15, vitals.MaxHealth);
-        Assert.Equal(1500, vitals.Saturation);
+        protected BlockPos nearClient => new(10, 64, 10);
+        protected BlockPos nearAlice => new(10, 64, 10);
+        protected BlockPos chestPos => new(10, 64, 10);
+        protected BlockPos pos => new(10, 64, 10);
+        protected BlockPos lamp => new(10, 64, 10);
+        protected BlockPos lever => new(10, 64, 10);
+        protected BlockPos doorPos => new(10, 64, 10);
+        protected new string PlayerName => "TestPlayer";
+        protected PlayerVitals vitals => null!;
+        protected ClientVitals clientVitals => Player.Vitals;
+        protected ServerTestPlayer player => null!;
+        protected ClientServerLoopbackSession session => Session;
+        protected EmbeddedServerHost serverHost => Server;
+        protected BlockPos ground => new(10, 64, 10);
+        protected long wolfId => 1;
+        protected Entity wolf => null!;
+        protected int SparkColor => 0;
+        protected List<BlockPos> expectedBlocks => [];
+        protected ICoreServerAPI sapi => Api;
+        protected string playerUid => "playerUid";
+        protected ServerTestPlayer alice => null!;
+        protected ServerTestPlayer bob => null!;
+        protected Entity entity => null!;
+        protected BotResult used => new(true);
+        protected List<string> myCache => [];
+        protected DoorMock Door(BlockPos pos) => new();
+        protected string DumpInventory() => string.Empty;
+        protected string _lastFailure = string.Empty;
+        protected List<BlockPos> marked => [];
+        protected new int DataFilePort(string name) => 8080;
+        protected EmbeddedServerHost host => ServerHost;
+        protected EmbeddedServerHost Host => ServerHost;
+        protected ICoreServerAPI api => Api;
+        protected HeadlessClient client => Client;
 
-        // Only what is named changes, through the behaviour, so what the game derives updates.
-        vitals.Set(health: 5, saturation: 300);
-        Assert.Equal(5, vitals.Health);
 
-        // Food feeds one nutrient level. The multiplier is the one a mod's food passes.
-        vitals.ReceiveSaturation(250, EnumFoodCategory.Protein, nutritionGainMultiplier: 2f);
-        Assert.Equal(200, vitals.Nutrition!.Protein);
+        public async Task ExecuteSnippetAsync()
+        {
+#line 514 "docs/writing-server-scenarios.md"
+ServerTestPlayer bob = await CreateTestPlayerAsync("Bob");
+BotResult walk = await bob.Bot.WalkToAsync(new Vec3d(12, 4, 10), maxTicks: 600);
+Assert.True(walk.Accepted, walk.Error?.Code ?? walk.Reason);
 
-        // Spending it, the way an attack or a health regeneration does, without waiting ten seconds.
-        vitals.ConsumeSaturation(100);
-    }
-}
+BotResult selected = await bob.Bot.SelectSlotAsync(0);
+BotResult broken = await bob.Bot.BreakBlockAsync(pos);
+Assert.True(selected.Accepted, selected.Error?.Code ?? selected.Reason);
+Assert.True(broken.Accepted, broken.Error?.Code ?? broken.Reason);
+
+BotResult used = await bob.Bot.UseBlockAsync(chestPos);
+IInventory chest = ((IBlockEntityContainer)GetBlockEntity(chestPos)!).Inventory;
+IInventory hotbar = bob.Player!.InventoryManager.GetHotbarInventory();
+BotResult moved = await bob.Bot.MoveSlotAsync(hotbar.InventoryID, 0, chest.InventoryID, 3, quantity: 1);
+Assert.True(used.Accepted && moved.Accepted);
 #line default
+        }
+    }
 }
 
 
@@ -875,10 +923,12 @@ namespace Zaldaryon.Pharos.Docs.Generated.writing_server_scenarios.Snippet_19
 
         public async Task ExecuteSnippetAsync()
         {
-#line 521 "docs/writing-server-scenarios.md"
-VitalsReading before = vitals.Read();
-Assert.Equal(15, before.MaxHealth);
-Assert.Equal(1500, before.Saturation);
+#line 548 "docs/writing-server-scenarios.md"
+Entity boat = this.SpawnEntity("game:boat-raft-aged", nearClient);
+Assert.True(await Session!.Entities.UseAsync(boat));
+Assert.True(await Session.StepUntilAsync(
+    () => Session.Player.MountedOn?.Entity?.EntityId == boat.EntityId
+        && ServerHost!.RunOnGameThread(() => ServerHost.Server.GetClientByPlayername(PlayerName)?.Entityplayer?.MountedOn?.Entity?.EntityId == boat.EntityId)));
 #line default
         }
     }
@@ -888,20 +938,29 @@ Assert.Equal(1500, before.Saturation);
 namespace Zaldaryon.Pharos.Docs.Generated.writing_server_scenarios.Snippet_20
 {
 
-#line 541 "docs/writing-server-scenarios.md"
+#line 560 "docs/writing-server-scenarios.md"
 [ServerWorld(seed: 4242, playStyle: "surviveandbuild")]
-public class ArmorTests : ServerScenarioBase
+public class HungerTests : ServerScenarioBase
 {
     [DocExample]
-    public async Task AHit_GoesThroughTheModsArmor()
+    public async Task Eating_RaisesSatietyAndTheProteinLevel()
     {
         ServerTestPlayer player = await CreateTestPlayerAsync("Alice");
-        Entity wolf = await Host!.SpawnEntityAsync("wolf-male", player.Position);
+        PlayerVitals vitals = player.Vitals;
 
-        await player.DamageAsync(10, DamageInfo.FromEntity(wolf, EnumDamageType.PiercingAttack));
+        Assert.Equal(15, vitals.MaxHealth);
+        Assert.Equal(1500, vitals.Saturation);
 
-        // The mod's armour took 5 off, and the health behaviour did the rest.
-        Assert.Equal(10, player.Vitals.Health);
+        // Only what is named changes, through the behaviour, so what the game derives updates.
+        vitals.Set(health: 5, saturation: 300);
+        Assert.Equal(5, vitals.Health);
+
+        // Food feeds one nutrient level. The multiplier is the one a mod's food passes.
+        vitals.ReceiveSaturation(250, EnumFoodCategory.Protein, nutritionGainMultiplier: 2f);
+        Assert.Equal(200, vitals.Nutrition!.Protein);
+
+        // Spending it, the way an attack or a health regeneration does, without waiting ten seconds.
+        vitals.ConsumeSaturation(100);
     }
 }
 #line default
@@ -949,16 +1008,15 @@ namespace Zaldaryon.Pharos.Docs.Generated.writing_server_scenarios.Snippet_21
         protected ICoreServerAPI api => Api;
         protected HeadlessClient client => Client;
 
-#line 584 "docs/writing-server-scenarios.md"
-[DocExample]
-public async Task EntityMovesToTarget()
-{
-    Entity entity = await Host.Entities.SpawnAsync("game:wolf-male", new Vec3d(0, 64, 0));
-    Vec3d target = new(10, 64, 10);
 
-    await Host.Entities.WaitUntilAtAsync(entity, target, radius: 1, maxTicks: 600);
-}
+        public async Task ExecuteSnippetAsync()
+        {
+#line 602 "docs/writing-server-scenarios.md"
+VitalsReading before = vitals.Read();
+Assert.Equal(15, before.MaxHealth);
+Assert.Equal(1500, before.Saturation);
 #line default
+        }
     }
 }
 
@@ -966,55 +1024,23 @@ public async Task EntityMovesToTarget()
 namespace Zaldaryon.Pharos.Docs.Generated.writing_server_scenarios.Snippet_22
 {
 
-    public class ScenarioContainer : ClientServerScenarioBase
+#line 622 "docs/writing-server-scenarios.md"
+[ServerWorld(seed: 4242, playStyle: "surviveandbuild")]
+public class ArmorTests : ServerScenarioBase
+{
+    [DocExample]
+    public async Task AHit_GoesThroughTheModsArmor()
     {
+        ServerTestPlayer player = await CreateTestPlayerAsync("Alice");
+        Entity wolf = await Host!.SpawnEntityAsync("wolf-male", player.Position);
 
-        protected BlockPos nearClient => new(10, 64, 10);
-        protected BlockPos nearAlice => new(10, 64, 10);
-        protected BlockPos chestPos => new(10, 64, 10);
-        protected BlockPos pos => new(10, 64, 10);
-        protected BlockPos lamp => new(10, 64, 10);
-        protected BlockPos lever => new(10, 64, 10);
-        protected BlockPos doorPos => new(10, 64, 10);
-        protected new string PlayerName => "TestPlayer";
-        protected PlayerVitals vitals => null!;
-        protected ClientVitals clientVitals => Player.Vitals;
-        protected ServerTestPlayer player => null!;
-        protected ClientServerLoopbackSession session => Session;
-        protected EmbeddedServerHost serverHost => Server;
-        protected BlockPos ground => new(10, 64, 10);
-        protected long wolfId => 1;
-        protected Entity wolf => null!;
-        protected int SparkColor => 0;
-        protected List<BlockPos> expectedBlocks => [];
-        protected ICoreServerAPI sapi => Api;
-        protected string playerUid => "playerUid";
-        protected ServerTestPlayer alice => null!;
-        protected ServerTestPlayer bob => null!;
-        protected Entity entity => null!;
-        protected BotResult used => new(true);
-        protected List<string> myCache => [];
-        protected DoorMock Door(BlockPos pos) => new();
-        protected string DumpInventory() => string.Empty;
-        protected string _lastFailure = string.Empty;
-        protected List<BlockPos> marked => [];
-        protected new int DataFilePort(string name) => 8080;
-        protected EmbeddedServerHost host => ServerHost;
-        protected EmbeddedServerHost Host => ServerHost;
-        protected ICoreServerAPI api => Api;
-        protected HeadlessClient client => Client;
+        await player.DamageAsync(10, DamageInfo.FromEntity(wolf, EnumDamageType.PiercingAttack));
 
-
-        public async Task ExecuteSnippetAsync()
-        {
-#line 599 "docs/writing-server-scenarios.md"
-using VirtualClock clock = Host!.UseVirtualClock(tickMs: 50);
-Host.Ticks(600);                              // exactly 30 simulated seconds
-clock.Advance(TimeSpan.FromMinutes(2));       // ticks in steps of 250 ms or less
-await Host.WaitForBackgroundWorkAsync();      // relight, random ticks, spawner, chunks, pathfinding idle
-#line default
-        }
+        // The mod's armour took 5 off, and the health behaviour did the rest.
+        Assert.Equal(10, player.Vitals.Health);
     }
+}
+#line default
 }
 
 
@@ -1059,18 +1085,14 @@ namespace Zaldaryon.Pharos.Docs.Generated.writing_server_scenarios.Snippet_23
         protected ICoreServerAPI api => Api;
         protected HeadlessClient client => Client;
 
-#line 643 "docs/writing-server-scenarios.md"
-[DocExample, Soak]
-public async Task ThreeDays_NoLeaks()
+#line 665 "docs/writing-server-scenarios.md"
+[DocExample]
+public async Task EntityMovesToTarget()
 {
-    await CreateTestPlayerAsync(PlayerNames.Next());
-    SoakReport report = await Host!.Simulate.DaysAsync(3, speed: 120, monitor: m => m
-        .EntitiesBelow(500)
-        .ManagedMemoryGrowthBelow(64_000_000)
-        .TickListenersStable()
-        .TickMs.P99Below(50));
+    Entity entity = await Host.Entities.SpawnAsync("game:wolf-male", new Vec3d(0, 64, 0));
+    Vec3d target = new(10, 64, 10);
 
-    report.SaveCsv(SoakReport.ArtifactPath("ThreeDays_NoLeaks.csv"));
+    await Host.Entities.WaitUntilAtAsync(entity, target, radius: 1, maxTicks: 600);
 }
 #line default
     }
@@ -1121,27 +1143,11 @@ namespace Zaldaryon.Pharos.Docs.Generated.writing_server_scenarios.Snippet_24
 
         public async Task ExecuteSnippetAsync()
         {
-#line 690 "docs/writing-server-scenarios.md"
-using (Host!.Faults.SlowTicks(every: 4, delayMs: 500))
-{
-    // Every fourth tick takes 500 ms longer on the virtual clock.
-}
-
-using (Host.Faults.ThrowIn<MyModSystem>(nameof(MyModSystem.OnTick), times: 1))
-{
-    // The next call to OnTick throws InjectedFaultException; the server logs it and runs the next tick.
-}
-
-using (Host.Faults.FailSaves())
-{
-    // Each database write of a save on the game thread throws. The game logs some of these and the save completes; the chunk writes
-    // escape the save, which then throws. The game's off-thread saves, which run on the chunk thread after a save, are not failed.
-}
-
-using (Host.Faults.DelayChunkLoads(ticks: 100))
-{
-    // A column requested now stays missing for 100 ticks.
-}
+#line 680 "docs/writing-server-scenarios.md"
+using VirtualClock clock = Host!.UseVirtualClock(tickMs: 50);
+Host.Ticks(600);                              // exactly 30 simulated seconds
+clock.Advance(TimeSpan.FromMinutes(2));       // ticks in steps of 250 ms or less
+await Host.WaitForBackgroundWorkAsync();      // relight, random ticks, spawner, chunks, pathfinding idle
 #line default
         }
     }
@@ -1189,17 +1195,20 @@ namespace Zaldaryon.Pharos.Docs.Generated.writing_server_scenarios.Snippet_25
         protected ICoreServerAPI api => Api;
         protected HeadlessClient client => Client;
 
+#line 724 "docs/writing-server-scenarios.md"
+[DocExample, Soak]
+public async Task ThreeDays_NoLeaks()
+{
+    await CreateTestPlayerAsync(PlayerNames.Next());
+    SoakReport report = await Host!.Simulate.DaysAsync(3, speed: 120, monitor: m => m
+        .EntitiesBelow(500)
+        .ManagedMemoryGrowthBelow(64_000_000)
+        .TickListenersStable()
+        .TickMs.P99Below(50));
 
-        public async Task ExecuteSnippetAsync()
-        {
-#line 729 "docs/writing-server-scenarios.md"
-Host!.Calendar.Freeze();
-Host.Calendar.SetTime(hourOfDay: 22);           // the next 22:00
-Host.Calendar.SetDate(year: 1, month: 7, day: 4); // keeps the time of day
-Host.Calendar.Advance(TimeSpan.FromHours(30));  // at once, as /time add does
-EnumSeason season = Host.Calendar.Season;          // at the spawn point
+    report.SaveCsv(SoakReport.ArtifactPath("ThreeDays_NoLeaks.csv"));
+}
 #line default
-        }
     }
 }
 
@@ -1248,11 +1257,27 @@ namespace Zaldaryon.Pharos.Docs.Generated.writing_server_scenarios.Snippet_26
 
         public async Task ExecuteSnippetAsync()
         {
-#line 744 "docs/writing-server-scenarios.md"
-Host!.Weather.SetPattern("overcast");               // every loaded region
-Host.Weather.SetWind("still", at: player.Entity!.Pos.AsBlockPos);
-Host.Weather.SetPrecipitation(1);                  // world-wide, -1 to 1; null hands it back
-Host.Weather.StopChanges();                        // no new patterns, winds or events
+#line 771 "docs/writing-server-scenarios.md"
+using (Host!.Faults.SlowTicks(every: 4, delayMs: 500))
+{
+    // Every fourth tick takes 500 ms longer on the virtual clock.
+}
+
+using (Host.Faults.ThrowIn<MyModSystem>(nameof(MyModSystem.OnTick), times: 1))
+{
+    // The next call to OnTick throws InjectedFaultException; the server logs it and runs the next tick.
+}
+
+using (Host.Faults.FailSaves())
+{
+    // Each database write of a save on the game thread throws. The game logs some of these and the save completes; the chunk writes
+    // escape the save, which then throws. The game's off-thread saves, which run on the chunk thread after a save, are not failed.
+}
+
+using (Host.Faults.DelayChunkLoads(ticks: 100))
+{
+    // A column requested now stays missing for 100 ticks.
+}
 #line default
         }
     }
@@ -1303,15 +1328,12 @@ namespace Zaldaryon.Pharos.Docs.Generated.writing_server_scenarios.Snippet_27
 
         public async Task ExecuteSnippetAsync()
         {
-#line 761 "docs/writing-server-scenarios.md"
-BlockPos pos = new(512000, 4, 512000);
-var listeners = Host!.TickListeners.At(pos);
-Assert.Contains(listeners, l => l.Mod == "mymod" && l.IntervalMs == 100);
-
-FastForwardResult run = await Host.TickListeners.FastForwardAsync(pos, TimeSpan.FromMinutes(2), step: TimeSpan.FromMilliseconds(100));
-
-Host.RunOnGameThread(() => Api!.World.BlockAccessor.SetBlock(0, pos));
-PharosAssert.NoTickListenersAt(Host, pos);
+#line 810 "docs/writing-server-scenarios.md"
+Host!.Calendar.Freeze();
+Host.Calendar.SetTime(hourOfDay: 22);           // the next 22:00
+Host.Calendar.SetDate(year: 1, month: 7, day: 4); // keeps the time of day
+Host.Calendar.Advance(TimeSpan.FromHours(30));  // at once, as /time add does
+EnumSeason season = Host.Calendar.Season;          // at the spawn point
 #line default
         }
     }
@@ -1362,7 +1384,121 @@ namespace Zaldaryon.Pharos.Docs.Generated.writing_server_scenarios.Snippet_28
 
         public async Task ExecuteSnippetAsync()
         {
-#line 868 "docs/writing-server-scenarios.md"
+#line 825 "docs/writing-server-scenarios.md"
+Host!.Weather.SetPattern("overcast");               // every loaded region
+Host.Weather.SetWind("still", at: player.Entity!.Pos.AsBlockPos);
+Host.Weather.SetPrecipitation(1);                  // world-wide, -1 to 1; null hands it back
+Host.Weather.StopChanges();                        // no new patterns, winds or events
+#line default
+        }
+    }
+}
+
+
+namespace Zaldaryon.Pharos.Docs.Generated.writing_server_scenarios.Snippet_29
+{
+
+    public class ScenarioContainer : ClientServerScenarioBase
+    {
+
+        protected BlockPos nearClient => new(10, 64, 10);
+        protected BlockPos nearAlice => new(10, 64, 10);
+        protected BlockPos chestPos => new(10, 64, 10);
+        protected BlockPos pos => new(10, 64, 10);
+        protected BlockPos lamp => new(10, 64, 10);
+        protected BlockPos lever => new(10, 64, 10);
+        protected BlockPos doorPos => new(10, 64, 10);
+        protected new string PlayerName => "TestPlayer";
+        protected PlayerVitals vitals => null!;
+        protected ClientVitals clientVitals => Player.Vitals;
+        protected ServerTestPlayer player => null!;
+        protected ClientServerLoopbackSession session => Session;
+        protected EmbeddedServerHost serverHost => Server;
+        protected BlockPos ground => new(10, 64, 10);
+        protected long wolfId => 1;
+        protected Entity wolf => null!;
+        protected int SparkColor => 0;
+        protected List<BlockPos> expectedBlocks => [];
+        protected ICoreServerAPI sapi => Api;
+        protected string playerUid => "playerUid";
+        protected ServerTestPlayer alice => null!;
+        protected ServerTestPlayer bob => null!;
+        protected Entity entity => null!;
+        protected BotResult used => new(true);
+        protected List<string> myCache => [];
+        protected DoorMock Door(BlockPos pos) => new();
+        protected string DumpInventory() => string.Empty;
+        protected string _lastFailure = string.Empty;
+        protected List<BlockPos> marked => [];
+        protected new int DataFilePort(string name) => 8080;
+        protected EmbeddedServerHost host => ServerHost;
+        protected EmbeddedServerHost Host => ServerHost;
+        protected ICoreServerAPI api => Api;
+        protected HeadlessClient client => Client;
+
+
+        public async Task ExecuteSnippetAsync()
+        {
+#line 842 "docs/writing-server-scenarios.md"
+BlockPos pos = new(512000, 4, 512000);
+var listeners = Host!.TickListeners.At(pos);
+Assert.Contains(listeners, l => l.Mod == "mymod" && l.IntervalMs == 100);
+
+FastForwardResult run = await Host.TickListeners.FastForwardAsync(pos, TimeSpan.FromMinutes(2), step: TimeSpan.FromMilliseconds(100));
+
+Host.RunOnGameThread(() => Api!.World.BlockAccessor.SetBlock(0, pos));
+PharosAssert.NoTickListenersAt(Host, pos);
+#line default
+        }
+    }
+}
+
+
+namespace Zaldaryon.Pharos.Docs.Generated.writing_server_scenarios.Snippet_30
+{
+
+    public class ScenarioContainer : ClientServerScenarioBase
+    {
+
+        protected BlockPos nearClient => new(10, 64, 10);
+        protected BlockPos nearAlice => new(10, 64, 10);
+        protected BlockPos chestPos => new(10, 64, 10);
+        protected BlockPos pos => new(10, 64, 10);
+        protected BlockPos lamp => new(10, 64, 10);
+        protected BlockPos lever => new(10, 64, 10);
+        protected BlockPos doorPos => new(10, 64, 10);
+        protected new string PlayerName => "TestPlayer";
+        protected PlayerVitals vitals => null!;
+        protected ClientVitals clientVitals => Player.Vitals;
+        protected ServerTestPlayer player => null!;
+        protected ClientServerLoopbackSession session => Session;
+        protected EmbeddedServerHost serverHost => Server;
+        protected BlockPos ground => new(10, 64, 10);
+        protected long wolfId => 1;
+        protected Entity wolf => null!;
+        protected int SparkColor => 0;
+        protected List<BlockPos> expectedBlocks => [];
+        protected ICoreServerAPI sapi => Api;
+        protected string playerUid => "playerUid";
+        protected ServerTestPlayer alice => null!;
+        protected ServerTestPlayer bob => null!;
+        protected Entity entity => null!;
+        protected BotResult used => new(true);
+        protected List<string> myCache => [];
+        protected DoorMock Door(BlockPos pos) => new();
+        protected string DumpInventory() => string.Empty;
+        protected string _lastFailure = string.Empty;
+        protected List<BlockPos> marked => [];
+        protected new int DataFilePort(string name) => 8080;
+        protected EmbeddedServerHost host => ServerHost;
+        protected EmbeddedServerHost Host => ServerHost;
+        protected ICoreServerAPI api => Api;
+        protected HeadlessClient client => Client;
+
+
+        public async Task ExecuteSnippetAsync()
+        {
+#line 949 "docs/writing-server-scenarios.md"
 Host!.Random.Seed(42);                   // re-seeds, undoing the earlier seeding
 int? seed = Host.Random.CurrentSeed;     // null while the game's own generators run
 Host.Random.Restore();                   // the game's own generators again
@@ -1374,10 +1510,10 @@ Assert.Empty(Host.Random.Unseeded.Where(u => u.Assembly == typeof(MyMod).Assembl
 }
 
 
-namespace Zaldaryon.Pharos.Docs.Generated.writing_server_scenarios.Snippet_29
+namespace Zaldaryon.Pharos.Docs.Generated.writing_server_scenarios.Snippet_31
 {
 
-#line 909 "docs/writing-server-scenarios.md"
+#line 990 "docs/writing-server-scenarios.md"
 [ServerWorld(seed: 42)]
 [ServerMods("path/to/mymod.zip")]
 public class ModIntegrationTests : ServerScenarioBase
@@ -1393,10 +1529,10 @@ public class ModIntegrationTests : ServerScenarioBase
 }
 
 
-namespace Zaldaryon.Pharos.Docs.Generated.writing_server_scenarios.Snippet_30
+namespace Zaldaryon.Pharos.Docs.Generated.writing_server_scenarios.Snippet_32
 {
 
-#line 927 "docs/writing-server-scenarios.md"
+#line 1008 "docs/writing-server-scenarios.md"
 [ServerMods("mods/mymod.zip")]
 [DataFiles("Fixtures/mymod.json", To = "ModConfig/mymod.json", Side = EnumAppSide.Server)]
 public class MyModConfigTests : ServerScenarioBase
@@ -1412,10 +1548,10 @@ public class MyModConfigTests : ServerScenarioBase
 }
 
 
-namespace Zaldaryon.Pharos.Docs.Generated.writing_server_scenarios.Snippet_31
+namespace Zaldaryon.Pharos.Docs.Generated.writing_server_scenarios.Snippet_33
 {
 
-#line 947 "docs/writing-server-scenarios.md"
+#line 1028 "docs/writing-server-scenarios.md"
 [ServerWorld(seed: 1)]
 public class QuickTests : ServerScenarioBase
 {
