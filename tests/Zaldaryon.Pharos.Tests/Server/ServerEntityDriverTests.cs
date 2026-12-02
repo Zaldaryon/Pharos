@@ -32,6 +32,44 @@ public class ServerEntityDriverTests : ServerScenarioBase
     }
 
     [ServerScenario]
+    public async Task Ignite_SetsTheEntityOnFire()
+    {
+        ServerTestPlayer player = await CreateTestPlayerAsync("EntityIgnite");
+        Entity hen = await Server.Entities.SpawnAsync("game:chicken-hen", player.Entity!.Pos.XYZ.AddCopy(2, 0, 0));
+
+        Assert.False(Server.RunOnGameThread(() => hen.IsOnFire));
+        Server.Entities.Ignite(hen);
+
+        Assert.True(Server.RunOnGameThread(() => hen.IsOnFire));
+    }
+
+    [ServerScenario]
+    public void InLiquid_InvokesEntryAndExitHooksOnceOnTheGameThread()
+    {
+        LiquidHookEntity entity = new(() => Server.IsOnGameThread);
+
+        Server.Entities.InLiquid(entity, feetInLiquid: true, swimming: false);
+        Assert.True(entity.FeetInLiquid);
+        Assert.False(entity.Swimming);
+        Assert.Equal(1, entity.Entries);
+        Assert.True(entity.HooksRanOnGameThread);
+
+        Server.Entities.InLiquid(entity, feetInLiquid: true, swimming: true);
+        Assert.Equal(1, entity.Entries);
+        Assert.True(entity.Swimming);
+
+        Server.Entities.InLiquid(entity, feetInLiquid: false, swimming: false);
+        Assert.False(entity.FeetInLiquid);
+        Assert.False(entity.Swimming);
+        Assert.Equal(1, entity.Exits);
+        Assert.True(entity.HooksRanOnGameThread);
+
+        Server.Entities.InLiquid(entity, feetInLiquid: false, swimming: false);
+        Assert.Equal(1, entity.Exits);
+        Assert.Throws<ArgumentException>(() => Server.Entities.InLiquid(entity, feetInLiquid: false, swimming: true));
+    }
+
+    [ServerScenario]
     public async Task DeathAndDespawnWaits_ReturnTheMatchingLifecycleEvents()
     {
         ServerTestPlayer player = await CreateTestPlayerAsync("EntityEvents");
@@ -102,16 +140,45 @@ public class ServerEntityDriverTests : ServerScenarioBase
     }
 
     [ServerScenario]
+    public async Task SpawnAndKeepOnlyTaskAsync_LeavesOneTaskForLaterTicks()
+    {
+        ServerTestPlayer player = await CreateTestPlayerAsync("EntitySingleAi");
+        int originalTaskCount = Server.RunOnGameThread(() => Api!.World.GetEntityType(new AssetLocation("game:chicken-rooster"))!
+            .Server!.BehaviorsAsJsonObj.Single(behavior => behavior["code"].AsString() == "taskai")["aitasks"].AsArray()?.Length ?? 0);
+        Entity rooster = await Server.Entities.SpawnAndKeepOnlyTaskAsync(
+            "game:chicken-rooster",
+            "lookaround",
+            player.Entity!.Pos.XYZ.AddCopy(2, 0, 0));
+        EntityBehaviorTaskAI behavior = Assert.IsType<EntityBehaviorTaskAI>(rooster.GetBehavior("taskai"));
+
+        Assert.True(originalTaskCount > 1);
+        Assert.Equal(originalTaskCount, Server.RunOnGameThread(() => Api!.World.GetEntityType(new AssetLocation("game:chicken-rooster"))!
+            .Server!.BehaviorsAsJsonObj.Single(config => config["code"].AsString() == "taskai")["aitasks"].AsArray()?.Length ?? 0));
+        Assert.Equal(1, Server.RunOnGameThread(() => behavior.TaskManager.AllTasks.Count));
+        using VirtualClock clock = Server.UseVirtualClock(tickMs: 50);
+        clock.Advance(TimeSpan.FromMilliseconds(500));
+
+        float yawBeforeStart = Server.RunOnGameThread(() => rooster.Pos.Yaw);
+        Server.Entities.StartTask(rooster, "lookaround");
+        Assert.Contains("lookaround", Server.Entities.ActiveTasks(rooster));
+        Assert.NotEqual(yawBeforeStart, Server.RunOnGameThread(() => rooster.Pos.Yaw));
+        Server.Entities.StopTask(rooster, "lookaround");
+        Assert.DoesNotContain("lookaround", Server.Entities.ActiveTasks(rooster));
+    }
+
+    [ServerScenario]
     public async Task AiTasks_UseRegisteredCodesForTasksFromOtherAssemblies()
     {
         ServerTestPlayer player = await CreateTestPlayerAsync("EntityCustomAi");
         Entity rooster = await Host!.Entities.SpawnAsync("game:chicken-rooster", player.Entity!.Pos.XYZ.AddCopy(2, 0, 0));
         EntityBehaviorTaskAI behavior = Assert.IsType<EntityBehaviorTaskAI>(rooster.GetBehavior("taskai"));
         RegisteredTestTask task = new();
+        NotifyRecorderBehavior behaviorRecorder = new(rooster, () => Server.IsOnGameThread);
         const string code = "pharos-test-task";
 
         Host.RunOnGameThread(() =>
         {
+            rooster.AddBehavior(behaviorRecorder);
             AiTaskRegistry.Register<RegisteredTestTask>(code);
             behavior.TaskManager.AddTask(task);
         });
@@ -120,6 +187,14 @@ public class ServerEntityDriverTests : ServerScenarioBase
         Host.RunOnGameThread(() => behavior.TaskManager.OnExecuteTask += veto);
         try
         {
+            object payload = new();
+            Server.Entities.Notify(rooster, "pharos-test-notification", payload);
+            Assert.Equal("pharos-test-notification", task.NotifiedKey);
+            Assert.Same(payload, task.NotifiedData);
+            Assert.Equal("pharos-test-notification", behaviorRecorder.NotifiedKey);
+            Assert.Same(payload, behaviorRecorder.NotifiedData);
+            Assert.True(behaviorRecorder.RanOnGameThread);
+
             Assert.Throws<InvalidOperationException>(() => Host.Entities.StartTask(rooster, code));
             Assert.DoesNotContain(code, Host.Entities.ActiveTasks(rooster));
 
@@ -255,6 +330,8 @@ public class ServerEntityDriverTests : ServerScenarioBase
 
     private sealed class RegisteredTestTask : IAiTask
     {
+        public string? NotifiedKey { get; private set; }
+        public object? NotifiedData { get; private set; }
         public string? Id => null;
         public int Slot => 7;
         public float Priority => 1;
@@ -266,11 +343,51 @@ public class ServerEntityDriverTests : ServerScenarioBase
         public void FinishExecute(bool cancelled) { }
         public void AfterInitialize() { }
         public void OnStateChanged(EnumEntityState beforeState) { }
-        public bool Notify(string key, object data) => false;
+        public bool Notify(string key, object data)
+        {
+            NotifiedKey = key;
+            NotifiedData = data;
+            return false;
+        }
         public void OnEntityLoaded() { }
         public void OnEntitySpawn() { }
         public void OnEntityDespawn(EntityDespawnData reason) { }
         public void OnEntityHurt(DamageSource source, float damage) { }
         public bool CanContinueExecute() => true;
+    }
+
+    private sealed class LiquidHookEntity(Func<bool> isOnGameThread) : Entity
+    {
+        public int Entries { get; private set; }
+        public int Exits { get; private set; }
+        public bool HooksRanOnGameThread { get; private set; } = true;
+
+        public override void OnCollideWithLiquid()
+        {
+            Entries++;
+            HooksRanOnGameThread &= isOnGameThread();
+        }
+
+        public override void OnExitedLiquid()
+        {
+            Exits++;
+            HooksRanOnGameThread &= isOnGameThread();
+        }
+    }
+
+    private sealed class NotifyRecorderBehavior(Entity entity, Func<bool> isOnGameThread) : EntityBehavior(entity)
+    {
+        public string? NotifiedKey { get; private set; }
+        public object? NotifiedData { get; private set; }
+        public bool RanOnGameThread { get; private set; }
+
+        public override string PropertyName() => "pharos-test-notify-recorder";
+
+        public override void Notify(string key, object data)
+        {
+            NotifiedKey = key;
+            NotifiedData = data;
+            RanOnGameThread = isOnGameThread();
+        }
     }
 }
