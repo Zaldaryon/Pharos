@@ -124,6 +124,90 @@ public class WindowLayoutTests
         Assert.Contains("'a' (GuiElementTextButton) and 'b'", error.Message);
         Assert.Contains("50x10 px", error.Message);
     }
+
+    [Fact]
+    public void UsesColorPreset_RequiresEverySelectedTextStyleToChange()
+    {
+        DialogTextStyleSnapshot before = TextStyles(1, 1f, 1f, ("semantic", [0.2, 0.4, 0.6, 1]), ("constant", [1, 1, 1, 1]));
+        DialogTextStyleSnapshot after = TextStyles(2, 1f, 1f, ("semantic", [0.8, 0.3, 0.1, 1]), ("constant", [1, 1, 1, 1]));
+
+        PharosAssert.UsesColorPreset(before, after, "main/semantic/text");
+        PharosAssertException error = Assert.Throws<PharosAssertException>(() => PharosAssert.UsesColorPreset(before, after, "main/constant/text"));
+        Assert.Contains("main/constant/text", error.Message);
+        Assert.Contains("kept color", error.Message);
+    }
+
+    [Fact]
+    public void UsesColorPreset_CanSelectButtonNormalFontWithoutCheckingItsHoverFont()
+    {
+        DialogTextStyleSnapshot before = new("Dialog", 1, 1f, 1f,
+        [
+            new DialogTextStyle("main", "button", "normal", 12, [0.2, 0.4, 0.6, 1]),
+            new DialogTextStyle("main", "button", "pressed", 12, [1, 1, 1, 1]),
+        ]);
+        DialogTextStyleSnapshot after = new("Dialog", 2, 1f, 1f,
+        [
+            new DialogTextStyle("main", "button", "normal", 12, [0.8, 0.3, 0.1, 1]),
+            new DialogTextStyle("main", "button", "pressed", 12, [1, 1, 1, 1]),
+        ]);
+
+        PharosAssert.UsesColorPreset(before, after, "main/button/normal");
+        Assert.Throws<PharosAssertException>(() => PharosAssert.UsesColorPreset(before, after, "main/button/pressed"));
+    }
+
+    [Fact]
+    public void DialogTextStyleSnapshots_ValidateAndCopyTheirCollections()
+    {
+        Assert.Throws<ArgumentNullException>(() => new DialogTextStyleSnapshot("Dialog", 1, 1f, 1f, null!));
+        Assert.Throws<ArgumentException>(() => new DialogTextStyleSnapshot(" ", 1, 1f, 1f, []));
+        Assert.Throws<ArgumentException>(() => new DialogTextStyleSnapshot("Dialog", 1, 1f, 1f, new DialogTextStyle[] { null! }));
+        Assert.Throws<ArgumentNullException>(() => new DialogTextStyle("main", "label", "text", 12, null!));
+        Assert.Throws<ArgumentException>(() => new DialogTextStyle("main", " ", "text", 12, [1, 1, 1, 1]));
+        Assert.Throws<ArgumentException>(() => new DialogTextStyle("main", "label", "text", 12, [1, 1, 1]));
+        Assert.Throws<ArgumentException>(() => new DialogTextStyle("main", "label", "text", 12, [double.NaN, 1, 1, 1]));
+
+        double[] color = [0.2, 0.4, 0.6, 1];
+        DialogTextStyle style = new("main", "label", "text", 12, color);
+        List<DialogTextStyle> styles = [style];
+        DialogTextStyleSnapshot snapshot = new("Dialog", 1, 1f, 1f, styles);
+
+        color[0] = 0.9;
+        styles.Clear();
+
+        Assert.Equal(0.2, style.Color[0]);
+        Assert.Single(snapshot.Styles);
+    }
+
+    [Fact]
+    public void TextScalesWithFontSize_UsesActualUnscaledFontAndRequiresFixedGuiScale()
+    {
+        DialogTextStyleSnapshot small = TextStyles(1, 0.75f, 1f, ("label", [1, 1, 1, 1], 9));
+        DialogTextStyleSnapshot large = TextStyles(1, 1.25f, 1f, ("label", [1, 1, 1, 1], 15));
+
+        PharosAssert.TextScalesWithFontSize(small, large, "main/label/text");
+        DialogTextStyleSnapshot wrongSize = TextStyles(1, 1.25f, 1f, ("label", [1, 1, 1, 1], 12));
+        PharosAssertException error = Assert.Throws<PharosAssertException>(() => PharosAssert.TextScalesWithFontSize(small, wrongSize, "main/label/text"));
+        Assert.Contains("expected 1.667", error.Message);
+
+        DialogTextStyleSnapshot differentGuiScale = TextStyles(1, 1.25f, 2f, ("label", [1, 1, 1, 1], 15));
+        Assert.Throws<ArgumentException>(() => PharosAssert.TextScalesWithFontSize(small, differentGuiScale, "main/label/text"));
+    }
+
+    private static DialogTextStyleSnapshot TextStyles(
+        int preset,
+        float fontSizeSetting,
+        float guiScale,
+        params (string Key, double[] Color, double FontSize)[] styles) =>
+        new("Dialog", preset, fontSizeSetting, guiScale,
+            styles.Select(style => new DialogTextStyle("main", style.Key, "text", style.FontSize, style.Color)).ToArray());
+
+    private static DialogTextStyleSnapshot TextStyles(
+        int preset,
+        float fontSizeSetting,
+        float guiScale,
+        params (string Key, double[] Color)[] styles) =>
+        new("Dialog", preset, fontSizeSetting, guiScale,
+            styles.Select(style => new DialogTextStyle("main", style.Key, "text", 12, style.Color)).ToArray());
 }
 
 /// <summary>Window sizes, GUI scales and dialog layout on an engine-mode client booted at 640x360.</summary>
@@ -313,6 +397,52 @@ public class LiveWindowLayoutTests : ClientServerScenarioBase
         await OpenAsync("lang-ok");
         PharosAssert.RightToLeftRendered(Client, "PharosLayoutDialog");
         Assert.NotEmpty(Client.Lang.LayoutReport("PharosLayoutDialog").Warnings);
+    }
+
+    [ClientServerScenario]
+    public async Task TextStyleAssertions_ComparePresetColorsAndFontSizeIndependentlyOfGuiScale()
+    {
+        DialogTextStyleSnapshot presetOne;
+        DialogTextStyleSnapshot presetTwo;
+        await using (await Client!.Settings.UseColorPresetAsync(1))
+        {
+            await OpenAsync("accessibility");
+            presetOne = Client.Ui!.TextStyles("PharosLayoutDialog");
+
+            await using (await Client.Settings.UseColorPresetAsync(2))
+            {
+                presetTwo = Client.Ui.TextStyles("PharosLayoutDialog");
+            }
+
+            Client.Ui.Close("PharosLayoutDialog");
+        }
+
+        DialogTextStyleSnapshot small;
+        using (Client!.Settings.Apply(ClientSettingsProfile.Of("small text", ("fontSize", 0.75f))))
+        {
+            await OpenAsync("accessibility");
+            small = Client.Ui!.TextStyles("PharosLayoutDialog");
+            Client.Ui.Close("PharosLayoutDialog");
+        }
+
+        DialogTextStyleSnapshot large;
+        using (Client.Settings.Apply(ClientSettingsProfile.Of("large text", ("fontSize", 1.25f))))
+        {
+            await OpenAsync("accessibility");
+            large = Client.Ui!.TextStyles("PharosLayoutDialog");
+        }
+
+        Assert.Equal(small.GuiScale, large.GuiScale);
+        string presetLabel = presetOne.Styles.Single(style => style.ElementKey == "preset-label").StyleId;
+        string constantLabel = presetOne.Styles.Single(style => style.ElementKey == "constant-label").StyleId;
+        string fontLabel = small.Styles.Single(style => style.ElementKey == "font-label").StyleId;
+
+        Assert.Contains(presetOne.Styles, style => style.ElementKey == "button" && style.Part == "normal");
+        Assert.Contains(presetOne.Styles, style => style.ElementKey == "button" && style.Part == "pressed");
+        PharosAssert.UsesColorPreset(presetOne, presetTwo, presetLabel);
+        PharosAssert.TextScalesWithFontSize(small, large, fontLabel);
+        PharosAssertException hardCodedColor = Assert.Throws<PharosAssertException>(() => PharosAssert.UsesColorPreset(presetOne, presetTwo, constantLabel));
+        Assert.Contains("constant-label", hardCodedColor.Message);
     }
 
     private async Task<DialogLayout> OpenAsync(string mode)

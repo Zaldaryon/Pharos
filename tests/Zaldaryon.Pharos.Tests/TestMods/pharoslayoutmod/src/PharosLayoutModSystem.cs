@@ -5,8 +5,8 @@ using Vintagestory.API.Config;
 namespace PharosLayoutMod;
 
 /// <summary>
-/// Registers <c>.pharoslayout open ok|wide|overlap|lang-ok|overflow|rtl|rtl-mixed</c>, which opens
-/// dialogs to exercise layout, text overflow, and right-to-left checks.
+/// Registers <c>.pharoslayout open ok|wide|overlap|lang-ok|overflow|rtl|rtl-mixed|accessibility</c>,
+/// which opens dialogs to exercise layout, text overflow, right-to-left and text-style checks.
 /// </summary>
 public sealed class PharosLayoutModSystem : ModSystem
 {
@@ -18,7 +18,7 @@ public sealed class PharosLayoutModSystem : ModSystem
     {
         IChatCommand command = api.ChatCommands.Create("pharoslayout").WithDescription("Pharos GUI layout test");
         command.BeginSubCommand("open")
-            .WithArgs(api.ChatCommands.Parsers.WordRange("mode", "ok", "wide", "overlap", "lang-ok", "overflow", "rtl", "rtl-mixed"))
+            .WithArgs(api.ChatCommands.Parsers.WordRange("mode", "ok", "wide", "overlap", "lang-ok", "overflow", "rtl", "rtl-mixed", "accessibility"))
             .HandleWith(args =>
             {
                 _dialog?.TryClose();
@@ -32,6 +32,8 @@ public sealed class PharosLayoutModSystem : ModSystem
 
 public sealed class PharosLayoutDialog : GuiDialog
 {
+    private GuiElementTextBase? _presetText;
+
     public PharosLayoutDialog(ICoreClientAPI capi, string mode) : base(capi)
     {
         double width = mode == "wide" ? 1000 : 400;
@@ -85,6 +87,34 @@ public sealed class PharosLayoutDialog : GuiDialog
                         ElementBounds.Fixed(20, 70, 320, 40),
                         "left-label");
                 break;
+            case "accessibility":
+                float fontSize = capi.Settings.Float["fontSize"];
+                composer
+                    .AddStaticText(
+                        "Preset-backed label",
+                        PresetFont(capi),
+                        EnumTextOrientation.Left,
+                        ElementBounds.Fixed(20, 20, 320, 30),
+                        "preset-label")
+                    .AddStaticText(
+                        "Hard-coded label",
+                        CairoFont.WhiteSmallText(),
+                        EnumTextOrientation.Left,
+                        ElementBounds.Fixed(20, 60, 320, 30),
+                        "constant-label")
+                    .AddStaticText(
+                        "Scaled label",
+                        CairoFont.WhiteSmallText().WithFontSize((float)(12 * fontSize)),
+                        EnumTextOrientation.Left,
+                        ElementBounds.Fixed(20, 100, 320, 30),
+                        "font-label")
+                    .AddButton(
+                        "Button states",
+                        () => true,
+                        ElementBounds.Fixed(20, 125, 220, 30),
+                        EnumButtonStyle.Normal,
+                        "button");
+                break;
             default:
                 composer
                     .AddButton("First", () => true, ElementBounds.Fixed(20, 20, 150, 30), EnumButtonStyle.Normal, "first")
@@ -93,6 +123,28 @@ public sealed class PharosLayoutDialog : GuiDialog
         }
 
         SingleComposer = composer.Compose();
+        if (mode == "accessibility")
+        {
+            _presetText = SingleComposer.GetElement("preset-label") as GuiElementTextBase;
+            capi.Event.ColorsPresetChanged += UpdatePresetColor;
+        }
+    }
+
+    public override void OnGuiClosed()
+    {
+        capi.Event.ColorsPresetChanged -= UpdatePresetColor;
+        base.OnGuiClosed();
+    }
+
+    private static CairoFont PresetFont(ICoreClientAPI capi) => CairoFont.WhiteSmallText()
+        .WithColor(Vintagestory.API.MathTools.ColorUtil.ToRGBADoubles(capi.ColorPreset.GetColor("voxelColorGreen")));
+
+    private void UpdatePresetColor()
+    {
+        if (_presetText != null)
+        {
+            _presetText.Font.Color = Vintagestory.API.MathTools.ColorUtil.ToRGBADoubles(capi.ColorPreset.GetColor("voxelColorGreen"));
+        }
     }
 
     public override string ToggleKeyCombinationCode => null!;
