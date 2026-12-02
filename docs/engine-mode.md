@@ -147,6 +147,59 @@ bool open = client.Ui.IsOpen("GuiDialogCharacter");
 
 `Elements(dialog)` lists every element of every composer of an open dialog, with its key, type, screen bounds and text. Dialogs are matched by class name or debug name. `client.Gui` (`GuiInspector`) answers from the same live dialogs, and its `SimulateButtonClick` becomes a real click.
 
+`Ui.TextStyles(dialog)` captures the actual unscaled font size and RGBA font color for text elements,
+plus the active numeric color preset, `fontSize` setting and GUI scale. Compare captures made after
+changing one setting to check a mod's accessibility styles:
+
+```csharp
+DialogTextStyleSnapshot presetOne;
+DialogTextStyleSnapshot presetTwo;
+await using (await client.Settings.UseColorPresetAsync(1))
+{
+    await OpenMyDialogAsync();
+    presetOne = client.Ui.TextStyles("GuiDialogMyPanel");
+
+    await using (await client.Settings.UseColorPresetAsync(2))
+    {
+        // The open dialog should respond to the game's color-preset-changed event.
+        presetTwo = client.Ui.TextStyles("GuiDialogMyPanel");
+    }
+    client.Ui.Close("GuiDialogMyPanel");
+}
+
+DialogTextStyleSnapshot smallText;
+using (client.Settings.Apply(ClientSettingsProfile.Of("small text", ("fontSize", 0.75f))))
+{
+    await OpenMyDialogAsync();
+    smallText = client.Ui.TextStyles("GuiDialogMyPanel");
+    client.Ui.Close("GuiDialogMyPanel");
+}
+
+DialogTextStyleSnapshot largeText;
+using (client.Settings.Apply(ClientSettingsProfile.Of("large text", ("fontSize", 1.25f))))
+{
+    await OpenMyDialogAsync();
+    largeText = client.Ui.TextStyles("GuiDialogMyPanel");
+    client.Ui.Close("GuiDialogMyPanel");
+}
+
+string warningText = presetOne.Styles.Single(style => style.ElementKey == "warning-label" && style.Part == "text").StyleId;
+string bodyText = smallText.Styles.Single(style => style.ElementKey == "body-label" && style.Part == "text").StyleId;
+PharosAssert.UsesColorPreset(presetOne, presetTwo, warningText);
+PharosAssert.TextScalesWithFontSize(smallText, largeText, bodyText);
+```
+
+Pass exact style IDs for the text parts expected to use a preset-backed semantic color. A button's
+normal and pressed fonts have separate IDs, so check the states whose colors should follow the
+preset. Use `snapshot.Styles` to inspect element keys, parts and their IDs.
+Vintage Story presets have numeric IDs 1, 2 and 3; the game does not give them semantic names.
+
+`TextScalesWithFontSize` compares the fonts' unscaled sizes so GUI scale cannot account for the
+difference. It requires both captures to use the same GUI scale and checks the size ratio against
+the `fontSize` setting ratio (5% relative tolerance by default). In Vintage Story 1.22.7 the game
+stores `fontSize` but does not automatically apply it to its GUI fonts, so the assertion measures
+dialogs whose owning mod applies that setting.
+
 `client.Inventory` works through the GUI too. `SelectSlot(i)` presses the slot's number key. `DragSlot(from, to)` opens the inventory, clicks the stack in the hotbar and clicks the target slot, so the server applies the move by its own rules:
 
 ```csharp
