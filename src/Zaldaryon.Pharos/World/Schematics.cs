@@ -153,6 +153,12 @@ internal sealed class SchematicPlacer
 
     public IReadOnlyList<ChunkPos> Chunks { get; private set; } = [];
 
+    internal BlockPos PreparedStart => _start?.Copy() ?? throw new InvalidOperationException("Prepare the placement first.");
+
+    internal BlockPos PreparedEnd => _start is null || _rotated is null
+        ? throw new InvalidOperationException("Prepare the placement first.")
+        : _start.AddCopy(_rotated.SizeX - 1, _rotated.SizeY - 1, _rotated.SizeZ - 1);
+
     /// <summary>
     /// The block id and the fluid id of every position the schematic set, read back from the server
     /// after the placement when asked for. A client has the placement once it reads the same.

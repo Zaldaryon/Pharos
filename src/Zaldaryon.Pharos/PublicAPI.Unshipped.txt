@@ -434,3 +434,17 @@ Zaldaryon.Pharos.UI.GuiDriver.TextStyles(string! nameOrType) -> Zaldaryon.Pharos
 static Zaldaryon.Pharos.Assertions.PharosAssert.TextScalesWithFontSize(Zaldaryon.Pharos.UI.DialogTextStyleSnapshot! before, Zaldaryon.Pharos.UI.DialogTextStyleSnapshot! after, double relativeTolerance, params string![]! styleIds) -> void
 static Zaldaryon.Pharos.Assertions.PharosAssert.TextScalesWithFontSize(Zaldaryon.Pharos.UI.DialogTextStyleSnapshot! before, Zaldaryon.Pharos.UI.DialogTextStyleSnapshot! after, params string![]! styleIds) -> void
 static Zaldaryon.Pharos.Assertions.PharosAssert.UsesColorPreset(Zaldaryon.Pharos.UI.DialogTextStyleSnapshot! before, Zaldaryon.Pharos.UI.DialogTextStyleSnapshot! after, params string![]! styleIds) -> void
+Zaldaryon.Pharos.Server.EmbeddedServerHost.Plots.get -> Zaldaryon.Pharos.Server.TestPlotGrid!
+Zaldaryon.Pharos.Server.TestPlot
+Zaldaryon.Pharos.Server.TestPlot.BlockAt(int x, int y, int z) -> Vintagestory.API.Common.Block!
+Zaldaryon.Pharos.Server.TestPlot.Dispose() -> void
+Zaldaryon.Pharos.Server.TestPlot.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Zaldaryon.Pharos.Server.TestPlot.Length.get -> int
+Zaldaryon.Pharos.Server.TestPlot.Origin.get -> Vintagestory.API.MathTools.BlockPos!
+Zaldaryon.Pharos.Server.TestPlot.PlaceSchematicAsync(string! path, Vintagestory.API.MathTools.BlockPos! offset, Zaldaryon.Pharos.World.SchematicOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.World.SchematicPlacement!>!
+Zaldaryon.Pharos.Server.TestPlot.Reset() -> int
+Zaldaryon.Pharos.Server.TestPlot.SetBlock(int x, int y, int z, int blockId) -> void
+Zaldaryon.Pharos.Server.TestPlot.SetBlock(int x, int y, int z, string! blockCode) -> void
+Zaldaryon.Pharos.Server.TestPlot.Width.get -> int
+Zaldaryon.Pharos.Server.TestPlotGrid
+Zaldaryon.Pharos.Server.TestPlotGrid.AllocateAsync(int width, int length, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.TestPlot!>!

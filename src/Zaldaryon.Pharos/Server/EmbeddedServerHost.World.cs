@@ -42,6 +42,30 @@ public sealed partial class EmbeddedServerHost
         return await PlaceSchematicCoreAsync(placer, origin, options?.MaxTicks ?? new SchematicOptions().MaxTicks, readBack: false, (done, max) => TickUntilAsync(done, max, ct)).ConfigureAwait(false);
     }
 
+    internal async Task<SchematicPlacement> PlaceSchematicWithinAsync(
+        string path,
+        BlockPos origin,
+        SchematicOptions? options,
+        System.Func<BlockPos, BlockPos, bool> contains,
+        CancellationToken ct)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        ArgumentNullException.ThrowIfNull(origin);
+        ArgumentNullException.ThrowIfNull(contains);
+
+        SchematicPlacer placer = SchematicPlacer.Load(path, options);
+        RunOnGameThread(() => placer.Prepare(ServerApi, origin));
+        if (!contains(placer.PreparedStart, placer.PreparedEnd))
+        {
+            throw new ArgumentOutOfRangeException(nameof(origin),
+                $"The schematic's box from {placer.PreparedStart} to {placer.PreparedEnd} extends outside the allocated test plot.");
+        }
+
+        int maxTicks = options?.MaxTicks ?? new SchematicOptions().MaxTicks;
+        await LoadChunksCoreAsync(placer.Chunks, maxTicks, (done, max) => TickUntilAsync(done, max, ct)).ConfigureAwait(false);
+        return RunOnGameThread(() => placer.Place(ServerApi, readBack: false));
+    }
+
     /// <summary>
     /// Loads every chunk between <paramref name="min"/> and <paramref name="max"/> and keeps their
     /// columns loaded for the life of the server, ticking it until they are there.
