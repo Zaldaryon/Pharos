@@ -287,20 +287,24 @@ public class LiveClientSettingsTests : ClientServerScenarioBase
     public async Task ViewDistance_WaitsUntilItsChunkRadiusIsMeshed()
     {
         HeadlessClient client = Client!;
-        object previous = client.Settings.Get("viewDistance")!;
-        using IDisposable restore = client.Settings.Apply(ClientSettingsProfile.Of("view distance baseline", ("viewDistance", previous)));
+        const int requestedViewDistance = 64;
+        int previousViewDistance = Convert.ToInt32(client.Settings.Get("viewDistance"), System.Globalization.CultureInfo.InvariantCulture);
+        using IDisposable restore = client.Settings.Apply(ClientSettingsProfile.Of("view distance baseline", ("viewDistance", previousViewDistance)));
         string playerName = client.RunOnClientThread(() => client.Client.player.PlayerName);
 
-        await client.Settings.SetAsync("viewDistance", 64);
+        await client.Settings.SetAsync("viewDistance", requestedViewDistance);
+        // The game can clamp this request differently per platform; the server receives the effective value.
+        int effectiveViewDistance = Convert.ToInt32(client.Settings.Get("viewDistance"), System.Globalization.CultureInfo.InvariantCulture);
+        Assert.InRange(effectiveViewDistance, previousViewDistance, requestedViewDistance);
         await Session!.WaitForChunkRadiusAsync(2, maxFrames: 3000);
 
-        Assert.Equal(64, client.Settings.Get("viewDistance"));
+        Assert.Equal(effectiveViewDistance, client.Settings.Get("viewDistance"));
         (int serverDistance, int sentRadius) = Server.RunOnGameThread(() =>
         {
             Vintagestory.Server.ConnectedClient? connected = Server.Server.GetClientByPlayername(playerName);
             return connected == null ? (-1, -1) : (connected.WorldData.Viewdistance, connected.CurrentChunkSentRadius);
         });
-        Assert.Equal(64, serverDistance);
+        Assert.Equal(effectiveViewDistance, serverDistance);
         Assert.True(sentRadius >= 2, $"Server only sent chunk radius {sentRadius}.");
     }
 

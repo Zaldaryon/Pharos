@@ -1,5 +1,6 @@
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
+using Vintagestory.API.Datastructures;
 using Vintagestory.API.MathTools;
 using Vintagestory.GameContent;
 using Xunit;
@@ -162,6 +163,36 @@ public class ServerEntityDriverTests : ServerScenarioBase
         Server.Entities.StartTask(rooster, "lookaround");
         Assert.Contains("lookaround", Server.Entities.ActiveTasks(rooster));
         Assert.NotEqual(yawBeforeStart, Server.RunOnGameThread(() => rooster.Pos.Yaw));
+        Server.Entities.StopTask(rooster, "lookaround");
+        Assert.DoesNotContain("lookaround", Server.Entities.ActiveTasks(rooster));
+    }
+
+    [ServerScenario]
+    public async Task SpawnWithOnlyTaskAsync_IsolatesTheTaskBeforeEntitySpawnHooks()
+    {
+        ServerTestPlayer player = await CreateTestPlayerAsync("EntityPreSpawnAi");
+        JsonObject[] registeredTasks = Server.RunOnGameThread(() => Api!.World.GetEntityType(new AssetLocation("game:chicken-rooster"))!
+            .Server!.BehaviorsAsJsonObj.Single(behavior => behavior["code"].AsString() == "taskai")["aitasks"].AsArray()!);
+        JsonObject lookAround = registeredTasks.Single(task => task["code"].AsString() == "lookaround");
+        int originalTaskCount = registeredTasks.Length;
+
+        Entity rooster = await Server.Entities.SpawnWithOnlyTaskAsync(
+            "game:chicken-rooster",
+            lookAround,
+            player.Entity!.Pos.XYZ.AddCopy(2, 0, 0));
+        EntityBehaviorTaskAI behavior = Assert.IsType<EntityBehaviorTaskAI>(rooster.GetBehavior("taskai"));
+
+        Assert.Equal(1, Server.RunOnGameThread(() => behavior.TaskManager.AllTasks.Count));
+        Assert.Equal(originalTaskCount, Server.RunOnGameThread(() => Api!.World.GetEntityType(new AssetLocation("game:chicken-rooster"))!
+            .Server!.BehaviorsAsJsonObj.Single(config => config["code"].AsString() == "taskai")["aitasks"].AsArray()!.Length));
+
+        using VirtualClock clock = Server.UseVirtualClock(tickMs: 50);
+        clock.Advance(TimeSpan.FromMilliseconds(500));
+        float yawBeforeStart = Server.RunOnGameThread(() => rooster.Pos.Yaw);
+        Server.Entities.StartTask(rooster, "lookaround");
+        Assert.Contains("lookaround", Server.Entities.ActiveTasks(rooster));
+        Assert.NotEqual(yawBeforeStart, Server.RunOnGameThread(() => rooster.Pos.Yaw));
+
         Server.Entities.StopTask(rooster, "lookaround");
         Assert.DoesNotContain("lookaround", Server.Entities.ActiveTasks(rooster));
     }

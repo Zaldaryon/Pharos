@@ -174,6 +174,24 @@ when a seek task has no target. It also throws when a game execution callback ve
 all configured tasks and calls their spawn hooks before Pharos removes the other tasks. It throws
 if the code or ID does not select exactly one enabled task already configured for the entity.
 
+Use `SpawnWithOnlyTaskAsync` when the entity's spawn hooks must also see only the selected task.
+It clones the entity properties and behavior configuration, then gives the AI behavior one task
+before the entity spawn hooks run. The original registry entry is not changed.
+
+```csharp
+Entity wolf = await Host.Entities.SpawnWithOnlyTaskAsync(
+    "game:wolf-male",
+    JsonObject.FromJson("""{"code":"seekentity","entityCodes":["player"],"priority":1.5,"seekingRange":20,"movespeed":0.035}"""),
+    pos.ToVec3d());
+
+Assert.Equal("seekentity", Assert.Single(Host.Entities.ActiveTasks(wolf)));
+```
+
+The JSON object is the complete configuration for the one task and must contain its registered
+`code`. For the registry's programmatic `gotoentity` task, include the entity ID of a loaded target
+as `targetEntityId`; the driver resolves that entity before spawning. Use `StartTask` when you need
+to drive a ready task immediately, and `StopTask` to end it.
+
 `Notify` broadcasts a key and payload to the entity's behaviors and AI tasks. `Ignite` invokes the
 entity's game hook. `InLiquid` sets the bottom-of-hitbox and swimming flags independently and drives
 the entry or exit hook when the contact state changes. It does not add or remove a liquid block from

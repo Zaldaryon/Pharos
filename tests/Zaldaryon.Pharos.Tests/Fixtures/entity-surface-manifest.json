@@ -1,0 +1,2343 @@
+{
+  "gameVersion": "1.22.7",
+  "entityMembers": [
+    {
+      "signature": "Void AddBehavior(Vintagestory.API.Common.Entities.EntityBehavior)",
+      "name": "AddBehavior",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void AfterInitialized(Boolean)",
+      "name": "AfterInitialized",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Boolean CanCollect(Vintagestory.API.Common.Entities.Entity)",
+      "name": "CanCollect",
+      "kind": "virtual member",
+      "domainIssue": 356
+    },
+    {
+      "signature": "Void DidImportOrExport(Vintagestory.API.MathTools.BlockPos)",
+      "name": "DidImportOrExport",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void Die(Vintagestory.API.Common.EnumDespawnReason, Vintagestory.API.Common.DamageSource)",
+      "name": "Die",
+      "kind": "virtual member",
+      "domainIssue": 236
+    },
+    {
+      "signature": "Void FromBytes(System.IO.BinaryReader, Boolean)",
+      "name": "FromBytes",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void FromBytes(System.IO.BinaryReader, Boolean, System.Collections.Generic.Dictionary`2[System.String,System.String])",
+      "name": "FromBytes",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "TEntityBehavior GetBehavior[TEntityBehavior]()",
+      "name": "GetBehavior[TEntityBehavior]",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Vintagestory.API.Common.Entities.EntityBehavior GetBehavior(System.String)",
+      "name": "GetBehavior",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Vintagestory.API.Common.ItemStack[] GetDrops(Vintagestory.API.Common.IWorldAccessor, Vintagestory.API.MathTools.BlockPos, Vintagestory.API.Common.IPlayer)",
+      "name": "GetDrops",
+      "kind": "virtual member",
+      "domainIssue": 236
+    },
+    {
+      "signature": "Void GetHeadPositionFromWatchedAttributes()",
+      "name": "GetHeadPositionFromWatchedAttributes",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "System.String GetInfoText()",
+      "name": "GetInfoText",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Vintagestory.API.Client.WorldInteraction[] GetInteractionHelp(Vintagestory.API.Client.IClientWorldAccessor, Vintagestory.API.Common.EntitySelection, Vintagestory.API.Client.IClientPlayer)",
+      "name": "GetInteractionHelp",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "TInterface GetInterface[TInterface]()",
+      "name": "GetInterface[TInterface]",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "System.Collections.Generic.List`1[TInterface] GetInterfaces[TInterface]()",
+      "name": "GetInterfaces[TInterface]",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "System.String GetName()",
+      "name": "GetName",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "System.String GetPrefixAndCreatureName(System.String)",
+      "name": "GetPrefixAndCreatureName",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Vintagestory.API.Client.ITexPositionSource GetTextureSource()",
+      "name": "GetTextureSource",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Double GetTouchDistance()",
+      "name": "GetTouchDistance",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Boolean HasBehavior(System.String)",
+      "name": "HasBehavior",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Boolean HasBehavior[TEntityBehavior]()",
+      "name": "HasBehavior[TEntityBehavior]",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Boolean HasTags(System.String[])",
+      "name": "HasTags",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void Ignite()",
+      "name": "Ignite",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Boolean InRangeOf(Vintagestory.API.MathTools.Vec3d, Single, Single)",
+      "name": "InRangeOf",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void Initialize(Vintagestory.API.Common.Entities.EntityProperties, Vintagestory.API.Common.ICoreAPI, Int64)",
+      "name": "Initialize",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Boolean IntersectsRay(Vintagestory.API.MathTools.Ray, Vintagestory.API.MathTools.AABBIntersectionTest, Double ByRef, Int32 ByRef)",
+      "name": "IntersectsRay",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Boolean IsActivityRunning(System.String)",
+      "name": "IsActivityRunning",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void MarkShapeModified()",
+      "name": "MarkShapeModified",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void Notify(System.String, System.Object)",
+      "name": "Notify",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void OnAsyncParticleTick(Single, Vintagestory.API.Client.IAsyncParticleManager)",
+      "name": "OnAsyncParticleTick",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Vintagestory.API.Common.ItemStack OnCollected(Vintagestory.API.Common.Entities.Entity)",
+      "name": "OnCollected",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void OnCollideWithLiquid()",
+      "name": "OnCollideWithLiquid",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void OnCollided()",
+      "name": "OnCollided",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void OnEntityDespawn(Vintagestory.API.Common.Entities.EntityDespawnData)",
+      "name": "OnEntityDespawn",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void OnEntityLoaded()",
+      "name": "OnEntityLoaded",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void OnEntitySpawn()",
+      "name": "OnEntitySpawn",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void OnExitedLiquid()",
+      "name": "OnExitedLiquid",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void OnFallToGround(Double)",
+      "name": "OnFallToGround",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void OnGameTick(Single)",
+      "name": "OnGameTick",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void OnHurt(Vintagestory.API.Common.DamageSource, Single)",
+      "name": "OnHurt",
+      "kind": "virtual member",
+      "domainIssue": 236
+    },
+    {
+      "signature": "Void OnInteract(Vintagestory.API.Common.EntityAgent, Vintagestory.API.Common.ItemSlot, Vintagestory.API.MathTools.Vec3d, Vintagestory.API.Common.EnumInteractMode)",
+      "name": "OnInteract",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void OnLoadCollectibleMappings(Vintagestory.API.Common.IWorldAccessor, System.Collections.Generic.Dictionary`2[System.Int32,Vintagestory.API.Common.AssetLocation], System.Collections.Generic.Dictionary`2[System.Int32,Vintagestory.API.Common.AssetLocation], Int32, Boolean)",
+      "name": "OnLoadCollectibleMappings",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void OnReceivedClientPacket(Vintagestory.API.Server.IServerPlayer, Int32, Byte[])",
+      "name": "OnReceivedClientPacket",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void OnReceivedServerAnimations(Int32[], Int32, Single[])",
+      "name": "OnReceivedServerAnimations",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void OnReceivedServerPacket(Int32, Byte[])",
+      "name": "OnReceivedServerPacket",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void OnReceivedServerPos(Boolean)",
+      "name": "OnReceivedServerPos",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void OnStateChanged(Vintagestory.API.Common.EnumEntityState)",
+      "name": "OnStateChanged",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void OnStoreCollectibleMappings(System.Collections.Generic.Dictionary`2[System.Int32,Vintagestory.API.Common.AssetLocation], System.Collections.Generic.Dictionary`2[System.Int32,Vintagestory.API.Common.AssetLocation])",
+      "name": "OnStoreCollectibleMappings",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void OnTesselated()",
+      "name": "OnTesselated",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void OnTesselation(Vintagestory.API.Common.Shape ByRef, System.String)",
+      "name": "OnTesselation",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void OnTesselation(Vintagestory.API.Common.Shape ByRef, System.String, Boolean ByRef)",
+      "name": "OnTesselation",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void PlayEntitySound(System.String, Vintagestory.API.Common.IPlayer)",
+      "name": "PlayEntitySound",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Boolean ReceiveDamage(Vintagestory.API.Common.DamageSource, Single)",
+      "name": "ReceiveDamage",
+      "kind": "virtual member",
+      "domainIssue": 236
+    },
+    {
+      "signature": "Int32 RemainingActivityTime(System.String)",
+      "name": "RemainingActivityTime",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void RemoveBehavior(Vintagestory.API.Common.Entities.EntityBehavior)",
+      "name": "RemoveBehavior",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void Revive()",
+      "name": "Revive",
+      "kind": "virtual member",
+      "domainIssue": 236
+    },
+    {
+      "signature": "Void SetActivityRunning(System.String, Int32)",
+      "name": "SetActivityRunning",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void SetAttributesFrom(Newtonsoft.Json.Linq.JToken)",
+      "name": "SetAttributesFrom",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void SetCollisionBox(Single, Single)",
+      "name": "SetCollisionBox",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void SetHeadPositionToWatchedAttributes()",
+      "name": "SetHeadPositionToWatchedAttributes",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void SetSelectionBox(Single, Single)",
+      "name": "SetSelectionBox",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Boolean ShouldReceiveDamage(Vintagestory.API.Common.DamageSource, Single)",
+      "name": "ShouldReceiveDamage",
+      "kind": "virtual member",
+      "domainIssue": 236
+    },
+    {
+      "signature": "Void SpawnWaterMovementParticles(Single, Double, Double, Double)",
+      "name": "SpawnWaterMovementParticles",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void StartAnimation(System.String)",
+      "name": "StartAnimation",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void StopAnimation(System.String)",
+      "name": "StopAnimation",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void TeleportTo(Int32, Int32, Int32)",
+      "name": "TeleportTo",
+      "kind": "virtual member",
+      "domainIssue": 237
+    },
+    {
+      "signature": "Void TeleportTo(Vintagestory.API.Common.Entities.EntityPos, System.Action)",
+      "name": "TeleportTo",
+      "kind": "virtual member",
+      "domainIssue": 237
+    },
+    {
+      "signature": "Void TeleportTo(Vintagestory.API.MathTools.BlockPos)",
+      "name": "TeleportTo",
+      "kind": "virtual member",
+      "domainIssue": 237
+    },
+    {
+      "signature": "Void TeleportTo(Vintagestory.API.MathTools.Vec3d)",
+      "name": "TeleportTo",
+      "kind": "virtual member",
+      "domainIssue": 237
+    },
+    {
+      "signature": "Void TeleportToDouble(Double, Double, Double, System.Action)",
+      "name": "TeleportToDouble",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void ToBytes(System.IO.BinaryWriter, Boolean)",
+      "name": "ToBytes",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Boolean TryEarlyLoadCollectibleMappings(Vintagestory.API.Common.IWorldAccessor, System.Collections.Generic.Dictionary`2[System.Int32,Vintagestory.API.Common.AssetLocation], System.Collections.Generic.Dictionary`2[System.Int32,Vintagestory.API.Common.AssetLocation], Int32, Boolean)",
+      "name": "TryEarlyLoadCollectibleMappings",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Boolean TryGiveItemStack(Vintagestory.API.Common.ItemStack)",
+      "name": "TryGiveItemStack",
+      "kind": "virtual member",
+      "domainIssue": 236
+    },
+    {
+      "signature": "Void UpdateAnimationDebugAttributes()",
+      "name": "UpdateAnimationDebugAttributes",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void UpdateDebugAttributes()",
+      "name": "UpdateDebugAttributes",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void WillExport(Vintagestory.API.MathTools.BlockPos)",
+      "name": "WillExport",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Boolean get_AdjustCollisionBoxToAnimation()",
+      "name": "get_AdjustCollisionBoxToAnimation",
+      "kind": "property accessor",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Boolean get_Alive()",
+      "name": "get_Alive",
+      "kind": "property accessor",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Boolean get_AllowOutsideLoadedRange()",
+      "name": "get_AllowOutsideLoadedRange",
+      "kind": "property accessor",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Boolean get_AlwaysActive()",
+      "name": "get_AlwaysActive",
+      "kind": "property accessor",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Vintagestory.API.Common.IAnimationManager get_AnimManager()",
+      "name": "get_AnimManager",
+      "kind": "property accessor",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Boolean get_ApplyGravity()",
+      "name": "get_ApplyGravity",
+      "kind": "property accessor",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Boolean get_CanAttackInside()",
+      "name": "get_CanAttackInside",
+      "kind": "property accessor",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Boolean get_CanStepPitch()",
+      "name": "get_CanStepPitch",
+      "kind": "property accessor",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Boolean get_CanSwivel()",
+      "name": "get_CanSwivel",
+      "kind": "property accessor",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Boolean get_CanSwivelNow()",
+      "name": "get_CanSwivelNow",
+      "kind": "property accessor",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Double get_FrustumSphereRadius()",
+      "name": "get_FrustumSphereRadius",
+      "kind": "property accessor",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Single get_ImpactBlockUpdateChance()",
+      "name": "get_ImpactBlockUpdateChance",
+      "kind": "property accessor",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Boolean get_IsCreature()",
+      "name": "get_IsCreature",
+      "kind": "property accessor",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Boolean get_IsInteractable()",
+      "name": "get_IsInteractable",
+      "kind": "property accessor",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Double get_LadderFixDelta()",
+      "name": "get_LadderFixDelta",
+      "kind": "property accessor",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Byte[] get_LightHsv()",
+      "name": "get_LightHsv",
+      "kind": "property accessor",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Vintagestory.API.MathTools.Vec3d get_LocalEyePos()",
+      "name": "get_LocalEyePos",
+      "kind": "property accessor",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Single get_MaterialDensity()",
+      "name": "get_MaterialDensity",
+      "kind": "property accessor",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Boolean get_ShouldDespawn()",
+      "name": "get_ShouldDespawn",
+      "kind": "property accessor",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Boolean get_StoreWithChunk()",
+      "name": "get_StoreWithChunk",
+      "kind": "property accessor",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Double get_SwimmingOffsetY()",
+      "name": "get_SwimmingOffsetY",
+      "kind": "property accessor",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void set_Alive(Boolean)",
+      "name": "set_Alive",
+      "kind": "property accessor",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void set_AlwaysActive(Boolean)",
+      "name": "set_AlwaysActive",
+      "kind": "property accessor",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void set_AnimManager(Vintagestory.API.Common.IAnimationManager)",
+      "name": "set_AnimManager",
+      "kind": "property accessor",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void set_ImpactBlockUpdateChance(Single)",
+      "name": "set_ImpactBlockUpdateChance",
+      "kind": "property accessor",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void set_LightHsv(Byte[])",
+      "name": "set_LightHsv",
+      "kind": "property accessor",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void set_LocalEyePos(Vintagestory.API.MathTools.Vec3d)",
+      "name": "set_LocalEyePos",
+      "kind": "property accessor",
+      "domainIssue": 239
+    }
+  ],
+  "behaviorMembers": [
+    {
+      "signature": "Void AfterInitialized(Boolean)",
+      "name": "AfterInitialized",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void DidAttack(Vintagestory.API.Common.DamageSource, Vintagestory.API.Common.EntityAgent, Vintagestory.API.Common.EnumHandling ByRef)",
+      "name": "DidAttack",
+      "kind": "virtual member",
+      "domainIssue": 236
+    },
+    {
+      "signature": "Void FromBytes(Boolean)",
+      "name": "FromBytes",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Vintagestory.API.Common.ItemStack[] GetDrops(Vintagestory.API.Common.IWorldAccessor, Vintagestory.API.MathTools.BlockPos, Vintagestory.API.Common.IPlayer, Vintagestory.API.Common.EnumHandling ByRef)",
+      "name": "GetDrops",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void GetInfoText(System.Text.StringBuilder)",
+      "name": "GetInfoText",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Vintagestory.API.Client.WorldInteraction[] GetInteractionHelp(Vintagestory.API.Client.IClientWorldAccessor, Vintagestory.API.Common.EntitySelection, Vintagestory.API.Client.IClientPlayer, Vintagestory.API.Common.EnumHandling ByRef)",
+      "name": "GetInteractionHelp",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "System.String GetName(Vintagestory.API.Common.EnumHandling ByRef)",
+      "name": "GetName",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Vintagestory.API.Client.ITexPositionSource GetTextureSource(Vintagestory.API.Common.EnumHandling ByRef)",
+      "name": "GetTextureSource",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Single GetTouchDistance(Vintagestory.API.Common.EnumHandling ByRef)",
+      "name": "GetTouchDistance",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void Initialize(Vintagestory.API.Common.Entities.EntityProperties, Vintagestory.API.Datastructures.JsonObject)",
+      "name": "Initialize",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Boolean IntersectsRay(Vintagestory.API.MathTools.Ray, Vintagestory.API.MathTools.AABBIntersectionTest, Double ByRef, Int32 ByRef, Vintagestory.API.Common.EnumHandling ByRef)",
+      "name": "IntersectsRay",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void Notify(System.String, System.Object)",
+      "name": "Notify",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void OnEntityDeath(Vintagestory.API.Common.DamageSource)",
+      "name": "OnEntityDeath",
+      "kind": "virtual member",
+      "domainIssue": 236
+    },
+    {
+      "signature": "Void OnEntityDespawn(Vintagestory.API.Common.Entities.EntityDespawnData)",
+      "name": "OnEntityDespawn",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void OnEntityLoaded()",
+      "name": "OnEntityLoaded",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void OnEntityReceiveDamage(Vintagestory.API.Common.DamageSource, Single ByRef)",
+      "name": "OnEntityReceiveDamage",
+      "kind": "virtual member",
+      "domainIssue": 236
+    },
+    {
+      "signature": "Void OnEntityReceiveSaturation(Single, Vintagestory.API.Common.EnumFoodCategory, Single, Single)",
+      "name": "OnEntityReceiveSaturation",
+      "kind": "virtual member",
+      "domainIssue": 235
+    },
+    {
+      "signature": "Void OnEntityRevive()",
+      "name": "OnEntityRevive",
+      "kind": "virtual member",
+      "domainIssue": 236
+    },
+    {
+      "signature": "Void OnEntitySpawn()",
+      "name": "OnEntitySpawn",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void OnFallToGround(Vintagestory.API.MathTools.Vec3d, Double)",
+      "name": "OnFallToGround",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void OnGameTick(Single)",
+      "name": "OnGameTick",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void OnInteract(Vintagestory.API.Common.EntityAgent, Vintagestory.API.Common.ItemSlot, Vintagestory.API.MathTools.Vec3d, Vintagestory.API.Common.EnumInteractMode, Vintagestory.API.Common.EnumHandling ByRef)",
+      "name": "OnInteract",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void OnLoadCollectibleMappings(Vintagestory.API.Common.IWorldAccessor, System.Collections.Generic.Dictionary`2[System.Int32,Vintagestory.API.Common.AssetLocation], System.Collections.Generic.Dictionary`2[System.Int32,Vintagestory.API.Common.AssetLocation], Boolean)",
+      "name": "OnLoadCollectibleMappings",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void OnReceivedClientPacket(Vintagestory.API.Server.IServerPlayer, Int32, Byte[], Vintagestory.API.Common.EnumHandling ByRef)",
+      "name": "OnReceivedClientPacket",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void OnReceivedServerPacket(Int32, Byte[], Vintagestory.API.Common.EnumHandling ByRef)",
+      "name": "OnReceivedServerPacket",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void OnReceivedServerPos(Boolean, Vintagestory.API.Common.EnumHandling ByRef)",
+      "name": "OnReceivedServerPos",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void OnStateChanged(Vintagestory.API.Common.EnumEntityState, Vintagestory.API.Common.EnumHandling ByRef)",
+      "name": "OnStateChanged",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void OnStoreCollectibleMappings(System.Collections.Generic.Dictionary`2[System.Int32,Vintagestory.API.Common.AssetLocation], System.Collections.Generic.Dictionary`2[System.Int32,Vintagestory.API.Common.AssetLocation])",
+      "name": "OnStoreCollectibleMappings",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void OnTesselated()",
+      "name": "OnTesselated",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void OnTesselation(Vintagestory.API.Common.Shape ByRef, System.String, Boolean ByRef, System.String[] ByRef)",
+      "name": "OnTesselation",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "System.String PropertyName()",
+      "name": "PropertyName",
+      "kind": "abstract hook",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Boolean ShouldEarlyLoadCollectibleMappings()",
+      "name": "ShouldEarlyLoadCollectibleMappings",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void TestCommand(System.Object)",
+      "name": "TestCommand",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void ToBytes(Boolean)",
+      "name": "ToBytes",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Boolean ToleratesDamageFrom(Vintagestory.API.Common.Entities.Entity, Vintagestory.API.Common.EnumHandling ByRef)",
+      "name": "ToleratesDamageFrom",
+      "kind": "virtual member",
+      "domainIssue": 236
+    },
+    {
+      "signature": "Boolean TryEarlyLoadCollectibleMappings(Vintagestory.API.Common.IWorldAccessor, System.Collections.Generic.Dictionary`2[System.Int32,Vintagestory.API.Common.AssetLocation], System.Collections.Generic.Dictionary`2[System.Int32,Vintagestory.API.Common.AssetLocation], Boolean, Vintagestory.API.Common.Entities.EntityProperties, Vintagestory.API.Datastructures.JsonObject)",
+      "name": "TryEarlyLoadCollectibleMappings",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Boolean TryGiveItemStack(Vintagestory.API.Common.ItemStack, Vintagestory.API.Common.EnumHandling ByRef)",
+      "name": "TryGiveItemStack",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Void UpdateColSelBoxes()",
+      "name": "UpdateColSelBoxes",
+      "kind": "virtual member",
+      "domainIssue": 239
+    },
+    {
+      "signature": "Boolean get_ThreadSafe()",
+      "name": "get_ThreadSafe",
+      "kind": "property accessor",
+      "domainIssue": 239
+    }
+  ],
+  "behaviors": [
+    {
+      "code": "activitydriven",
+      "type": "Vintagestory.GameContent.EntityBehaviorActivityDriven",
+      "domainIssue": 239
+    },
+    {
+      "code": "aimingaccuracy",
+      "type": "Vintagestory.GameContent.EntityBehaviorAimingAccuracy",
+      "domainIssue": 350
+    },
+    {
+      "code": "antlergrowth",
+      "type": "Vintagestory.GameContent.EntityBehaviorAntlerGrowth",
+      "domainIssue": 356
+    },
+    {
+      "code": "attachable",
+      "type": "Vintagestory.GameContent.EntityBehaviorAttachable",
+      "domainIssue": 237
+    },
+    {
+      "code": "bodytemperature",
+      "type": "Vintagestory.GameContent.EntityBehaviorBodyTemperature",
+      "domainIssue": 235
+    },
+    {
+      "code": "boss",
+      "type": "Vintagestory.GameContent.EntityBehaviorBoss",
+      "domainIssue": 350
+    },
+    {
+      "code": "bossErel",
+      "type": "Vintagestory.GameContent.EntityBehaviorErelBoss",
+      "domainIssue": 350
+    },
+    {
+      "code": "breathe",
+      "type": "Vintagestory.GameContent.EntityBehaviorBreathe",
+      "domainIssue": 235
+    },
+    {
+      "code": "collectitems",
+      "type": "Vintagestory.GameContent.EntityBehaviorCollectEntities",
+      "domainIssue": 356
+    },
+    {
+      "code": "commandable",
+      "type": "Vintagestory.GameContent.EntityBehaviorCommandable",
+      "domainIssue": 237
+    },
+    {
+      "code": "controlledphysics",
+      "type": "Vintagestory.GameContent.EntityBehaviorControlledPhysics",
+      "domainIssue": 239
+    },
+    {
+      "code": "conversable",
+      "type": "Vintagestory.GameContent.EntityBehaviorConversable",
+      "domainIssue": 357
+    },
+    {
+      "code": "creaturecarrier",
+      "type": "Vintagestory.GameContent.EntityBehaviorCreatureCarrier",
+      "domainIssue": 237
+    },
+    {
+      "code": "deaddecay",
+      "type": "Vintagestory.GameContent.EntityBehaviorDeadDecay",
+      "domainIssue": 236
+    },
+    {
+      "code": "despawn",
+      "type": "Vintagestory.GameContent.EntityBehaviorDespawn",
+      "domainIssue": 239
+    },
+    {
+      "code": "drunktyping",
+      "type": "Vintagestory.GameContent.EntityBehaviorDrunkTyping",
+      "domainIssue": 357
+    },
+    {
+      "code": "ellipsoidalrepulseagents",
+      "type": "Vintagestory.GameContent.EntityBehaviorEllipsoidalRepulseAgents",
+      "domainIssue": 350
+    },
+    {
+      "code": "emotionstates",
+      "type": "Vintagestory.GameContent.EntityBehaviorEmotionStates",
+      "domainIssue": 350
+    },
+    {
+      "code": "entitystatetags",
+      "type": "Vintagestory.GameContent.EntityBehaviorEntityStateTags",
+      "domainIssue": 350
+    },
+    {
+      "code": "extraskinnable",
+      "type": "Vintagestory.GameContent.EntityBehaviorExtraSkinnable",
+      "domainIssue": 239
+    },
+    {
+      "code": "floatupwhenstuck",
+      "type": "Vintagestory.GameContent.EntityBehaviorFloatUpWhenStuck",
+      "domainIssue": 239
+    },
+    {
+      "code": "gait",
+      "type": "Vintagestory.GameContent.EntityBehaviorGait",
+      "domainIssue": 239
+    },
+    {
+      "code": "grow",
+      "type": "Vintagestory.GameContent.EntityBehaviorGrow",
+      "domainIssue": 356
+    },
+    {
+      "code": "harvestable",
+      "type": "Vintagestory.GameContent.EntityBehaviorHarvestable",
+      "domainIssue": 356
+    },
+    {
+      "code": "health",
+      "type": "Vintagestory.GameContent.EntityBehaviorHealth",
+      "domainIssue": 235
+    },
+    {
+      "code": "hidewatersurface",
+      "type": "Vintagestory.GameContent.EntityBehaviorHideWaterSurface",
+      "domainIssue": 239
+    },
+    {
+      "code": "hunger",
+      "type": "Vintagestory.GameContent.EntityBehaviorHunger",
+      "domainIssue": 235
+    },
+    {
+      "code": "idleanimations",
+      "type": "Vintagestory.GameContent.EntityBehaviorIdleAnimations",
+      "domainIssue": 357
+    },
+    {
+      "code": "interpolateposition",
+      "type": "EntityBehaviorInterpolatePosition",
+      "domainIssue": 239
+    },
+    {
+      "code": "milkable",
+      "type": "Vintagestory.GameContent.EntityBehaviorMilkable",
+      "domainIssue": 356
+    },
+    {
+      "code": "mortallywoundable",
+      "type": "Vintagestory.GameContent.EntityBehaviorMortallyWoundable",
+      "domainIssue": 236
+    },
+    {
+      "code": "mouthinventory",
+      "type": "Vintagestory.GameContent.EntityBehaviorMouthInventory",
+      "domainIssue": 356
+    },
+    {
+      "code": "multiply",
+      "type": "Vintagestory.GameContent.EntityBehaviorMultiply",
+      "domainIssue": 356
+    },
+    {
+      "code": "multiplybase",
+      "type": "Vintagestory.GameContent.EntityBehaviorMultiplyBase",
+      "domainIssue": 356
+    },
+    {
+      "code": "nametag",
+      "type": "Vintagestory.GameContent.EntityBehaviorNameTag",
+      "domainIssue": 357
+    },
+    {
+      "code": "openablecontainer",
+      "type": "Vintagestory.GameContent.EntityBehaviorOpenableContainer",
+      "domainIssue": 239
+    },
+    {
+      "code": "ownable",
+      "type": "Vintagestory.GameContent.EntityBehaviorOwnable",
+      "domainIssue": 237
+    },
+    {
+      "code": "passivephysics",
+      "type": "Vintagestory.API.Common.EntityBehaviorPassivePhysics",
+      "domainIssue": 239
+    },
+    {
+      "code": "passivephysicsmultibox",
+      "type": "Vintagestory.API.Common.EntityBehaviorPassivePhysicsMultiBox",
+      "domainIssue": 239
+    },
+    {
+      "code": "pettable",
+      "type": "Vintagestory.GameContent.EntityBehaviorPettable",
+      "domainIssue": 237
+    },
+    {
+      "code": "placeblock",
+      "type": "Vintagestory.GameContent.EntityBehaviorPlaceBlock",
+      "domainIssue": 239
+    },
+    {
+      "code": "playerinventory",
+      "type": "Vintagestory.GameContent.EntityBehaviorPlayerInventory",
+      "domainIssue": 235
+    },
+    {
+      "code": "playerphysics",
+      "type": "Vintagestory.GameContent.EntityBehaviorPlayerPhysics",
+      "domainIssue": 237
+    },
+    {
+      "code": "playerrevivable",
+      "type": "Vintagestory.GameContent.EntityBehaviorPlayerRevivable",
+      "domainIssue": 236
+    },
+    {
+      "code": "repulseagents",
+      "type": "Vintagestory.GameContent.EntityBehaviorRepulseAgents",
+      "domainIssue": 350
+    },
+    {
+      "code": "revivablesimple",
+      "type": "Vintagestory.GameContent.EntityBehaviorRevivableSimple",
+      "domainIssue": 236
+    },
+    {
+      "code": "reviveondeath",
+      "type": "Vintagestory.GameContent.EntityBehaviorReviveOnDeath",
+      "domainIssue": 236
+    },
+    {
+      "code": "rideable",
+      "type": "Vintagestory.GameContent.EntityBehaviorRideable",
+      "domainIssue": 237
+    },
+    {
+      "code": "rideableaccessories",
+      "type": "Vintagestory.GameContent.EntityBehaviorRideableAccessories",
+      "domainIssue": 237
+    },
+    {
+      "code": "rightclickpickup",
+      "type": "Vintagestory.GameContent.EntityBehaviorRightClickPickup",
+      "domainIssue": 239
+    },
+    {
+      "code": "ripharvestable",
+      "type": "Vintagestory.GameContent.EntityBehaviorRipHarvestable",
+      "domainIssue": 356
+    },
+    {
+      "code": "ropetieable",
+      "type": "Vintagestory.GameContent.EntityBehaviorRopeTieable",
+      "domainIssue": 237
+    },
+    {
+      "code": "seatable",
+      "type": "Vintagestory.GameContent.EntityBehaviorSeatable",
+      "domainIssue": 237
+    },
+    {
+      "code": "selectionboxes",
+      "type": "Vintagestory.GameContent.EntityBehaviorSelectionBoxes",
+      "domainIssue": 239
+    },
+    {
+      "code": "seraphinventory",
+      "type": "Vintagestory.GameContent.EntityBehaviorSeraphInventory",
+      "domainIssue": 235
+    },
+    {
+      "code": "taskai",
+      "type": "Vintagestory.GameContent.EntityBehaviorTaskAI",
+      "domainIssue": 239
+    },
+    {
+      "code": "temporalStabilityAffected",
+      "type": "Vintagestory.GameContent.EntityBehaviorTemporalStabilityAffected",
+      "domainIssue": 350
+    },
+    {
+      "code": "tiredness",
+      "type": "Vintagestory.GameContent.EntityBehaviorTiredness",
+      "domainIssue": 235
+    },
+    {
+      "code": "villagerinventory",
+      "type": "Vintagestory.GameContent.EntityBehaviorVillagerInv",
+      "domainIssue": 357
+    },
+    {
+      "code": "writingsurface",
+      "type": "Vintagestory.GameContent.EntityBehaviorWritingSurface",
+      "domainIssue": 357
+    }
+  ],
+  "aiTasks": [
+    {
+      "code": "bellalarm",
+      "type": "Vintagestory.GameContent.AiTaskBellAlarm",
+      "entityCode": "game:bell-normal",
+      "configSource": "bellalarm",
+      "config": {
+        "code": "bellalarm",
+        "onNearbyEntityCodes": [
+          "player"
+        ],
+        "spawnMobs": [
+          "drifter-deep",
+          "drifter-tainted",
+          "drifter-tainted",
+          "drifter-corrupt",
+          "shiver-deep",
+          "bowtorn-deep",
+          "locust-corrupt"
+        ],
+        "spawnMaxQuantity": 6,
+        "spawnIntervalMsMin": 1000,
+        "spawnIntervalMsMax": 5000,
+        "spawnRange": 12,
+        "priority": 1.5,
+        "seekingRange": 15,
+        "animationSpeed": 1,
+        "animation": "alarm",
+        "repeatSound": "creature/bell/alarm",
+        "enabled": true
+      },
+      "outcome": "The task spawns one configured drifter encounter entity.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "bell-spawn",
+      "trigger": "A nearby survival player matches onNearbyEntityCodes.",
+      "afterStop": "Stopping the task prevents another encounter spawn."
+    },
+    {
+      "code": "bellalarm-r",
+      "type": "Vintagestory.GameContent.AiTaskBellAlarmR",
+      "entityCode": "game:bell-normal",
+      "configSource": "bellalarm",
+      "config": {
+        "code": "bellalarm-r",
+        "onNearbyEntityCodes": [
+          "player"
+        ],
+        "spawnMaxQuantity": 6,
+        "spawnIntervalMsMin": 1000,
+        "spawnIntervalMsMax": 5000,
+        "spawnRange": 12,
+        "priority": 1.5,
+        "seekingRange": 15,
+        "animationSpeed": 1,
+        "animation": "alarm",
+        "repeatSound": "creature/bell/alarm",
+        "enabled": true,
+        "entitiesToSpawn": [
+          "game:drifter-deep"
+        ]
+      },
+      "outcome": "The task spawns one configured drifter encounter entity.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "bell-spawn",
+      "trigger": "A nearby survival player matches onNearbyEntityCodes.",
+      "afterStop": "Stopping the task prevents another encounter spawn."
+    },
+    {
+      "code": "cometoowner",
+      "type": "Vintagestory.GameContent.AiTaskComeToOwner",
+      "entityCode": "game:locust-bronze-hacked",
+      "configSource": "cometoowner",
+      "config": {
+        "code": "cometoowner",
+        "priority": 4,
+        "__allowTeleport": true,
+        "teleportMaxRange": 1000,
+        "teleportAfterRange": 200,
+        "teleportToRange": 25,
+        "movespeed": 0.03,
+        "animation": "run",
+        "animationSpeed": 6.5,
+        "enabled": true
+      },
+      "outcome": "The entity moves closer to its owner.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "owner-approach",
+      "trigger": "The entity has an ownedby UID for the nearby player and starts eight blocks away.",
+      "afterStop": "The task stays inactive during the 500 ms observation after stopping."
+    },
+    {
+      "code": "cometoowner-r",
+      "type": "Vintagestory.GameContent.AiTaskComeToOwnerR",
+      "entityCode": "game:locust-bronze-hacked",
+      "configSource": "cometoowner",
+      "config": {
+        "code": "cometoowner-r",
+        "priority": 4,
+        "__allowTeleport": true,
+        "teleportMaxRange": 1000,
+        "teleportAfterRange": 200,
+        "teleportToRange": 25,
+        "movespeed": 0.03,
+        "animation": "run",
+        "animationSpeed": 6.5,
+        "enabled": true
+      },
+      "outcome": "The entity moves closer to its owner.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "owner-approach",
+      "trigger": "The entity has an ownedby UID for the nearby player and starts eight blocks away.",
+      "afterStop": "The task stays inactive during the 500 ms observation after stopping."
+    },
+    {
+      "code": "eathelditem-r",
+      "type": "Vintagestory.GameContent.AiTaskEatHeldItemR",
+      "entityCode": "game:raccoon-common-adult-male",
+      "configSource": "explicit-minimal",
+      "config": {
+        "code": "eathelditem-r",
+        "priority": 1.5,
+        "enabled": true
+      },
+      "outcome": "The task consumes held or inventory food and raises hunger saturation.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "held-food-consumption",
+      "trigger": "A raccoon starts with three accepted food items in its left-hand inventory slot.",
+      "afterStop": "Stopping the task leaves the remaining food and hunger unchanged."
+    },
+    {
+      "code": "eidolonmeleeattack",
+      "type": "Vintagestory.GameContent.AiTaskEidolonMeleeAttack",
+      "entityCode": "game:eidolon-immobilized",
+      "testEntityCode": "game:trader-female-agriculture-cold",
+      "configSource": "eidolon-immobilized",
+      "config": {
+        "code": "eidolonmeleeattack",
+        "entityCodes": [
+          "player"
+        ],
+        "priority": 2,
+        "damage": 12,
+        "damageTier": 3,
+        "damageType": "SlashingAttack",
+        "knockbackStrength": 3,
+        "damagePlayerAtMs": 1250,
+        "attackDurationMs": 1850,
+        "attackAngleRangeDeg": 360,
+        "minDist": 4,
+        "minVerDist": 4,
+        "enabled": true
+      },
+      "outcome": "The specialized attack lowers the player health.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "damage-player",
+      "trigger": "A survival player stands within the Eidolon melee attack range.",
+      "afterStop": "Stopping the task prevents another attack."
+    },
+    {
+      "code": "eidolonslam",
+      "type": "Vintagestory.GameContent.AiTaskEidolonSlam",
+      "entityCode": "game:eidolon-immobilized",
+      "testEntityCode": "game:trader-female-agriculture-cold",
+      "configSource": "eidolon-immobilized",
+      "config": {
+        "code": "eidolonslam",
+        "entityCodes": [
+          "player"
+        ],
+        "priority": 1.5,
+        "priorityForCancel": 9,
+        "projectileCode": "thrownboulder-granite",
+        "projectileDamage": 8,
+        "projectileDamageTier": 1,
+        "spawnRange": 12,
+        "spawnHeight": 9,
+        "spawnAmount": 6.5,
+        "durationMs": 1433,
+        "releaseAtMs": 1333,
+        "maxDist": 15,
+        "enabled": true
+      },
+      "outcome": "The task spawns its configured rockfall projectile.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "spawn-projectile",
+      "trigger": "A survival player stands within the configured slam range.",
+      "afterStop": "Stopping the task prevents another projectile spawn."
+    },
+    {
+      "code": "fishmovefast",
+      "type": "Vintagestory.GameContent.AiTaskFishMoveFast",
+      "entityCode": "game:fish-freshwater-crappie-black-adult",
+      "configSource": "freshwater-adult",
+      "config": {
+        "code": "fishmovefast",
+        "priority": 1.5,
+        "whenSwimming": true,
+        "movespeed": 0.03,
+        "wanderRangeMin": 3,
+        "wanderRangeMax": 30,
+        "targetDistance": 0.12,
+        "enabled": true
+      },
+      "outcome": "The swimming fish moves toward a liquid waypoint.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "liquid-waypoint",
+      "trigger": "The fish is swimming and liquid blocks surround its start position.",
+      "afterStop": "The task stays inactive during the 500 ms observation after stopping."
+    },
+    {
+      "code": "fishoutofwater",
+      "type": "Vintagestory.GameContent.AiTaskFishOutOfWater",
+      "entityCode": "game:fish-freshwater-crappie-black-adult",
+      "configSource": "freshwater-adult",
+      "config": {
+        "code": "fishoutofwater",
+        "priority": 2.5,
+        "movespeed": 0.005,
+        "animation": "flopping",
+        "animationSpeed": 1.5,
+        "enabled": true
+      },
+      "outcome": "The fish chooses a nearby liquid block and moves toward it.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "liquid-waypoint",
+      "trigger": "The fish is on dry ground next to a ring of liquid blocks.",
+      "afterStop": "The task stays inactive during the 500 ms observation after stopping."
+    },
+    {
+      "code": "fleeentity",
+      "type": "Vintagestory.GameContent.AiTaskFleeEntity",
+      "entityCode": "game:trader-female-agriculture-cold",
+      "configSource": "fleeentity",
+      "config": {
+        "code": "fleeentity",
+        "entityCodes": [
+          "player"
+        ],
+        "priority": 1.5,
+        "movespeed": 0.035,
+        "seekingRange": 12,
+        "animation": "Run",
+        "animationSpeed": 1.75,
+        "whenInEmotionState": "fleeondamage",
+        "enabled": true
+      },
+      "outcome": "The trader increases its distance from the matching creature.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "flee-target",
+      "trigger": "A matching chicken rooster starts three blocks from the isolated trader.",
+      "afterStop": "The task stays inactive during the 500 ms observation after stopping."
+    },
+    {
+      "code": "fleeentity-r",
+      "type": "Vintagestory.GameContent.AiTaskFleeEntityR",
+      "entityCode": "game:trader-female-agriculture-cold",
+      "configSource": "fleeentity",
+      "config": {
+        "code": "fleeentity-r",
+        "entityCodes": [
+          "player"
+        ],
+        "priority": 1.5,
+        "movespeed": 0.035,
+        "seekingRange": 12,
+        "animation": "Run",
+        "animationSpeed": 1.75,
+        "whenInEmotionState": "fleeondamage",
+        "enabled": true
+      },
+      "outcome": "The trader increases its distance from the matching creature.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "flee-target",
+      "trigger": "A matching chicken rooster starts three blocks from the isolated trader.",
+      "afterStop": "The task stays inactive during the 500 ms observation after stopping."
+    },
+    {
+      "code": "followleadholder",
+      "type": "Vintagestory.GameContent.AiTaskFollowLeadHolder",
+      "entityCode": "game:chicken-hen",
+      "configSource": "followleadholder",
+      "config": {
+        "code": "followleadholder",
+        "minGeneration": 2,
+        "priority": 1.45,
+        "animation": "trot",
+        "animationSpeed": 1.35,
+        "movespeed": 0.019,
+        "enabled": true
+      },
+      "outcome": "The chicken moves closer to its rope-linked holder.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "follow-lead",
+      "trigger": "A chicken is attached to the nearby player with a real rope link.",
+      "afterStop": "The task stays inactive during the 500 ms observation after stopping."
+    },
+    {
+      "code": "followleadholder-r",
+      "type": "Vintagestory.GameContent.AiTaskFollowLeadHolderR",
+      "entityCode": "game:chicken-hen",
+      "configSource": "followleadholder",
+      "config": {
+        "code": "followleadholder-r",
+        "minGeneration": 2,
+        "priority": 1.45,
+        "animation": "trot",
+        "animationSpeed": 1.35,
+        "movespeed": 0.019,
+        "enabled": true
+      },
+      "outcome": "The task starts a path toward its rope-linked holder.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "follow-lead",
+      "trigger": "A chicken is attached to the nearby player with a real rope link.",
+      "afterStop": "The stopped task stays out of the active list for 500 ms; its in-flight path may continue."
+    },
+    {
+      "code": "getoutofwater",
+      "type": "Vintagestory.GameContent.AiTaskGetOutOfWater",
+      "entityCode": "game:bellmini-normal",
+      "configSource": "getoutofwater",
+      "config": {
+        "code": "getoutofwater",
+        "animation": "walk",
+        "priority": 1.4,
+        "movespeed": 0.01,
+        "animationSpeed": 1.6,
+        "enabled": true
+      },
+      "outcome": "The entity starts moving toward a dry position.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "leave-liquid",
+      "trigger": "The isolated entity is marked swimming with its feet in liquid.",
+      "afterStop": "The task stays inactive during the 500 ms observation after stopping."
+    },
+    {
+      "code": "getoutofwater-r",
+      "type": "Vintagestory.GameContent.AiTaskGetOutOfWaterR",
+      "entityCode": "game:bellmini-normal",
+      "configSource": "getoutofwater",
+      "config": {
+        "code": "getoutofwater-r",
+        "animation": "walk",
+        "priority": 1.4,
+        "movespeed": 0.01,
+        "animationSpeed": 1.6,
+        "enabled": true
+      },
+      "outcome": "The entity starts moving toward a dry position.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "leave-liquid",
+      "trigger": "The isolated entity is marked swimming with its feet in liquid.",
+      "afterStop": "The task stays inactive during the 500 ms observation after stopping."
+    },
+    {
+      "code": "gotoentity",
+      "type": "Vintagestory.GameContent.AiTaskGotoEntity",
+      "entityCode": "game:chicken-rooster",
+      "configSource": "programmatic-target",
+      "config": {
+        "code": "gotoentity",
+        "enabled": true
+      },
+      "outcome": "The rooster moves closer to the supplied target.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "target-approach",
+      "trigger": "The isolated gotoentity task receives a loaded owner entity ID before spawn.",
+      "afterStop": "The task stays inactive during the 500 ms observation after stopping."
+    },
+    {
+      "code": "idle",
+      "type": "Vintagestory.GameContent.AiTaskIdle",
+      "entityCode": "game:trader-female-agriculture-cold",
+      "configSource": "idle",
+      "config": {
+        "code": "idle",
+        "priority": 1.2,
+        "minduration": 2500,
+        "maxduration": 2500,
+        "mincooldown": 2000,
+        "maxcooldown": 10000,
+        "animation": "laugh",
+        "enabled": true
+      },
+      "outcome": "The idle task starts its configured laugh animation and changes its idle sound modifier.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "idle-animation",
+      "trigger": "The isolated trader has no competing AI task and can execute immediately.",
+      "afterStop": "Stopping the task clears the laugh animation."
+    },
+    {
+      "code": "idle-r",
+      "type": "Vintagestory.GameContent.AiTaskIdleR",
+      "entityCode": "game:trader-female-agriculture-cold",
+      "configSource": "idle",
+      "config": {
+        "code": "idle-r",
+        "priority": 1.2,
+        "minduration": 2500,
+        "maxduration": 2500,
+        "mincooldown": 2000,
+        "maxcooldown": 10000,
+        "animation": "laugh",
+        "enabled": true
+      },
+      "outcome": "The idle task starts its configured laugh animation and changes its idle sound modifier.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "idle-animation",
+      "trigger": "The isolated trader has no competing AI task and can execute immediately.",
+      "afterStop": "Stopping the task clears the laugh animation."
+    },
+    {
+      "code": "jealousmeleeattack",
+      "type": "Vintagestory.GameContent.AiTaskJealousMeleeAttack",
+      "entityCode": "game:locust-bronze-hacked",
+      "configSource": "jealousmeleeattack",
+      "config": {
+        "code": "jealousmeleeattack",
+        "priority": 2.5,
+        "entityCodes": [
+          "locust-*"
+        ],
+        "mincooldown": 1000,
+        "maxcooldown": 1500,
+        "damagePlayerAtMs": 500,
+        "attackDurationMs": 800,
+        "animation": "attack",
+        "animationSpeed": 1.8,
+        "soundStartMs": 1000,
+        "damage": 1.5,
+        "damageTier": 2,
+        "damageType": "PiercingAttack",
+        "enabled": true
+      },
+      "outcome": "The task lowers the rival entity health.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "damage-rival",
+      "trigger": "A locust is near a chicken rival that is actively targeting the guarded player.",
+      "afterStop": "Stopping the task prevents further rival damage."
+    },
+    {
+      "code": "jealousseekentity",
+      "type": "Vintagestory.GameContent.AiTaskJealousSeekEntity",
+      "entityCode": "game:locust-bronze-hacked",
+      "configSource": "jealousseekentity",
+      "config": {
+        "code": "jealousseekentity",
+        "entityCodes": [
+          "locust-*"
+        ],
+        "priority": 1.4,
+        "mincooldown": 500,
+        "maxcooldown": 1000,
+        "movespeed": 0.025,
+        "seekingRange": 15,
+        "maxFollowTime": 20,
+        "animationSpeed": 7,
+        "leapAtTarget": true,
+        "leapAnimation": "jump",
+        "animation": "rundrill",
+        "enabled": true
+      },
+      "outcome": "The task moves closer to its rival target.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "approach-rival",
+      "trigger": "A locust is near a chicken rival that is actively targeting the guarded player.",
+      "afterStop": "The task stays inactive during the 500 ms observation after stopping."
+    },
+    {
+      "code": "lookaround",
+      "type": "Vintagestory.GameContent.AiTaskLookAround",
+      "entityCode": "game:trader-female-agriculture-cold",
+      "configSource": "lookaround",
+      "config": {
+        "code": "lookaround",
+        "priority": 0.5,
+        "enabled": true
+      },
+      "outcome": "The task changes entity yaw when it starts.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "turn-once",
+      "trigger": "The isolated trader has no competing AI task and can execute immediately.",
+      "afterStop": "Stopping the task prevents another yaw change."
+    },
+    {
+      "code": "lookaround-r",
+      "type": "Vintagestory.GameContent.AiTaskLookAroundR",
+      "entityCode": "game:trader-female-agriculture-cold",
+      "configSource": "lookaround",
+      "config": {
+        "code": "lookaround-r",
+        "priority": 0.5,
+        "enabled": true
+      },
+      "outcome": "The task changes entity yaw when it starts.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "turn-once",
+      "trigger": "The isolated trader has no competing AI task and can execute immediately.",
+      "afterStop": "Stopping the task prevents another yaw change."
+    },
+    {
+      "code": "lookatentity",
+      "type": "Vintagestory.GameContent.AiTaskLookAtEntity",
+      "entityCode": "game:eidolon-immobilized",
+      "testEntityCode": "game:trader-female-agriculture-cold",
+      "configSource": "lookatentity",
+      "config": {
+        "priority": 1.25,
+        "maxTurnAngleDeg": 35,
+        "code": "lookatentity",
+        "entityCodes": [
+          "player"
+        ],
+        "enabled": true
+      },
+      "outcome": "The task turns the entity toward a matching creature.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "face-target",
+      "trigger": "A visible chicken rooster matches entityCodes inside the configured search range.",
+      "afterStop": "Stopping the task prevents further turning."
+    },
+    {
+      "code": "lookatentity-r",
+      "type": "Vintagestory.GameContent.AiTaskLookAtEntityR",
+      "entityCode": "game:eidolon-immobilized",
+      "testEntityCode": "game:trader-female-agriculture-cold",
+      "configSource": "lookatentity",
+      "config": {
+        "priority": 1.25,
+        "maxTurnAngleDeg": 35,
+        "code": "lookatentity-r",
+        "entityCodes": [
+          "player"
+        ],
+        "enabled": true
+      },
+      "outcome": "The task turns the entity toward a matching creature.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "face-target",
+      "trigger": "A visible chicken rooster matches entityCodes inside the configured search range.",
+      "afterStop": "Stopping the task prevents further turning."
+    },
+    {
+      "code": "meleeattack",
+      "type": "Vintagestory.GameContent.AiTaskMeleeAttack",
+      "entityCode": "game:trader-female-agriculture-cold",
+      "configSource": "meleeattack",
+      "config": {
+        "code": "meleeattack",
+        "entityCodes": [
+          "player"
+        ],
+        "priority": 2,
+        "damage": 5,
+        "mincooldown": 2500,
+        "maxcooldown": 3500,
+        "attackDurationMs": 900,
+        "damagePlayerAtMs": 300,
+        "animation": "Attack",
+        "animationSpeed": 2,
+        "whenInEmotionState": "aggressiveondamage",
+        "enabled": true
+      },
+      "outcome": "The task lowers the player health.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "damage-player",
+      "trigger": "A survival-mode player is within melee range of the isolated trader.",
+      "afterStop": "Stopping the task prevents further player damage."
+    },
+    {
+      "code": "meleeattack-r",
+      "type": "Vintagestory.GameContent.AiTaskMeleeAttackR",
+      "entityCode": "game:trader-female-agriculture-cold",
+      "configSource": "meleeattack",
+      "config": {
+        "code": "meleeattack-r",
+        "entityCodes": [
+          "player"
+        ],
+        "priority": 2,
+        "damage": 5,
+        "mincooldown": 2500,
+        "maxcooldown": 3500,
+        "attackDurationMs": 900,
+        "damagePlayerAtMs": 300,
+        "animation": "Attack",
+        "animationSpeed": 2,
+        "whenInEmotionState": "aggressiveondamage",
+        "enabled": true
+      },
+      "outcome": "The task lowers the player health.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "damage-player",
+      "trigger": "A survival-mode player is within melee range of the isolated trader.",
+      "afterStop": "Stopping the task prevents further player damage."
+    },
+    {
+      "code": "meleeattacktargetingentity",
+      "type": "Vintagestory.GameContent.AiTaskMeleeAttackTargetingEntity",
+      "entityCode": "game:locust-bronze-hacked",
+      "configSource": "meleeattacktargetingentity",
+      "config": {
+        "code": "meleeattacktargetingentity",
+        "priority": 3,
+        "entityCodes": [
+          "*"
+        ],
+        "mincooldown": 1000,
+        "maxcooldown": 1500,
+        "damagePlayerAtMs": 500,
+        "attackDurationMs": 800,
+        "animation": "attack",
+        "animationSpeed": 1.8,
+        "soundStartMs": 1000,
+        "damage": 1.5,
+        "damageTier": 2,
+        "damageType": "PiercingAttack",
+        "enabled": true
+      },
+      "outcome": "The task lowers the rival entity health.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "damage-rival",
+      "trigger": "A guarded locust and an eligible rival entity are within melee range.",
+      "afterStop": "Stopping the task prevents further rival damage."
+    },
+    {
+      "code": "seekblockandlay",
+      "type": "Vintagestory.GameContent.AiTaskSeekBlockAndLay",
+      "entityCode": "game:chicken-hen",
+      "configSource": "seekblockandlay",
+      "config": {
+        "code": "seekblockandlay",
+        "priority": 1.36,
+        "layTime": 5,
+        "chickCodes": [
+          "chicken-baby"
+        ],
+        "nestTypes": [
+          "ground"
+        ],
+        "sitDays": 0.9,
+        "incubationDays": 5,
+        "movespeed": 0.006,
+        "animation": "Walk",
+        "mincooldownHours": 1,
+        "maxcooldownHours": 2,
+        "sitAnimation": "Sit",
+        "requiresNearbyEntityCode": "chicken-rooster",
+        "requiresNearbyEntityRange": 12,
+        "growthCapEntityCodes": [
+          "chicken-baby",
+          "chicken-hen",
+          "chicken-rooster"
+        ],
+        "failBlockCode": "egg-chicken-1",
+        "sound": "creature/chicken/hen-lay",
+        "enabled": true
+      },
+      "outcome": "The task adds a raw chicken egg to the selected nest.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "lay-egg",
+      "trigger": "A hungry hen, suitable ground nest POI, and nearby rooster satisfy the laying preconditions.",
+      "afterStop": "Stopping the task prevents another egg from being laid."
+    },
+    {
+      "code": "seekbobber",
+      "type": "Vintagestory.GameContent.AiTaskSeekBobber",
+      "entityCode": "game:fish-freshwater-crappie-black-adult",
+      "configSource": "seekbobber",
+      "config": {
+        "code": "seekbobber",
+        "id": "seekbobber",
+        "entityCodes": [
+          "bobber-*"
+        ],
+        "searchType": "Inanimate",
+        "targetOnlyInteractableEntities": false,
+        "priority": 1.8,
+        "whenSwimming": true,
+        "seekingRange": 20,
+        "movespeed": 0.01,
+        "animation": "swim",
+        "animationSpeed": 2,
+        "enabled": true
+      },
+      "outcome": "The fish moves closer to the baited bobber.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "approach-bobber",
+      "trigger": "A baited bobber is in range while the fish is swimming.",
+      "afterStop": "The task stays inactive during the 500 ms observation after stopping."
+    },
+    {
+      "code": "seekentity",
+      "type": "Vintagestory.GameContent.AiTaskSeekEntity",
+      "entityCode": "game:trader-female-agriculture-cold",
+      "configSource": "seekentity",
+      "config": {
+        "code": "seekentity",
+        "entityCodes": [
+          "player"
+        ],
+        "priority": 1.5,
+        "mincooldown": 1000,
+        "maxcooldown": 1500,
+        "seekingRange": 20,
+        "movespeed": 0.035,
+        "animation": "Run",
+        "animationSpeed": 1.75,
+        "whenInEmotionState": "aggressiveondamage",
+        "enabled": true
+      },
+      "outcome": "The entity moves closer to the matching creature.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "approach-target",
+      "trigger": "A matching chicken rooster is visible inside the configured search range.",
+      "afterStop": "The task stays inactive during the 500 ms observation after stopping."
+    },
+    {
+      "code": "seekentity-r",
+      "type": "Vintagestory.GameContent.AiTaskSeekEntityR",
+      "entityCode": "game:trader-female-agriculture-cold",
+      "configSource": "seekentity",
+      "config": {
+        "code": "seekentity-r",
+        "entityCodes": [
+          "player"
+        ],
+        "priority": 1.5,
+        "mincooldown": 1000,
+        "maxcooldown": 1500,
+        "seekingRange": 20,
+        "movespeed": 0.035,
+        "animation": "Run",
+        "animationSpeed": 1.75,
+        "whenInEmotionState": "aggressiveondamage",
+        "enabled": true
+      },
+      "outcome": "The entity moves closer to the matching creature.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "approach-target",
+      "trigger": "A matching chicken rooster is visible inside the configured search range.",
+      "afterStop": "The task stays inactive during the 500 ms observation after stopping."
+    },
+    {
+      "code": "seekfoodandeat",
+      "type": "Vintagestory.GameContent.AiTaskSeekFoodAndEat",
+      "entityCode": "game:chicken-baby",
+      "configSource": "seekfoodandeat",
+      "config": {
+        "code": "seekfoodandeat",
+        "priority": 1.35,
+        "eatSound": "creature/animal-eat-small",
+        "eatTime": 1.5,
+        "movespeed": 0.0065,
+        "animation": "Walk",
+        "mincooldownHours": 1,
+        "maxcooldownHours": 4,
+        "enabled": true
+      },
+      "outcome": "The task consumes the grain and raises the chick hunger saturation.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "eat-loose-food",
+      "trigger": "A suitable spelt grain item is spawned within search range of the chick.",
+      "afterStop": "Stopping the task prevents further food or hunger changes."
+    },
+    {
+      "code": "seekfoodandeat-r",
+      "type": "Vintagestory.GameContent.AiTaskSeekFoodAndEatR",
+      "entityCode": "game:chicken-baby",
+      "configSource": "seekfoodandeat",
+      "config": {
+        "code": "seekfoodandeat-r",
+        "priority": 1.35,
+        "eatSound": "creature/animal-eat-small",
+        "eatTime": 1.5,
+        "movespeed": 0.0065,
+        "animation": "Walk",
+        "mincooldownHours": 1,
+        "maxcooldownHours": 4,
+        "enabled": true
+      },
+      "outcome": "The task consumes the grain and raises the chick hunger saturation.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "eat-loose-food",
+      "trigger": "A suitable spelt grain item is spawned within search range of the chick.",
+      "afterStop": "Stopping the task prevents further food or hunger changes."
+    },
+    {
+      "code": "seektargetingentity",
+      "type": "Vintagestory.GameContent.AiTaskSeekTargetingEntity",
+      "entityCode": "game:locust-bronze-hacked",
+      "configSource": "seektargetingentity",
+      "config": {
+        "code": "seektargetingentity",
+        "entityCodes": [
+          "*"
+        ],
+        "priority": 2.2,
+        "mincooldown": 500,
+        "maxcooldown": 1000,
+        "movespeed": 0.025,
+        "seekingRange": 15,
+        "maxFollowTime": 15,
+        "animationSpeed": 4.5,
+        "leapAtTarget": true,
+        "leapAnimation": "jump",
+        "animation": "rundrill",
+        "enabled": true
+      },
+      "outcome": "The task moves closer to its rival target.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "approach-rival",
+      "trigger": "A guarded locust and an eligible rival entity are within pursuit range.",
+      "afterStop": "The task stays inactive during the 500 ms observation after stopping."
+    },
+    {
+      "code": "shootatentity-r",
+      "type": "Vintagestory.GameContent.AiTaskShootAtEntityR",
+      "entityCode": "game:eidolon-immobilized",
+      "configSource": "throwatentity-adapted",
+      "config": {
+        "code": "shootatentity-r",
+        "entityCodes": [
+          "player"
+        ],
+        "projectileCode": "thrownboulder-granite",
+        "projectileDamage": 8,
+        "projectileDamageTier": 2,
+        "priority": 1.55,
+        "priorityForCancel": 9,
+        "mincooldown": 1000,
+        "maxcooldown": 2000,
+        "durationMs": 2166,
+        "releaseAtMs": 1400,
+        "seekingRange": 15,
+        "sound": "creature/eidolon/throw",
+        "soundStartMs": 200,
+        "soundRange": 32,
+        "animationSpeed": 1.25,
+        "animation": "throw",
+        "immobile": true,
+        "maxTurnAngleDeg": 35,
+        "maxOffAngleThrowDeg": 85,
+        "enabled": true
+      },
+      "outcome": "The task spawns its configured projectile entity.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "spawn-projectile",
+      "trigger": "A survival player satisfies the task range and target predicates.",
+      "afterStop": "Stopping the task prevents another projectile spawn.",
+      "testEntityCode": "game:trader-female-agriculture-cold"
+    },
+    {
+      "code": "stayclosetoentity",
+      "type": "Vintagestory.GameContent.AiTaskStayCloseToEntity",
+      "entityCode": "game:bellmini-normal",
+      "configSource": "stayclosetoentity",
+      "config": {
+        "code": "stayclosetoentity",
+        "whenNotInEmotionState": "fleeondamage",
+        "priority": 1.6,
+        "entityCode": "villager-nadiya-male-inventor-tobias",
+        "movespeed": 0.012,
+        "animationSpeed": 1.8,
+        "maxDistance": 7,
+        "searchRange": 25,
+        "animation": "Run",
+        "enabled": true
+      },
+      "outcome": "The entity moves closer to its player or guarded target.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "stay-close",
+      "trigger": "The selected player target is loaded and farther away than the configured follow distance.",
+      "afterStop": "The task stays inactive during the 500 ms observation after stopping."
+    },
+    {
+      "code": "stayclosetoentity-r",
+      "type": "Vintagestory.GameContent.AiTaskStayCloseToEntityR",
+      "entityCode": "game:bellmini-normal",
+      "configSource": "stayclosetoentity",
+      "config": {
+        "code": "stayclosetoentity-r",
+        "whenNotInEmotionState": "fleeondamage",
+        "priority": 1.6,
+        "entityCode": "villager-nadiya-male-inventor-tobias",
+        "movespeed": 0.012,
+        "animationSpeed": 1.8,
+        "maxDistance": 7,
+        "searchRange": 25,
+        "animation": "Run",
+        "enabled": true
+      },
+      "outcome": "The entity moves closer to its player or guarded target.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "stay-close",
+      "trigger": "The selected player target is loaded and farther away than the configured follow distance.",
+      "afterStop": "The task stays inactive during the 500 ms observation after stopping."
+    },
+    {
+      "code": "stayclosetoguardedentity",
+      "type": "Vintagestory.GameContent.AiTaskStayCloseToGuardedEntity",
+      "entityCode": "game:locust-bronze-hacked",
+      "configSource": "stayclosetoguardedentity",
+      "config": {
+        "code": "stayclosetoguardedentity",
+        "priority": 2,
+        "entityCode": "locust",
+        "movespeed": 0.02,
+        "maxDistance": 7,
+        "searchRange": 999,
+        "animation": "run",
+        "animationSpeed": 6.5,
+        "allowTeleport": true,
+        "enabled": true
+      },
+      "outcome": "The entity moves closer to its player or guarded target.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "stay-close",
+      "trigger": "The selected player target is loaded and farther away than the configured follow distance.",
+      "afterStop": "The task stays inactive during the 500 ms observation after stopping."
+    },
+    {
+      "code": "stayinrange",
+      "type": "Vintagestory.GameContent.AiTaskStayInRange",
+      "entityCode": "game:bowtorn-surface",
+      "configSource": "stayinrange",
+      "config": {
+        "code": "stayinrange",
+        "entityCodes": [
+          "player"
+        ],
+        "priority": 2,
+        "searchRange": 30,
+        "targetRange": 20,
+        "targetRangeTolerance": 5,
+        "ignoreDeepDayLight": true,
+        "cancelOnHurt": true,
+        "executionChance": 0.05,
+        "movespeed": 0.0375,
+        "animation": "walk",
+        "animationSpeed": 2.8,
+        "minDayLight": 0.925,
+        "enabled": true
+      },
+      "outcome": "The entity increases its distance toward the configured range.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "maintain-range",
+      "trigger": "The player starts inside the task minimum range, below its configured target range.",
+      "afterStop": "The task stays inactive during the 500 ms observation after stopping."
+    },
+    {
+      "code": "stayinrange-r",
+      "type": "Vintagestory.GameContent.AiTaskStayInRangeR",
+      "entityCode": "game:bowtorn-surface",
+      "configSource": "stayinrange",
+      "config": {
+        "code": "stayinrange-r",
+        "entityCodes": [
+          "player"
+        ],
+        "priority": 2,
+        "searchRange": 30,
+        "targetRange": 20,
+        "targetRangeTolerance": 5,
+        "ignoreDeepDayLight": true,
+        "cancelOnHurt": true,
+        "executionChance": 0.05,
+        "movespeed": 0.0375,
+        "animation": "walk",
+        "animationSpeed": 2.8,
+        "minDayLight": 0.925,
+        "enabled": true
+      },
+      "outcome": "The entity increases its distance toward the configured range.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "maintain-range",
+      "trigger": "The player starts inside the task minimum range, below its configured target range.",
+      "afterStop": "The task stays inactive during the 500 ms observation after stopping."
+    },
+    {
+      "code": "throwatentity",
+      "type": "Vintagestory.GameContent.AiTaskThrowAtEntity",
+      "entityCode": "game:eidolon-immobilized",
+      "configSource": "throwatentity",
+      "config": {
+        "code": "throwatentity",
+        "entityCodes": [
+          "player"
+        ],
+        "projectileCode": "thrownboulder-granite",
+        "projectileDamage": 8,
+        "projectileDamageTier": 2,
+        "priority": 1.55,
+        "priorityForCancel": 9,
+        "mincooldown": 1000,
+        "maxcooldown": 2000,
+        "durationMs": 2166,
+        "releaseAtMs": 1400,
+        "seekingRange": 15,
+        "sound": "creature/eidolon/throw",
+        "soundStartMs": 200,
+        "soundRange": 32,
+        "animationSpeed": 1.25,
+        "animation": "throw",
+        "immobile": true,
+        "maxTurnAngleDeg": 35,
+        "maxOffAngleThrowDeg": 85,
+        "enabled": true
+      },
+      "outcome": "The task spawns its configured projectile entity.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "spawn-projectile",
+      "trigger": "A survival player satisfies the task range and target predicates.",
+      "afterStop": "Stopping the task prevents another projectile spawn.",
+      "testEntityCode": "game:trader-female-agriculture-cold"
+    },
+    {
+      "code": "turretmode",
+      "type": "Vintagestory.GameContent.AiTaskTurretMode",
+      "entityCode": "game:bowtorn-surface",
+      "configSource": "turretmode",
+      "config": {
+        "code": "turretmode",
+        "priority": 1.5,
+        "priorityForCancel": 3.5,
+        "sensingRange": 30,
+        "firingRangeMin": 14,
+        "firingRangeMax": 29,
+        "abortRange": 14,
+        "projectileCode": "bowtornprojectile",
+        "projectileDamage": 5,
+        "projectileDamageTier": 0,
+        "enabled": true
+      },
+      "outcome": "The task spawns its configured projectile entity.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "spawn-projectile",
+      "trigger": "A survival player satisfies the task range and target predicates.",
+      "afterStop": "Stopping the task prevents another projectile spawn."
+    },
+    {
+      "code": "turretmode-r",
+      "type": "Vintagestory.GameContent.AiTaskTurretModeR",
+      "entityCode": "game:bowtorn-surface",
+      "configSource": "turretmode",
+      "config": {
+        "code": "turretmode-r",
+        "priority": 1.5,
+        "priorityForCancel": 3.5,
+        "sensingRange": 30,
+        "firingRangeMin": 14,
+        "firingRangeMax": 29,
+        "abortRange": 14,
+        "projectileCode": "bowtornprojectile",
+        "projectileDamage": 5,
+        "projectileDamageTier": 0,
+        "enabled": true
+      },
+      "outcome": "The task spawns its configured projectile entity.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "spawn-projectile",
+      "trigger": "A survival player satisfies the task range and target predicates.",
+      "afterStop": "Stopping the task prevents another projectile spawn."
+    },
+    {
+      "code": "useinventory",
+      "type": "Vintagestory.GameContent.AiTaskUseInventory",
+      "entityCode": "game:raccoon-common-adult-male",
+      "configSource": "useinventory",
+      "config": {
+        "code": "useinventory",
+        "animation": "eat",
+        "priority": 1.5,
+        "priorityForCancel": 1.7,
+        "eatItemCategories": [
+          "Fruit"
+        ],
+        "eatItemCodes": [
+          "honeycomb"
+        ],
+        "useTime": 3,
+        "mincooldownHours": 0,
+        "maxcooldownHours": 0.5,
+        "enabled": true
+      },
+      "outcome": "The task consumes held or inventory food and raises hunger saturation.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "held-food-consumption",
+      "trigger": "A raccoon starts with three accepted food items in its left-hand inventory slot.",
+      "afterStop": "Stopping the task leaves the remaining food and hunger unchanged."
+    },
+    {
+      "code": "wander",
+      "type": "Vintagestory.GameContent.AiTaskWander",
+      "entityCode": "game:trader-female-agriculture-cold",
+      "configSource": "wander",
+      "config": {
+        "code": "wander",
+        "priority": 1.0,
+        "movespeed": 0.01,
+        "animation": "Walk",
+        "executionChance": 0.005,
+        "maxDistanceToSpawn": 4,
+        "wanderRangeMin": 1,
+        "wanderRangeMax": 3,
+        "enabled": true
+      },
+      "outcome": "The entity moves from its starting position along its wander route.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "wander",
+      "trigger": "The isolated trader has no target and a nonzero wander range.",
+      "afterStop": "The task stays inactive during the 500 ms observation after stopping."
+    },
+    {
+      "code": "wander-r",
+      "type": "Vintagestory.GameContent.AiTaskWanderR",
+      "entityCode": "game:trader-female-agriculture-cold",
+      "configSource": "wander",
+      "config": {
+        "code": "wander-r",
+        "priority": 1.0,
+        "movespeed": 0.01,
+        "animation": "Walk",
+        "executionChance": 0.005,
+        "maxDistanceToSpawn": 4,
+        "wanderRangeMin": 1,
+        "wanderRangeMax": 3,
+        "enabled": true
+      },
+      "outcome": "The entity moves from its starting position along its wander route.",
+      "domainIssue": 239,
+      "scenario": "AiTaskCoverageTests.RegisteredTask_IsolatedTaskProducesItsDeclaredOutcomeAndStops",
+      "proofKind": "wander",
+      "trigger": "The isolated trader has no target and a nonzero wander range.",
+      "afterStop": "The task stays inactive during the 500 ms observation after stopping."
+    }
+  ]
+}
