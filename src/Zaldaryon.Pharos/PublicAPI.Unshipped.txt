@@ -434,6 +434,173 @@ Zaldaryon.Pharos.UI.GuiDriver.TextStyles(string! nameOrType) -> Zaldaryon.Pharos
 static Zaldaryon.Pharos.Assertions.PharosAssert.TextScalesWithFontSize(Zaldaryon.Pharos.UI.DialogTextStyleSnapshot! before, Zaldaryon.Pharos.UI.DialogTextStyleSnapshot! after, double relativeTolerance, params string![]! styleIds) -> void
 static Zaldaryon.Pharos.Assertions.PharosAssert.TextScalesWithFontSize(Zaldaryon.Pharos.UI.DialogTextStyleSnapshot! before, Zaldaryon.Pharos.UI.DialogTextStyleSnapshot! after, params string![]! styleIds) -> void
 static Zaldaryon.Pharos.Assertions.PharosAssert.UsesColorPreset(Zaldaryon.Pharos.UI.DialogTextStyleSnapshot! before, Zaldaryon.Pharos.UI.DialogTextStyleSnapshot! after, params string![]! styleIds) -> void
+Zaldaryon.Pharos.Scenarios.Gen
+Zaldaryon.Pharos.Scenarios.Gen<T>
+Zaldaryon.Pharos.Scenarios.Gen<T>.Deserialize(string! json) -> T
+Zaldaryon.Pharos.Scenarios.Gen<T>.Generate(Zaldaryon.Pharos.Scenarios.PropertyRandom! random, int size = 100) -> T
+Zaldaryon.Pharos.Scenarios.Gen<T>.Id.get -> string!
+Zaldaryon.Pharos.Scenarios.Gen<T>.Serialize(T value) -> string!
+Zaldaryon.Pharos.Scenarios.InventorySlice
+Zaldaryon.Pharos.Scenarios.InventorySlice.InventorySlice(int startSlot, System.Collections.Generic.IEnumerable<Vintagestory.API.Common.ItemStack?>! slots) -> void
+Zaldaryon.Pharos.Scenarios.InventorySlice.Slots.get -> System.Collections.Generic.IReadOnlyList<Vintagestory.API.Common.ItemStack?>!
+Zaldaryon.Pharos.Scenarios.InventorySlice.StartSlot.get -> int
+Zaldaryon.Pharos.Scenarios.PropertyRandom
+Zaldaryon.Pharos.Scenarios.PropertyRandom.NextBytes(System.Span<byte> buffer) -> void
+Zaldaryon.Pharos.Scenarios.PropertyRandom.NextDouble() -> double
+Zaldaryon.Pharos.Scenarios.PropertyRandom.NextInt32(int maxInclusive) -> int
+Zaldaryon.Pharos.Scenarios.PropertyRandom.NextInt32(int minInclusive, int maxInclusive) -> int
+Zaldaryon.Pharos.Scenarios.PropertyRandom.PropertyRandom(int seed) -> void
+Zaldaryon.Pharos.Scenarios.PropertyReplay
+Zaldaryon.Pharos.Scenarios.PropertyReplay.Environment.get -> Zaldaryon.Pharos.Scenarios.PropertyReplayEnvironment!
+Zaldaryon.Pharos.Scenarios.PropertyReplay.GeneratorId.get -> string!
+Zaldaryon.Pharos.Scenarios.PropertyReplay.LocallyMinimal.get -> bool
+Zaldaryon.Pharos.Scenarios.PropertyReplay.MaxShrinkAttempts.get -> int
+Zaldaryon.Pharos.Scenarios.PropertyReplay.MaxSize.get -> int
+Zaldaryon.Pharos.Scenarios.PropertyReplay.MinimizedCase.get -> System.Text.Json.JsonElement
+Zaldaryon.Pharos.Scenarios.PropertyReplay.MinimizedFailure.get -> Zaldaryon.Pharos.Scenarios.PropertyReplayFailure!
+Zaldaryon.Pharos.Scenarios.PropertyReplay.MinimizedState.get -> Zaldaryon.Pharos.Scenarios.PropertyReplayState?
+Zaldaryon.Pharos.Scenarios.PropertyReplay.MinimizedStateError.get -> string?
+Zaldaryon.Pharos.Scenarios.PropertyReplay.OriginalCase.get -> System.Text.Json.JsonElement
+Zaldaryon.Pharos.Scenarios.PropertyReplay.OriginalFailure.get -> Zaldaryon.Pharos.Scenarios.PropertyReplayFailure!
+Zaldaryon.Pharos.Scenarios.PropertyReplay.OriginalState.get -> Zaldaryon.Pharos.Scenarios.PropertyReplayState?
+Zaldaryon.Pharos.Scenarios.PropertyReplay.OriginalStateError.get -> string?
+Zaldaryon.Pharos.Scenarios.PropertyReplay.Property.get -> string!
+Zaldaryon.Pharos.Scenarios.PropertyReplay.Save(string! path) -> void
+Zaldaryon.Pharos.Scenarios.PropertyReplay.Seed.get -> int
+Zaldaryon.Pharos.Scenarios.PropertyReplay.ShrinkAttempts.get -> int
+Zaldaryon.Pharos.Scenarios.PropertyReplay.ShrinkPath.get -> System.Collections.Generic.IReadOnlyList<System.Text.Json.JsonElement>!
+Zaldaryon.Pharos.Scenarios.PropertyReplay.ToJson() -> string!
+Zaldaryon.Pharos.Scenarios.PropertyReplay.TrialIndex.get -> int
+Zaldaryon.Pharos.Scenarios.PropertyReplay.TrialSeed.get -> int
+Zaldaryon.Pharos.Scenarios.PropertyReplay.Trials.get -> int
+Zaldaryon.Pharos.Scenarios.PropertyReplayEnvironment
+Zaldaryon.Pharos.Scenarios.PropertyReplayEnvironment.<Clone>$() -> Zaldaryon.Pharos.Scenarios.PropertyReplayEnvironment!
+Zaldaryon.Pharos.Scenarios.PropertyReplayEnvironment.Deconstruct(out string! PharosVersion, out string! GameVersion, out string! WorldSeed, out string! WorldType, out string! PlayStyle, out string! WorldConfigurationSha256, out int? GameRandomSeed, out int? TickMilliseconds) -> void
+Zaldaryon.Pharos.Scenarios.PropertyReplayEnvironment.Equals(Zaldaryon.Pharos.Scenarios.PropertyReplayEnvironment? other) -> bool
+Zaldaryon.Pharos.Scenarios.PropertyReplayEnvironment.GameRandomSeed.get -> int?
+Zaldaryon.Pharos.Scenarios.PropertyReplayEnvironment.GameRandomSeed.init -> void
+Zaldaryon.Pharos.Scenarios.PropertyReplayEnvironment.GameVersion.get -> string!
+Zaldaryon.Pharos.Scenarios.PropertyReplayEnvironment.GameVersion.init -> void
+Zaldaryon.Pharos.Scenarios.PropertyReplayEnvironment.PharosVersion.get -> string!
+Zaldaryon.Pharos.Scenarios.PropertyReplayEnvironment.PharosVersion.init -> void
+Zaldaryon.Pharos.Scenarios.PropertyReplayEnvironment.PlayStyle.get -> string!
+Zaldaryon.Pharos.Scenarios.PropertyReplayEnvironment.PlayStyle.init -> void
+Zaldaryon.Pharos.Scenarios.PropertyReplayEnvironment.PropertyReplayEnvironment(string! PharosVersion, string! GameVersion, string! WorldSeed, string! WorldType, string! PlayStyle, string! WorldConfigurationSha256, int? GameRandomSeed, int? TickMilliseconds) -> void
+Zaldaryon.Pharos.Scenarios.PropertyReplayEnvironment.TickMilliseconds.get -> int?
+Zaldaryon.Pharos.Scenarios.PropertyReplayEnvironment.TickMilliseconds.init -> void
+Zaldaryon.Pharos.Scenarios.PropertyReplayEnvironment.WorldConfigurationSha256.get -> string!
+Zaldaryon.Pharos.Scenarios.PropertyReplayEnvironment.WorldConfigurationSha256.init -> void
+Zaldaryon.Pharos.Scenarios.PropertyReplayEnvironment.WorldSeed.get -> string!
+Zaldaryon.Pharos.Scenarios.PropertyReplayEnvironment.WorldSeed.init -> void
+Zaldaryon.Pharos.Scenarios.PropertyReplayEnvironment.WorldType.get -> string!
+Zaldaryon.Pharos.Scenarios.PropertyReplayEnvironment.WorldType.init -> void
+Zaldaryon.Pharos.Scenarios.PropertyReplayFailure
+Zaldaryon.Pharos.Scenarios.PropertyReplayFailure.<Clone>$() -> Zaldaryon.Pharos.Scenarios.PropertyReplayFailure!
+Zaldaryon.Pharos.Scenarios.PropertyReplayFailure.Deconstruct(out string! Type, out string! Message) -> void
+Zaldaryon.Pharos.Scenarios.PropertyReplayFailure.Equals(Zaldaryon.Pharos.Scenarios.PropertyReplayFailure? other) -> bool
+Zaldaryon.Pharos.Scenarios.PropertyReplayFailure.Message.get -> string!
+Zaldaryon.Pharos.Scenarios.PropertyReplayFailure.Message.init -> void
+Zaldaryon.Pharos.Scenarios.PropertyReplayFailure.PropertyReplayFailure(string! Type, string! Message) -> void
+Zaldaryon.Pharos.Scenarios.PropertyReplayFailure.Type.get -> string!
+Zaldaryon.Pharos.Scenarios.PropertyReplayFailure.Type.init -> void
+Zaldaryon.Pharos.Scenarios.PropertyReplayState
+Zaldaryon.Pharos.Scenarios.PropertyReplayState.<Clone>$() -> Zaldaryon.Pharos.Scenarios.PropertyReplayState!
+Zaldaryon.Pharos.Scenarios.PropertyReplayState.Blocks.get -> ulong
+Zaldaryon.Pharos.Scenarios.PropertyReplayState.Blocks.init -> void
+Zaldaryon.Pharos.Scenarios.PropertyReplayState.Deconstruct(out long Tick, out ulong Blocks, out ulong Entities, out ulong Players) -> void
+Zaldaryon.Pharos.Scenarios.PropertyReplayState.Entities.get -> ulong
+Zaldaryon.Pharos.Scenarios.PropertyReplayState.Entities.init -> void
+Zaldaryon.Pharos.Scenarios.PropertyReplayState.Equals(Zaldaryon.Pharos.Scenarios.PropertyReplayState? other) -> bool
+Zaldaryon.Pharos.Scenarios.PropertyReplayState.Players.get -> ulong
+Zaldaryon.Pharos.Scenarios.PropertyReplayState.Players.init -> void
+Zaldaryon.Pharos.Scenarios.PropertyReplayState.PropertyReplayState(long Tick, ulong Blocks, ulong Entities, ulong Players) -> void
+Zaldaryon.Pharos.Scenarios.PropertyReplayState.Tick.get -> long
+Zaldaryon.Pharos.Scenarios.PropertyReplayState.Tick.init -> void
+Zaldaryon.Pharos.Scenarios.PropertyTestFailedException
+Zaldaryon.Pharos.Scenarios.PropertyTestFailedException.Replay.get -> Zaldaryon.Pharos.Scenarios.PropertyReplay!
+Zaldaryon.Pharos.Scenarios.PropertyTestOptions
+Zaldaryon.Pharos.Scenarios.PropertyTestOptions.<Clone>$() -> Zaldaryon.Pharos.Scenarios.PropertyTestOptions!
+Zaldaryon.Pharos.Scenarios.PropertyTestOptions.Equals(Zaldaryon.Pharos.Scenarios.PropertyTestOptions? other) -> bool
+Zaldaryon.Pharos.Scenarios.PropertyTestOptions.MaxShrinkAttempts.get -> int
+Zaldaryon.Pharos.Scenarios.PropertyTestOptions.MaxShrinkAttempts.init -> void
+Zaldaryon.Pharos.Scenarios.PropertyTestOptions.MaxSize.get -> int
+Zaldaryon.Pharos.Scenarios.PropertyTestOptions.MaxSize.init -> void
+Zaldaryon.Pharos.Scenarios.PropertyTestOptions.PropertyTestOptions() -> void
+Zaldaryon.Pharos.Scenarios.PropertyTestOptions.RecordState.get -> bool
+Zaldaryon.Pharos.Scenarios.PropertyTestOptions.RecordState.init -> void
+Zaldaryon.Pharos.Scenarios.PropertyTestOptions.Replay.get -> Zaldaryon.Pharos.Scenarios.PropertyReplay?
+Zaldaryon.Pharos.Scenarios.PropertyTestOptions.Replay.init -> void
+Zaldaryon.Pharos.Scenarios.PropertyTestOptions.ResetAsync.get -> System.Func<int, System.Threading.CancellationToken, System.Threading.Tasks.Task!>?
+Zaldaryon.Pharos.Scenarios.PropertyTestOptions.ResetAsync.init -> void
+Zaldaryon.Pharos.Scenarios.PropertyTestOptions.Seed.get -> int?
+Zaldaryon.Pharos.Scenarios.PropertyTestOptions.Seed.init -> void
+Zaldaryon.Pharos.Scenarios.PropertyTestOptions.StateParts.get -> Zaldaryon.Pharos.Server.StateHashParts
+Zaldaryon.Pharos.Scenarios.PropertyTestOptions.StateParts.init -> void
+Zaldaryon.Pharos.Scenarios.PropertyTestOptions.StateRegion.get -> Vintagestory.API.MathTools.Cuboidi?
+Zaldaryon.Pharos.Scenarios.PropertyTestOptions.StateRegion.init -> void
+Zaldaryon.Pharos.Scenarios.PropertyTestOptions.Trials.get -> int
+Zaldaryon.Pharos.Scenarios.PropertyTestOptions.Trials.init -> void
+Zaldaryon.Pharos.Scenarios.PropertyTestReport
+Zaldaryon.Pharos.Scenarios.PropertyTestReport.<Clone>$() -> Zaldaryon.Pharos.Scenarios.PropertyTestReport!
+Zaldaryon.Pharos.Scenarios.PropertyTestReport.Deconstruct(out string! Property, out int Seed, out int TrialsCompleted, out bool Replayed) -> void
+Zaldaryon.Pharos.Scenarios.PropertyTestReport.Equals(Zaldaryon.Pharos.Scenarios.PropertyTestReport? other) -> bool
+Zaldaryon.Pharos.Scenarios.PropertyTestReport.Property.get -> string!
+Zaldaryon.Pharos.Scenarios.PropertyTestReport.Property.init -> void
+Zaldaryon.Pharos.Scenarios.PropertyTestReport.PropertyTestReport(string! Property, int Seed, int TrialsCompleted, bool Replayed) -> void
+Zaldaryon.Pharos.Scenarios.PropertyTestReport.Replayed.get -> bool
+Zaldaryon.Pharos.Scenarios.PropertyTestReport.Replayed.init -> void
+Zaldaryon.Pharos.Scenarios.PropertyTestReport.Seed.get -> int
+Zaldaryon.Pharos.Scenarios.PropertyTestReport.Seed.init -> void
+Zaldaryon.Pharos.Scenarios.PropertyTestReport.TrialsCompleted.get -> int
+Zaldaryon.Pharos.Scenarios.PropertyTestReport.TrialsCompleted.init -> void
+Zaldaryon.Pharos.Scenarios.PropertyValueCodec<T>
+Zaldaryon.Pharos.Scenarios.PropertyValueCodec<T>.Deserialize.get -> System.Func<string!, T>!
+Zaldaryon.Pharos.Scenarios.PropertyValueCodec<T>.PropertyValueCodec(System.Func<T, string!>! serialize, System.Func<string!, T>! deserialize) -> void
+Zaldaryon.Pharos.Scenarios.PropertyValueCodec<T>.Serialize.get -> System.Func<T, string!>!
+Zaldaryon.Pharos.Server.EmbeddedServerHost.PropertyTestAsync<T>(string! property, Zaldaryon.Pharos.Scenarios.Gen<T>! generator, System.Func<T, System.Threading.Tasks.Task!>! assertion, Zaldaryon.Pharos.Scenarios.PropertyTestOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Scenarios.PropertyTestReport!>!
+const Zaldaryon.Pharos.Scenarios.PropertyReplay.CurrentSchema = 1 -> int
+override Zaldaryon.Pharos.Scenarios.PropertyReplayEnvironment.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Scenarios.PropertyReplayEnvironment.GetHashCode() -> int
+override Zaldaryon.Pharos.Scenarios.PropertyReplayEnvironment.ToString() -> string!
+override Zaldaryon.Pharos.Scenarios.PropertyReplayFailure.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Scenarios.PropertyReplayFailure.GetHashCode() -> int
+override Zaldaryon.Pharos.Scenarios.PropertyReplayFailure.ToString() -> string!
+override Zaldaryon.Pharos.Scenarios.PropertyReplayState.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Scenarios.PropertyReplayState.GetHashCode() -> int
+override Zaldaryon.Pharos.Scenarios.PropertyReplayState.ToString() -> string!
+override Zaldaryon.Pharos.Scenarios.PropertyTestOptions.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Scenarios.PropertyTestOptions.GetHashCode() -> int
+override Zaldaryon.Pharos.Scenarios.PropertyTestOptions.ToString() -> string!
+override Zaldaryon.Pharos.Scenarios.PropertyTestReport.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Scenarios.PropertyTestReport.GetHashCode() -> int
+override Zaldaryon.Pharos.Scenarios.PropertyTestReport.ToString() -> string!
+static Zaldaryon.Pharos.Scenarios.Gen.BlockPos(int minCoordinate, int maxCoordinate, int dimension = 0) -> Zaldaryon.Pharos.Scenarios.Gen<Vintagestory.API.MathTools.BlockPos!>!
+static Zaldaryon.Pharos.Scenarios.Gen.Boolean() -> Zaldaryon.Pharos.Scenarios.Gen<bool>!
+static Zaldaryon.Pharos.Scenarios.Gen.Choose<T>(System.Collections.Generic.IReadOnlyList<T>! values, Zaldaryon.Pharos.Scenarios.PropertyValueCodec<T>! codec, System.Collections.Generic.IEqualityComparer<T>? comparer = null) -> Zaldaryon.Pharos.Scenarios.Gen<T>!
+static Zaldaryon.Pharos.Scenarios.Gen.GridArrangement(Zaldaryon.Pharos.Scenarios.Gen<Vintagestory.API.Common.ItemStack!>! items, int maxItems = 16) -> Zaldaryon.Pharos.Scenarios.Gen<Zaldaryon.Pharos.Scenarios.InventorySlice!>!
+static Zaldaryon.Pharos.Scenarios.Gen.Int32(int minInclusive, int maxInclusive) -> Zaldaryon.Pharos.Scenarios.Gen<int>!
+static Zaldaryon.Pharos.Scenarios.Gen.InventorySlice(Zaldaryon.Pharos.Scenarios.Gen<Vintagestory.API.Common.ItemStack!>! items, int maxSlots, int maxStartSlot = 0) -> Zaldaryon.Pharos.Scenarios.Gen<Zaldaryon.Pharos.Scenarios.InventorySlice!>!
+static Zaldaryon.Pharos.Scenarios.Gen.Item(Vintagestory.API.Common.ICoreAPI! api, string! codePattern, int maxStackSize = 64) -> Zaldaryon.Pharos.Scenarios.Gen<Vintagestory.API.Common.ItemStack!>!
+static Zaldaryon.Pharos.Scenarios.Gen.ListOf<T>(Zaldaryon.Pharos.Scenarios.Gen<T>! elements, int maxLength) -> Zaldaryon.Pharos.Scenarios.Gen<System.Collections.Generic.IReadOnlyList<T>!>!
+static Zaldaryon.Pharos.Scenarios.Gen.PacketPayload(int maxLength) -> Zaldaryon.Pharos.Scenarios.Gen<byte[]!>!
+static Zaldaryon.Pharos.Scenarios.Gen<T>.Create(string! id, System.Func<Zaldaryon.Pharos.Scenarios.PropertyRandom!, int, T>! generate, System.Func<T, System.Collections.Generic.IEnumerable<T>!>! shrink, Zaldaryon.Pharos.Scenarios.PropertyValueCodec<T>! codec) -> Zaldaryon.Pharos.Scenarios.Gen<T>!
+static Zaldaryon.Pharos.Scenarios.PropertyReplay.Load(string! path) -> Zaldaryon.Pharos.Scenarios.PropertyReplay!
+static Zaldaryon.Pharos.Scenarios.PropertyReplay.Parse(string! json) -> Zaldaryon.Pharos.Scenarios.PropertyReplay!
+static Zaldaryon.Pharos.Scenarios.PropertyReplayEnvironment.operator !=(Zaldaryon.Pharos.Scenarios.PropertyReplayEnvironment? left, Zaldaryon.Pharos.Scenarios.PropertyReplayEnvironment? right) -> bool
+static Zaldaryon.Pharos.Scenarios.PropertyReplayEnvironment.operator ==(Zaldaryon.Pharos.Scenarios.PropertyReplayEnvironment? left, Zaldaryon.Pharos.Scenarios.PropertyReplayEnvironment? right) -> bool
+static Zaldaryon.Pharos.Scenarios.PropertyReplayFailure.operator !=(Zaldaryon.Pharos.Scenarios.PropertyReplayFailure? left, Zaldaryon.Pharos.Scenarios.PropertyReplayFailure? right) -> bool
+static Zaldaryon.Pharos.Scenarios.PropertyReplayFailure.operator ==(Zaldaryon.Pharos.Scenarios.PropertyReplayFailure? left, Zaldaryon.Pharos.Scenarios.PropertyReplayFailure? right) -> bool
+static Zaldaryon.Pharos.Scenarios.PropertyReplayState.operator !=(Zaldaryon.Pharos.Scenarios.PropertyReplayState? left, Zaldaryon.Pharos.Scenarios.PropertyReplayState? right) -> bool
+static Zaldaryon.Pharos.Scenarios.PropertyReplayState.operator ==(Zaldaryon.Pharos.Scenarios.PropertyReplayState? left, Zaldaryon.Pharos.Scenarios.PropertyReplayState? right) -> bool
+static Zaldaryon.Pharos.Scenarios.PropertyTestOptions.operator !=(Zaldaryon.Pharos.Scenarios.PropertyTestOptions? left, Zaldaryon.Pharos.Scenarios.PropertyTestOptions? right) -> bool
+static Zaldaryon.Pharos.Scenarios.PropertyTestOptions.operator ==(Zaldaryon.Pharos.Scenarios.PropertyTestOptions? left, Zaldaryon.Pharos.Scenarios.PropertyTestOptions? right) -> bool
+static Zaldaryon.Pharos.Scenarios.PropertyTestReport.operator !=(Zaldaryon.Pharos.Scenarios.PropertyTestReport? left, Zaldaryon.Pharos.Scenarios.PropertyTestReport? right) -> bool
+static Zaldaryon.Pharos.Scenarios.PropertyTestReport.operator ==(Zaldaryon.Pharos.Scenarios.PropertyTestReport? left, Zaldaryon.Pharos.Scenarios.PropertyTestReport? right) -> bool
+static Zaldaryon.Pharos.Scenarios.PropertyValueCodec<T>.Json(System.Text.Json.JsonSerializerOptions? options = null) -> Zaldaryon.Pharos.Scenarios.PropertyValueCodec<T>!
+Zaldaryon.Pharos.Server.EmbeddedServerHost.PropertyTestCancellableAsync<T>(string! property, Zaldaryon.Pharos.Scenarios.Gen<T>! generator, System.Func<T, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! assertion, Zaldaryon.Pharos.Scenarios.PropertyTestOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Scenarios.PropertyTestReport!>!
+Zaldaryon.Pharos.Scenarios.Gen<T>.Shrink(T value, int maxCandidates = 500) -> System.Collections.Generic.IEnumerable<T>!
+Zaldaryon.Pharos.Scenarios.PropertyTestOptions.AllowEnvironmentMismatch.get -> bool
+Zaldaryon.Pharos.Scenarios.PropertyTestOptions.AllowEnvironmentMismatch.init -> void
 Zaldaryon.Pharos.Server.EmbeddedServerHost.Plots.get -> Zaldaryon.Pharos.Server.TestPlotGrid!
 Zaldaryon.Pharos.Server.TestPlot
 Zaldaryon.Pharos.Server.TestPlot.BlockAt(int x, int y, int z) -> Vintagestory.API.Common.Block!
