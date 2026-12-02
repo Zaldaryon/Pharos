@@ -411,7 +411,7 @@ public sealed class DeterministicFrameController
     }
 
     /// <summary>Legacy frame waiter.</summary>
-    [Obsolete("Use TryWaitForAsync or WaitForAsync instead. This method will be removed in 0.8.")]
+    [Obsolete("Use TryWaitForAsync or WaitForAsync instead. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS042", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     public Task<bool> WaitFor(Func<bool> predicate, int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)
         => TryWaitForAsync(predicate, maxFrames, dt, ct);
 
@@ -608,18 +608,18 @@ public sealed class DeterministicFrameController
     public Task<bool> TryWaitForChunkMeshedAsync(BlockPos blockPos, int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)
         => TryWaitForChunkMeshedAsync(ChunkPos.FromBlockPos(blockPos), maxFrames, dt, ct);
 
-    [Obsolete("Use WaitForChunkMeshedAsync instead. This method will be removed in 0.8.")]
+    [Obsolete("Use WaitForChunkMeshedAsync instead. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS043", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     public async Task<bool> WaitForChunkMeshed(ChunkPos chunkPos, int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)
     {
         await WaitForChunkMeshedAsync(chunkPos, maxFrames, dt, ct).ConfigureAwait(false);
         return true;
     }
 
-    [Obsolete("Use WaitForChunkMeshedAsync instead. This method will be removed in 0.8.")]
+    [Obsolete("Use WaitForChunkMeshedAsync instead. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS044", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     public Task<bool> WaitForChunkMeshed(int chunkX, int chunkY, int chunkZ, int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)
         => WaitForChunkMeshed(new ChunkPos(chunkX, chunkY, chunkZ), maxFrames, dt, ct);
 
-    [Obsolete("Use WaitForChunkMeshedAsync instead. This method will be removed in 0.8.")]
+    [Obsolete("Use WaitForChunkMeshedAsync instead. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS045", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     public Task<bool> WaitForChunkMeshed(BlockPos blockPos, int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)
         => WaitForChunkMeshed(ChunkPos.FromBlockPos(blockPos), maxFrames, dt, ct);
 
@@ -660,7 +660,7 @@ public sealed class DeterministicFrameController
         return TryWaitForAsync(() => IsWorldReady(radius, out _), maxFrames, dt, ct);
     }
 
-    [Obsolete("Use WaitForWorldReadyAsync instead. This method will be removed in 0.8.")]
+    [Obsolete("Use WaitForWorldReadyAsync instead. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS046", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     public async Task<bool> WaitForWorldReady(int radius = 1, int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)
     {
         await WaitForWorldReadyAsync(radius, maxFrames, dt, ct).ConfigureAwait(false);
@@ -694,7 +694,7 @@ public sealed class DeterministicFrameController
         return TryWaitForAsync(() => IsWorldReady(radius, out _, center), maxFrames, dt, ct);
     }
 
-    [Obsolete("Use WaitForWorldReadyAsync instead. This method will be removed in 0.8.")]
+    [Obsolete("Use WaitForWorldReadyAsync instead. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS047", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     public async Task<bool> WaitForWorldReady(ChunkPos center, int radius = 1, int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)
     {
         await WaitForWorldReadyAsync(center, radius, maxFrames, dt, ct).ConfigureAwait(false);
@@ -716,7 +716,7 @@ public sealed class DeterministicFrameController
         return TryWaitForWorldReadyAsync(ChunkPos.FromBlockPos(center), radius, maxFrames, dt, ct);
     }
 
-    [Obsolete("Use WaitForWorldReadyAsync instead. This method will be removed in 0.8.")]
+    [Obsolete("Use WaitForWorldReadyAsync instead. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS048", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     public async Task<bool> WaitForWorldReady(BlockPos center, int radius = 1, int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)
     {
         await WaitForWorldReadyAsync(center, radius, maxFrames, dt, ct).ConfigureAwait(false);
@@ -749,7 +749,7 @@ public sealed class DeterministicFrameController
         return TryWaitForAsync(AreAllMeshesReady, maxFrames, dt, ct);
     }
 
-    [Obsolete("Use WaitForAllMeshesReadyAsync instead. This method will be removed in 0.8.")]
+    [Obsolete("Use WaitForAllMeshesReadyAsync instead. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS049", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     public async Task<bool> WaitForAllMeshesReady(int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)
     {
         await WaitForAllMeshesReadyAsync(maxFrames, dt, ct).ConfigureAwait(false);

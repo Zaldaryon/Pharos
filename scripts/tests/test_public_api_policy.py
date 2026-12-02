@@ -23,7 +23,7 @@ def project_properties(path: Path) -> dict[str, str]:
     return {
         element.tag: (element.text or "").strip()
         for element in root.iter()
-        if element.tag in {"IsPackable", "PackageType", "PackageId"}
+        if element.tag in {"IsPackable", "PackageType", "PackageId"} and element.get("Condition") is None
     }
 
 
@@ -49,6 +49,9 @@ class PublicApiPolicyTests(unittest.TestCase):
         editorconfig = (REPO_ROOT / ".editorconfig").read_text()
 
         self.assertIn('Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0"', targets)
+        self.assertIn("PackageValidationBaselineName", targets)
+        self.assertIn("'$(AssemblyName)' == 'Zaldaryon.Pharos.XUnit'", targets)
+        self.assertIn("'$(AssemblyName)' == 'Zaldaryon.Pharos.XUnit.V3'", targets)
         self.assertIn("<EnablePackageValidation", targets)
         self.assertIn("0.8.0-preview</PackageValidationBaselineVersion>", targets)
         self.assertIn("0.8.0</PackageValidationBaselineVersion>", targets)
@@ -59,7 +62,11 @@ class PublicApiPolicyTests(unittest.TestCase):
         self.assertIn("System.Runtime.CompilerServices.NullableAttribute", excluded_attributes)
         self.assertIn("System.Runtime.CompilerServices.NullableContextAttribute", excluded_attributes)
         self.assertIn("T:Zaldaryon.Pharos.XUnit.V3.ClientServerScenarioAttribute", excluded_attributes)
-        self.assertIn("compiler-supplied `CallerFilePath`", (REPO_ROOT / "docs/versioning.md").read_text())
+        self.assertIn("T:System.ObsoleteAttribute", excluded_attributes)
+        versioning = (REPO_ROOT / "docs/versioning.md").read_text()
+        self.assertIn("compiler-supplied `CallerFilePath`", versioning)
+        self.assertIn("System.ObsoleteAttribute", versioning)
+        self.assertIn("scripts/check_deprecations.py", versioning)
         self.assertIn("dotnet_public_api_analyzer.require_api_files = true", editorconfig)
         self.assertIn("dotnet_diagnostic.RS0016.severity = error", editorconfig)
         self.assertIn("dotnet_diagnostic.RS0017.severity = error", editorconfig)

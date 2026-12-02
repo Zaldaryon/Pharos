@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import fnmatch
+import hashlib
 import stat
 import sys
 import xml.etree.ElementTree as ET
@@ -29,6 +30,11 @@ PACKAGE_FILES: dict[str, tuple[str, ...]] = {
         "lib/net10.0/Zaldaryon.Pharos.XUnit.dll",
         "analyzers/dotnet/cs/Zaldaryon.Pharos.Analyzers.dll",
     ),
+    "Zaldaryon.Pharos.XUnit.V2": (
+        "lib/net10.0/Zaldaryon.Pharos.XUnit.runtimeconfig.json",
+        "lib/net10.0/Zaldaryon.Pharos.XUnit.dll",
+        "analyzers/dotnet/cs/Zaldaryon.Pharos.Analyzers.dll",
+    ),
     "Zaldaryon.Pharos.XUnit.V3": ("lib/net10.0/Zaldaryon.Pharos.XUnit.V3.dll",),
     "Zaldaryon.Pharos.Verify": ("lib/net10.0/Zaldaryon.Pharos.Verify.dll",),
     "Zaldaryon.Pharos.AtlasCompat": (
@@ -38,7 +44,51 @@ PACKAGE_FILES: dict[str, tuple[str, ...]] = {
     "Zaldaryon.Pharos.Cli": (
         "tools/net10.0/any/DotnetToolSettings.xml",
         "tools/net10.0/any/Microsoft.Bcl.AsyncInterfaces.dll",
+        "tools/net10.0/any/BuildHost-net472/Microsoft.Bcl.AsyncInterfaces.dll",
+        "tools/net10.0/any/BuildHost-net472/Microsoft.Build.Locator.dll",
+        "tools/net10.0/any/BuildHost-net472/Microsoft.CodeAnalysis.Workspaces.MSBuild.BuildHost.exe",
+        "tools/net10.0/any/BuildHost-net472/Microsoft.CodeAnalysis.Workspaces.MSBuild.BuildHost.exe.config",
+        "tools/net10.0/any/BuildHost-net472/Microsoft.CodeAnalysis.Workspaces.MSBuild.Contracts.dll",
+        "tools/net10.0/any/BuildHost-net472/Microsoft.CodeAnalysis.Workspaces.MSBuild.Contracts.pdb",
+        "tools/net10.0/any/BuildHost-net472/Microsoft.IO.Redist.dll",
+        "tools/net10.0/any/BuildHost-net472/System.Buffers.dll",
+        "tools/net10.0/any/BuildHost-net472/System.IO.Pipelines.dll",
+        "tools/net10.0/any/BuildHost-net472/System.Memory.dll",
+        "tools/net10.0/any/BuildHost-net472/System.Numerics.Vectors.dll",
+        "tools/net10.0/any/BuildHost-net472/System.Runtime.CompilerServices.Unsafe.dll",
+        "tools/net10.0/any/BuildHost-net472/System.Text.Encodings.Web.dll",
+        "tools/net10.0/any/BuildHost-net472/System.Text.Json.dll",
+        "tools/net10.0/any/BuildHost-net472/System.Threading.Tasks.Extensions.dll",
+        "tools/net10.0/any/BuildHost-netcore/Microsoft.Build.Locator.dll",
+        "tools/net10.0/any/BuildHost-netcore/Microsoft.CodeAnalysis.Workspaces.MSBuild.BuildHost.deps.json",
+        "tools/net10.0/any/BuildHost-netcore/Microsoft.CodeAnalysis.Workspaces.MSBuild.BuildHost.dll",
+        "tools/net10.0/any/BuildHost-netcore/Microsoft.CodeAnalysis.Workspaces.MSBuild.BuildHost.runtimeconfig.json",
+        "tools/net10.0/any/BuildHost-netcore/Microsoft.CodeAnalysis.Workspaces.MSBuild.Contracts.dll",
+        "tools/net10.0/any/BuildHost-netcore/Microsoft.CodeAnalysis.Workspaces.MSBuild.Contracts.pdb",
+        "tools/net10.0/any/Humanizer.dll",
+        "tools/net10.0/any/Microsoft.Build.Locator.dll",
+        "tools/net10.0/any/Microsoft.CodeAnalysis.CSharp.Workspaces.dll",
+        "tools/net10.0/any/Microsoft.CodeAnalysis.CSharp.dll",
+        "tools/net10.0/any/Microsoft.CodeAnalysis.ExternalAccess.RazorCompiler.dll",
+        "tools/net10.0/any/Microsoft.CodeAnalysis.Workspaces.MSBuild.Contracts.dll",
+        "tools/net10.0/any/Microsoft.CodeAnalysis.Workspaces.MSBuild.dll",
+        "tools/net10.0/any/Microsoft.CodeAnalysis.Workspaces.dll",
+        "tools/net10.0/any/Microsoft.CodeAnalysis.dll",
+        "tools/net10.0/any/Microsoft.Extensions.DependencyInjection.Abstractions.dll",
+        "tools/net10.0/any/Microsoft.Extensions.DependencyInjection.dll",
+        "tools/net10.0/any/Microsoft.Extensions.Logging.Abstractions.dll",
+        "tools/net10.0/any/Microsoft.Extensions.Logging.dll",
+        "tools/net10.0/any/Microsoft.Extensions.Options.dll",
+        "tools/net10.0/any/Microsoft.Extensions.Primitives.dll",
+        "tools/net10.0/any/Microsoft.VisualStudio.SolutionPersistence.dll",
         "tools/net10.0/any/Newtonsoft.Json.dll",
+        "tools/net10.0/any/System.Composition.AttributedModel.dll",
+        "tools/net10.0/any/System.Composition.Convention.dll",
+        "tools/net10.0/any/System.Composition.Hosting.dll",
+        "tools/net10.0/any/System.Composition.Runtime.dll",
+        "tools/net10.0/any/System.Composition.TypedParts.dll",
+        "tools/net10.0/any/Zaldaryon.Pharos.Analyzers.dll",
+        "tools/net10.0/any/Zaldaryon.Pharos.Analyzers.pdb",
         "tools/net10.0/any/xunit.abstractions.dll",
         "tools/net10.0/any/xunit.core.dll",
         "tools/net10.0/any/xunit.execution.dotnet.dll",
@@ -67,6 +117,15 @@ PACKAGE_FILES: dict[str, tuple[str, ...]] = {
     ),
 }
 
+CLI_RESOURCE_CULTURES = frozenset(("cs", "de", "es", "fr", "it", "ja", "ko", "pl", "pt-BR", "ru", "tr", "zh-Hans", "zh-Hant"))
+CLI_RESOURCE_ASSEMBLIES = frozenset((
+    "Microsoft.CodeAnalysis.CSharp.resources.dll",
+    "Microsoft.CodeAnalysis.CSharp.Workspaces.resources.dll",
+    "Microsoft.CodeAnalysis.resources.dll",
+    "Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll",
+    "Microsoft.CodeAnalysis.Workspaces.resources.dll",
+))
+
 SYMBOL_FILES: dict[str, tuple[str, ...]] = {
     package_id: (
         ("tools/net10.0/any/Zaldaryon.Pharos.Cli.pdb", "tools/net10.0/any/Zaldaryon.Pharos.pdb")
@@ -76,6 +135,30 @@ SYMBOL_FILES: dict[str, tuple[str, ...]] = {
     for package_id in PACKAGE_FILES
     if package_id != "Zaldaryon.Pharos.Templates"
 }
+
+
+def _expected_files(package_id: str, package_version: str, symbol_package: bool) -> tuple[str, ...] | None:
+    """Resolve package contents across the planned 1.0 xUnit package ID transition."""
+    major = package_version.split("-", 1)[0].split(".", 1)[0]
+    if package_id == "Zaldaryon.Pharos.XUnit" and major.isdigit() and int(major) >= 1:
+        assembly = "Zaldaryon.Pharos.XUnit.V3"
+        return (f"lib/net10.0/{assembly}.pdb",) if symbol_package else (f"lib/net10.0/{assembly}.dll",)
+    if package_id == "Zaldaryon.Pharos.XUnit.V2":
+        assembly = "Zaldaryon.Pharos.XUnit"
+        return (f"lib/net10.0/{assembly}.pdb",) if symbol_package else PACKAGE_FILES["Zaldaryon.Pharos.XUnit"]
+    mapping = SYMBOL_FILES if symbol_package else PACKAGE_FILES
+    return mapping.get(package_id)
+
+
+def _is_optional_package_file(package_id: str, name: str) -> bool:
+    path = PurePosixPath(name)
+    return (
+        package_id == "Zaldaryon.Pharos.Cli"
+        and len(path.parts) == 5
+        and path.parts[:3] == ("tools", "net10.0", "any")
+        and path.parts[3] in CLI_RESOURCE_CULTURES
+        and path.parts[4] in CLI_RESOURCE_ASSEMBLIES
+    )
 
 
 def _package_metadata(archive: ZipFile, package_path: Path) -> tuple[str, str]:
@@ -117,9 +200,9 @@ def validate_package(package_path: Path, require_sbom: bool = False, game_instal
             if errors:
                 return errors
 
-            package_id, _ = _package_metadata(archive, package_path)
+            package_id, package_version = _package_metadata(archive, package_path)
             symbol_package = package_path.suffix == ".snupkg"
-            package_files = SYMBOL_FILES.get(package_id) if symbol_package else PACKAGE_FILES.get(package_id)
+            package_files = _expected_files(package_id, package_version, symbol_package)
             if package_files is None:
                 return [f"unknown {'symbol ' if symbol_package else ''}package ID: {package_id}"]
 
@@ -134,7 +217,11 @@ def validate_package(package_path: Path, require_sbom: bool = False, game_instal
                 errors.append(f"missing embedded SBOM: {SBOM_PATH}")
 
             for name in names:
-                if name in expected or fnmatch.fnmatchcase(name, metadata_pattern):
+                if (
+                    name in expected
+                    or fnmatch.fnmatchcase(name, metadata_pattern)
+                    or _is_optional_package_file(package_id, name)
+                ):
                     continue
                 errors.append(f"unexpected package file: {name}")
 
@@ -149,12 +236,22 @@ def validate_package(package_path: Path, require_sbom: bool = False, game_instal
                 if not game_install.is_dir():
                     errors.append(f"Vintage Story install does not exist: {game_install}")
                 else:
-                    game_names = {path.name for path in game_install.iterdir()}
+                    game_files = [path for path in game_install.iterdir() if path.is_file()]
                     game_library = game_install / "Lib"
                     if game_library.is_dir():
-                        game_names.update(path.name for path in game_library.iterdir())
-                    package_names = {PurePosixPath(name).name for name in names}
-                    offending = sorted(game_names & package_names - {"Newtonsoft.Json.dll"})
+                        game_files.extend(path for path in game_library.iterdir() if path.is_file())
+                    game_hashes: dict[str, set[bytes]] = {}
+                    for game_file in game_files:
+                        if game_file.name == "Newtonsoft.Json.dll":
+                            continue
+                        digest = hashlib.sha256(game_file.read_bytes()).digest()
+                        game_hashes.setdefault(game_file.name, set()).add(digest)
+                    offending = sorted(
+                        name
+                        for name in names
+                        if PurePosixPath(name).name in game_hashes
+                        and hashlib.sha256(archive.read(name)).digest() in game_hashes[PurePosixPath(name).name]
+                    )
                     if offending:
                         errors.append("package contains Vintage Story install files: " + ", ".join(offending))
             return errors
@@ -166,7 +263,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("package", type=Path)
     parser.add_argument("--require-sbom", action="store_true")
-    parser.add_argument("--game-install", type=Path, help="reject filenames from the Vintage Story install")
+    parser.add_argument("--game-install", type=Path, help="reject files copied from the Vintage Story install")
     args = parser.parse_args()
 
     errors = validate_package(args.package, args.require_sbom, args.game_install)

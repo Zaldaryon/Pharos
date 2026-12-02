@@ -65,7 +65,7 @@ public abstract class ServerScenarioBase : IScenarioLifecycle, IAsyncDisposable
     /// <summary>
     /// Gets the embedded server host managing the test server instance.
     /// </summary>
-    [Obsolete("Use Server instead. This property will be removed in 0.8.")]
+    [Obsolete("Use Server instead. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS064", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     protected EmbeddedServerHost Host => Server;
 
     // The server while OnRollbackCaptured runs, before the test has it.
@@ -131,7 +131,7 @@ public abstract class ServerScenarioBase : IScenarioLifecycle, IAsyncDisposable
         ScenarioAttributes.ServerWorld(GetType())?.Isolation ?? Isolation.Rollback;
 
     /// <summary>Legacy world isolation mode.</summary>
-    [Obsolete("Use Isolation instead. This property will be removed in 0.8.")]
+    [Obsolete("Use Isolation instead. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS065", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     protected virtual WorldIsolation WorldIsolation => (WorldIsolation)(int)Isolation;
 
     private Isolation EffectiveIsolation =>
@@ -814,7 +814,7 @@ public abstract class ServerScenarioBase : IScenarioLifecycle, IAsyncDisposable
     /// <summary>
     /// Executes a console command on the server.
     /// </summary>
-    [Obsolete("Use ExecuteCommandAsync instead. This method will be removed in 0.8.")]
+    [Obsolete("Use ExecuteCommandAsync instead. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS066", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     public Task<CommandResult> ExecuteCommand(string command) => ExecuteCommandAsync(command);
 
     /// <summary>
@@ -846,7 +846,7 @@ public abstract class ServerScenarioBase : IScenarioLifecycle, IAsyncDisposable
     /// <summary>
     /// Executes a command as if issued by the specified test player.
     /// </summary>
-    [Obsolete("Use ExecuteCommandAsPlayerAsync instead. This method will be removed in 0.8.")]
+    [Obsolete("Use ExecuteCommandAsPlayerAsync instead. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS067", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     public Task<CommandResult> ExecuteCommandAsPlayer(IServerTestPlayer player, string command) => ExecuteCommandAsPlayerAsync(player, command);
 
     /// <summary>
@@ -870,7 +870,7 @@ public abstract class ServerScenarioBase : IScenarioLifecycle, IAsyncDisposable
     /// <summary>
     /// Executes a command and asserts that it succeeds.
     /// </summary>
-    [Obsolete("Use ExecuteSuccessAsync instead. This method will be removed in 0.8.")]
+    [Obsolete("Use ExecuteSuccessAsync instead. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS068", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     public Task ExecuteSuccess(string command) => ExecuteSuccessAsync(command);
 
     /// <summary>
@@ -896,7 +896,7 @@ public abstract class ServerScenarioBase : IScenarioLifecycle, IAsyncDisposable
     /// <summary>
     /// Executes a command as a player and asserts that it succeeds.
     /// </summary>
-    [Obsolete("Use ExecuteSuccessAsPlayerAsync instead. This method will be removed in 0.8.")]
+    [Obsolete("Use ExecuteSuccessAsPlayerAsync instead. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS069", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     public Task ExecuteSuccessAsPlayer(IServerTestPlayer player, string command) => ExecuteSuccessAsPlayerAsync(player, command);
 
     /// <summary>The caller the game gives a command typed into the server console: an admin with every privilege.</summary>

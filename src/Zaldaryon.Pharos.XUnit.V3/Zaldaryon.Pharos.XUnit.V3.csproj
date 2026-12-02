@@ -12,8 +12,10 @@
     <IsTestProject>false</IsTestProject>
     <PackageId>Zaldaryon.Pharos.XUnit.V3</PackageId>
     <Version>0.8.0-preview</Version>
+    <PackageId Condition="$([MSBuild]::VersionGreaterThanOrEquals('$(Version)', '1.0.0'))">Zaldaryon.Pharos.XUnit</PackageId>
     <Authors>Zaldaryon</Authors>
     <Description>xUnit v3 integration preview package for Pharos headless client test harness.</Description>
+    <Description Condition="$([MSBuild]::VersionGreaterThanOrEquals('$(Version)', '1.0.0'))">xUnit v3 integration package for Pharos headless client test harness.</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <RepositoryUrl>https://github.com/Zaldaryon/Pharos</RepositoryUrl>

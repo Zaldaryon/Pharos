@@ -42,9 +42,11 @@ and parameter names. The exclusion file omits compiler-generated nullable and st
 attributes, while nullable signatures remain recorded in the API inventories. It also excludes
 `ClientServerScenarioAttribute` from value-by-value attribute comparison because its
 compiler-supplied `CallerFilePath` changes with the SDK and build root. A focused xUnit v3 test locks
-the smoke test's source filename, positive source line, and `SmokeTimeoutMs`; package validation
-continues comparing all other attribute types. When a release ships, move the approved unshipped
-entries into the shipped file and update
+the smoke test's source filename, positive source line, and `SmokeTimeoutMs`. The exclusion file also
+omits `System.ObsoleteAttribute` from argument matching because the deprecation policy updates its
+diagnostic ID, message, and URL without changing the public API shape. `scripts/check_deprecations.py`
+validates those warning attributes against the deprecation catalog, and package validation continues
+comparing all other attribute types. When a release ships, move the approved unshipped entries into the shipped file and update
 `PackageValidationBaselineVersion` in `src/Directory.Build.targets` to the version that was just
 published. Do not suppress a compatibility failure to make a release pass; document an approved
 exception and migration path first.

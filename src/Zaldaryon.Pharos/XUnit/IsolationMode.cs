@@ -5,7 +5,7 @@ namespace Zaldaryon.Pharos.XUnit;
 /// <summary>
 /// Specifies how test isolation is handled for client scenarios.
 /// </summary>
-[Obsolete("Use Isolation instead. This enum will be removed in 0.8.")]
+[Obsolete("Use Isolation instead. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS062", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
 public enum IsolationMode
 {
     /// <summary>

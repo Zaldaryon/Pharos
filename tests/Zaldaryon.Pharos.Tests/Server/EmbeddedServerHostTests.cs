@@ -98,7 +98,9 @@ public class EmbeddedServerHostTests
         ObsoleteAttribute? attr = type.GetCustomAttribute<ObsoleteAttribute>();
 
         Assert.NotNull(attr);
-        Assert.Equal("Use EmbeddedServerHost instead. AtlasServerHost will be removed in a future version.", attr.Message);
+        Assert.Equal("Use EmbeddedServerHost instead. AtlasServerHost Removed in Pharos 1.0.", attr.Message);
+        Assert.Equal("PHAROSOBS029", attr.DiagnosticId);
+        Assert.Equal("https://zaldaryon.github.io/Pharos/deprecations#{0}", attr.UrlFormat);
     }
 
     #endregion

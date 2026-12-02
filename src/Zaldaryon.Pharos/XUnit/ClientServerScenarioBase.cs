@@ -102,7 +102,7 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
     /// <summary>
     /// Gets the embedded server host managing the test server instance.
     /// </summary>
-    [Obsolete("Use Server instead. This property will be removed in 0.8.")]
+    [Obsolete("Use Server instead. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS054", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     protected EmbeddedServerHost ServerHost => Server;
 
     /// <summary>
@@ -230,7 +230,7 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
     /// <summary>
     /// Executes a console command on the server.
     /// </summary>
-    [Obsolete("Use ExecuteCommandAsync instead. This method will be removed in 0.8.")]
+    [Obsolete("Use ExecuteCommandAsync instead. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS055", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     public Task<CommandResult> ExecuteCommand(string command) => ExecuteCommandAsync(command);
 
     /// <summary>
@@ -256,7 +256,7 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
     /// <summary>
     /// Executes a command as if issued by the specified test player.
     /// </summary>
-    [Obsolete("Use ExecuteCommandAsPlayerAsync instead. This method will be removed in 0.8.")]
+    [Obsolete("Use ExecuteCommandAsPlayerAsync instead. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS056", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     public Task<CommandResult> ExecuteCommandAsPlayer(IServerTestPlayer player, string command) => ExecuteCommandAsPlayerAsync(player, command);
 
     /// <summary>
@@ -276,7 +276,7 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
     /// <summary>
     /// Executes a command and asserts that it succeeds.
     /// </summary>
-    [Obsolete("Use ExecuteSuccessAsync instead. This method will be removed in 0.8.")]
+    [Obsolete("Use ExecuteSuccessAsync instead. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS057", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     public Task ExecuteSuccess(string command) => ExecuteSuccessAsync(command);
 
     /// <summary>
@@ -296,7 +296,7 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
     /// <summary>
     /// Executes a command as a player and asserts that it succeeds.
     /// </summary>
-    [Obsolete("Use ExecuteSuccessAsPlayerAsync instead. This method will be removed in 0.8.")]
+    [Obsolete("Use ExecuteSuccessAsPlayerAsync instead. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS058", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     public Task ExecuteSuccessAsPlayer(IServerTestPlayer player, string command) => ExecuteSuccessAsPlayerAsync(player, command);
 
     private Task<CommandResult> ExecuteCommandCore(string command, Caller? caller) =>
@@ -369,7 +369,7 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
         ScenarioAttributes.ServerWorld(GetType())?.Isolation ?? Isolation.Rollback;
 
     /// <summary>Legacy world isolation mode.</summary>
-    [Obsolete("Use Isolation instead. This property will be removed in 0.8.")]
+    [Obsolete("Use Isolation instead. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS059", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     protected virtual WorldIsolation WorldIsolation => (WorldIsolation)(int)Isolation;
 
     private Isolation EffectiveIsolation =>
@@ -1478,7 +1478,7 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
     /// <summary>
     /// Asynchronously advances until a condition is met or max frames reached.
     /// </summary>
-    [Obsolete("Use TryStepUntilAsync or WaitStepUntilAsync instead. This method will be removed in 0.8.")]
+    [Obsolete("Use TryStepUntilAsync or WaitStepUntilAsync instead. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS060", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     protected Task<bool> StepUntilAsync(
         Func<bool> condition,
         int maxFrames = 600,
