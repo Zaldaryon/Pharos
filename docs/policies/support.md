@@ -11,7 +11,7 @@ The latest release is Pharos 0.8.0. Its packages target .NET 10. The CI suite ru
 | CLI, fixture scenarios, and embedded server scenarios | Linux x64 and Windows x64 | .NET 10, Vintage Story 1.22.7 | CI quick and full lanes |
 | Engine-mode client scenarios | Linux x64 and Windows x64 | .NET 10, Vintage Story 1.22.7, OpenGL 4.3 or later | CI uses Mesa software rendering; vendor GPU drivers are not covered by the hosted lanes |
 | Dedicated-server scenarios | Linux x64 | .NET 10, Vintage Story 1.22.7 | Dedicated-server CI lane |
-| xUnit integration | Linux x64 and Windows x64 | xUnit v2 package is stable; xUnit v3 package is preview | The v3 package version remains `0.8.0-preview` |
+| xUnit integration | Linux x64 and Windows x64 | xUnit v2 package is stable; xUnit v3 package is preview | The v3 package version remains `0.8.0-preview`; see the [deprecation policy](../deprecation.md) for the planned 1.0 transition |
 | Other test frameworks | None | NUnit, MSTest, and TUnit | No adapter packages are published |
 
 The latest compatibility run, [46458681357](https://github.com/Zaldaryon/Pharos/actions/runs/46458681357), completed on 2026-11-30. Vintage Story 1.22.7 built successfully and ran 635 tests with no failures and 7 skips. The 1.22.0 build failed. The current version matrix in [compatibility.md](../compatibility.md) records that result. Versions 1.22.1 through 1.22.6 were not tested by that run. Pharos 0.8.x targets .NET 10, so the old 1.21.x/.NET 8 row is not a support promise for this release line.

@@ -1,6 +1,6 @@
 # xUnit v3 Migration Guide
 
-Pharos ships two xUnit packages: `Zaldaryon.Pharos.XUnit` (v2) and `Zaldaryon.Pharos.XUnit.V3` (v3). This guide explains how to migrate from v2 to v3 and what changes.
+Pharos 0.8 ships `Zaldaryon.Pharos.XUnit` as its stable xUnit v2 package and `Zaldaryon.Pharos.XUnit.V3` as a preview package. xUnit v3 is not the default yet. This guide explains how to try the preview and what changes when migrating. See the [deprecation policy](deprecation.md) for the planned 1.0 package transition.
 
 ## Why v3?
 
@@ -21,7 +21,7 @@ xUnit v3 brings several improvements:
 <PackageReference Include="Zaldaryon.Pharos.XUnit" Version="0.8.0" />
 
 <!-- After -->
-<PackageReference Include="Zaldaryon.Pharos.XUnit.V3" Version="0.8.0" />
+<PackageReference Include="Zaldaryon.Pharos.XUnit.V3" Version="0.8.0-preview" />
 ```
 
 ### 2. Update namespace imports
@@ -182,9 +182,9 @@ Once all tests pass on v3, remove the v2 project.
 
 ### "Could not load type IAsyncLifetime"
 
-Ensure you're using the v3 package:
+Ensure you're using the v3 preview package:
 ```xml
-<PackageReference Include="Zaldaryon.Pharos.XUnit.V3" Version="0.8.0" />
+<PackageReference Include="Zaldaryon.Pharos.XUnit.V3" Version="0.8.0-preview" />
 ```
 
 ### "TestContext.Current is null"
@@ -202,8 +202,7 @@ Check:
 
 ## Version History
 
-| Pharos | xUnit v3 | Notes |
-|--------|----------|-------|
-| 0.8.0 | Preview | Initial v3 support |
-| 0.8.x | Stable | Full parity with v2, MTP support |
-| 1.0.0 | Default | v3 becomes the default, v2 deprecated |
+| Pharos | xUnit v3 package | Notes |
+|--------|------------------|-------|
+| 0.8.x | `0.8.0-preview` | Preview; xUnit v2 remains the stable default |
+| 1.0.0 | `Zaldaryon.Pharos.XUnit` | Planned v3 default; v2 moves to `Zaldaryon.Pharos.XUnit.V2` and follows the support window in the [deprecation policy](deprecation.md) |

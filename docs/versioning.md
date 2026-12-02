@@ -4,7 +4,8 @@ Pharos publishes its runtime libraries, bridge, xUnit integrations, Verify integ
 compatibility layer, CLI, and templates in lockstep. A release uses one SemVer 2.0 version across
 those packages. `Zaldaryon.Pharos.XUnit.V3` keeps a `-preview` prerelease label until that package
 is ready to make a stable API promise. The analyzer development package is not part of the release
-set.
+set. The release schedule for obsolete APIs and packages is in the
+[deprecation policy](deprecation.md).
 
 ## Compatibility rules
 
