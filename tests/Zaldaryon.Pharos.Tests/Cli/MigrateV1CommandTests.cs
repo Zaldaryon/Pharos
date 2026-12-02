@@ -47,12 +47,18 @@ public sealed class MigrateV1CommandTests
                         public Task FrameAsync() => Task.CompletedTask;
                         [System.Obsolete("Use FrameAsync instead. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS001", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
                         public Task Frame() => Task.CompletedTask;
+                        [System.Obsolete("Only counts an attempt; it does not reconnect. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS016", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
+                        public bool AttemptReconnect() => false;
                     }
                 }
 
                 public sealed class Sample
                 {
-                    public async Task Run(HeadlessClient client) => await client.Frame();
+                    public async Task Run(HeadlessClient client)
+                    {
+                        await client.Frame();
+                        client.AttemptReconnect();
+                    }
                 }
                 """;
             File.WriteAllText(projectPath, project);
@@ -74,6 +80,8 @@ public sealed class MigrateV1CommandTests
 
             Assert.Equal(0, applyCode);
             Assert.Contains("client.FrameAsync()", File.ReadAllText(sourcePath));
+            Assert.Contains("https://zaldaryon.github.io/Pharos/deprecations#PHAROSOBS016", applyOut.ToString());
+            Assert.Contains("https://zaldaryon.github.io/Pharos/migrating-to-1.0#api-removals-and-replacements", applyOut.ToString());
             Assert.Contains("using Zaldaryon.Pharos.XUnit.V3;", File.ReadAllText(sourcePath));
             string migratedProject = File.ReadAllText(projectPath);
             Assert.Contains("Include=\"Zaldaryon.Pharos.XUnit\" Version=\"1.0.0\"", migratedProject);
@@ -245,21 +253,32 @@ public sealed class MigrateV1CommandTests
     }
 
     [Fact]
-    public void Run_KeepsAtlasCompatFromImportedMetadataReferenceOnXUnitV2()
+    public void Run_ReportsAtlasCompatAndXUnitV3ManualMigrationWithGuideLinks()
     {
         string directory = Path.Combine(Path.GetTempPath(), "pharos-migrate-atlas-props-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
         try
         {
             string atlasAssemblyPath = Path.Combine(directory, "Zaldaryon.Pharos.AtlasCompat.dll");
+            string xunitV3AssemblyPath = Path.Combine(directory, "xunit.v3.dll");
             CSharpCompilation atlasAssembly = CSharpCompilation.Create(
                 assemblyName: "Zaldaryon.Pharos.AtlasCompat",
                 syntaxTrees: [CSharpSyntaxTree.ParseText("namespace Zaldaryon.Pharos.AtlasCompat; public sealed class Marker { }")],
                 references: GetTrustedPlatformReferences(),
                 options: new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+            CSharpCompilation xunitV3Assembly = CSharpCompilation.Create(
+                assemblyName: "xunit.v3",
+                syntaxTrees: [CSharpSyntaxTree.ParseText("namespace Xunit.V3; public sealed class Marker { }")],
+                references: GetTrustedPlatformReferences(),
+                options: new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
             using (var assembly = File.Create(atlasAssemblyPath))
             {
                 var emitResult = atlasAssembly.Emit(assembly);
+                Assert.True(emitResult.Success, string.Join("\n", emitResult.Diagnostics));
+            }
+            using (var assembly = File.Create(xunitV3AssemblyPath))
+            {
+                var emitResult = xunitV3Assembly.Emit(assembly);
                 Assert.True(emitResult.Success, string.Join("\n", emitResult.Diagnostics));
             }
 
@@ -271,7 +290,17 @@ public sealed class MigrateV1CommandTests
                     <Reference Include="Zaldaryon.Pharos.AtlasCompat">
                       <HintPath>{atlasAssemblyPath}</HintPath>
                     </Reference>
+                    <Reference Include="xunit.v3">
+                      <HintPath>{xunitV3AssemblyPath}</HintPath>
+                    </Reference>
                   </ItemGroup>
+                </Project>
+                """);
+            File.WriteAllText(Path.Combine(directory, "Directory.Packages.props"), """
+                <Project>
+                  <PropertyGroup>
+                    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+                  </PropertyGroup>
                 </Project>
                 """);
             File.WriteAllText(projectPath, """
@@ -298,7 +327,9 @@ public sealed class MigrateV1CommandTests
             int exitCode = MigrateV1Command.Run(["--to", "1.0", projectPath], output, error);
 
             Assert.Equal(0, exitCode);
-            Assert.Contains("AtlasCompat is v2-only", output.ToString());
+            Assert.Contains("AtlasCompat is v2-only and remains supported through the v2 support window. Migrate its Atlas types to native Pharos APIs before moving this project to xUnit v3. Migration guide: https://zaldaryon.github.io/Pharos/migrating-to-1.0#xunit-v3-package-move", output.ToString());
+            Assert.Contains("This project combines AtlasCompat with xUnit v3. Split the v3 tests into a separate project before upgrading to Pharos 1.0. Migration guide: https://zaldaryon.github.io/Pharos/migrating-to-1.0#xunit-v3-package-move", output.ToString());
+            Assert.Contains("Central package management is enabled in Directory.Packages.props. Update the Pharos and xUnit package IDs and versions there after reviewing the API changes. Migration guide: https://zaldaryon.github.io/Pharos/migrating-to-1.0#xunit-v3-package-move", output.ToString());
             Assert.Contains("using Xunit.Abstractions;", File.ReadAllText(sourcePath));
             Assert.DoesNotContain("using Xunit;", File.ReadAllText(sourcePath));
         }
@@ -353,6 +384,7 @@ public sealed class MigrateV1CommandTests
 
             Assert.Equal(0, exitCode);
             Assert.Contains("manual ValueTask conversion", output.ToString());
+            Assert.Contains("https://zaldaryon.github.io/Pharos/migrating-to-1.0#xunit-v3-package-move", output.ToString());
             Assert.Contains("public Task InitializeAsync()", File.ReadAllText(sourcePath));
             Assert.Contains("Task.FromException<int>", File.ReadAllText(sourcePath));
         }
@@ -518,5 +550,18 @@ public sealed class MigrateV1CommandTests
             if (Directory.Exists(directory))
                 Directory.Delete(directory, recursive: true);
         }
+    }
+
+    [Fact]
+    public void AddManualReport_UsesMigrationCommandGuideAnchorForAnalyzerLimit()
+    {
+        var reports = new SortedSet<string>(StringComparer.Ordinal);
+
+        MigrateV1Command.AddManualReport(
+            reports,
+            "Safe analyzer fixes reached the 500-change limit; rerun the migrator after reviewing the generated edits.",
+            "migration-command");
+
+        Assert.Contains("Migration guide: https://zaldaryon.github.io/Pharos/migrating-to-1.0#migration-command", Assert.Single(reports));
     }
 }

@@ -89,35 +89,35 @@ Each entry reports the API and its planned Pharos 1.0 removal. The C# compiler d
 ## PHAROSOBS013
 
 - **API:** `public int ReconnectAttempts`
-- **Replacement:** No direct replacement; consult the migration guide for the supported alternative.
+- **Replacement:** ClientServerLoopbackSession.Reconnects (observe reconnects started by the session)
 - **Warning release:** 0.9.0
 - **Removal release:** 1.0
 - **Source:** `src/Zaldaryon.Pharos/Network/DisconnectSimulator.cs`
 ## PHAROSOBS014
 
 - **API:** `public int MaxReconnectAttempts`
-- **Replacement:** No direct replacement; consult the migration guide for the supported alternative.
+- **Replacement:** Caller-managed retry limit around ReconnectAsync or RestartServerAsync
 - **Warning release:** 0.9.0
 - **Removal release:** 1.0
 - **Source:** `src/Zaldaryon.Pharos/Network/DisconnectSimulator.cs`
 ## PHAROSOBS015
 
 - **API:** `public bool ReconnectAttemptsExhausted`
-- **Replacement:** No direct replacement; consult the migration guide for the supported alternative.
+- **Replacement:** Caller-managed attempt counter compared with its retry limit
 - **Warning release:** 0.9.0
 - **Removal release:** 1.0
 - **Source:** `src/Zaldaryon.Pharos/Network/DisconnectSimulator.cs`
 ## PHAROSOBS016
 
 - **API:** `public bool AttemptReconnect()`
-- **Replacement:** No direct replacement; consult the migration guide for the supported alternative.
+- **Replacement:** await ClientServerLoopbackSession.ReconnectAsync() or RestartServerAsync()
 - **Warning release:** 0.9.0
 - **Removal release:** 1.0
 - **Source:** `src/Zaldaryon.Pharos/Network/DisconnectSimulator.cs`
 ## PHAROSOBS017
 
 - **API:** `public void SimulateReconnectSuccess() => MarkReconnected();`
-- **Replacement:** No direct replacement; consult the migration guide for the supported alternative.
+- **Replacement:** ReconnectAsync() or RestartServerAsync() for a real reconnect
 - **Warning release:** 0.9.0
 - **Removal release:** 1.0
 - **Source:** `src/Zaldaryon.Pharos/Network/DisconnectSimulator.cs`
@@ -138,21 +138,21 @@ Each entry reports the API and its planned Pharos 1.0 removal. The C# compiler d
 ## PHAROSOBS020
 
 - **API:** `public void EnableMockMode()`
-- **Replacement:** No direct replacement; consult the migration guide for the supported alternative.
+- **Replacement:** Construct InventoryAutomation with an IPlayerInventoryAccessor; inject a fake accessor in unit tests
 - **Warning release:** 0.9.0
 - **Removal release:** 1.0
 - **Source:** `src/Zaldaryon.Pharos/Player/InventoryAutomation.cs`
 ## PHAROSOBS021
 
 - **API:** `public void DisableMockMode()`
-- **Replacement:** No direct replacement; consult the migration guide for the supported alternative.
+- **Replacement:** Choose the real or fake IPlayerInventoryAccessor when constructing InventoryAutomation
 - **Warning release:** 0.9.0
 - **Removal release:** 1.0
 - **Source:** `src/Zaldaryon.Pharos/Player/InventoryAutomation.cs`
 ## PHAROSOBS022
 
 - **API:** `public bool IsMockMode`
-- **Replacement:** No direct replacement; consult the migration guide for the supported alternative.
+- **Replacement:** Use HeadlessClient.IsEngineMode for boot mode; choose the inventory accessor explicitly
 - **Warning release:** 0.9.0
 - **Removal release:** 1.0
 - **Source:** `src/Zaldaryon.Pharos/Player/InventoryAutomation.cs`
@@ -180,7 +180,7 @@ Each entry reports the API and its planned Pharos 1.0 removal. The C# compiler d
 ## PHAROSOBS026
 
 - **API:** `public int MockSlotCount`
-- **Replacement:** No direct replacement; consult the migration guide for the supported alternative.
+- **Replacement:** Inspect IPlayerInventoryAccessor inventories and count the actual occupied slots
 - **Warning release:** 0.9.0
 - **Removal release:** 1.0
 - **Source:** `src/Zaldaryon.Pharos/Player/InventoryAutomation.cs`
@@ -194,7 +194,7 @@ Each entry reports the API and its planned Pharos 1.0 removal. The C# compiler d
 ## PHAROSOBS028
 
 - **API:** `public void ResetMockState()`
-- **Replacement:** No direct replacement; consult the migration guide for the supported alternative.
+- **Replacement:** IPlayerInventoryAccessor.ClearAll(); set ActiveHotbarSlotIndex = 0 when needed
 - **Warning release:** 0.9.0
 - **Removal release:** 1.0
 - **Source:** `src/Zaldaryon.Pharos/Player/InventoryAutomation.cs`
