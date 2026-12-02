@@ -1,0 +1,11 @@
+{
+  "type": "content",
+  "modid": "pharosrequiredservermod",
+  "name": "Pharos Required Server Test Mod",
+  "version": "1.0.0",
+  "side": "Universal",
+  "requiredOnClient": true,
+  "description": "A server mod required on the client for handshake tests.",
+  "authors": ["Pharos"],
+  "dependencies": { "game": "" }
+}

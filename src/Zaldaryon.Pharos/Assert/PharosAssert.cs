@@ -8,6 +8,8 @@ using Zaldaryon.Pharos.Culling;
 using Zaldaryon.Pharos.Graphics;
 using Zaldaryon.Pharos.Memory;
 using Zaldaryon.Pharos.Mods;
+using Zaldaryon.Pharos.Network;
+using Zaldaryon.Pharos.Reporting;
 using Zaldaryon.Pharos.Server;
 using Zaldaryon.Pharos.Scenarios;
 using Zaldaryon.Pharos.Timing;
@@ -861,6 +863,225 @@ public static class PharosAssert
                 : " Missing dependencies: " + string.Join(", ", profile.MissingDependencies) + ".";
             throw new PharosAssertException($"Expected no mod errors.{mods}{missing}".TrimEnd());
         }
+    }
+
+    /// <summary>Lists channel registrations that differ between a loopback client's two sides.</summary>
+    /// <exception cref="ArgumentNullException"><paramref name="session"/> is null.</exception>
+    /// <exception cref="NotSupportedException">The session does not use an embedded server.</exception>
+    public static IReadOnlyList<ModChannelDifference> ChannelDifferences(ClientServerLoopbackSession session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        EmbeddedServerHost server = session.NativeServer
+            ?? throw new NotSupportedException("Channel comparison requires a session with an embedded server.");
+
+        Dictionary<(string Name, bool Udp), string[]> client = session.Client.ModNetwork.Channels()
+            .ToDictionary(channel => (channel.Name, channel.Udp), channel => channel.MessageTypes.Values
+                .Order(StringComparer.Ordinal).ToArray());
+        Dictionary<(string Name, bool Udp), string[]> serverChannels = server.ModNetwork.Channels()
+            .ToDictionary(channel => (channel.Name, channel.Udp), channel => channel.MessageTypes.Values
+                .Order(StringComparer.Ordinal).ToArray());
+
+        ModChannelDifference[] differences = client.Keys.Concat(serverChannels.Keys).Distinct()
+            .OrderBy(key => key.Name, StringComparer.Ordinal)
+            .ThenBy(key => key.Udp)
+            .Select(key =>
+            {
+                bool clientHas = client.TryGetValue(key, out string[]? clientTypes);
+                bool serverHas = serverChannels.TryGetValue(key, out string[]? serverTypes);
+                clientTypes ??= [];
+                serverTypes ??= [];
+                return clientHas == serverHas && clientTypes.SequenceEqual(serverTypes, StringComparer.Ordinal)
+                    ? null
+                    : new ModChannelDifference(key.Name, key.Udp, clientHas, serverHas, clientTypes, serverTypes);
+            })
+            .OfType<ModChannelDifference>()
+            .ToArray();
+        return Array.AsReadOnly(differences);
+    }
+
+    /// <summary>Asserts that both sides registered the same channel names, transports and message types.</summary>
+    /// <exception cref="PharosAssertException">One or more channels differ between the client and server.</exception>
+    public static void ChannelsMatch(ClientServerLoopbackSession session)
+    {
+        IReadOnlyList<ModChannelDifference> differences = ChannelDifferences(session);
+        if (differences.Count == 0) return;
+
+        string details = string.Join(Environment.NewLine, differences.Select(difference =>
+            $"{(difference.Udp ? "UDP" : "TCP")} '{difference.Name}': client " +
+            $"{(difference.ClientRegistered ? string.Join(", ", difference.ClientMessageTypes) : "not registered")}; server " +
+            $"{(difference.ServerRegistered ? string.Join(", ", difference.ServerMessageTypes) : "not registered")}."));
+        throw new PharosAssertException("Expected matching client/server mod channels. Differences:" + Environment.NewLine + details);
+    }
+
+    /// <summary>Asserts matching versions for mod IDs loaded on both sides.</summary>
+    /// <remarks>Mods present on only one side are omitted; use join results and channel checks for those cases.</remarks>
+    public static void ModVersionsMatch(EmbeddedServerHost server, HeadlessClient client)
+    {
+        ArgumentNullException.ThrowIfNull(server);
+        ArgumentNullException.ThrowIfNull(client);
+
+        ModVersionDifference[] differences = server.Mods.Loaded.Values
+            .Where(serverMod => client.Mods.Mod(serverMod.Id) is not null)
+            .Select(serverMod =>
+            {
+                LoadedMod clientMod = client.Mods.Mod(serverMod.Id)!;
+                return VersionMatches(serverMod.Version, clientMod.Version)
+                    && VersionMatches(serverMod.NetworkVersion, clientMod.NetworkVersion)
+                    ? null
+                    : new ModVersionDifference(serverMod.Id, serverMod.Version, clientMod.Version,
+                        serverMod.NetworkVersion, clientMod.NetworkVersion);
+            })
+            .OfType<ModVersionDifference>()
+            .OrderBy(difference => difference.ModId, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+        if (differences.Length == 0) return;
+
+        string details = string.Join(Environment.NewLine, differences.Select(difference =>
+            $"  {difference.ModId}: server {difference.ServerVersion} (network {difference.ServerNetworkVersion}), " +
+            $"client {difference.ClientVersion} (network {difference.ClientNetworkVersion})."));
+        throw new PharosAssertException("Expected matching versions for mods loaded on both sides. Differences:" + Environment.NewLine + details);
+    }
+
+    /// <summary>Asserts a client-only mod loads on the client, stays absent from the server, and never sends on an unknown channel.</summary>
+    public static void ClientOnlyModClean(ClientServerLoopbackSession session, string modId, params string[] channelNames)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        ArgumentException.ThrowIfNullOrWhiteSpace(modId);
+        ArgumentNullException.ThrowIfNull(channelNames);
+        EmbeddedServerHost server = session.NativeServer
+            ?? throw new NotSupportedException("Client-only mod checks require a session with an embedded server.");
+
+        List<string> failures = [];
+        if (!session.Client.IsJoined) failures.Add("client has not joined the server");
+        LoadedMod? mod = session.Client.Mods.Mod(modId);
+        if (mod == null || !mod.Enabled || mod.Side != Vintagestory.API.Common.EnumAppSide.Client)
+            failures.Add($"client mod '{modId}' must be enabled with Side=Client");
+        if (server.Mods.Mod(modId) != null)
+            failures.Add($"server unexpectedly loaded client-only mod '{modId}'");
+
+        LoadedSystem[] systems = session.Client.Mods.Systems
+            .Where(system => system.ModId.Equals(modId, StringComparison.OrdinalIgnoreCase)).ToArray();
+        if (systems.Any(system => !system.Ran))
+            failures.Add($"one or more systems for '{modId}' did not run on the client");
+
+        LogEntry[] modErrors = session.Client.Logs.Errors.Concat(server.Logs.Errors)
+            .Where(entry => entry.Source.Equals(modId, StringComparison.OrdinalIgnoreCase)
+                || entry.Message.Contains(modId, StringComparison.OrdinalIgnoreCase))
+            .ToArray();
+        if (modErrors.Length > 0)
+            failures.Add("mod errors: " + string.Join(" | ", modErrors.Select(entry => entry.ToString())));
+
+        ModChannelInfo[] registered = session.Client.ModNetwork.Channels().ToArray();
+        string[] targetNames = ClientOnlyChannelNames(modId, channelNames, registered);
+        ModChannelInfo[] targetChannels = registered.Where(channel => targetNames.Contains(channel.Name, StringComparer.OrdinalIgnoreCase)).ToArray();
+        foreach (string name in targetNames)
+        {
+            if (!targetChannels.Any(channel => channel.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
+                failures.Add($"client-only channel '{name}' was not registered on the client");
+        }
+
+        HashSet<(string Name, bool Udp)> targetKeys = targetChannels.Select(channel => (channel.Name, channel.Udp)).ToHashSet();
+        ModChannelInfo[] serverChannels = server.ModNetwork.Channels().ToArray();
+        if (targetChannels.Any(channel => serverChannels.Any(other => other.Name == channel.Name && other.Udp == channel.Udp)))
+            failures.Add("a target client-only channel is also registered on the server");
+        if (targetChannels.Any(channel => channel.Connected))
+            failures.Add("a target client-only channel was marked connected to the server");
+
+        ModMessage[] sent = session.Client.ModNetwork.Messages()
+            .Where(message => message.Direction == ModMessageDirection.Sent
+                && !message.Injected && targetKeys.Contains((message.Channel, message.Udp)))
+            .ToArray();
+        if (sent.Length > 0)
+            failures.Add("client-only channel messages were sent: " + string.Join(", ", sent.Select(message => message.Channel).Distinct()));
+
+        LogEntry[] channelErrors = session.Client.Logs.Errors.Concat(server.Logs.Errors)
+            .Where(entry => targetNames.Any(name => entry.Message.Contains(name, StringComparison.OrdinalIgnoreCase)))
+            .ToArray();
+        if (channelErrors.Length > 0)
+            failures.Add("channel errors: " + string.Join(" | ", channelErrors.Select(entry => entry.ToString())));
+
+        if (failures.Count > 0)
+            throw new PharosAssertException($"Expected client-only mod '{modId}' to load cleanly with no unknown-channel traffic. " + string.Join("; ", failures));
+    }
+
+    /// <summary>Asserts a client-only mod joins a remote vanilla server without sending on unadvertised channels.</summary>
+    /// <remarks>The remote server's mod list and logs are not observable; this checks the client-side handshake and traffic.</remarks>
+    public static void ClientOnlyModClean(RemoteServerSession session, string modId, params string[] channelNames)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        ArgumentException.ThrowIfNullOrWhiteSpace(modId);
+        ArgumentNullException.ThrowIfNull(channelNames);
+        HeadlessClient client = session.Client;
+        List<string> failures = [];
+        if (!session.IsJoined) failures.Add("client has not joined the server");
+        LoadedMod? mod = client.Mods.Mod(modId);
+        if (mod == null || !mod.Enabled || mod.Side != Vintagestory.API.Common.EnumAppSide.Client)
+            failures.Add($"client mod '{modId}' must be enabled with Side=Client");
+
+        LoadedSystem[] systems = client.Mods.Systems
+            .Where(system => system.ModId.Equals(modId, StringComparison.OrdinalIgnoreCase)).ToArray();
+        if (systems.Any(system => !system.Ran))
+            failures.Add($"one or more systems for '{modId}' did not run on the client");
+
+        ModChannelInfo[] registered = client.ModNetwork.Channels().ToArray();
+        string[] targetNames = ClientOnlyChannelNames(modId, channelNames, registered);
+        ModChannelInfo[] targetChannels = registered.Where(channel => targetNames.Contains(channel.Name, StringComparer.OrdinalIgnoreCase)).ToArray();
+        foreach (string name in targetNames)
+        {
+            if (!targetChannels.Any(channel => channel.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
+                failures.Add($"client-only channel '{name}' was not registered on the client");
+        }
+        if (targetChannels.Any(channel => channel.Connected))
+            failures.Add("a client-only channel was marked connected to the remote server");
+
+        HashSet<(string Name, bool Udp)> targetKeys = targetChannels.Select(channel => (channel.Name, channel.Udp)).ToHashSet();
+        ModMessage[] sent = client.ModNetwork.Messages()
+            .Where(message => message.Direction == ModMessageDirection.Sent
+                && !message.Injected
+                && targetKeys.Contains((message.Channel, message.Udp)))
+            .ToArray();
+        if (sent.Length > 0)
+            failures.Add("unadvertised channel messages were sent: " + string.Join(", ", sent.Select(message => message.Channel).Distinct()));
+
+        LogEntry[] errors = client.Logs.Errors
+            .Where(entry => entry.Source.Equals(modId, StringComparison.OrdinalIgnoreCase)
+                || entry.Message.Contains(modId, StringComparison.OrdinalIgnoreCase)
+                || targetNames.Any(name => entry.Message.Contains(name, StringComparison.OrdinalIgnoreCase)))
+            .ToArray();
+        if (errors.Length > 0)
+            failures.Add("client mod or channel errors: " + string.Join(" | ", errors.Select(entry => entry.ToString())));
+
+        if (failures.Count > 0)
+            throw new PharosAssertException($"Expected client-only mod '{modId}' to join {session.Host}:{session.Port} cleanly. " + string.Join("; ", failures));
+    }
+
+    private static string[] ClientOnlyChannelNames(string modId, IReadOnlyList<string> requested, IReadOnlyList<ModChannelInfo> registered)
+    {
+        if (requested.Count > 0)
+        {
+            if (requested.Any(string.IsNullOrWhiteSpace))
+                throw new ArgumentException("Client-only channel names cannot be blank.", nameof(requested));
+            return requested.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        }
+
+        return registered.Select(channel => channel.Name)
+            .Where(name => name.Equals(modId, StringComparison.OrdinalIgnoreCase)
+                || name.StartsWith(modId + ":", StringComparison.OrdinalIgnoreCase))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+    }
+
+    private static bool VersionMatches(string server, string client)
+    {
+        if (Version.TryParse(server, out Version? serverVersion) && Version.TryParse(client, out Version? clientVersion))
+        {
+            return serverVersion.Major == clientVersion.Major
+                && serverVersion.Minor == clientVersion.Minor
+                && Math.Max(serverVersion.Build, 0) == Math.Max(clientVersion.Build, 0)
+                && Math.Max(serverVersion.Revision, 0) == Math.Max(clientVersion.Revision, 0);
+        }
+
+        return string.Equals(server.Trim(), client.Trim(), StringComparison.OrdinalIgnoreCase);
     }
 
     private static SystemRun FindRun(ModLoadReport report, string selector, ModRunPhase phase)

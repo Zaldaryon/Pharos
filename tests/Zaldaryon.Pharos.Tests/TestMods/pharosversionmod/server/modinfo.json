@@ -1,0 +1,11 @@
+{
+  "type": "content",
+  "modid": "pharosversionmod",
+  "name": "Pharos Version Test Mod",
+  "version": "1.0.0",
+  "side": "Universal",
+  "requiredOnClient": false,
+  "description": "Server side of the version mismatch fixture.",
+  "authors": ["Pharos"],
+  "dependencies": { "game": "" }
+}

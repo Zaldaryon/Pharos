@@ -235,11 +235,21 @@ internal static class ScenarioAttributes
     }
 
     /// <summary>
-    /// Mod paths from every <see cref="PharosModsAttribute"/> on the class, its base classes and
-    /// its assembly.
+    /// Mod paths declared by <see cref="ClientModsAttribute"/> on the class, its base classes and
+    /// its assembly. When none is present, falls back to legacy <see cref="PharosModsAttribute"/>.
     /// </summary>
-    public static IReadOnlyList<string> ClientMods(Type testClass) =>
-        Collect<PharosModsAttribute>(testClass, a => a.ModPaths);
+    public static IReadOnlyList<string> ClientMods(Type testClass)
+    {
+        ArgumentNullException.ThrowIfNull(testClass);
+        ClientModsAttribute[] explicitSets = [.. CollectAttributes<ClientModsAttribute>(testClass)];
+        return explicitSets.Length > 0
+            ? explicitSets.SelectMany(attribute => attribute.ModPaths).Distinct(StringComparer.Ordinal).ToArray()
+            : Collect<PharosModsAttribute>(testClass, attribute => attribute.ModPaths);
+    }
+
+    /// <summary>Whether a scenario declares an explicit client mod set, including an empty one.</summary>
+    internal static bool HasExplicitClientMods(Type testClass) =>
+        CollectAttributes<ClientModsAttribute>(testClass).Any();
 
     /// <summary>
     /// Copies each mod (a folder, a .zip or a .dll) into <paramref name="modsDirectory"/>, where

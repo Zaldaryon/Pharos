@@ -1,0 +1,12 @@
+{
+  "type": "code",
+  "modid": "pharosclientonlymod",
+  "name": "Pharos Client Only Test Mod",
+  "version": "1.0.0",
+  "side": "Client",
+  "requiredOnClient": false,
+  "requiredOnServer": false,
+  "description": "A client-only fixture for client/server mod mismatch scenarios.",
+  "authors": ["Pharos"],
+  "dependencies": { "game": "" }
+}

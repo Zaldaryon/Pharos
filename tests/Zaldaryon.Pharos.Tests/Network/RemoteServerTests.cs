@@ -4,6 +4,7 @@ using Zaldaryon.Pharos.Bootstrap;
 using Zaldaryon.Pharos.Core;
 using Zaldaryon.Pharos.Network;
 using Zaldaryon.Pharos.Player;
+using Zaldaryon.Pharos.Assertions;
 using Zaldaryon.Pharos.XUnit;
 
 namespace Zaldaryon.Pharos.Tests.Network;
@@ -89,5 +90,33 @@ public class RemoteServerTests
         Vec3d end = client.RunOnClientThread(() => client.Client.EntityPlayer.Pos.XYZ.Clone());
 
         Assert.True(end.HorizontalSquareDistanceTo(start) > 1, "Holding forward did not walk the player");
+    }
+
+    [RemoteServerScenario]
+    public async Task ClientOnlyMod_JoinsVanillaDedicatedServerWithoutUnknownChannelTraffic()
+    {
+        using IDisposable gate = await ScenarioHostPool.EnterAsync(TimeSpan.FromMinutes(10));
+        (string host, int port) = RemoteServer.Endpoint!.Value;
+        using HeadlessClient client = HeadlessClientBootstrap.Boot(new HeadlessClientOptions
+        {
+            BootMode = ClientBootMode.Engine,
+            Width = 640,
+            Height = 360,
+            LoadBridge = false,
+            ModPaths = [Path.Combine(AppContext.BaseDirectory, "TestMods", "pharosclientonlymod")],
+        });
+        using RemoteServerSession session = client.ConnectRemote(host, port, ClientAuth.Offline("PharosClientOnly"));
+
+        ClientJoinResult result = await session.WaitForJoinResultAsync(JoinTimeout);
+
+        Assert.Equal(ClientJoinStatus.Joined, result.Status);
+        ClientCommandResult sendAttempt = await client.Commands.ExecuteSuccessAsync(".pharosclientonly");
+        Assert.Contains("blocked:", sendAttempt.Message);
+        PharosAssert.ClientOnlyModClean(session, "pharosclientonlymod", "pharosclientonlymod:probe");
+        ModChannelInfo channel = Assert.Single(client.ModNetwork.Channels(), item => item.Name == "pharosclientonlymod:probe");
+        Assert.False(channel.Connected);
+        Assert.DoesNotContain(client.ModNetwork.Messages(), message => message.Direction == ModMessageDirection.Sent
+            && !message.Injected && message.Channel == "pharosclientonlymod:probe" && message.Udp == channel.Udp);
+        PharosAssert.NoModErrors(client);
     }
 }

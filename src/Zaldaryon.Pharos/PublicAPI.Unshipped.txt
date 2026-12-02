@@ -615,3 +615,29 @@ Zaldaryon.Pharos.Server.TestPlot.SetBlock(int x, int y, int z, string! blockCode
 Zaldaryon.Pharos.Server.TestPlot.Width.get -> int
 Zaldaryon.Pharos.Server.TestPlotGrid
 Zaldaryon.Pharos.Server.TestPlotGrid.AllocateAsync(int width, int length, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.TestPlot!>!
+Zaldaryon.Pharos.Network.ClientJoinResult
+Zaldaryon.Pharos.Network.ClientJoinResult.DisconnectReason.get -> string?
+Zaldaryon.Pharos.Network.ClientJoinResult.MissingMods.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.Network.ClientJoinResult.Status.get -> Zaldaryon.Pharos.Network.ClientJoinStatus
+Zaldaryon.Pharos.Network.ClientJoinStatus
+Zaldaryon.Pharos.Network.ClientJoinStatus.Disconnected = 2 -> Zaldaryon.Pharos.Network.ClientJoinStatus
+Zaldaryon.Pharos.Network.ClientJoinStatus.Joined = 0 -> Zaldaryon.Pharos.Network.ClientJoinStatus
+Zaldaryon.Pharos.Network.ClientJoinStatus.RequiredModsMissing = 1 -> Zaldaryon.Pharos.Network.ClientJoinStatus
+Zaldaryon.Pharos.Network.ClientJoinStatus.TimedOut = 3 -> Zaldaryon.Pharos.Network.ClientJoinStatus
+Zaldaryon.Pharos.Network.ModChannelDifference
+Zaldaryon.Pharos.Network.ModChannelDifference.ClientMessageTypes.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.Network.ModChannelDifference.ClientRegistered.get -> bool
+Zaldaryon.Pharos.Network.ModChannelDifference.Name.get -> string!
+Zaldaryon.Pharos.Network.ModChannelDifference.ServerMessageTypes.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.Network.ModChannelDifference.ServerRegistered.get -> bool
+Zaldaryon.Pharos.Network.ModChannelDifference.Udp.get -> bool
+Zaldaryon.Pharos.XUnit.ClientModsAttribute
+Zaldaryon.Pharos.XUnit.ClientModsAttribute.ClientModsAttribute(params string![]! modPaths) -> void
+Zaldaryon.Pharos.XUnit.ClientModsAttribute.ModPaths.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static Zaldaryon.Pharos.Assertions.PharosAssert.ChannelDifferences(Zaldaryon.Pharos.Server.ClientServerLoopbackSession! session) -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Network.ModChannelDifference!>!
+static Zaldaryon.Pharos.Assertions.PharosAssert.ChannelsMatch(Zaldaryon.Pharos.Server.ClientServerLoopbackSession! session) -> void
+static Zaldaryon.Pharos.Assertions.PharosAssert.ClientOnlyModClean(Zaldaryon.Pharos.Network.RemoteServerSession! session, string! modId, params string![]! channelNames) -> void
+static Zaldaryon.Pharos.Assertions.PharosAssert.ClientOnlyModClean(Zaldaryon.Pharos.Server.ClientServerLoopbackSession! session, string! modId, params string![]! channelNames) -> void
+static Zaldaryon.Pharos.Assertions.PharosAssert.ModVersionsMatch(Zaldaryon.Pharos.Server.EmbeddedServerHost! server, Zaldaryon.Pharos.Core.HeadlessClient! client) -> void
+Zaldaryon.Pharos.Network.RemoteServerSession.WaitForJoinResultAsync(System.TimeSpan timeout, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Network.ClientJoinResult!>!
+Zaldaryon.Pharos.Server.ClientServerLoopbackSession.WaitForJoinResultAsync(System.TimeSpan timeout, float dt = 0.016666668, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Network.ClientJoinResult!>!
