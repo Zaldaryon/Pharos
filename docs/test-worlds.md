@@ -50,6 +50,29 @@ unloads mid-test would be saved with the schematic in it, out of the world rollb
 `EnsureChunksLoadedAsync(min, max)` loads and keeps any other box the same way, up to 1024 chunk
 columns at once.
 
+## Structure test plots
+
+`EmbeddedServerHost.Plots` reserves bounded, reusable areas for structure tests in one server
+world. Each plot owns whole chunk columns, so resetting it cannot replace chunks used by another
+plot or a connected player. The test can use it directly or place a schematic inside its bounds:
+
+```csharp
+await using TestPlot plot = await Host!.Plots.AllocateAsync(width: 32, length: 32);
+plot.SetBlock(1, 0, 1, "game:rock-granite");
+Block block = plot.BlockAt(1, 0, 1);
+
+await plot.PlaceSchematicAsync("Fixtures/machine.json", new BlockPos(2, 0, 2));
+plot.Reset(); // restore the chunks to the state captured when the plot was allocated
+```
+
+Coordinates are relative to `plot.Origin`, which starts at the world's default spawn height. Block
+reads and writes check the plot bounds. Schematic placement checks the entire rotated box before
+changing the world. Reset and disposal restore blocks, fluids, block entities, entities, and map
+chunk data in the plot's owned columns. Disposing releases the slot for a later allocation; plots
+still active at the end of a Pharos scenario are reset and released automatically. A host allocates
+plots serially, but reserves multiple plots concurrently inside one scenario. This does not run
+xUnit scenarios in parallel within a server.
+
 ## Saved worlds
 
 ```csharp
