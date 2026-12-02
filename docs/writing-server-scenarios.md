@@ -73,6 +73,86 @@ public async Task BuildAndCheckAWall()
 | `Server` | `ServerMain` | Direct access to the vanilla server instance |
 | `Api` | `ICoreServerAPI` | Vintage Story server API |
 
+### Property-based testing
+
+`Server.PropertyTestAsync` runs a bounded sequence of inputs against one property, then shrinks
+the first failure. A root seed comes from `PropertyTestOptions.Seed` or the scenario's `[Seeded]`
+seed. Pharos derives a separate deterministic random stream for each property name and trial, so
+adding another property does not change the existing property's inputs.
+
+```csharp
+Gen<ItemStack> clay = Server.RunOnGameThread(() => Gen.Item(Server.Api, "game:clay-*", maxStackSize: 16));
+Gen<InventorySlice> grid = Gen.GridArrangement(clay, maxItems: 9);
+
+await Server.PropertyTestAsync(
+    "crafting-grid",
+    grid,
+    arrangement =>
+    {
+        Assert.InRange(arrangement.Slots.Count, 0, 9);
+        Assert.All(arrangement.Slots, stack => Assert.True(stack is null || stack.StackSize is >= 1 and <= 16));
+        return Task.CompletedTask;
+    },
+    new PropertyTestOptions
+    {
+        Seed = 420,
+        Trials = 100,
+        MaxSize = 9,
+        MaxShrinkAttempts = 500,
+    });
+```
+
+Built-in generators include bounded integers, booleans, packet byte payloads, `BlockPos`, registered
+`ItemStack` values, inventory slices, lists, and fixed choices. `Gen.Item` queries the live item
+registry when it is created, so construct it on the game thread. The item and inventory codecs record
+item code and stack count. They do not copy arbitrary stack attributes. Packet payloads are stored
+as base64. `Gen.Create` supports custom values when the caller supplies a stable generator ID, an
+ordered shrinker, and a JSON codec.
+
+Each property evaluation receives a codec clone of its generated input. This prevents a callback
+from changing the value that the shrinker or replay file will inspect. Pharos does not restore
+arbitrary world or inventory state between evaluations. If a property mutates server state, provide
+`PropertyTestOptions.ResetAsync`; Pharos calls it before every trial, shrink candidate, and replay
+with that trial's seed. The callback must restore the same baseline each time, including any game
+random state the property depends on. A property without a reset callback must be independent of
+side effects from earlier evaluations. During replay, Pharos invokes the reset callback with the
+recorded trial seed before checking environment compatibility, so a callback can restore the
+recorded game random seed. Pharos records environment metadata after reset and before the assertion,
+so random use in the assertion does not change the replay's baseline. Without a reset callback, the
+current game random seed must match the replay. Keep callbacks sequential and use the server drivers
+to access live server state.
+
+The shrinker checks candidates in a stable order and reports whether no candidate emitted by that
+generator still failed, within `MaxShrinkAttempts`. This is local minimality under that generator's
+shrink relation, not a global minimum. Raw candidates, including duplicates, consume the budget.
+Cancellation stops the run and propagates as cancellation rather than being reported as a property
+failure.
+
+On failure, the normal scenario artifact folder includes `property-replay.json`. It records the
+property and generator IDs, seeds, trial and size settings, original and minimized inputs, accepted
+shrink path, failure summaries, Pharos/game/world metadata, a hash of world configuration, and
+state hashes. By default it hashes loaded entities and players. Add `StateHashParts.Blocks` and a
+`StateRegion` to include a bounded block region. The artifact stores the configuration hash instead
+of arbitrary configuration values. The generated inputs and exception messages are still written
+to this file, so custom codecs and assertion messages should not contain secrets.
+
+Load the artifact and pass it back through the same property to run the stored minimized input
+directly, without generating new trials:
+
+```csharp
+PropertyReplay replay = PropertyReplay.Load(replayPath);
+await Server.PropertyTestAsync(
+    "crafting-grid",
+    grid,
+    arrangement => MyCraftingGridAssertionsAsync(arrangement),
+    new PropertyTestOptions { Replay = replay });
+```
+
+The replay's property name, generator ID, and Pharos/game/world configuration, including the game
+random seed, must match the current run. Set `AllowEnvironmentMismatch = true` only when replaying
+against a different environment is intentional. Keep generator IDs stable when the codec and input
+meaning remain compatible. `MyCraftingGridAssertionsAsync` is a helper supplied by the scenario.
+
 ### World Manipulation
 
 ```csharp
