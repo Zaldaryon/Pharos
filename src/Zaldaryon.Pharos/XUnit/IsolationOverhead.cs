@@ -20,7 +20,7 @@ public readonly struct IsolationOverhead
     /// <summary>
     /// Legacy isolation mode.
     /// </summary>
-    [Obsolete("Use Mode instead. This property will be removed in 0.8.")]
+    [Obsolete("Use Mode instead. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS063", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     public IsolationMode IsolationMode => Mode.ToIsolationMode();
 
     /// <summary>

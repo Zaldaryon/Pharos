@@ -7,6 +7,17 @@ internal static class Program
 {
     private static int Main(string[] args)
     {
+        if (args.Length > 0 && args[0] == "migrate")
+        {
+            return MigrateV1Command.Run(args[1..], Console.Out, Console.Error);
+        }
+
+        if (args.Length == 2 && args[0] == "help" && args[1] == "migrate")
+        {
+            Console.WriteLine(MigrateV1Command.HelpText);
+            return 0;
+        }
+
         if (Launcher.IsStaged)
         {
             return RunHere(args);

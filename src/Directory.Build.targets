@@ -1,8 +1,10 @@
 <Project>
   <PropertyGroup Condition="'$(IsPackable)' == 'true' and '$(PackageType)' != 'Template' and '$(PackAsTool)' != 'true'">
     <!-- Compare shipped packages to the latest released baseline. XUnit v3 remains preview. -->
-    <PackageValidationBaselineVersion Condition="'$(PackageId)' == 'Zaldaryon.Pharos.XUnit.V3'">0.8.0-preview</PackageValidationBaselineVersion>
-    <PackageValidationBaselineVersion Condition="'$(PackageId)' != 'Zaldaryon.Pharos.XUnit.V3' and '$(PackageId)' != 'Zaldaryon.Pharos.Analyzers'">0.8.0</PackageValidationBaselineVersion>
+    <PackageValidationBaselineName Condition="'$(AssemblyName)' == 'Zaldaryon.Pharos.XUnit'">Zaldaryon.Pharos.XUnit</PackageValidationBaselineName>
+    <PackageValidationBaselineName Condition="'$(AssemblyName)' == 'Zaldaryon.Pharos.XUnit.V3'">Zaldaryon.Pharos.XUnit.V3</PackageValidationBaselineName>
+    <PackageValidationBaselineVersion Condition="'$(AssemblyName)' == 'Zaldaryon.Pharos.XUnit.V3'">0.8.0-preview</PackageValidationBaselineVersion>
+    <PackageValidationBaselineVersion Condition="'$(AssemblyName)' != 'Zaldaryon.Pharos.XUnit.V3' and '$(AssemblyName)' != 'Zaldaryon.Pharos.Analyzers'">0.8.0</PackageValidationBaselineVersion>
     <EnablePackageValidation Condition="'$(PackageValidationBaselineVersion)' != ''">true</EnablePackageValidation>
     <ApiCompatEnableRuleAttributesMustMatch>true</ApiCompatEnableRuleAttributesMustMatch>
     <ApiCompatEnableRuleCannotChangeParameterName>true</ApiCompatEnableRuleCannotChangeParameterName>

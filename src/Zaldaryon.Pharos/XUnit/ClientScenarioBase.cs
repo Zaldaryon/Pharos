@@ -100,7 +100,7 @@ public abstract class ClientScenarioBase : IScenarioLifecycle, IAsyncDisposable
     /// <summary>
     /// The legacy isolation mode used for tests in this class.
     /// </summary>
-    [Obsolete("Use Isolation instead. This property will be removed in 0.8.")]
+    [Obsolete("Use Isolation instead. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS053", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     protected virtual IsolationMode IsolationMode => Isolation.ToIsolationMode();
 
     private Isolation EffectiveIsolation =>

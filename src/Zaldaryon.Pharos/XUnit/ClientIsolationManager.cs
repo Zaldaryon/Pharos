@@ -23,7 +23,7 @@ public sealed class ClientIsolationManager
     /// <summary>
     /// Initializes a new ClientIsolationManager with the legacy isolation mode.
     /// </summary>
-    [Obsolete("Use ClientIsolationManager(Isolation) instead. This constructor will be removed in 0.8.")]
+    [Obsolete("Use ClientIsolationManager(Isolation) instead. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS051", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     public ClientIsolationManager(IsolationMode mode)
         : this(mode.ToIsolation())
     {
@@ -37,7 +37,7 @@ public sealed class ClientIsolationManager
     /// <summary>
     /// Legacy isolation mode.
     /// </summary>
-    [Obsolete("Use Mode instead. This property will be removed in 0.8.")]
+    [Obsolete("Use Mode instead. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS052", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     public IsolationMode IsolationMode => Mode.ToIsolationMode();
 
     /// <summary>

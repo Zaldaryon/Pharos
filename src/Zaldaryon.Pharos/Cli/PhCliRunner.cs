@@ -357,6 +357,7 @@ public static class PhCliRunner
           benchmark         Run performance benchmarks and check for regressions
           smoke             Boot, join and play with a mod, failing on errors
           migrate-atlas     Migrate Atlas test suites to Pharos
+          migrate           Migrate a Pharos 0.x project to 1.0
           help <command>    Show help for a specific command
 
         Test Runner Options:
@@ -382,6 +383,8 @@ public static class PhCliRunner
           pharos report pharos-run/pharos.trx
           pharos migrate-atlas ./MyTestProject --dry-run
           pharos help migrate-atlas
+          pharos migrate --to 1.0 tests/MyMod.Tests --dry-run
+          pharos help migrate
         """;
 
     /// <summary>

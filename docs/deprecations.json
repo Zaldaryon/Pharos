@@ -1,0 +1,716 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "PHAROSOBS001",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Core/HeadlessClient.cs",
+      "member": "public Task Frame(float dt = 1f / 60f, CancellationToken ct = default)",
+      "replacement": "FrameAsync",
+      "message": "Use FrameAsync instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS002",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Core/HeadlessClient.cs",
+      "member": "public Task Frames(int count, float dt = 1f / 60f, CancellationToken ct = default)",
+      "replacement": "FramesAsync",
+      "message": "Use FramesAsync instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS003",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Core/HeadlessClient.cs",
+      "member": "public Task<bool> WaitFor(Func<bool> predicate, int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)",
+      "replacement": "WaitForAsync or TryWaitForAsync",
+      "message": "Use WaitForAsync or TryWaitForAsync instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS004",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Core/HeadlessClient.cs",
+      "member": "public async Task<bool> WaitForChunkMeshed(ChunkPos chunkPos, int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)",
+      "replacement": "WaitForChunkMeshedAsync",
+      "message": "Use WaitForChunkMeshedAsync instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS005",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Core/HeadlessClient.cs",
+      "member": "public async Task<bool> WaitForChunkMeshed(int chunkX, int chunkY, int chunkZ, int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)",
+      "replacement": "WaitForChunkMeshedAsync",
+      "message": "Use WaitForChunkMeshedAsync instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS006",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Core/HeadlessClient.cs",
+      "member": "public async Task<bool> WaitForChunkMeshed(Vec3i chunkPos, int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)",
+      "replacement": "WaitForChunkMeshedAsync",
+      "message": "Use WaitForChunkMeshedAsync instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS007",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Core/HeadlessClient.cs",
+      "member": "public async Task<bool> WaitForChunkMeshed(BlockPos blockPos, int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)",
+      "replacement": "WaitForChunkMeshedAsync",
+      "message": "Use WaitForChunkMeshedAsync instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS008",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Core/HeadlessClient.cs",
+      "member": "public async Task<bool> WaitForWorldReady(int radius = 1, int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)",
+      "replacement": "WaitForWorldReadyAsync",
+      "message": "Use WaitForWorldReadyAsync instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS009",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Core/HeadlessClient.cs",
+      "member": "public async Task<bool> WaitForWorldReady(ChunkPos center, int radius = 1, int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)",
+      "replacement": "WaitForWorldReadyAsync",
+      "message": "Use WaitForWorldReadyAsync instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS010",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Core/HeadlessClient.cs",
+      "member": "public async Task<bool> WaitForWorldReady(BlockPos center, int radius = 1, int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)",
+      "replacement": "WaitForWorldReadyAsync",
+      "message": "Use WaitForWorldReadyAsync instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS011",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Core/HeadlessClient.cs",
+      "member": "public async Task<bool> WaitForAllMeshesReady(int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)",
+      "replacement": "WaitForAllMeshesReadyAsync",
+      "message": "Use WaitForAllMeshesReadyAsync instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS012",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Core/HeadlessClient.cs",
+      "member": "public ClientServerLoopbackSession ConnectLoopback(AtlasServerHost server, string playerName = \"PharosTest\")",
+      "replacement": "ConnectLoopback(EmbeddedServerHost, string)",
+      "message": "Use ConnectLoopback(EmbeddedServerHost, string) instead. AtlasServerHost Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS013",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Network/DisconnectSimulator.cs",
+      "member": "public int ReconnectAttempts",
+      "replacement": "No direct replacement; consult the migration guide for the supported alternative.",
+      "message": "Only counts attempts; it does not reconnect. Use ClientServerLoopbackSession.ReconnectAsync or RestartServerAsync. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS014",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Network/DisconnectSimulator.cs",
+      "member": "public int MaxReconnectAttempts",
+      "replacement": "No direct replacement; consult the migration guide for the supported alternative.",
+      "message": "Only counts attempts; it does not reconnect. Use ClientServerLoopbackSession.ReconnectAsync or RestartServerAsync. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS015",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Network/DisconnectSimulator.cs",
+      "member": "public bool ReconnectAttemptsExhausted",
+      "replacement": "No direct replacement; consult the migration guide for the supported alternative.",
+      "message": "Only counts attempts; it does not reconnect. Use ClientServerLoopbackSession.ReconnectAsync or RestartServerAsync. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS016",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Network/DisconnectSimulator.cs",
+      "member": "public bool AttemptReconnect()",
+      "replacement": "No direct replacement; consult the migration guide for the supported alternative.",
+      "message": "Only counts an attempt; it does not reconnect. Use ClientServerLoopbackSession.ReconnectAsync or RestartServerAsync. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS017",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Network/DisconnectSimulator.cs",
+      "member": "public void SimulateReconnectSuccess() => MarkReconnected();",
+      "replacement": "No direct replacement; consult the migration guide for the supported alternative.",
+      "message": "Only clears the disconnect flag; it does not reconnect. Use ClientServerLoopbackSession.ReconnectAsync or RestartServerAsync. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS018",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Network/PacketReplayHarness.cs",
+      "member": "public ReplayResult Replay(HeadlessClient client, IReadOnlyList<RecordedPacket> packets, float tickDt = 1f / 60f)",
+      "replacement": "the client's Replay.ServerTrafficAsync",
+      "message": "It delivers no packets, it only advances the client's frame. Use the client's Replay.ServerTrafficAsync instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS019",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Player/InventoryAutomation.cs",
+      "member": "public InventoryAutomation()",
+      "replacement": "InventoryAutomation(IPlayerInventoryAccessor) or Client.Ui.Crafting",
+      "message": "InventoryAutomation parameterless mock constructor uses hard-coded mocks instead of testing real player inventory. Use InventoryAutomation(IPlayerInventoryAccessor) or Client.Ui.Crafting instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS020",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Player/InventoryAutomation.cs",
+      "member": "public void EnableMockMode()",
+      "replacement": "No direct replacement; consult the migration guide for the supported alternative.",
+      "message": "Mock mode in InventoryAutomation uses hard-coded mocks instead of testing real player inventory. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS021",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Player/InventoryAutomation.cs",
+      "member": "public void DisableMockMode()",
+      "replacement": "No direct replacement; consult the migration guide for the supported alternative.",
+      "message": "Mock mode in InventoryAutomation uses hard-coded mocks instead of testing real player inventory. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS022",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Player/InventoryAutomation.cs",
+      "member": "public bool IsMockMode",
+      "replacement": "No direct replacement; consult the migration guide for the supported alternative.",
+      "message": "Mock mode in InventoryAutomation uses hard-coded mocks instead of testing real player inventory. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS023",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Player/InventoryAutomation.cs",
+      "member": "public void ClearCraftingGrid()",
+      "replacement": "Client.Ui.Crafting or server crafting APIs",
+      "message": "Crafting grid members on InventoryAutomation do not drive real game crafting. Use Client.Ui.Crafting or server crafting APIs instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS024",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Player/InventoryAutomation.cs",
+      "member": "public bool SetCraftingSlot(int x, int y, string? itemCode)",
+      "replacement": "Client.Ui.Crafting or server crafting APIs",
+      "message": "Crafting grid members on InventoryAutomation do not drive real game crafting. Use Client.Ui.Crafting or server crafting APIs instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS025",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Player/InventoryAutomation.cs",
+      "member": "public string? GetCraftingSlot(int x, int y)",
+      "replacement": "Client.Ui.Crafting or server crafting APIs",
+      "message": "Crafting grid members on InventoryAutomation do not drive real game crafting. Use Client.Ui.Crafting or server crafting APIs instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS026",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Player/InventoryAutomation.cs",
+      "member": "public int MockSlotCount",
+      "replacement": "No direct replacement; consult the migration guide for the supported alternative.",
+      "message": "Mock mode in InventoryAutomation uses hard-coded mocks instead of testing real player inventory. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS027",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Player/InventoryAutomation.cs",
+      "member": "public int MockCraftingGridCount",
+      "replacement": "Client.Ui.Crafting or server crafting APIs",
+      "message": "MockCraftingGridCount uses hard-coded mocks instead of testing real crafting. Use Client.Ui.Crafting or server crafting APIs instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS028",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Player/InventoryAutomation.cs",
+      "member": "public void ResetMockState()",
+      "replacement": "No direct replacement; consult the migration guide for the supported alternative.",
+      "message": "Mock mode in InventoryAutomation uses hard-coded mocks instead of testing real player inventory. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS029",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Server/AtlasServerHost.cs",
+      "member": "public sealed class AtlasServerHost : IDisposable",
+      "replacement": "EmbeddedServerHost",
+      "message": "Use EmbeddedServerHost instead. AtlasServerHost Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS030",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Server/ClientServerLoopbackSession.cs",
+      "member": "public AtlasServerHost? Server { get; }",
+      "replacement": "NativeServer",
+      "message": "Use NativeServer instead. AtlasServerHost support Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS032",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Server/ClientServerLoopbackSession.cs",
+      "member": "public Task<bool> StepUntilAsync(Func<bool> condition, int maxFrames = 600, float dt = 1f / 60f, int serverTicksPerFrame = 1, CancellationToken ct = default)",
+      "replacement": "TryStepUntilAsync",
+      "message": "Use TryStepUntilAsync instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS033",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Server/ClientServerLoopbackSession.cs",
+      "member": "public async Task<bool> WaitForWorldReady(int radius = 1, int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)",
+      "replacement": "WaitForWorldReadyAsync",
+      "message": "Use WaitForWorldReadyAsync instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS034",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Server/ClientServerLoopbackSession.cs",
+      "member": "public async Task<bool> WaitForWorldReady(ChunkPos center, int radius = 1, int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)",
+      "replacement": "WaitForWorldReadyAsync",
+      "message": "Use WaitForWorldReadyAsync instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS035",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Server/ClientServerLoopbackSession.cs",
+      "member": "public async Task<bool> WaitForWorldReady(BlockPos center, int radius = 1, int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)",
+      "replacement": "WaitForWorldReadyAsync",
+      "message": "Use WaitForWorldReadyAsync instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS036",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Server/ClientServerLoopbackSession.cs",
+      "member": "public async Task<bool> WaitForChunkMeshed(ChunkPos chunkPos, int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)",
+      "replacement": "WaitForChunkMeshedAsync",
+      "message": "Use WaitForChunkMeshedAsync instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS037",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Server/ClientServerLoopbackSession.cs",
+      "member": "public Task<bool> WaitForChunkMeshed(int chunkX, int chunkY, int chunkZ, int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)",
+      "replacement": "WaitForChunkMeshedAsync",
+      "message": "Use WaitForChunkMeshedAsync instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS038",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Server/ClientServerLoopbackSession.cs",
+      "member": "public Task<bool> WaitForChunkMeshed(BlockPos blockPos, int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)",
+      "replacement": "WaitForChunkMeshedAsync",
+      "message": "Use WaitForChunkMeshedAsync instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS039",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Server/ClientServerLoopbackSession.cs",
+      "member": "public async Task<bool> WaitForAllMeshesReady(int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)",
+      "replacement": "WaitForAllMeshesReadyAsync",
+      "message": "Use WaitForAllMeshesReadyAsync instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS040",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Server/EmbeddedServerHost.cs",
+      "member": "public Task<bool> TickUntilAsync(Func<bool> predicate, int maxTicks = 600, CancellationToken ct = default)",
+      "replacement": "TryTickUntilAsync",
+      "message": "Use TryTickUntilAsync instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS041",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Server/EmbeddedServerHost.cs",
+      "member": "public Task<bool> TickUntilAsync(Func<Task<bool>> asyncPredicate, int maxTicks = 600, CancellationToken ct = default)",
+      "replacement": "TryTickUntilAsync",
+      "message": "Use TryTickUntilAsync instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS042",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Timing/DeterministicFrameController.cs",
+      "member": "public Task<bool> WaitFor(Func<bool> predicate, int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)",
+      "replacement": "TryWaitForAsync or WaitForAsync",
+      "message": "Use TryWaitForAsync or WaitForAsync instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS043",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Timing/DeterministicFrameController.cs",
+      "member": "public async Task<bool> WaitForChunkMeshed(ChunkPos chunkPos, int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)",
+      "replacement": "WaitForChunkMeshedAsync",
+      "message": "Use WaitForChunkMeshedAsync instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS044",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Timing/DeterministicFrameController.cs",
+      "member": "public Task<bool> WaitForChunkMeshed(int chunkX, int chunkY, int chunkZ, int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)",
+      "replacement": "WaitForChunkMeshedAsync",
+      "message": "Use WaitForChunkMeshedAsync instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS045",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Timing/DeterministicFrameController.cs",
+      "member": "public Task<bool> WaitForChunkMeshed(BlockPos blockPos, int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)",
+      "replacement": "WaitForChunkMeshedAsync",
+      "message": "Use WaitForChunkMeshedAsync instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS046",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Timing/DeterministicFrameController.cs",
+      "member": "public async Task<bool> WaitForWorldReady(int radius = 1, int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)",
+      "replacement": "WaitForWorldReadyAsync",
+      "message": "Use WaitForWorldReadyAsync instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS047",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Timing/DeterministicFrameController.cs",
+      "member": "public async Task<bool> WaitForWorldReady(ChunkPos center, int radius = 1, int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)",
+      "replacement": "WaitForWorldReadyAsync",
+      "message": "Use WaitForWorldReadyAsync instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS048",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Timing/DeterministicFrameController.cs",
+      "member": "public async Task<bool> WaitForWorldReady(BlockPos center, int radius = 1, int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)",
+      "replacement": "WaitForWorldReadyAsync",
+      "message": "Use WaitForWorldReadyAsync instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS049",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/Timing/DeterministicFrameController.cs",
+      "member": "public async Task<bool> WaitForAllMeshesReady(int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)",
+      "replacement": "WaitForAllMeshesReadyAsync",
+      "message": "Use WaitForAllMeshesReadyAsync instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS050",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/World/BlockInteractionSimulator.cs",
+      "member": "public sealed class BlockInteractionSimulator",
+      "replacement": "LiveBlockInteraction or Session.BlockInteraction",
+      "message": "BlockInteractionSimulator simulates hard-coded mock liquids and blocks instead of driving the game. Use LiveBlockInteraction or Session.BlockInteraction instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS051",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/XUnit/ClientIsolationManager.cs",
+      "member": "public ClientIsolationManager(IsolationMode mode)",
+      "replacement": "ClientIsolationManager(Isolation)",
+      "message": "Use ClientIsolationManager(Isolation) instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS052",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/XUnit/ClientIsolationManager.cs",
+      "member": "public IsolationMode IsolationMode => Mode.ToIsolationMode();",
+      "replacement": "Mode",
+      "message": "Use Mode instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS053",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/XUnit/ClientScenarioBase.cs",
+      "member": "protected virtual IsolationMode IsolationMode => Isolation.ToIsolationMode();",
+      "replacement": "Isolation",
+      "message": "Use Isolation instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS054",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/XUnit/ClientServerScenarioBase.cs",
+      "member": "protected EmbeddedServerHost ServerHost => Server;",
+      "replacement": "Server",
+      "message": "Use Server instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS055",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/XUnit/ClientServerScenarioBase.cs",
+      "member": "public Task<CommandResult> ExecuteCommand(string command) => ExecuteCommandAsync(command);",
+      "replacement": "ExecuteCommandAsync",
+      "message": "Use ExecuteCommandAsync instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS056",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/XUnit/ClientServerScenarioBase.cs",
+      "member": "public Task<CommandResult> ExecuteCommandAsPlayer(IServerTestPlayer player, string command) => ExecuteCommandAsPlayerAsync(player, command);",
+      "replacement": "ExecuteCommandAsPlayerAsync",
+      "message": "Use ExecuteCommandAsPlayerAsync instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS057",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/XUnit/ClientServerScenarioBase.cs",
+      "member": "public Task ExecuteSuccess(string command) => ExecuteSuccessAsync(command);",
+      "replacement": "ExecuteSuccessAsync",
+      "message": "Use ExecuteSuccessAsync instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS058",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/XUnit/ClientServerScenarioBase.cs",
+      "member": "public Task ExecuteSuccessAsPlayer(IServerTestPlayer player, string command) => ExecuteSuccessAsPlayerAsync(player, command);",
+      "replacement": "ExecuteSuccessAsPlayerAsync",
+      "message": "Use ExecuteSuccessAsPlayerAsync instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS059",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/XUnit/ClientServerScenarioBase.cs",
+      "member": "protected virtual WorldIsolation WorldIsolation => (WorldIsolation)(int)Isolation;",
+      "replacement": "Isolation",
+      "message": "Use Isolation instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS060",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/XUnit/ClientServerScenarioBase.cs",
+      "member": "protected Task<bool> StepUntilAsync(",
+      "replacement": "TryStepUntilAsync or WaitStepUntilAsync",
+      "message": "Use TryStepUntilAsync or WaitStepUntilAsync instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS061",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/XUnit/IServerTestPlayer.cs",
+      "member": "Task TeleportTo(double x, double y, double z);",
+      "replacement": "TeleportToAsync",
+      "message": "Use TeleportToAsync instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS062",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/XUnit/IsolationMode.cs",
+      "member": "public enum IsolationMode",
+      "replacement": "Isolation",
+      "message": "Use Isolation instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS063",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/XUnit/IsolationOverhead.cs",
+      "member": "public IsolationMode IsolationMode => Mode.ToIsolationMode();",
+      "replacement": "Mode",
+      "message": "Use Mode instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS064",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/XUnit/ServerScenarioBase.cs",
+      "member": "protected EmbeddedServerHost Host => Server;",
+      "replacement": "Server",
+      "message": "Use Server instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS065",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/XUnit/ServerScenarioBase.cs",
+      "member": "protected virtual WorldIsolation WorldIsolation => (WorldIsolation)(int)Isolation;",
+      "replacement": "Isolation",
+      "message": "Use Isolation instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS066",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/XUnit/ServerScenarioBase.cs",
+      "member": "public Task<CommandResult> ExecuteCommand(string command) => ExecuteCommandAsync(command);",
+      "replacement": "ExecuteCommandAsync",
+      "message": "Use ExecuteCommandAsync instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS067",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/XUnit/ServerScenarioBase.cs",
+      "member": "public Task<CommandResult> ExecuteCommandAsPlayer(IServerTestPlayer player, string command) => ExecuteCommandAsPlayerAsync(player, command);",
+      "replacement": "ExecuteCommandAsPlayerAsync",
+      "message": "Use ExecuteCommandAsPlayerAsync instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS068",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/XUnit/ServerScenarioBase.cs",
+      "member": "public Task ExecuteSuccess(string command) => ExecuteSuccessAsync(command);",
+      "replacement": "ExecuteSuccessAsync",
+      "message": "Use ExecuteSuccessAsync instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS069",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/XUnit/ServerScenarioBase.cs",
+      "member": "public Task ExecuteSuccessAsPlayer(IServerTestPlayer player, string command) => ExecuteSuccessAsPlayerAsync(player, command);",
+      "replacement": "ExecuteSuccessAsPlayerAsync",
+      "message": "Use ExecuteSuccessAsPlayerAsync instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS070",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/XUnit/ServerTestPlayer.cs",
+      "member": "public Task TeleportTo(double x, double y, double z) => TeleportToAsync(x, y, z);",
+      "replacement": "TeleportToAsync",
+      "message": "Use TeleportToAsync instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS071",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/XUnit/ServerWorldAttribute.cs",
+      "member": "public WorldIsolation WorldIsolation",
+      "replacement": "Isolation",
+      "message": "Use Isolation instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS072",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos/XUnit/WorldIsolation.cs",
+      "member": "public enum WorldIsolation",
+      "replacement": "Isolation",
+      "message": "Use Isolation instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS073",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos.XUnit/ClientServerScenarioAttribute.cs",
+      "member": "public WorldIsolation WorldIsolation",
+      "replacement": "Isolation",
+      "message": "Use Isolation instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS074",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos.XUnit/ClientServerTheoryAttribute.cs",
+      "member": "public WorldIsolation WorldIsolation",
+      "replacement": "Isolation",
+      "message": "Use Isolation instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS075",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos.XUnit/ServerScenarioAttribute.cs",
+      "member": "public WorldIsolation WorldIsolation",
+      "replacement": "Isolation",
+      "message": "Use Isolation instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS076",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos.XUnit/ServerTheoryAttribute.cs",
+      "member": "public WorldIsolation WorldIsolation",
+      "replacement": "Isolation",
+      "message": "Use Isolation instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS077",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos.XUnit.V3/ClientServerScenarioAttribute.cs",
+      "member": "public WorldIsolation WorldIsolation",
+      "replacement": "Isolation",
+      "message": "Use Isolation instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS078",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos.XUnit.V3/ClientServerTheoryAttribute.cs",
+      "member": "public WorldIsolation WorldIsolation",
+      "replacement": "Isolation",
+      "message": "Use Isolation instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS079",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos.XUnit.V3/ServerScenarioAttribute.cs",
+      "member": "public WorldIsolation WorldIsolation",
+      "replacement": "Isolation",
+      "message": "Use Isolation instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    },
+    {
+      "id": "PHAROSOBS080",
+      "removedIn": "1.0.0",
+      "source": "src/Zaldaryon.Pharos.XUnit.V3/ServerTheoryAttribute.cs",
+      "member": "public WorldIsolation WorldIsolation",
+      "replacement": "Isolation",
+      "message": "Use Isolation instead. Removed in Pharos 1.0.",
+      "deprecatedIn": "0.9.0"
+    }
+  ]
+}

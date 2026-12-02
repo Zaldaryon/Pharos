@@ -200,7 +200,7 @@ public sealed class ServerTestPlayer : IServerTestPlayer, IDisposable
     }
 
     /// <inheritdoc />
-    [Obsolete("Use TeleportToAsync instead. This method will be removed in 0.8.")]
+    [Obsolete("Use TeleportToAsync instead. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS070", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     public Task TeleportTo(double x, double y, double z) => TeleportToAsync(x, y, z);
 
     /// <inheritdoc />
