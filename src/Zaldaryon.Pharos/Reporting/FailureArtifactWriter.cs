@@ -313,6 +313,11 @@ internal static class FailureArtifactWriter
             Step("packets.json", files, problems, () => recorded.PacketRecorder.SaveToJson(Path.Combine(directory, "packets.json")));
         }
 
+        if (PropertyFailure(failure.Exception) is { } propertyFailure)
+        {
+            Step("property-replay.json", files, problems, () => propertyFailure.Replay.Save(Path.Combine(directory, "property-replay.json")));
+        }
+
         if (KeepSandbox)
         {
             if (failure.Sandbox != null)
@@ -349,6 +354,28 @@ internal static class FailureArtifactWriter
         }
 
         return new FailureReport(directory, files, errors, kept, problems);
+    }
+
+    private static PropertyTestFailedException? PropertyFailure(Exception exception)
+    {
+        HashSet<Exception> seen = new(ReferenceEqualityComparer.Instance);
+        Stack<Exception> pending = new();
+        pending.Push(exception);
+        while (pending.TryPop(out Exception? current))
+        {
+            if (!seen.Add(current)) continue;
+            if (current is PropertyTestFailedException propertyFailure) return propertyFailure;
+            if (current is AggregateException aggregate)
+            {
+                foreach (Exception inner in aggregate.InnerExceptions) pending.Push(inner);
+            }
+            else if (current.InnerException is { } inner)
+            {
+                pending.Push(inner);
+            }
+        }
+
+        return null;
     }
 
     /// <summary>The folder for one failed test: <c>Root/Class/Method</c>, never one used before.</summary>

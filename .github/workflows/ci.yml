@@ -229,13 +229,20 @@ jobs:
             --command "/time set day" --strict \
             --allow '^weatherSim for region -?[0-9]+/-?[0-9]+ is null\. No idea what to do here$' \
             --preset survival --game "$VINTAGE_STORY" --artifacts "$GITHUB_WORKSPACE/artifacts/pharos/tool-smoke"
+          broken_smoke_output="$RUNNER_TEMP/broken-smoke-output.txt"
           set +e
           scripts/run-offline-smoke.sh xvfb-run -a -s "-screen 0 1280x720x24" pharos smoke --mod "$TEST_MODS/pharosbrokenmod" --strict \
-            --game "$VINTAGE_STORY" --artifacts "$RUNNER_TEMP/broken-smoke"
+            --game "$VINTAGE_STORY" --artifacts "$RUNNER_TEMP/broken-smoke" > "$broken_smoke_output" 2>&1
           code=$?
           set -e
-          if [ "$code" != "1" ]; then
-            echo "::error::pharos smoke exited $code for a mod with a missing dependency, not 1"
+          cat "$broken_smoke_output"
+          # xvfb-run can replace the child's exit status with its own cleanup error.
+          if [ "$code" = "0" ]; then
+            echo "::error::pharos smoke passed for a mod with a missing dependency"
+            exit 1
+          fi
+          if ! grep -Fq "BootDiagnosticsException" "$broken_smoke_output"; then
+            echo "::error::pharos smoke failed without reporting the expected strict-boot diagnostic"
             exit 1
           fi
           test -n "$(find "$RUNNER_TEMP/broken-smoke" -name boot-diagnostics.txt)"
