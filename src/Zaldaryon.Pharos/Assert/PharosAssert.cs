@@ -2017,6 +2017,153 @@ public static class PharosAssert
         NoOverlappingElements(ui.Layout(nameOrType), tolerance, include);
     }
 
+    /// <summary>
+    /// Asserts that the selected text fonts change color between two game color presets. Pass
+    /// exact style IDs so ordinary white or black labels and button hover states can remain constant.
+    /// </summary>
+    /// <param name="before">The dialog style capture under the first preset.</param>
+    /// <param name="after">The capture under a different preset.</param>
+    /// <param name="styleIds">IDs of semantic-color fonts to compare; read them from <c>snapshot.Styles</c>.</param>
+    /// <exception cref="ArgumentException">The snapshots describe different dialogs or use the same preset.</exception>
+    /// <exception cref="PharosAssertException">A selected text style is missing or its configured color did not change.</exception>
+    public static void UsesColorPreset(UI.DialogTextStyleSnapshot before, UI.DialogTextStyleSnapshot after, params string[] styleIds)
+    {
+        ValidateTextStylePair(before, after, styleIds, nameof(styleIds));
+        if (before.ColorPresetId == after.ColorPresetId)
+        {
+            throw new ArgumentException($"The captures both use color preset {before.ColorPresetId}; choose two different presets.", nameof(after));
+        }
+
+        List<string> unchanged = [];
+        foreach (string styleId in styleIds.Distinct(StringComparer.Ordinal))
+        {
+            UI.DialogTextStyle? first = StyleFor(before, styleId);
+            UI.DialogTextStyle? second = StyleFor(after, styleId);
+            if (first == null)
+            {
+                unchanged.Add($"'{styleId}' is missing from the first capture");
+            }
+            else if (second == null)
+            {
+                unchanged.Add($"'{styleId}' is missing from the second capture");
+            }
+            else if (SameColor(first.Color, second.Color))
+            {
+                unchanged.Add(Invariant($"'{styleId}' kept color {FormatColor(first.Color)}"));
+            }
+        }
+
+        if (unchanged.Count > 0)
+        {
+            throw new PharosAssertException(
+                Invariant($"{before.Dialog} text did not use the selected color preset for every requested style (preset {before.ColorPresetId} to {after.ColorPresetId}):\n  ")
+                + string.Join("\n  ", unchanged.Take(30))
+                + (unchanged.Count > 30 ? $"\n  ... and {unchanged.Count - 30} more" : ""));
+        }
+    }
+
+    /// <summary>
+    /// Asserts that selected text fonts scale in proportion to the <c>fontSize</c> setting while
+    /// the GUI scale stays fixed. Vintage Story 1.22.7 does not apply that setting to fonts itself;
+    /// this assertion is for dialogs whose owning mod applies it.
+    /// </summary>
+    /// <param name="before">The dialog style capture at the first font-size setting.</param>
+    /// <param name="after">The capture at a different font-size setting.</param>
+    /// <param name="relativeTolerance">Maximum relative deviation from the setting ratio.</param>
+    /// <param name="styleIds">IDs of the fonts to compare; read them from <c>snapshot.Styles</c>.</param>
+    /// <exception cref="ArgumentException">The captures use the same font-size setting, different GUI scales or different dialogs, or tolerance is invalid.</exception>
+    /// <exception cref="PharosAssertException">A selected font is missing or its size does not match the setting ratio.</exception>
+    public static void TextScalesWithFontSize(
+        UI.DialogTextStyleSnapshot before,
+        UI.DialogTextStyleSnapshot after,
+        params string[] styleIds) => TextScalesWithFontSize(before, after, 0.05, styleIds);
+
+    /// <summary>Asserts font scaling with a caller-selected relative tolerance. See <see cref="TextScalesWithFontSize(UI.DialogTextStyleSnapshot, UI.DialogTextStyleSnapshot, string[])"/>.</summary>
+    public static void TextScalesWithFontSize(
+        UI.DialogTextStyleSnapshot before,
+        UI.DialogTextStyleSnapshot after,
+        double relativeTolerance,
+        params string[] styleIds)
+    {
+        ValidateTextStylePair(before, after, styleIds, nameof(styleIds));
+        if (!double.IsFinite(relativeTolerance) || relativeTolerance < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(relativeTolerance));
+        }
+        if (before.GuiScale != after.GuiScale)
+        {
+            throw new ArgumentException($"The captures use different GUI scales ({before.GuiScale} and {after.GuiScale}); keep GUI scale fixed to isolate fontSize.", nameof(after));
+        }
+        if (!float.IsFinite(before.FontSizeSetting) || !float.IsFinite(after.FontSizeSetting)
+            || before.FontSizeSetting <= 0 || after.FontSizeSetting <= 0
+            || before.FontSizeSetting == after.FontSizeSetting)
+        {
+            throw new ArgumentException("The captures must use different positive, finite fontSize settings.", nameof(after));
+        }
+
+        double expectedRatio = after.FontSizeSetting / before.FontSizeSetting;
+        List<string> mismatches = [];
+        foreach (string styleId in styleIds.Distinct(StringComparer.Ordinal))
+        {
+            UI.DialogTextStyle? first = StyleFor(before, styleId);
+            UI.DialogTextStyle? second = StyleFor(after, styleId);
+            if (first == null)
+            {
+                mismatches.Add($"'{styleId}' is missing from the first capture");
+                continue;
+            }
+            if (second == null)
+            {
+                mismatches.Add($"'{styleId}' is missing from the second capture");
+                continue;
+            }
+
+            double observedRatio = second.UnscaledFontSize / first.UnscaledFontSize;
+            double relativeError = Math.Abs(observedRatio / expectedRatio - 1);
+            if (!double.IsFinite(first.UnscaledFontSize) || !double.IsFinite(second.UnscaledFontSize)
+                || first.UnscaledFontSize <= 0 || second.UnscaledFontSize <= 0
+                || !double.IsFinite(relativeError) || relativeError > relativeTolerance)
+            {
+                mismatches.Add(Invariant($"'{styleId}' font size changed {first.UnscaledFontSize:0.###} to {second.UnscaledFontSize:0.###} (ratio {observedRatio:0.###}; expected {expectedRatio:0.###})"));
+            }
+        }
+
+        if (mismatches.Count > 0)
+        {
+            throw new PharosAssertException(
+                Invariant($"{before.Dialog} text did not scale with fontSize ({before.FontSizeSetting:0.###} to {after.FontSizeSetting:0.###}):\n  ")
+                + string.Join("\n  ", mismatches.Take(30))
+                + (mismatches.Count > 30 ? $"\n  ... and {mismatches.Count - 30} more" : ""));
+        }
+    }
+
+    private static void ValidateTextStylePair(
+        UI.DialogTextStyleSnapshot before,
+        UI.DialogTextStyleSnapshot after,
+        string[] styleIds,
+        string parameterName)
+    {
+        ArgumentNullException.ThrowIfNull(before);
+        ArgumentNullException.ThrowIfNull(after);
+        ArgumentNullException.ThrowIfNull(styleIds);
+        if (!string.Equals(before.Dialog, after.Dialog, StringComparison.Ordinal))
+        {
+            throw new ArgumentException($"The captures describe different dialogs ('{before.Dialog}' and '{after.Dialog}').", nameof(after));
+        }
+        if (styleIds.Length == 0 || styleIds.Any(string.IsNullOrWhiteSpace))
+        {
+            throw new ArgumentException("Name at least one text style ID to check. Read IDs from the snapshot's Styles property.", parameterName);
+        }
+    }
+
+    private static UI.DialogTextStyle? StyleFor(UI.DialogTextStyleSnapshot snapshot, string styleId) =>
+        snapshot.Styles.FirstOrDefault(style => string.Equals(style.StyleId, styleId, StringComparison.Ordinal));
+
+    private static bool SameColor(IReadOnlyList<double> first, IReadOnlyList<double> second) =>
+        first.Count == second.Count && first.Zip(second).All(pair => Math.Abs(pair.First - pair.Second) <= 0.000001);
+
+    private static string FormatColor(IReadOnlyList<double> color) => "[" + string.Join(", ", color.Select(component => component.ToString("0.###", CultureInfo.InvariantCulture))) + "]";
+
     private static string? OffScreen(UI.DialogLayout layout, double x, double y, double width, double height, double tolerance)
     {
         List<string> sides = [];

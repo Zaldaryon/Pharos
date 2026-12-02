@@ -53,6 +53,8 @@ public sealed class GuiDriver
 {
     private static readonly FieldInfo? s_interactive = typeof(GuiComposer).GetField("interactiveElements", BindingFlags.Instance | BindingFlags.NonPublic);
     private static readonly FieldInfo? s_static = typeof(GuiComposer).GetField("staticElements", BindingFlags.Instance | BindingFlags.NonPublic);
+    private static readonly FieldInfo? s_buttonNormalText = typeof(GuiElementTextButton).GetField("normalText", BindingFlags.Instance | BindingFlags.NonPublic);
+    private static readonly FieldInfo? s_buttonPressedText = typeof(GuiElementTextButton).GetField("pressedText", BindingFlags.Instance | BindingFlags.NonPublic);
 
     private readonly HeadlessClient _client;
 
@@ -117,6 +119,47 @@ public sealed class GuiDriver
     /// </summary>
     /// <exception cref="InvalidOperationException">No such dialog is open.</exception>
     public IReadOnlyList<GuiElementInfo> Elements(string nameOrType) => _client.RunOnClientThread(() => ElementsOf(RequireDialog(nameOrType)));
+
+    /// <summary>
+    /// Captures the actual font size and color of text in an open dialog, along with the current
+    /// color preset, font-size setting and GUI scale. Use the returned snapshots with
+    /// <see cref="Assertions.PharosAssert.UsesColorPreset(DialogTextStyleSnapshot, DialogTextStyleSnapshot, string[])"/>
+    /// and <see cref="Assertions.PharosAssert.TextScalesWithFontSize(DialogTextStyleSnapshot, DialogTextStyleSnapshot, double, string[])"/>.
+    /// </summary>
+    /// <remarks>
+    /// The game exposes numeric color preset IDs, not semantic names. Font size is read from each
+    /// GUI element's configured font; in Vintage Story 1.22.7 the <c>fontSize</c> setting is not
+    /// applied automatically by the game to those fonts.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">The dialog is not open, or the game changed the text-button internals this capture relies on.</exception>
+    public DialogTextStyleSnapshot TextStyles(string nameOrType) => _client.RunOnClientThread(() =>
+    {
+        GuiDialog dialog = RequireDialog(nameOrType);
+        List<DialogTextStyle> styles = [];
+        HashSet<(string Composer, string Key)> seen = [];
+
+        foreach (KeyValuePair<string, GuiComposer> entry in ((IEnumerable<KeyValuePair<string, GuiComposer>>)dialog.Composers).ToList())
+        {
+            Dictionary<string, GuiElement>? interactive = s_interactive?.GetValue(entry.Value) as Dictionary<string, GuiElement>;
+            Dictionary<string, GuiElement>? statics = s_static?.GetValue(entry.Value) as Dictionary<string, GuiElement>;
+            IEnumerable<KeyValuePair<string, GuiElement>> elements =
+                (interactive ?? new Dictionary<string, GuiElement>()).Concat(statics ?? new Dictionary<string, GuiElement>());
+
+            foreach ((string key, GuiElement element) in elements)
+            {
+                if (!seen.Add((entry.Key, key))) continue;
+                AddTextStyles(styles, entry.Key, key, element);
+            }
+        }
+
+        ICoreClientAPI api = _client.Client.api;
+        return new DialogTextStyleSnapshot(
+            dialog.GetType().Name,
+            api.Settings.Int["guiColorsPreset"],
+            api.Settings.Float["fontSize"],
+            RuntimeEnv.GUIScale,
+            styles.AsReadOnly());
+    });
 
     // Client thread.
     private static List<GuiElementInfo> ElementsOf(GuiDialog dialog)
@@ -355,6 +398,36 @@ public sealed class GuiDriver
                 TextOf(element), interactive, !IsClip(element) && InClip(bounds, clips)));
         }
     }
+
+    private static void AddTextStyles(List<DialogTextStyle> into, string composer, string key, GuiElement element)
+    {
+        switch (element)
+        {
+            case GuiElementTextButton button:
+                AddTextStyle(into, composer, key, "normal", ButtonText(button, s_buttonNormalText, "normalText").Font);
+                AddTextStyle(into, composer, key, "pressed", ButtonText(button, s_buttonPressedText, "pressedText").Font);
+                break;
+            case GuiElementTextBase text:
+                AddTextStyle(into, composer, key, "text", text.Font);
+                break;
+            case GuiElementRichtext richText:
+                for (int i = 0; i < richText.Components.Length; i++)
+                {
+                    if (richText.Components[i] is RichTextComponent component)
+                    {
+                        AddTextStyle(into, composer, key, $"richText[{i}]", component.Font);
+                    }
+                }
+                break;
+        }
+    }
+
+    private static GuiElementTextBase ButtonText(GuiElementTextButton button, FieldInfo? field, string fieldName) =>
+        field?.GetValue(button) as GuiElementTextBase
+        ?? throw new InvalidOperationException($"Vintage Story's GuiElementTextButton.{fieldName} field is unavailable; text style capture needs updating for this game version.");
+
+    private static void AddTextStyle(List<DialogTextStyle> into, string composer, string key, string part, CairoFont font) =>
+        into.Add(new DialogTextStyle(composer, key, part, font.UnscaledFontsize, Array.AsReadOnly(font.Color?.ToArray() ?? [])));
 
     // The game's clip region element is internal: matched by name.
     private static bool IsClip(GuiElement element) => element.GetType().Name == "GuiElementClip";

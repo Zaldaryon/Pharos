@@ -414,3 +414,22 @@ Zaldaryon.Pharos.XUnit.ClientServerScenarioBase.JoinRemoteClientAsync(string! pl
 static Zaldaryon.Pharos.Network.RemoteClient.JoinAsync(Zaldaryon.Pharos.Server.EmbeddedServerHost! server, string! playerName) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Network.RemoteClient!>!
 static Zaldaryon.Pharos.Network.RemoteClient.JoinAsync(Zaldaryon.Pharos.Server.EmbeddedServerHost! server, string! playerName, Zaldaryon.Pharos.Network.RemoteClientOptions! options) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Network.RemoteClient!>!
 static Zaldaryon.Pharos.Network.RemoteClient.JoinAsync(Zaldaryon.Pharos.Server.EmbeddedServerHost! server, string! playerName, Zaldaryon.Pharos.Network.RemoteClientOptions? options, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Network.RemoteClient!>!
+Zaldaryon.Pharos.UI.DialogTextStyle
+Zaldaryon.Pharos.UI.DialogTextStyle.Color.get -> System.Collections.Generic.IReadOnlyList<double>!
+Zaldaryon.Pharos.UI.DialogTextStyle.Composer.get -> string!
+Zaldaryon.Pharos.UI.DialogTextStyle.DialogTextStyle(string! composer, string! elementKey, string! part, double unscaledFontSize, System.Collections.Generic.IReadOnlyList<double>! color) -> void
+Zaldaryon.Pharos.UI.DialogTextStyle.ElementKey.get -> string!
+Zaldaryon.Pharos.UI.DialogTextStyle.Part.get -> string!
+Zaldaryon.Pharos.UI.DialogTextStyle.StyleId.get -> string!
+Zaldaryon.Pharos.UI.DialogTextStyle.UnscaledFontSize.get -> double
+Zaldaryon.Pharos.UI.DialogTextStyleSnapshot
+Zaldaryon.Pharos.UI.DialogTextStyleSnapshot.ColorPresetId.get -> int
+Zaldaryon.Pharos.UI.DialogTextStyleSnapshot.Dialog.get -> string!
+Zaldaryon.Pharos.UI.DialogTextStyleSnapshot.DialogTextStyleSnapshot(string! dialog, int colorPresetId, float fontSizeSetting, float guiScale, System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.UI.DialogTextStyle!>! styles) -> void
+Zaldaryon.Pharos.UI.DialogTextStyleSnapshot.FontSizeSetting.get -> float
+Zaldaryon.Pharos.UI.DialogTextStyleSnapshot.GuiScale.get -> float
+Zaldaryon.Pharos.UI.DialogTextStyleSnapshot.Styles.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.UI.DialogTextStyle!>!
+Zaldaryon.Pharos.UI.GuiDriver.TextStyles(string! nameOrType) -> Zaldaryon.Pharos.UI.DialogTextStyleSnapshot!
+static Zaldaryon.Pharos.Assertions.PharosAssert.TextScalesWithFontSize(Zaldaryon.Pharos.UI.DialogTextStyleSnapshot! before, Zaldaryon.Pharos.UI.DialogTextStyleSnapshot! after, double relativeTolerance, params string![]! styleIds) -> void
+static Zaldaryon.Pharos.Assertions.PharosAssert.TextScalesWithFontSize(Zaldaryon.Pharos.UI.DialogTextStyleSnapshot! before, Zaldaryon.Pharos.UI.DialogTextStyleSnapshot! after, params string![]! styleIds) -> void
+static Zaldaryon.Pharos.Assertions.PharosAssert.UsesColorPreset(Zaldaryon.Pharos.UI.DialogTextStyleSnapshot! before, Zaldaryon.Pharos.UI.DialogTextStyleSnapshot! after, params string![]! styleIds) -> void
