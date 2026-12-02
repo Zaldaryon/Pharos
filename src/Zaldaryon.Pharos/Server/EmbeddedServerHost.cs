@@ -1066,12 +1066,12 @@ public sealed partial class EmbeddedServerHost : IDisposable, IAsyncDisposable
     }
 
     /// <summary>Legacy tick waiter.</summary>
-    [Obsolete("Use TryTickUntilAsync instead. This method will be removed in 0.8.")]
+    [Obsolete("Use TryTickUntilAsync instead. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS040", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     public Task<bool> TickUntilAsync(Func<bool> predicate, int maxTicks = 600, CancellationToken ct = default)
         => TryTickUntilAsync(predicate, maxTicks, ct);
 
     /// <summary>Legacy async tick waiter.</summary>
-    [Obsolete("Use TryTickUntilAsync instead. This method will be removed in 0.8.")]
+    [Obsolete("Use TryTickUntilAsync instead. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS041", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     public Task<bool> TickUntilAsync(Func<Task<bool>> asyncPredicate, int maxTicks = 600, CancellationToken ct = default)
         => TryTickUntilAsync(asyncPredicate, maxTicks, ct);
 

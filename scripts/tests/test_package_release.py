@@ -66,6 +66,22 @@ class PackageContentsTests(unittest.TestCase):
             for name, data in entries.items():
                 archive.writestr(name, data)
 
+    def create_xunit_transition_package(self, path: Path, package_id: str, package_version: str) -> None:
+        entries = {
+            "_rels/.rels": b"<Relationships />",
+            f"{package_id}.nuspec": (
+                f"<package><metadata><id>{package_id}</id><version>{package_version}</version></metadata></package>".encode()
+            ),
+            "README.md": b"Pharos xUnit integration",
+            "[Content_Types].xml": b'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types" />',
+            "package/services/metadata/core-properties/123.psmdcp": b"<metadata />",
+        }
+        for name in contents._expected_files(package_id, package_version, symbol_package=False) or ():
+            entries[name] = b"package file"
+        with zipfile.ZipFile(path, "w") as archive:
+            for name, data in entries.items():
+                archive.writestr(name, data)
+
     def test_package_with_expected_files_and_embedded_sbom_passes(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_directory:
             package = Path(temporary_directory) / "Zaldaryon.Pharos.0.8.0.nupkg"
@@ -97,6 +113,43 @@ class PackageContentsTests(unittest.TestCase):
                 contents.validate_package(package),
             )
 
+    def test_cli_package_accepts_roslyn_satellite_assemblies_in_known_cultures(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            package = Path(temporary_directory) / "Zaldaryon.Pharos.Cli.0.8.0.nupkg"
+            self.create_cli_package(
+                package,
+                extra=("tools/net10.0/any/pt-BR/Microsoft.CodeAnalysis.resources.dll", b"localized resource"),
+            )
+
+            self.assertEqual([], contents.validate_package(package))
+
+    def test_cli_package_rejects_roslyn_satellites_outside_known_culture_paths(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            package = Path(temporary_directory) / "Zaldaryon.Pharos.Cli.0.8.0.nupkg"
+            self.create_cli_package(
+                package,
+                extra=("tools/net10.0/any/unknown/Microsoft.CodeAnalysis.resources.dll", b"unexpected"),
+            )
+
+            self.assertIn(
+                "unexpected package file: tools/net10.0/any/unknown/Microsoft.CodeAnalysis.resources.dll",
+                contents.validate_package(package),
+            )
+
+    def test_v1_xunit_id_contains_the_v3_assembly(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            package = Path(temporary_directory) / "Zaldaryon.Pharos.XUnit.1.0.0.nupkg"
+            self.create_xunit_transition_package(package, "Zaldaryon.Pharos.XUnit", "1.0.0")
+
+            self.assertEqual([], contents.validate_package(package))
+
+    def test_v1_v2_package_id_contains_the_v2_assembly_and_analyzer(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            package = Path(temporary_directory) / "Zaldaryon.Pharos.XUnit.V2.1.0.0.nupkg"
+            self.create_xunit_transition_package(package, "Zaldaryon.Pharos.XUnit.V2", "1.0.0")
+
+            self.assertEqual([], contents.validate_package(package))
+
     def test_known_game_assemblies_are_rejected_even_inside_expected_package_paths(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_directory:
             root = Path(temporary_directory)
@@ -109,6 +162,17 @@ class PackageContentsTests(unittest.TestCase):
             errors = contents.validate_package(package, game_install=game)
 
             self.assertTrue(any("VintagestoryAPI.dll" in error for error in errors))
+
+    def test_same_named_non_game_dependency_is_not_mistaken_for_a_copied_game_file(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            root = Path(temporary_directory)
+            package = root / "Zaldaryon.Pharos.0.8.0.nupkg"
+            game = root / "game"
+            game.mkdir()
+            (game / "Zaldaryon.Pharos.dll").write_bytes(b"game assembly with different bytes")
+            self.create_package(package)
+
+            self.assertEqual([], contents.validate_package(package, game_install=game))
 
     def test_path_traversal_is_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_directory:

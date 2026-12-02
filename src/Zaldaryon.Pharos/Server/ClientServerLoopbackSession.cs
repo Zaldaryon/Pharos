@@ -47,7 +47,7 @@ public sealed partial class ClientServerLoopbackSession : IDisposable
     public HeadlessClient Client { get; }
 
     /// <summary>Gets the legacy Atlas server host, or null if using native server.</summary>
-    [Obsolete("Use NativeServer instead. AtlasServerHost support will be removed in a future version.")]
+    [Obsolete("Use NativeServer instead. AtlasServerHost support removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS030", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     public AtlasServerHost? Server { get; }
 
     /// <summary>Gets the native embedded server host, or null if using legacy Atlas server.</summary>
@@ -207,7 +207,6 @@ public sealed partial class ClientServerLoopbackSession : IDisposable
     /// <summary>
     /// Creates a loopback session with a legacy Atlas server host.
     /// </summary>
-    [Obsolete("Use the EmbeddedServerHost constructor instead.")]
     internal ClientServerLoopbackSession(HeadlessClient client, AtlasServerHost server)
     {
         Client = client ?? throw new ArgumentNullException(nameof(client));
@@ -611,7 +610,7 @@ public sealed partial class ClientServerLoopbackSession : IDisposable
     }
 
     /// <summary>Legacy step waiter.</summary>
-    [Obsolete("Use TryStepUntilAsync instead. This method will be removed in 0.8.")]
+    [Obsolete("Use TryStepUntilAsync instead. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS032", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     public Task<bool> StepUntilAsync(Func<bool> condition, int maxFrames = 600, float dt = 1f / 60f, int serverTicksPerFrame = 1, CancellationToken ct = default)
         => TryStepUntilAsync(condition, maxFrames, dt, serverTicksPerFrame, ct);
 
@@ -851,7 +850,7 @@ public sealed partial class ClientServerLoopbackSession : IDisposable
         return Client.FrameController.IsWorldReady(radius, out _);
     }
 
-    [Obsolete("Use WaitForWorldReadyAsync instead. This method will be removed in 0.8.")]
+    [Obsolete("Use WaitForWorldReadyAsync instead. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS033", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     public async Task<bool> WaitForWorldReady(int radius = 1, int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)
     {
         await WaitForWorldReadyAsync(radius, maxFrames, dt, ct).ConfigureAwait(false);
@@ -903,7 +902,7 @@ public sealed partial class ClientServerLoopbackSession : IDisposable
         return Client.FrameController.IsWorldReady(radius, out _, center);
     }
 
-    [Obsolete("Use WaitForWorldReadyAsync instead. This method will be removed in 0.8.")]
+    [Obsolete("Use WaitForWorldReadyAsync instead. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS034", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     public async Task<bool> WaitForWorldReady(ChunkPos center, int radius = 1, int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)
     {
         await WaitForWorldReadyAsync(center, radius, maxFrames, dt, ct).ConfigureAwait(false);
@@ -922,7 +921,7 @@ public sealed partial class ClientServerLoopbackSession : IDisposable
         return TryWaitForWorldReadyAsync(ChunkPos.FromBlockPos(center), radius, maxFrames, dt, ct);
     }
 
-    [Obsolete("Use WaitForWorldReadyAsync instead. This method will be removed in 0.8.")]
+    [Obsolete("Use WaitForWorldReadyAsync instead. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS035", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     public async Task<bool> WaitForWorldReady(BlockPos center, int radius = 1, int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)
     {
         await WaitForWorldReadyAsync(center, radius, maxFrames, dt, ct).ConfigureAwait(false);
@@ -971,7 +970,7 @@ public sealed partial class ClientServerLoopbackSession : IDisposable
         return Client.FrameController.IsChunkMeshed(chunkPos);
     }
 
-    [Obsolete("Use WaitForChunkMeshedAsync instead. This method will be removed in 0.8.")]
+    [Obsolete("Use WaitForChunkMeshedAsync instead. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS036", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     public async Task<bool> WaitForChunkMeshed(ChunkPos chunkPos, int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)
     {
         await WaitForChunkMeshedAsync(chunkPos, maxFrames, dt, ct).ConfigureAwait(false);
@@ -984,7 +983,7 @@ public sealed partial class ClientServerLoopbackSession : IDisposable
     public Task<bool> TryWaitForChunkMeshedAsync(int chunkX, int chunkY, int chunkZ, int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)
         => TryWaitForChunkMeshedAsync(new ChunkPos(chunkX, chunkY, chunkZ), maxFrames, dt, ct);
 
-    [Obsolete("Use WaitForChunkMeshedAsync instead. This method will be removed in 0.8.")]
+    [Obsolete("Use WaitForChunkMeshedAsync instead. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS037", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     public Task<bool> WaitForChunkMeshed(int chunkX, int chunkY, int chunkZ, int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)
         => WaitForChunkMeshed(new ChunkPos(chunkX, chunkY, chunkZ), maxFrames, dt, ct);
 
@@ -994,7 +993,7 @@ public sealed partial class ClientServerLoopbackSession : IDisposable
     public Task<bool> TryWaitForChunkMeshedAsync(BlockPos blockPos, int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)
         => TryWaitForChunkMeshedAsync(ChunkPos.FromBlockPos(blockPos), maxFrames, dt, ct);
 
-    [Obsolete("Use WaitForChunkMeshedAsync instead. This method will be removed in 0.8.")]
+    [Obsolete("Use WaitForChunkMeshedAsync instead. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS038", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     public Task<bool> WaitForChunkMeshed(BlockPos blockPos, int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)
         => WaitForChunkMeshed(ChunkPos.FromBlockPos(blockPos), maxFrames, dt, ct);
 
@@ -1037,7 +1036,7 @@ public sealed partial class ClientServerLoopbackSession : IDisposable
         return Client.FrameController.AreAllMeshesReady();
     }
 
-    [Obsolete("Use WaitForAllMeshesReadyAsync instead. This method will be removed in 0.8.")]
+    [Obsolete("Use WaitForAllMeshesReadyAsync instead. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS039", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     public async Task<bool> WaitForAllMeshesReady(int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)
     {
         await WaitForAllMeshesReadyAsync(maxFrames, dt, ct).ConfigureAwait(false);

@@ -151,7 +151,7 @@ Quarantined tests:
 
 ### AtlasCompat
 
-`AtlasCompat` is v2-only and has no v3 equivalent. Atlas itself is v2-only infrastructure that xUnit v3 does not use. If you have `AtlasCompat` references, remove them when migrating.
+`AtlasCompat` is v2-only and has no v3 equivalent. It remains supported for security and critical fixes for 12 months after Pharos 1.0 makes xUnit v3 the default. The 1.0 migrator keeps AtlasCompat projects on the `Zaldaryon.Pharos.XUnit.V2` package and reports Atlas types for manual migration. Move those tests to native Pharos APIs before switching them to xUnit v3.
 
 ### Custom Test Case Ordering
 

@@ -146,6 +146,9 @@ jobs:
           dotnet tool install Zaldaryon.Pharos.Cli --tool-path "$RUNNER_TEMP/bin" --add-source ./tool-nupkg --version "0.0.0-ci.${{ github.run_id }}.${{ github.run_attempt }}"
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
 
+      - name: Check the Pharos 1.0 migration command
+        run: pharos help migrate
+
       - name: Warm cached survival world presets
         env:
           VINTAGE_STORY: ${{ steps.vs.outputs.path }}

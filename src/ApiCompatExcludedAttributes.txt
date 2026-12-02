@@ -2,3 +2,4 @@ T:System.Runtime.CompilerServices.AsyncStateMachineAttribute
 T:System.Runtime.CompilerServices.NullableAttribute
 T:System.Runtime.CompilerServices.NullableContextAttribute
 T:Zaldaryon.Pharos.XUnit.V3.ClientServerScenarioAttribute
+T:System.ObsoleteAttribute

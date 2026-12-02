@@ -39,6 +39,7 @@ jobs:
       contents: read
     outputs:
       tag: ${{ steps.check.outputs.tag }}
+      release_date: ${{ steps.check.outputs.release_date }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -86,7 +87,14 @@ jobs:
             fi
           done
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "release_date=$(date -u +%F)" >> "$GITHUB_OUTPUT"
           echo "Releasing $tag from $GITHUB_SHA"
+
+      - name: Enforce the API deprecation schedule
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: python3 scripts/check_deprecations.py --version "$VERSION"
 
       - name: Verify the 0.9 performance calibration artifact
         if: startsWith(inputs.version, '1.')
@@ -182,6 +190,8 @@ jobs:
         env:
           PACKAGE_DIR: ${{ runner.temp }}/pharos-pack-second
           TAG: ${{ needs.prepare.outputs.tag }}
+          VERSION: ${{ inputs.version }}
+          RELEASE_DATE: ${{ needs.prepare.outputs.release_date }}
           VINTAGE_STORY: ${{ steps.vs.outputs.path }}
         run: |
           set -euo pipefail
@@ -199,8 +209,18 @@ jobs:
           for package in release-artifact/nupkg/*.snupkg; do
             python3 scripts/check_package_contents.py --game-install "$VINTAGE_STORY" "$package"
           done
-          if [ -f "docs/releases/$TAG.md" ]; then cp "docs/releases/$TAG.md" release-artifact/release-notes.md; fi
-          (cd release-artifact && find nupkg sbom -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+          if [ "$VERSION" = "1.0.0" ]; then
+            python3 scripts/render_release_notes.py "$VERSION" release-artifact/release-notes.md --as-of "$RELEASE_DATE"
+          elif [ -f "docs/releases/$TAG.md" ]; then
+            cp "docs/releases/$TAG.md" release-artifact/release-notes.md
+          fi
+          (
+            cd release-artifact
+            {
+              find nupkg sbom -type f -print0 | sort -z | xargs -0 sha256sum
+              if [ -f release-notes.md ]; then sha256sum release-notes.md; fi
+            } > SHA256SUMS
+          )
 
       - name: Upload immutable release artifact
         uses: actions/upload-artifact@v4

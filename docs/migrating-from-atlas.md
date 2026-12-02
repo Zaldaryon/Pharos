@@ -1,12 +1,14 @@
 # Migrating from Atlas to Pharos
 
-This guide helps you migrate test suites from Pixnop.Atlas to Zaldaryon.Pharos.XUnit.
+This guide helps you migrate test suites from Pixnop.Atlas to native Pharos APIs. See the [Pharos 1.0 migration guide](migrating-to-1.0.md) for the API removal catalog and `pharos migrate --to 1.0`.
+
+`Zaldaryon.Pharos.AtlasCompat` remains an xUnit v2-only package during the 12-month support window after Pharos 1.0. It will not gain new features. To move to xUnit v3, replace AtlasCompat types with native Pharos APIs first, then update the project to `Zaldaryon.Pharos.XUnit` and xUnit v3. Projects that retain AtlasCompat must use `Zaldaryon.Pharos.XUnit.V2` during the 1.0 support window.
 
 ## Quick Start
 
 ### Option 1: Automatic Migration (Recommended)
 
-Use the built-in CLI migration tool:
+Use the Atlas migration command for Atlas type names, then use the Pharos 1.0 migrator for deprecated Pharos APIs:
 
 ```bash
 # Dry-run to preview changes
@@ -27,7 +29,7 @@ dotnet add package Zaldaryon.Pharos.AtlasCompat
 Replace your Atlas package reference:
 ```diff
 - <PackageReference Include="Pixnop.Atlas" Version="..." />
-+ <PackageReference Include="Zaldaryon.Pharos.AtlasCompat" Version="0.1.0" />
++ <PackageReference Include="Zaldaryon.Pharos.AtlasCompat" Version="0.8.0" />
 ```
 
 Your existing `using Atlas.Api;` and `using Atlas.XUnit;` statements will continue working.

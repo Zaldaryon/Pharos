@@ -27,7 +27,7 @@ public sealed class ServerScenarioAttribute : Xunit.FactAttribute, ITraitAttribu
     public Isolation Isolation { get; set; } = Isolation.Rollback;
 
     /// <summary>Legacy world isolation mode.</summary>
-    [Obsolete("Use Isolation instead. This property will be removed in 0.8.")]
+    [Obsolete("Use Isolation instead. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS079", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     public WorldIsolation WorldIsolation
     {
         get => (WorldIsolation)Isolation;

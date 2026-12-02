@@ -52,7 +52,7 @@ public sealed class DisconnectSimulator
     /// <summary>
     /// Number of reconnect attempts made since the last disconnect.
     /// </summary>
-    [Obsolete("Only counts attempts; it does not reconnect. Use ClientServerLoopbackSession.ReconnectAsync or RestartServerAsync.")]
+    [Obsolete("Only counts attempts; it does not reconnect. Use ClientServerLoopbackSession.ReconnectAsync or RestartServerAsync. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS013", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     public int ReconnectAttempts
     {
         get { lock (_lock) return _reconnectAttempts; }
@@ -61,7 +61,7 @@ public sealed class DisconnectSimulator
     /// <summary>
     /// Maximum number of reconnect attempts allowed before giving up.
     /// </summary>
-    [Obsolete("Only counts attempts; it does not reconnect. Use ClientServerLoopbackSession.ReconnectAsync or RestartServerAsync.")]
+    [Obsolete("Only counts attempts; it does not reconnect. Use ClientServerLoopbackSession.ReconnectAsync or RestartServerAsync. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS014", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     public int MaxReconnectAttempts
     {
         get { lock (_lock) return _maxReconnectAttempts; }
@@ -76,7 +76,7 @@ public sealed class DisconnectSimulator
     /// <summary>
     /// Whether reconnect attempts have been exhausted.
     /// </summary>
-    [Obsolete("Only counts attempts; it does not reconnect. Use ClientServerLoopbackSession.ReconnectAsync or RestartServerAsync.")]
+    [Obsolete("Only counts attempts; it does not reconnect. Use ClientServerLoopbackSession.ReconnectAsync or RestartServerAsync. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS015", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     public bool ReconnectAttemptsExhausted
     {
         get { lock (_lock) return _reconnectAttempts >= _maxReconnectAttempts; }
@@ -188,7 +188,7 @@ public sealed class DisconnectSimulator
     /// Attempts to reconnect after a disconnect.
     /// Returns true if reconnection was successful (simulated), false if attempts exhausted.
     /// </summary>
-    [Obsolete("Only counts an attempt; it does not reconnect. Use ClientServerLoopbackSession.ReconnectAsync or RestartServerAsync.")]
+    [Obsolete("Only counts an attempt; it does not reconnect. Use ClientServerLoopbackSession.ReconnectAsync or RestartServerAsync. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS016", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     public bool AttemptReconnect()
     {
         lock (_lock)
@@ -219,7 +219,7 @@ public sealed class DisconnectSimulator
     /// <summary>
     /// Simulates a successful reconnection.
     /// </summary>
-    [Obsolete("Only clears the disconnect flag; it does not reconnect. Use ClientServerLoopbackSession.ReconnectAsync or RestartServerAsync.")]
+    [Obsolete("Only clears the disconnect flag; it does not reconnect. Use ClientServerLoopbackSession.ReconnectAsync or RestartServerAsync. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS017", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     public void SimulateReconnectSuccess() => MarkReconnected();
 
     // Clears the disconnect flag once a session has joined the client again.

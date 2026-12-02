@@ -73,7 +73,7 @@ public interface IServerTestPlayer
     /// <summary>
     /// Teleports the player to the specified world coordinates.
     /// </summary>
-    [Obsolete("Use TeleportToAsync instead. This method will be removed in 0.8.")]
+    [Obsolete("Use TeleportToAsync instead. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS061", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     Task TeleportTo(double x, double y, double z);
 
     /// <summary>Mounts the first available seat on an entity through the game's mount system.</summary>
