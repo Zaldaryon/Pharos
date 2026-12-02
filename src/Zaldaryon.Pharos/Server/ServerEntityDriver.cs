@@ -1,5 +1,7 @@
 using System.Collections;
 using System.Reflection;
+using System.Runtime.ExceptionServices;
+using Newtonsoft.Json.Linq;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
 using Vintagestory.API.Datastructures;
@@ -149,6 +151,91 @@ public sealed class ServerEntityDriver
         return Task.FromResult(entity);
     }
 
+    /// <summary>Creates an entity with exactly one registered AI task configured before any spawn hooks run.</summary>
+    /// <param name="entityCode">The entity code whose behavior set supplies the entity type and other behaviors.</param>
+    /// <param name="taskConfiguration">The complete JSON configuration for the one AI task to install.</param>
+    /// <param name="pos">The spawn position.</param>
+    /// <param name="configure">An optional action applied after creation and before spawning.</param>
+    /// <remarks>
+    /// The entity type and each behavior configuration are cloned. The shared game registry stays unchanged.
+    /// Unlike <see cref="SpawnAndKeepOnlyTaskAsync(string, string, Vec3d, Action{Entity}?)"/>, sibling tasks
+    /// are absent while the entity and its AI behavior receive their spawn hooks.
+    /// For the registry's programmatic <c>gotoentity</c> task, provide a loaded target's entity ID in
+    /// <c>targetEntityId</c>; Vintage Story does not allow that task to be constructed from JSON.
+    /// </remarks>
+    /// <exception cref="ArgumentException">The entity code is empty, the task configuration is null, or it has no registered task code.</exception>
+    /// <exception cref="InvalidOperationException">The entity type has no task AI behavior or its task AI configuration is invalid.</exception>
+    public Task<Entity> SpawnWithOnlyTaskAsync(string entityCode, JsonObject taskConfiguration, Vec3d pos, Action<Entity>? configure = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(entityCode);
+        ArgumentNullException.ThrowIfNull(taskConfiguration);
+        ArgumentNullException.ThrowIfNull(pos);
+
+        string? taskCode = taskConfiguration["code"].AsString();
+        if (string.IsNullOrWhiteSpace(taskCode))
+            throw new ArgumentException("The task configuration must contain an AI task code.", nameof(taskConfiguration));
+        Type? taskType = RegisteredTaskType(taskCode);
+        bool programmaticGoto = string.Equals(taskCode, "gotoentity", StringComparison.Ordinal);
+        if (programmaticGoto && taskType is null)
+            throw new ArgumentException("AI task code 'gotoentity' is not registered.", nameof(taskConfiguration));
+        long gotoTargetId = programmaticGoto ? taskConfiguration["targetEntityId"].Token?.Value<long>() ?? 0 : 0;
+        if (programmaticGoto && gotoTargetId <= 0)
+            throw new ArgumentException("The 'gotoentity' task configuration must contain a live 'targetEntityId'.", nameof(taskConfiguration));
+
+        Entity entity = _host.RunOnGameThread(() =>
+        {
+            ICoreServerAPI api = ServerApi;
+            Entity? gotoTarget = programmaticGoto ? api.World.GetEntityById(gotoTargetId) : null;
+            if (programmaticGoto && gotoTarget is null)
+                throw new InvalidOperationException($"The 'gotoentity' target {gotoTargetId} is not loaded in the world.");
+            EntityProperties registeredProperties = api.World.GetEntityType(new AssetLocation(entityCode))
+                ?? throw new InvalidOperationException($"Entity code '{entityCode}' could not be resolved.");
+            EntityProperties isolatedProperties = ClonePropertiesWithOnlyTask(registeredProperties, taskConfiguration, taskCode, programmaticGoto);
+            Entity created = api.World.ClassRegistry.CreateEntity(isolatedProperties);
+            created.Pos.SetPos(pos);
+            configure?.Invoke(created);
+            if (programmaticGoto)
+            {
+                Type gotoTaskType = taskType!;
+                Entity target = gotoTarget!;
+                // The registered gotoentity task has only a programmatic constructor. Add it
+                // after behavior initialization, but before Entity.OnEntitySpawn runs its hooks.
+                created.OnInitialized += () =>
+                {
+                    AddGotoEntityTask(created, target, gotoTaskType);
+                    AssertOnlyConfiguredTask(created, taskCode!, gotoTaskType);
+                };
+            }
+
+            try
+            {
+                SpawnEntityWithProperties(api, created, isolatedProperties);
+                AssertOnlyConfiguredTask(created, taskCode!, taskType);
+            }
+            catch (Exception spawnError)
+            {
+                if (IsLoadedEntity(api, created))
+                {
+                    try
+                    {
+                        RemoveQueuedSpawn(api, created);
+                        api.World.DespawnEntity(created, new EntityDespawnData { Reason = EnumDespawnReason.Removed });
+                    }
+                    catch (Exception cleanupError)
+                    {
+                        throw new AggregateException("AI task isolation failed, and the partially spawned entity could not be removed.", spawnError, cleanupError);
+                    }
+                }
+
+                throw;
+            }
+
+            return created;
+        });
+
+        return Task.FromResult(entity);
+    }
+
     /// <summary>Waits for the server to record the entity's death.</summary>
     /// <param name="entity">The entity to observe.</param>
     /// <param name="maxTicks">Maximum server ticks to wait.</param>
@@ -243,7 +330,9 @@ public sealed class ServerEntityDriver
         {
             object manager = GetTaskManager(entity);
             object task = FindUniqueTask(manager, code, entity.EntityId);
-            bool canExecute = (bool)(RequiredMethod(task.GetType(), "ShouldExecute").Invoke(task, null)
+            bool programmaticGoto = string.Equals(code, "gotoentity", StringComparison.Ordinal)
+                && string.Equals(TaskCode(task), "gotoentity", StringComparison.Ordinal);
+            bool canExecute = programmaticGoto || (bool)(RequiredMethod(task.GetType(), "ShouldExecute").Invoke(task, null)
                 ?? throw ApiMismatch($"{task.GetType().FullName}.ShouldExecute returned null"));
             if (!canExecute)
             {
@@ -504,6 +593,134 @@ public sealed class ServerEntityDriver
         return new ConfiguredAiTask(configuredCode, configuredId, taskType);
     }
 
+    private static EntityProperties ClonePropertiesWithOnlyTask(EntityProperties source, JsonObject taskConfiguration, string taskCode, bool programmaticTask)
+    {
+        JsonObject[] sourceBehaviors = source.Server?.BehaviorsAsJsonObj
+            ?? throw new InvalidOperationException($"Entity '{source.Code}' has no server behavior configurations.");
+        int[] taskAiIndices = sourceBehaviors
+            .Select((behavior, index) => (behavior, index))
+            .Where(entry => string.Equals(entry.behavior["code"].AsString(), AiBehaviorCode, StringComparison.Ordinal))
+            .Select(entry => entry.index)
+            .ToArray();
+        if (taskAiIndices.Length != 1)
+            throw new InvalidOperationException($"Entity '{source.Code}' must have exactly one '{AiBehaviorCode}' behavior configuration.");
+
+        if (taskConfiguration.Token is not JObject taskToken)
+            throw new ArgumentException("The task configuration must be a JSON object.", nameof(taskConfiguration));
+        string? configuredCode = taskConfiguration["code"].AsString();
+        if (!string.Equals(configuredCode, taskCode, StringComparison.Ordinal))
+            throw new ArgumentException("The task configuration code changed while preparing the isolated spawn.", nameof(taskConfiguration));
+
+        EntityProperties clone = source.Clone();
+        // EntityProperties.Clone() deliberately leaves this assigned registry ID at its default value.
+        clone.Id = source.Id;
+
+        JsonObject[] clonedBehaviors = sourceBehaviors.Select(CloneBehaviorConfiguration).ToArray();
+        int taskAiIndex = taskAiIndices[0];
+        if (clonedBehaviors[taskAiIndex].Token is not JObject taskAiToken)
+            throw new InvalidOperationException($"Entity '{source.Code}' has an invalid '{AiBehaviorCode}' configuration.");
+
+        JArray onlyTask = programmaticTask ? new JArray() : new JArray(taskToken.DeepClone());
+        taskAiToken["aitasks"] = onlyTask;
+        clonedBehaviors[taskAiIndex] = new JsonObject(taskAiToken);
+        clone.Server!.BehaviorsAsJsonObj = clonedBehaviors;
+        return clone;
+    }
+
+    private static void AddGotoEntityTask(Entity entity, Entity target, Type taskType)
+    {
+        if (entity is not EntityAgent agent)
+            throw new InvalidOperationException($"Entity '{entity.Code}' must be an EntityAgent to run the 'gotoentity' task.");
+        ConstructorInfo constructor = taskType.GetConstructor([typeof(EntityAgent), typeof(Entity)])
+            ?? throw ApiMismatch($"{taskType.FullName}(EntityAgent, Entity) is unavailable");
+        object task = constructor.Invoke([agent, target]);
+        object manager = GetTaskManager(entity);
+        MethodInfo addTask = manager.GetType().GetMethods(BindingFlags.Instance | BindingFlags.Public)
+            .FirstOrDefault(method => method.Name == "AddTask"
+                && method.GetParameters() is [{ ParameterType: var parameter }]
+                && parameter.IsInstanceOfType(task))
+            ?? throw ApiMismatch($"{manager.GetType().FullName}.AddTask({taskType.FullName}) is unavailable");
+        addTask.Invoke(manager, [task]);
+    }
+
+    private static JsonObject CloneBehaviorConfiguration(JsonObject behavior)
+    {
+        if (behavior.Token is not JObject token)
+            throw new InvalidOperationException("An entity behavior configuration was not a JSON object.");
+        return new JsonObject(token.DeepClone());
+    }
+
+    private static void AssertOnlyConfiguredTask(Entity entity, string taskCode, Type? taskType)
+    {
+        object manager = GetTaskManager(entity);
+        object? configured = RequiredProperty(manager.GetType(), "AllTasks").GetValue(manager);
+        if (configured is not IEnumerable tasks) throw ApiMismatch("AllTasks is not enumerable");
+
+        object[] allTasks = tasks.OfType<object>().ToArray();
+        if (allTasks.Length != 1
+            || (taskType is not null && allTasks[0].GetType() != taskType)
+            || !string.Equals(TaskCode(allTasks[0]), taskCode, StringComparison.Ordinal))
+        {
+            string actual = string.Join(", ", allTasks.Select(task => task.GetType().FullName));
+            string configuredTasks = entity.Properties.Server?.BehaviorsAsJsonObj?
+                .SingleOrDefault(behavior => behavior["code"].AsString() == AiBehaviorCode)?["aitasks"].Token?.ToString(Newtonsoft.Json.Formatting.None) ?? "<none>";
+            string expectedType = taskType?.FullName ?? "runtime-registered type";
+            throw new InvalidOperationException($"Entity {entity.EntityId} did not spawn with only AI task '{taskCode}' ({expectedType}); found [{actual}], world {entity.World.GetType().AssemblyQualifiedName}, config {configuredTasks}.");
+        }
+    }
+
+    private static void SpawnEntityWithProperties(ICoreServerAPI api, Entity entity, EntityProperties properties)
+    {
+        object world = api.World;
+        Type worldType = world.GetType();
+        MethodInfo spawn = worldType.GetMethod(
+            "SpawnEntity_internal",
+            BindingFlags.Instance | BindingFlags.NonPublic,
+            binder: null,
+            types: [typeof(EntityProperties), typeof(Entity)],
+            modifiers: null)
+            ?? throw ApiMismatch($"{worldType.FullName}.SpawnEntity_internal(EntityProperties, Entity) is unavailable");
+        FieldInfo queueField = worldType.GetField("EntitySpawnSendQueue", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
+            ?? throw ApiMismatch($"{worldType.FullName}.EntitySpawnSendQueue is unavailable");
+        object queue = queueField.GetValue(world)
+            ?? throw ApiMismatch($"{worldType.FullName}.EntitySpawnSendQueue is null");
+        if (queue is not IList spawnQueue)
+            throw ApiMismatch($"{worldType.FullName}.EntitySpawnSendQueue is not an IList");
+
+        // ServerMain's public overload resolves the entity type from Entity.Code and ignores its
+        // EntityProperties argument. Call its matching internal implementation so the isolated
+        // clone reaches Entity.Initialize, then mirror the public method's spawn-send queue update.
+        try
+        {
+            spawn.Invoke(world, [properties, entity]);
+        }
+        catch (TargetInvocationException exception) when (exception.InnerException is not null)
+        {
+            ExceptionDispatchInfo.Capture(exception.InnerException).Throw();
+            throw;
+        }
+
+        if (!IsLoadedEntity(api, entity))
+            throw new InvalidOperationException($"Vintage Story did not register entity '{entity.Code}' while spawning it with an isolated AI task (repair mode may be active).");
+
+        lock (spawnQueue) spawnQueue.Add(entity);
+    }
+
+    private static bool IsLoadedEntity(ICoreServerAPI api, Entity entity) =>
+        entity.EntityId > 0 && ReferenceEquals(api.World.GetEntityById(entity.EntityId), entity);
+
+    private static void RemoveQueuedSpawn(ICoreServerAPI api, Entity entity)
+    {
+        object world = api.World;
+        FieldInfo queueField = world.GetType().GetField("EntitySpawnSendQueue", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
+            ?? throw ApiMismatch($"{world.GetType().FullName}.EntitySpawnSendQueue is unavailable");
+        object queue = queueField.GetValue(world)
+            ?? throw ApiMismatch($"{world.GetType().FullName}.EntitySpawnSendQueue is null");
+        if (queue is not IList spawnQueue)
+            throw ApiMismatch($"{world.GetType().FullName}.EntitySpawnSendQueue is not an IList");
+        lock (spawnQueue) spawnQueue.Remove(entity);
+    }
+
     private static void KeepOnlyTask(Entity entity, ConfiguredAiTask selectedTask)
     {
         object manager = GetTaskManager(entity);
@@ -541,7 +758,7 @@ public sealed class ServerEntityDriver
     private sealed record ConfiguredAiTask(string Code, string? Id, Type TaskType);
 
     private static bool TaskMatches(object task, string id) =>
-        string.Equals(ReadTaskId(task), id, StringComparison.Ordinal)
+        string.Equals(ConfiguredTaskId(task), id, StringComparison.Ordinal)
         || string.Equals(TaskCode(task), id, StringComparison.Ordinal);
 
     private static Type? RegisteredTaskType(string code)
@@ -552,7 +769,19 @@ public sealed class ServerEntityDriver
             {
                 Type? registry = assembly.GetType("Vintagestory.GameContent.AiTaskRegistry", throwOnError: false);
                 FieldInfo? field = registry?.GetField("TaskTypes", BindingFlags.Public | BindingFlags.Static);
-                if (field?.GetValue(null) is IDictionary taskTypes && taskTypes[code] is Type taskType) return taskType;
+                if (field?.GetValue(null) is IDictionary taskTypes)
+                {
+                    if (taskTypes[code] is Type taskType) return taskType;
+                    foreach (DictionaryEntry entry in taskTypes)
+                    {
+                        if (entry.Key is not null
+                            && string.Equals(entry.Key.ToString(), code, StringComparison.OrdinalIgnoreCase)
+                            && entry.Value is Type registeredType)
+                        {
+                            return registeredType;
+                        }
+                    }
+                }
             }
             catch (Exception ex) when (ex is TypeLoadException or FileNotFoundException or TargetInvocationException)
             {
@@ -562,7 +791,55 @@ public sealed class ServerEntityDriver
         return null;
     }
 
-    private static string TaskIdentity(object task) => ReadTaskId(task) ?? TaskCode(task);
+    private static string TaskIdentity(object task)
+    {
+        string? id = ConfiguredTaskId(task);
+        return string.IsNullOrWhiteSpace(id) ? TaskCode(task) : id;
+    }
+
+    private static string? ConfiguredTaskId(object task)
+    {
+        string taskCode = TaskCode(task);
+        Entity? entity = FindField(task.GetType(), "entity")?.GetValue(task) as Entity;
+        JsonObject? taskAi = entity?.Properties.Server?.BehaviorsAsJsonObj?
+            .SingleOrDefault(behavior => behavior["code"].AsString() == AiBehaviorCode);
+        JsonObject[] configuredTasks = taskAi is null || !taskAi["aitasks"].Exists
+            ? []
+            : taskAi["aitasks"].AsArray() ?? [];
+        JsonObject[] matchingConfigurations = configuredTasks
+            .Where(config => string.Equals(config["code"].AsString(), taskCode, StringComparison.Ordinal))
+            .ToArray();
+        if (matchingConfigurations.Length == 1)
+        {
+            string? configuredId = matchingConfigurations[0]["id"].AsString();
+            return string.IsNullOrWhiteSpace(configuredId) ? null : configuredId;
+        }
+
+        if (matchingConfigurations.Length > 1)
+        {
+            string? runtimeId = ReadTaskId(task);
+            JsonObject[] idMatches = matchingConfigurations.Where(config =>
+                string.Equals(config["id"].AsString(), runtimeId, StringComparison.Ordinal)).ToArray();
+            if (idMatches.Length == 1)
+            {
+                string? configuredId = idMatches[0]["id"].AsString();
+                return string.IsNullOrWhiteSpace(configuredId) ? null : configuredId;
+            }
+        }
+
+        return null;
+    }
+
+    private static FieldInfo? FindField(Type type, string name)
+    {
+        for (Type? current = type; current is not null; current = current.BaseType)
+        {
+            FieldInfo? field = current.GetField(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
+            if (field is not null) return field;
+        }
+
+        return null;
+    }
 
     private static string? ReadTaskId(object task)
     {

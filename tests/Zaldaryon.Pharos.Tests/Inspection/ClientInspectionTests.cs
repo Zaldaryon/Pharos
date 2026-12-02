@@ -95,7 +95,8 @@ public partial class LiveClientInspectionTests : ClientServerScenarioBase
         Assert.True(mine.Position!.DistanceTo(at) < 1.5, $"spawned at {mine.Position}, the player is at {at}");
         Assert.False(mine.OffThread);
         Assert.True(Client.Particles.Alive(EnumParticleModel.Quad) > 0, $"Expected alive quad particles, found {Client.Particles.Alive(EnumParticleModel.Quad)}");
-        Assert.True(Client.Particles.Alive() >= Client.Particles.Alive(EnumParticleModel.Quad));
+        // The game can spawn particles between client-thread reads, so these are independent samples.
+        Assert.True(Client.Particles.Alive() > 0, "Expected particles of any model to be alive");
     }
 
     [ClientServerScenario]
