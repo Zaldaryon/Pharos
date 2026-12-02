@@ -114,7 +114,7 @@
       "removedIn": "1.0.0",
       "source": "src/Zaldaryon.Pharos/Network/DisconnectSimulator.cs",
       "member": "public int ReconnectAttempts",
-      "replacement": "No direct replacement; consult the migration guide for the supported alternative.",
+      "replacement": "ClientServerLoopbackSession.Reconnects (observe reconnects started by the session)",
       "message": "Only counts attempts; it does not reconnect. Use ClientServerLoopbackSession.ReconnectAsync or RestartServerAsync. Removed in Pharos 1.0.",
       "deprecatedIn": "0.9.0"
     },
@@ -123,7 +123,7 @@
       "removedIn": "1.0.0",
       "source": "src/Zaldaryon.Pharos/Network/DisconnectSimulator.cs",
       "member": "public int MaxReconnectAttempts",
-      "replacement": "No direct replacement; consult the migration guide for the supported alternative.",
+      "replacement": "Caller-managed retry limit around ReconnectAsync or RestartServerAsync",
       "message": "Only counts attempts; it does not reconnect. Use ClientServerLoopbackSession.ReconnectAsync or RestartServerAsync. Removed in Pharos 1.0.",
       "deprecatedIn": "0.9.0"
     },
@@ -132,7 +132,7 @@
       "removedIn": "1.0.0",
       "source": "src/Zaldaryon.Pharos/Network/DisconnectSimulator.cs",
       "member": "public bool ReconnectAttemptsExhausted",
-      "replacement": "No direct replacement; consult the migration guide for the supported alternative.",
+      "replacement": "Caller-managed attempt counter compared with its retry limit",
       "message": "Only counts attempts; it does not reconnect. Use ClientServerLoopbackSession.ReconnectAsync or RestartServerAsync. Removed in Pharos 1.0.",
       "deprecatedIn": "0.9.0"
     },
@@ -141,7 +141,7 @@
       "removedIn": "1.0.0",
       "source": "src/Zaldaryon.Pharos/Network/DisconnectSimulator.cs",
       "member": "public bool AttemptReconnect()",
-      "replacement": "No direct replacement; consult the migration guide for the supported alternative.",
+      "replacement": "await ClientServerLoopbackSession.ReconnectAsync() or RestartServerAsync()",
       "message": "Only counts an attempt; it does not reconnect. Use ClientServerLoopbackSession.ReconnectAsync or RestartServerAsync. Removed in Pharos 1.0.",
       "deprecatedIn": "0.9.0"
     },
@@ -150,7 +150,7 @@
       "removedIn": "1.0.0",
       "source": "src/Zaldaryon.Pharos/Network/DisconnectSimulator.cs",
       "member": "public void SimulateReconnectSuccess() => MarkReconnected();",
-      "replacement": "No direct replacement; consult the migration guide for the supported alternative.",
+      "replacement": "ReconnectAsync() or RestartServerAsync() for a real reconnect",
       "message": "Only clears the disconnect flag; it does not reconnect. Use ClientServerLoopbackSession.ReconnectAsync or RestartServerAsync. Removed in Pharos 1.0.",
       "deprecatedIn": "0.9.0"
     },
@@ -177,7 +177,7 @@
       "removedIn": "1.0.0",
       "source": "src/Zaldaryon.Pharos/Player/InventoryAutomation.cs",
       "member": "public void EnableMockMode()",
-      "replacement": "No direct replacement; consult the migration guide for the supported alternative.",
+      "replacement": "Construct InventoryAutomation with an IPlayerInventoryAccessor; inject a fake accessor in unit tests",
       "message": "Mock mode in InventoryAutomation uses hard-coded mocks instead of testing real player inventory. Removed in Pharos 1.0.",
       "deprecatedIn": "0.9.0"
     },
@@ -186,7 +186,7 @@
       "removedIn": "1.0.0",
       "source": "src/Zaldaryon.Pharos/Player/InventoryAutomation.cs",
       "member": "public void DisableMockMode()",
-      "replacement": "No direct replacement; consult the migration guide for the supported alternative.",
+      "replacement": "Choose the real or fake IPlayerInventoryAccessor when constructing InventoryAutomation",
       "message": "Mock mode in InventoryAutomation uses hard-coded mocks instead of testing real player inventory. Removed in Pharos 1.0.",
       "deprecatedIn": "0.9.0"
     },
@@ -195,7 +195,7 @@
       "removedIn": "1.0.0",
       "source": "src/Zaldaryon.Pharos/Player/InventoryAutomation.cs",
       "member": "public bool IsMockMode",
-      "replacement": "No direct replacement; consult the migration guide for the supported alternative.",
+      "replacement": "Use HeadlessClient.IsEngineMode for boot mode; choose the inventory accessor explicitly",
       "message": "Mock mode in InventoryAutomation uses hard-coded mocks instead of testing real player inventory. Removed in Pharos 1.0.",
       "deprecatedIn": "0.9.0"
     },
@@ -231,7 +231,7 @@
       "removedIn": "1.0.0",
       "source": "src/Zaldaryon.Pharos/Player/InventoryAutomation.cs",
       "member": "public int MockSlotCount",
-      "replacement": "No direct replacement; consult the migration guide for the supported alternative.",
+      "replacement": "Inspect IPlayerInventoryAccessor inventories and count the actual occupied slots",
       "message": "Mock mode in InventoryAutomation uses hard-coded mocks instead of testing real player inventory. Removed in Pharos 1.0.",
       "deprecatedIn": "0.9.0"
     },
@@ -249,7 +249,7 @@
       "removedIn": "1.0.0",
       "source": "src/Zaldaryon.Pharos/Player/InventoryAutomation.cs",
       "member": "public void ResetMockState()",
-      "replacement": "No direct replacement; consult the migration guide for the supported alternative.",
+      "replacement": "IPlayerInventoryAccessor.ClearAll(); set ActiveHotbarSlotIndex = 0 when needed",
       "message": "Mock mode in InventoryAutomation uses hard-coded mocks instead of testing real player inventory. Removed in Pharos 1.0.",
       "deprecatedIn": "0.9.0"
     },

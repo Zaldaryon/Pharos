@@ -3,6 +3,7 @@ from __future__ import annotations
 import importlib.util
 import io
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -112,6 +113,35 @@ class DeprecationPolicyTests(unittest.TestCase):
         self.assertEqual(len(ids), len(set(ids)))
         self.assertTrue(all(entry["deprecatedIn"] == "0.9.0" for entry in catalog["entries"]))
         self.assertEqual([], deprecations.validate("0.9.0"))
+
+    def test_migration_guide_and_catalog_have_concrete_replacements_for_every_api(self) -> None:
+        catalog = json.loads((REPO_ROOT / "docs/deprecations.json").read_text())
+        expected = {entry["id"]: entry["replacement"] for entry in catalog["entries"]}
+        guide = (REPO_ROOT / "docs/migrating-to-1.0.md").read_text()
+        guide_replacements = {
+            match.group(1): match.group(2).strip()
+            for match in re.finditer(
+                r"^\| \[`(PHAROSOBS\d+)`\]\(deprecations\.md#[^)]*\) \|[^\n]*?\| 0\.9\.0 \| (.*?) \|$",
+                guide,
+                re.MULTILINE,
+            )
+        }
+        catalog_markdown = (REPO_ROOT / "docs/deprecations.md").read_text()
+        markdown_replacements = {
+            match.group(1): match.group(2).strip()
+            for match in re.finditer(
+                r"^## (PHAROSOBS\d+)\n\n- \*\*API:\*\* [^\n]+\n- \*\*Replacement:\*\* ([^\n]+)",
+                catalog_markdown,
+                re.MULTILINE,
+            )
+        }
+
+        self.assertEqual(set(expected), set(guide_replacements))
+        self.assertEqual(expected, guide_replacements)
+        self.assertEqual(expected, markdown_replacements)
+        for diagnostic_id, replacement in expected.items():
+            with self.subTest(diagnostic_id=diagnostic_id):
+                self.assertNotIn("No direct replacement; consult the migration guide", replacement)
 
     def test_pre_warning_patch_release_is_not_blocked_by_future_schedule(self) -> None:
         self.assertEqual([], deprecations.validate("0.8.1"))
