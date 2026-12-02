@@ -230,12 +230,12 @@ internal static class MigrateV1Command
             project.MetadataReferences.Any(IsXUnitV3Reference);
         if (usesAtlasCompat)
         {
-            manualReports.Add("AtlasCompat is v2-only and remains supported through the v2 support window. Migrate its Atlas types to native Pharos APIs before moving this project to xUnit v3.");
+            AddManualReport(manualReports, "AtlasCompat is v2-only and remains supported through the v2 support window. Migrate its Atlas types to native Pharos APIs before moving this project to xUnit v3.", "xunit-v3-package-move");
             if (usesPreviewXUnitV3)
-                manualReports.Add("This project combines AtlasCompat with xUnit v3. Split the v3 tests into a separate project before upgrading to Pharos 1.0.");
+                AddManualReport(manualReports, "This project combines AtlasCompat with xUnit v3. Split the v3 tests into a separate project before upgrading to Pharos 1.0.", "xunit-v3-package-move");
         }
         if (centralPackageFile is not null)
-            manualReports.Add($"Central package management is enabled in {Path.GetFileName(centralPackageFile)}. Update the Pharos and xUnit package IDs and versions there after reviewing the API changes.");
+            AddManualReport(manualReports, $"Central package management is enabled in {Path.GetFileName(centralPackageFile)}. Update the Pharos and xUnit package IDs and versions there after reviewing the API changes.", "xunit-v3-package-move");
 
         solution = await ApplySafeAnalyzerFixesAsync(solution, project.Id, manualReports, options.Verbose, stdout)
             .ConfigureAwait(false);
@@ -364,7 +364,7 @@ internal static class MigrateV1Command
             if (!changed)
                 break;
             if (pass == 499)
-                manualReports.Add("Safe analyzer fixes reached the 500-change limit; rerun the migrator after reviewing the generated edits.");
+                AddManualReport(manualReports, "Safe analyzer fixes reached the 500-change limit; rerun the migrator after reviewing the generated edits.", "migration-command");
         }
         return solution;
     }
@@ -376,6 +376,9 @@ internal static class MigrateV1Command
             SourceText? after = solution.GetDocument(document.Id)?.GetTextAsync().GetAwaiter().GetResult();
             return before is not null && after is not null && !before.ContentEquals(after);
         });
+
+    internal static void AddManualReport(ISet<string> reports, string message, string guideSection) =>
+        reports.Add($"{message} Migration guide: https://zaldaryon.github.io/Pharos/migrating-to-1.0#{guideSection}");
 
     internal static string MigrateProjectFile(string contents, bool workspaceUsesAtlasCompat = false)
     {
@@ -594,7 +597,7 @@ internal static class MigrateV1Command
             if (implementsV3Lifetime && !node.Modifiers.Any(SyntaxKind.AsyncKeyword) &&
                 !HasOnlySupportedTaskReturns(node, semanticModel, symbol!))
             {
-                manualReports.Add($"{symbol!.ToDisplayString()}: this non-async IAsyncLifetime method returns a Task expression that needs a manual ValueTask conversion.");
+                AddManualReport(manualReports, $"{symbol!.ToDisplayString()}: this non-async IAsyncLifetime method returns a Task expression that needs a manual ValueTask conversion.", "xunit-v3-package-move");
                 implementsV3Lifetime = false;
             }
 
@@ -684,7 +687,7 @@ internal static class MigrateV1Command
         string url = urlArgument.Value.Value is string urlFormat
             ? urlFormat.Replace("{0}", diagnosticId, StringComparison.Ordinal)
             : $"https://zaldaryon.github.io/Pharos/deprecations#{diagnosticId}";
-        reports.Add($"{diagnosticId}: {symbol.ToDisplayString()}: {message} ({url})");
+        AddManualReport(reports, $"{diagnosticId}: {symbol.ToDisplayString()}: {message} ({url})", "api-removals-and-replacements");
     }
 
     private sealed class V3LifetimeBodyRewriter(SemanticModel semanticModel) : CSharpSyntaxRewriter

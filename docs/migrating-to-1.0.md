@@ -20,22 +20,22 @@ Every public 0.x deprecation diagnostic and its removal target is listed in the 
 | [`PHAROSOBS010`](deprecations.md#pharosobs010) | `public async Task<bool> WaitForWorldReady(BlockPos center, int radius = 1, int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)` | 0.9.0 | WaitForWorldReadyAsync |
 | [`PHAROSOBS011`](deprecations.md#pharosobs011) | `public async Task<bool> WaitForAllMeshesReady(int maxFrames = 600, float dt = 1f / 60f, CancellationToken ct = default)` | 0.9.0 | WaitForAllMeshesReadyAsync |
 | [`PHAROSOBS012`](deprecations.md#pharosobs012) | `public ClientServerLoopbackSession ConnectLoopback(AtlasServerHost server, string playerName = "PharosTest")` | 0.9.0 | ConnectLoopback(EmbeddedServerHost, string) |
-| [`PHAROSOBS013`](deprecations.md#pharosobs013) | `public int ReconnectAttempts` | 0.9.0 | No direct replacement; consult the migration guide for the supported alternative. |
-| [`PHAROSOBS014`](deprecations.md#pharosobs014) | `public int MaxReconnectAttempts` | 0.9.0 | No direct replacement; consult the migration guide for the supported alternative. |
-| [`PHAROSOBS015`](deprecations.md#pharosobs015) | `public bool ReconnectAttemptsExhausted` | 0.9.0 | No direct replacement; consult the migration guide for the supported alternative. |
-| [`PHAROSOBS016`](deprecations.md#pharosobs016) | `public bool AttemptReconnect()` | 0.9.0 | No direct replacement; consult the migration guide for the supported alternative. |
-| [`PHAROSOBS017`](deprecations.md#pharosobs017) | `public void SimulateReconnectSuccess() => MarkReconnected();` | 0.9.0 | No direct replacement; consult the migration guide for the supported alternative. |
+| [`PHAROSOBS013`](deprecations.md#pharosobs013) | `public int ReconnectAttempts` | 0.9.0 | ClientServerLoopbackSession.Reconnects (observe reconnects started by the session) |
+| [`PHAROSOBS014`](deprecations.md#pharosobs014) | `public int MaxReconnectAttempts` | 0.9.0 | Caller-managed retry limit around ReconnectAsync or RestartServerAsync |
+| [`PHAROSOBS015`](deprecations.md#pharosobs015) | `public bool ReconnectAttemptsExhausted` | 0.9.0 | Caller-managed attempt counter compared with its retry limit |
+| [`PHAROSOBS016`](deprecations.md#pharosobs016) | `public bool AttemptReconnect()` | 0.9.0 | await ClientServerLoopbackSession.ReconnectAsync() or RestartServerAsync() |
+| [`PHAROSOBS017`](deprecations.md#pharosobs017) | `public void SimulateReconnectSuccess() => MarkReconnected();` | 0.9.0 | ReconnectAsync() or RestartServerAsync() for a real reconnect |
 | [`PHAROSOBS018`](deprecations.md#pharosobs018) | `public ReplayResult Replay(HeadlessClient client, IReadOnlyList<RecordedPacket> packets, float tickDt = 1f / 60f)` | 0.9.0 | the client's Replay.ServerTrafficAsync |
 | [`PHAROSOBS019`](deprecations.md#pharosobs019) | `public InventoryAutomation()` | 0.9.0 | InventoryAutomation(IPlayerInventoryAccessor) or Client.Ui.Crafting |
-| [`PHAROSOBS020`](deprecations.md#pharosobs020) | `public void EnableMockMode()` | 0.9.0 | No direct replacement; consult the migration guide for the supported alternative. |
-| [`PHAROSOBS021`](deprecations.md#pharosobs021) | `public void DisableMockMode()` | 0.9.0 | No direct replacement; consult the migration guide for the supported alternative. |
-| [`PHAROSOBS022`](deprecations.md#pharosobs022) | `public bool IsMockMode` | 0.9.0 | No direct replacement; consult the migration guide for the supported alternative. |
+| [`PHAROSOBS020`](deprecations.md#pharosobs020) | `public void EnableMockMode()` | 0.9.0 | Construct InventoryAutomation with an IPlayerInventoryAccessor; inject a fake accessor in unit tests |
+| [`PHAROSOBS021`](deprecations.md#pharosobs021) | `public void DisableMockMode()` | 0.9.0 | Choose the real or fake IPlayerInventoryAccessor when constructing InventoryAutomation |
+| [`PHAROSOBS022`](deprecations.md#pharosobs022) | `public bool IsMockMode` | 0.9.0 | Use HeadlessClient.IsEngineMode for boot mode; choose the inventory accessor explicitly |
 | [`PHAROSOBS023`](deprecations.md#pharosobs023) | `public void ClearCraftingGrid()` | 0.9.0 | Client.Ui.Crafting or server crafting APIs |
 | [`PHAROSOBS024`](deprecations.md#pharosobs024) | `public bool SetCraftingSlot(int x, int y, string? itemCode)` | 0.9.0 | Client.Ui.Crafting or server crafting APIs |
 | [`PHAROSOBS025`](deprecations.md#pharosobs025) | `public string? GetCraftingSlot(int x, int y)` | 0.9.0 | Client.Ui.Crafting or server crafting APIs |
-| [`PHAROSOBS026`](deprecations.md#pharosobs026) | `public int MockSlotCount` | 0.9.0 | No direct replacement; consult the migration guide for the supported alternative. |
+| [`PHAROSOBS026`](deprecations.md#pharosobs026) | `public int MockSlotCount` | 0.9.0 | Inspect IPlayerInventoryAccessor inventories and count the actual occupied slots |
 | [`PHAROSOBS027`](deprecations.md#pharosobs027) | `public int MockCraftingGridCount` | 0.9.0 | Client.Ui.Crafting or server crafting APIs |
-| [`PHAROSOBS028`](deprecations.md#pharosobs028) | `public void ResetMockState()` | 0.9.0 | No direct replacement; consult the migration guide for the supported alternative. |
+| [`PHAROSOBS028`](deprecations.md#pharosobs028) | `public void ResetMockState()` | 0.9.0 | IPlayerInventoryAccessor.ClearAll(); set ActiveHotbarSlotIndex = 0 when needed |
 | [`PHAROSOBS029`](deprecations.md#pharosobs029) | `public sealed class AtlasServerHost : IDisposable` | 0.9.0 | EmbeddedServerHost |
 | [`PHAROSOBS030`](deprecations.md#pharosobs030) | `public AtlasServerHost? Server { get; }` | 0.9.0 | NativeServer |
 | [`PHAROSOBS032`](deprecations.md#pharosobs032) | `public Task<bool> StepUntilAsync(Func<bool> condition, int maxFrames = 600, float dt = 1f / 60f, int serverTicksPerFrame = 1, CancellationToken ct = default)` | 0.9.0 | TryStepUntilAsync |
@@ -98,6 +98,18 @@ Every public 0.x deprecation diagnostic and its removal target is listed in the 
 - `AtlasServerHost` is replaced by `EmbeddedServerHost`. `AtlasCompat` remains a separate, xUnit v2-only compatibility package and is not migrated automatically.
 - CI defaults to the sandboxed execution path. If your project depends on host-process behavior, configure the supported sandbox option explicitly and review the [sandbox guide](sandbox.md).
 - Rollback restores the player state included by the current isolation contract. Tests that relied on state leaking between scenarios should set up that state explicitly.
+
+### Reconnection bookkeeping APIs
+
+`DisconnectSimulator.ReconnectAttempts`, `MaxReconnectAttempts`, and `ReconnectAttemptsExhausted` only tracked values. They did not reconnect the client. Use `ClientServerLoopbackSession.Reconnects` to observe reconnects started by the session. If a test needs a per-disconnect counter or retry limit, keep that counter in the test and enforce the limit before calling `ReconnectAsync` or `RestartServerAsync`.
+
+`AttemptReconnect()` and `SimulateReconnectSuccess()` also changed only simulator bookkeeping. Use `await session.ReconnectAsync()` to reconnect to the running embedded server, or `await session.RestartServerAsync(mode)` to restart the server and rejoin. These operations require an engine-mode client joined through a supported loopback session; they do not apply to fixture-mode clients.
+
+### Mock inventory APIs
+
+The old mock mode did not represent the player's game inventory. For real inventory automation, use `client.Inventory` or construct `new InventoryAutomation(client.TestPlayer.Inventory)`. For isolated unit tests, pass a fake `IPlayerInventoryAccessor` to the constructor; there is no longer a mock-mode toggle. `client.IsEngineMode` reports the client's boot mode, not whether an `InventoryAutomation` instance uses mock state.
+
+`MockSlotCount` counted entries in the obsolete mock dictionary, not occupied player slots. Inspect the actual `Hotbar`, `Backpack`, or `Crafting` inventory through `client.TestPlayer.Inventory` and count the slots relevant to the test. To reset live inventory, call `client.TestPlayer.Inventory.ClearAll()` and set `ActiveHotbarSlotIndex = 0` if the selected slot also needs resetting. A fake accessor should expose its own reset behavior in isolated unit tests.
 
 ## xUnit v3 package move
 
