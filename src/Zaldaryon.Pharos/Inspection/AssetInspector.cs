@@ -24,7 +24,9 @@ public sealed class AssetInspector
         foreach (Mod mod in api.ModLoader.Mods)
         {
             if (mod is not ModContainer container || string.IsNullOrEmpty(container.FolderPath)) continue;
-            _modsByAssetsFolder[Normalize(Path.Combine(container.FolderPath, "assets"))] = mod.Info.ModID;
+            string? modId = container.Info?.ModID;
+            if (!string.IsNullOrWhiteSpace(modId))
+                _modsByAssetsFolder[Normalize(Path.Combine(container.FolderPath, "assets"))] = modId;
         }
     }
 

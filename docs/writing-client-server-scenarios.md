@@ -49,6 +49,62 @@ public class BlockSyncTests : ClientServerScenarioBase
 | `Session` | `ClientServerLoopbackSession` | Loopback bridge for synchronized stepping |
 | `Player` | `IClientTestPlayer` | Client-side test player |
 
+## Client and server mod sets
+
+`[ServerMods(...)]` stages those mods on the embedded server. By default, Pharos also stages them
+on the client, preserving the earlier behavior for universal mods. `[PharosMods(...)]` remains a
+legacy way to add client mods.
+
+Use `[ClientMods(...)]` to declare the exact scenario mod set for the client. Once the attribute
+appears on the test class, a base class, or the test assembly, it takes precedence over every
+`[PharosMods]` declaration and server mods are no longer copied to the client. An empty
+`[ClientMods]` intentionally starts that client without scenario mods. Multiple declarations
+accumulate.
+
+```csharp
+using Zaldaryon.Pharos.Assertions;
+using Zaldaryon.Pharos.Network;
+using System;
+
+[ServerMods("TestMods/requiredmod")]
+[ClientMods()] // client intentionally has no mods
+public sealed class MissingModScenario : ClientServerScenarioBase
+{
+    protected override bool WaitForPlayerJoinOnInit => false;
+
+    [ClientServerScenario]
+    public async Task Reports_TheModsTheServerRequires()
+    {
+        ClientJoinResult result = await Session.WaitForJoinResultAsync(TimeSpan.FromSeconds(90));
+        Assert.Equal(ClientJoinStatus.RequiredModsMissing, result.Status);
+        Assert.Contains(result.MissingMods, mod => mod.StartsWith("requiredmod@", StringComparison.OrdinalIgnoreCase));
+    }
+}
+```
+
+`WaitForJoinResultAsync` distinguishes a successful join, required client mods, another disconnect,
+and a timeout. The missing-mod result snapshots entries the game reports before its download UI,
+typically as `modid@version`. The test does not start a download. `RemoteServerSession` offers the
+same result for dedicated servers outside the process.
+
+For a loopback, `PharosAssert.ClientOnlyModClean(session, modId, channelNames)` checks that the mod
+is enabled with `Side=Client`, any instantiated systems ran on the client, it is absent from the
+server, the named client channels are not registered on or connected to the server, no packets were
+recorded on those channels, and neither side logged errors naming the mod or channel. When channel
+names are omitted, it checks channels named after the mod ID or beginning with `modId:`. Pass explicit
+names when a mod uses another naming scheme. `PharosAssert.ChannelDifferences(session)` returns sorted
+client/server channel differences by name, transport and message type; assigned channel IDs are
+intentionally ignored. `PharosAssert.ChannelsMatch(session)` fails with those differences.
+`PharosAssert.ModVersionsMatch(server, client)` compares version and network-version strings for
+mod IDs present on both sides. Join results list required client mods the game reports, and
+`ChannelDifferences` exposes one-sided channel registrations. A one-sided optional mod with no
+network channel is not discoverable from these snapshots.
+
+For a remote vanilla server, the same assertion overload checks the client-side mod, channel and
+traffic evidence; the remote server's mod list and logs are not observable to the test. The existing
+`RemoteServerTests` lane uses `HeadlessClientOptions.ModPaths` to stage a client-only mod against
+the vanilla dedicated server from `docker/dedicated-server`.
+
 ## Lockstep Stepping
 
 `ClientServerLoopbackSession.Step()` advances both the server and client in a deterministic 6-stage pipeline:

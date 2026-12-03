@@ -42,7 +42,8 @@ public sealed class ModLoadReport : IMetricSource
     /// <summary>The side whose loader this is.</summary>
     public EnumAppSide Side { get; }
 
-    /// <summary>Every mod the loader saw, by ID, including disabled and errored ones.</summary>
+    /// <summary>Every identifiable mod the loader saw, by ID, including disabled and errored ones.</summary>
+    /// <remarks>Containers without a usable mod ID are omitted and listed in <see cref="Notes"/>.</remarks>
     public IReadOnlyDictionary<string, LoadedMod> Loaded => _byId;
 
     /// <summary>The dependency IDs the loader could not find.</summary>
@@ -85,6 +86,13 @@ public sealed class ModLoadReport : IMetricSource
 
         ModLoadTrace? trace = ModLoadObserver.TraceOf(api.ModLoader);
         List<ModContainer> containers = ReadContainers(api, trace);
+        List<string> notes = trace?.Notes.ToList() ?? [];
+        int unidentifiedContainers = containers.Count(container => string.IsNullOrWhiteSpace(container.Info?.ModID));
+        if (unidentifiedContainers > 0)
+        {
+            notes.Add($"Omitted {unidentifiedContainers} mod container(s) without a usable mod ID from the loaded-mod report.");
+        }
+
         List<LoadedMod> loaded = BuildMods(api, containers);
         List<string> missing = trace?.MissingDependencies.ToList() ?? ReadMissingDependencies(api);
         List<LoadedSystem> systems = BuildSystems(api, trace);
@@ -106,8 +114,6 @@ public sealed class ModLoadReport : IMetricSource
             .OrderBy(copy => copy.TargetMod, StringComparer.OrdinalIgnoreCase)
             .ThenBy(copy => copy.Path, StringComparer.OrdinalIgnoreCase)
             .ToList() ?? [];
-        List<string> notes = trace?.Notes.ToList() ?? [];
-
         return new ModLoadReport(api.Side, loaded, missing, systems, runLog, phases, patches, compatibility, notes);
     }
 
@@ -136,19 +142,22 @@ public sealed class ModLoadReport : IMetricSource
         HashSet<string> seen = new(StringComparer.OrdinalIgnoreCase);
         foreach (ModContainer container in ordered)
         {
-            string id = container.Info.ModID;
+            var info = container.Info;
+            if (info is null || string.IsNullOrWhiteSpace(info.ModID)) continue;
+
+            string id = info.ModID;
             if (!seen.Add(id)) continue;
             loaded.Add(new LoadedMod(
                 id,
-                container.Info.Name ?? id,
-                container.Info.Version,
-                container.Info.NetworkVersion,
-                container.Info.Side,
-                container.Info.Type,
+                info.Name ?? id,
+                info.Version,
+                info.NetworkVersion,
+                info.Side,
+                info.Type,
                 container.Status,
                 container.Error,
                 (container.MissingDependencies ?? []).ToList(),
-                (container.Info.Dependencies ?? [])
+                (info.Dependencies ?? [])
                     .Select(dependency => new ModDependencyInfo(dependency.ModID, dependency.Version))
                     .ToList(),
                 enabledOrder.FindIndex(mod => ReferenceEquals(mod, container))));
