@@ -635,6 +635,15 @@ internal static class FailureArtifactWriter
                 ["active"] = clock.Active,
                 ["simulatedMs"] = clock.SimulatedMs,
             } : null,
+            ["lockstepBackground"] = failure.Server?.LockstepBackgroundInfo is { } background ? new Dictionary<string, object?>
+            {
+                ["mode"] = background.Mode,
+                ["tickMs"] = background.TickMs,
+                ["seed"] = background.Seed,
+                ["takenOver"] = background.TakenOver,
+                ["skipped"] = background.Skipped,
+                ["ticks"] = background.Ticks,
+            } : null,
             ["soak"] = (failure.Soak ?? failure.Server?.LastSoakReport) is { } soak ? new Dictionary<string, object?>
             {
                 ["days"] = soak.Days,

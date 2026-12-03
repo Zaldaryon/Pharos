@@ -785,7 +785,7 @@ await Host.WaitForBackgroundWorkAsync();      // relight, random ticks, spawner,
   - the unloading of map regions: after 120 simulated seconds unused;
   - the AFK kick, when configured.
 - **The calendar:** it moves `SpeedOfTime × CalendarSpeedMul` game seconds per simulated second while it runs, that is, while players are connected. Clients keep projecting their calendar on real time between the calendar packets the server sends, so freeze the calendar for an exact check of client and server calendars.
-- **Background threads:** these keep their own clocks and run on real time:
+- **Background threads:** without lockstep, these keep their own clocks and run on real time:
   - relight;
   - random block ticks;
   - the creature spawner;
@@ -793,6 +793,16 @@ await Host.WaitForBackgroundWorkAsync();      // relight, random ticks, spawner,
   - async pathfinding.
 
   What they do per simulated second therefore depends on the machine. `WaitForBackgroundWorkAsync` waits, without ticking or moving the clock, until each has an empty queue and has finished a whole pass since it last held work. Each wait takes at least one pass of every thread, so about half a second for the spawner's cycle. It throws `TimeoutException` naming the systems still busy after 30 seconds, scaled by `PHAROS_TIMEOUT_SCALE`; the message also says when the server is suspended or a thread was asked to pause (`ShouldPause`). What a pass hands to the game thread is done on the following ticks: random ticks to run, creatures to spawn, chunk columns loaded. It cannot be called on the game thread.
+- **Lockstep background work:** a seeded scenario can move supported background systems onto virtual tick boundaries:
+
+  ```csharp
+  using VirtualClock clock = Host!.UseVirtualClock(tickMs: 50);
+  using LockstepBackground background = Host.UseLockstepBackground(BackgroundSystems.All);
+  Assert.Empty(background.Skipped); // Require this only when the scenario needs every selected system.
+  Host.Ticks(200);
+  ```
+
+  `UseLockstepBackground` pauses the supported workers, runs one pass at the end of each virtual tick, and records the seed, tick size, taken-over systems, skipped systems and tick count in a failure's `run.json`. The spawner is driven on the game thread. When the server has no parallel world-generation workers, chunk generation advances one pass per tick so its game-thread completion callbacks run at the normal tick boundary. With parallel world-generation workers, Pharos reports chunks as skipped because it cannot schedule their stages deterministically. Check `TakenOver` and `Skipped`: unsupported or unavailable systems are reported with a reason. Dispose the scope before disposing the clock; disposing the clock also releases an active scope.
 - **Disposing:** the server goes back to the wall clock, carrying on from the simulated time, so its time never goes backwards. A clock a test leaves in use ends with the test, before a rollback or a recycle. The server's time is never rolled back.
 - **Failure artifacts:** a failure's `run.json` records the clock under `serverClock`.
 - **Cost:** Pharos patches the server's time reads once per process, before anything boots, whether or not a test uses the clock. That takes about 0.4 s, and longer in a process where nothing has used Harmony yet. Without a clock, the patched reads return what the game's stopwatch says.
@@ -841,7 +851,7 @@ A packet recording keeps the frame and the transport of each packet, so a replay
 
 `Host.StateHash.Record(region, options)` hashes the chosen state after each tick until the recording is disposed. The parts are the blocks of a region (`Blocks`, which needs a region no larger than `MaxBlocks`), the loaded entities that are not players (`Entities`), and the players by player id (`Players`). Each part is folded with a stable hash, so two runs of the same state give the same hashes, and the recording saves to JSON with `Save`. `pharos diff a.json b.json` names the first tick where two recordings differ, with exit code 0 when they are identical, 1 when they diverge, and 2 when they cannot be compared.
 
-Hashes repeat only on a virtual clock. Without one, the wall clock sets each tick's length, and the recording records a `tickMs` of 0. Background threads, such as random block ticks and the creature spawner, run on real time, so a state that depends on them can diverge between runs. A recording's samples are taken after each tick's processing, so they cover what that tick did.
+Hashes repeat only when the scenario controls its timing and inputs. A virtual clock fixes each tick's length; `UseLockstepBackground` also moves supported background work onto tick boundaries and reseeds its random choices per tick. Without lockstep, the wall clock sets each tick's length and background threads such as random block ticks and the creature spawner run on real time, so state that depends on them can diverge between runs. Use the same world seed, mods, and input sequence in both runs. A recording's samples are taken after each tick's processing, so they cover what that tick did.
 
 ## Faults
 
