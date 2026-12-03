@@ -437,6 +437,9 @@ internal static class RandomSeeding
     /// </summary>
     internal static volatile IsolationLog.Notes? Notes;
 
+    /// <summary>The active seeded scenario's client seed, when one is running.</summary>
+    internal static int? ActiveClientSeed => s_client?.SeedValue;
+
     /// <summary>The initializers Pharos could not patch.</summary>
     public static IReadOnlyList<UnseededRandom> PatchFailures
     {

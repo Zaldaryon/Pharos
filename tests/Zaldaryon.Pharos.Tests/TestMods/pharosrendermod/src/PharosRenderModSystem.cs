@@ -58,6 +58,28 @@ public sealed class PharosRenderModSystem : ModSystem
             })
             .EndSubCommand();
 
+        command.BeginSubCommand("helperparticles")
+            .HandleWith(_ =>
+            {
+                Vec3d at = api.World.Player.Entity.Pos.XYZ.AddCopy(0, 1, 0);
+                api.World.SpawnParticles(3, ColorUtil.ToRgba(255, 30, 220, 80), at, at.Clone(), new Vec3f(), new Vec3f(), 12f, 0f, 1f, EnumParticleModel.Quad);
+                return TextCommandResult.Success();
+            })
+            .EndSubCommand();
+
+        command.BeginSubCommand("asyncparticles")
+            .HandleWith(_ =>
+            {
+                Vec3d at = api.World.Player.Entity.Pos.XYZ.AddCopy(0, 1, 0);
+                api.World.SpawnParticles(new SimpleParticleProperties(
+                    4, 4, ColorUtil.ToRgba(255, 40, 180, 220), at, at.Clone(), new Vec3f(), new Vec3f(), 10f, 0f, 1f, 1f, EnumParticleModel.Quad)
+                {
+                    Async = true,
+                });
+                return TextCommandResult.Success();
+            })
+            .EndSubCommand();
+
         command.BeginSubCommand("highlight")
             .HandleWith(_ =>
             {

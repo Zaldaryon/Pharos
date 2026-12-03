@@ -70,6 +70,7 @@ public sealed class HeadlessClient : IDisposable
     internal void BeginGameSession(ClientMain game, GuiScreenRunningGame screen)
     {
         ClientMain previous = _game;
+        Inspection.ParticleInspector.StopFor(previous);
         Network.ModNetworkLog.Carry(previous, game);
         UI.HudCapture.Register(game, () => FrameController.TotalFrames);
         _events?.MoveTo(game);
@@ -536,6 +537,11 @@ public sealed class HeadlessClient : IDisposable
     public Inspection.ParticleInspector Particles => _particles ??= new Inspection.ParticleInspector(this);
 
     private Inspection.ParticleInspector? _particles;
+
+    /// <summary>The active block-breaking decals the engine renders.</summary>
+    public Inspection.DecalInspector Decals => _decals ??= new Inspection.DecalInspector(this);
+
+    private Inspection.DecalInspector? _decals;
 
     /// <summary>
     /// The blocks the client highlights in <paramref name="slot"/>, or null when nothing has
@@ -1517,6 +1523,7 @@ public sealed class HeadlessClient : IDisposable
     {
         if (_disposed) return;
         _disposed = true;
+        Inspection.ParticleInspector.StopFor(_game);
 
         try
         {

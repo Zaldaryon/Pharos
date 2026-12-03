@@ -4,6 +4,7 @@ using Vintagestory.API.MathTools;
 using Vintagestory.API.Server;
 using Xunit;
 using Zaldaryon.Pharos.Bootstrap;
+using Zaldaryon.Pharos.Inspection;
 using Zaldaryon.Pharos.Player;
 using Zaldaryon.Pharos.XUnit;
 
@@ -54,6 +55,54 @@ public class LiveBlockInteractionTests : ClientServerScenarioBase
 
         Assert.True(broken, "The aimed block was not broken");
         Assert.Equal(0, ServerBlockId(ground));
+    }
+
+    [ClientServerScenario]
+    public async Task BreakingABlock_AdvancesAndRemovesItsCrackDecal()
+    {
+        await Session!.StepFramesAsync(2);
+        ServerHost!.RunOnGameThread(() => Server!.GetClientByPlayername(PlayerName).Player!.WorldData.CurrentGameMode = EnumGameMode.Survival);
+        Client!.RunOnClientThread(() => Client.Client.player.WorldData.CurrentGameMode = EnumGameMode.Survival);
+        await Session.StepFramesAsync(2);
+        BlockPos ground = GroundInFront(2);
+        Assert.NotEqual(0, ServerBlockId(ground));
+        string blockDomain = ServerHost!.RunOnGameThread(() => ServerApi.World.BlockAccessor.GetBlock(ground).Code.Domain);
+        Assert.True(await Session.Blocks.AimAtAsync(ground), $"The client could not aim at the block at {ground}");
+
+        SortedSet<int> stages = [];
+        bool checkedMetadata = false;
+        Client!.Controls.Press(PlayerAction.Attack);
+        try
+        {
+            await Client.Decals.WaitForDecalAsync(ground, maxFrames: 120);
+            for (int frame = 0; frame < 600 && ServerBlockId(ground) != 0; frame++)
+            {
+                await Session.StepAsync();
+                foreach (ClientDecalSnapshot decal in Client.Decals.Active.Where(decal => decal.Position.Equals(ground)))
+                {
+                    stages.Add(decal.Stage);
+                    if (!checkedMetadata)
+                    {
+                        Assert.Equal(blockDomain, decal.Mod);
+                        Assert.Null(decal.Face);
+                        Assert.Null(decal.LifetimeMilliseconds);
+                        Assert.True(decal.Texture == null || decal.Texture.StartsWith("destroy_stage_", StringComparison.Ordinal));
+                        checkedMetadata = true;
+                    }
+                }
+            }
+        }
+        finally
+        {
+            Client.Controls.Release(PlayerAction.Attack);
+        }
+
+        Assert.Equal(0, ServerBlockId(ground));
+        Assert.Contains(stages, stage => stage > 0);
+        Assert.True(stages.Count > 1, $"The crack never advanced through multiple stages: {string.Join(", ", stages)}");
+        Assert.All(stages, stage => Assert.InRange(stage, 0, 9));
+        Assert.True(await Client.TryWaitForAsync(() => Client.Decals.Active.All(decal => !decal.Position.Equals(ground)), maxFrames: 120),
+            $"The broken block at {ground} kept its crack decal; observed stages: {string.Join(", ", stages)}");
     }
 
     [ClientServerScenario]

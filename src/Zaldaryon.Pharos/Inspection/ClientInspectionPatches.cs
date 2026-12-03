@@ -1,6 +1,7 @@
 using HarmonyLib;
 using Vintagestory.API.Common;
 using Vintagestory.API.Client;
+using Vintagestory.API.MathTools;
 using Vintagestory.Client.NoObf;
 
 namespace Zaldaryon.Pharos.Inspection;
@@ -31,7 +32,25 @@ internal static class ClientInspectionPatches
                 prefix: new HarmonyMethod(typeof(RendererInspector), nameof(RendererInspector.BeforeStage)));
             s_harmony.Patch(
                 AccessTools.Method(typeof(ParticlePoolQuads), nameof(ParticlePoolQuads.SpawnParticles), [typeof(IParticlePropertiesProvider)]),
+                prefix: new HarmonyMethod(typeof(ParticleInspector), nameof(ParticleInspector.BeforeSpawn)),
                 postfix: new HarmonyMethod(typeof(ParticleInspector), nameof(ParticleInspector.AfterSpawn)));
+            s_harmony.Patch(
+                AccessTools.Method(typeof(ParticleManager), nameof(ParticleManager.SpawnParticles), [typeof(IParticlePropertiesProvider)]),
+                prefix: new HarmonyMethod(typeof(ParticleInspector), nameof(ParticleInspector.BeforeManagerSpawn)),
+                finalizer: new HarmonyMethod(typeof(ParticleInspector), nameof(ParticleInspector.AfterManagerSpawn)));
+            s_harmony.Patch(
+                AccessTools.Method(typeof(ParticleManager), nameof(ParticleManager.SpawnParticlesOffThread), [typeof(IParticlePropertiesProvider)]),
+                prefix: new HarmonyMethod(typeof(ParticleInspector), nameof(ParticleInspector.BeforeManagerSpawnOffThread)),
+                finalizer: new HarmonyMethod(typeof(ParticleInspector), nameof(ParticleInspector.AfterManagerSpawn)));
+            s_harmony.Patch(
+                AccessTools.Method(typeof(ParticleManager), nameof(ParticleManager.SpawnParticles),
+                    [typeof(float), typeof(int), typeof(Vec3d), typeof(Vec3d), typeof(Vec3f), typeof(Vec3f), typeof(float), typeof(float), typeof(float), typeof(EnumParticleModel)]),
+                prefix: new HarmonyMethod(typeof(ParticleInspector), nameof(ParticleInspector.BeforeManagerSpawnSimple)),
+                finalizer: new HarmonyMethod(typeof(ParticleInspector), nameof(ParticleInspector.AfterManagerSpawn)));
+            s_harmony.Patch(
+                AccessTools.Method(typeof(ParticleManager), "AsyncParticleSpawnTick"),
+                prefix: new HarmonyMethod(typeof(ParticleInspector), nameof(ParticleInspector.BeforeAsyncParticleTick)),
+                finalizer: new HarmonyMethod(typeof(ParticleInspector), nameof(ParticleInspector.AfterAsyncParticleTick)));
             s_harmony.Patch(
                 AccessTools.Method(typeof(BlockHighlight), nameof(BlockHighlight.TesselateModel)),
                 postfix: new HarmonyMethod(typeof(HighlightInspector), nameof(HighlightInspector.AfterTesselate)));
