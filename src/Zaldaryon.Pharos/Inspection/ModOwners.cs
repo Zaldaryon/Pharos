@@ -25,11 +25,14 @@ internal sealed class ModOwners
         Dictionary<Assembly, string> byAssembly = [];
         foreach (Mod mod in api.ModLoader.Mods)
         {
+            string? modId = mod.Info?.ModID;
+            if (string.IsNullOrWhiteSpace(modId)) continue;
+
             // A code mod's own assembly, even one with no systems.
-            if (mod is Vintagestory.Common.ModContainer { Assembly: { } assembly }) byAssembly.TryAdd(assembly, mod.Info.ModID);
+            if (mod is Vintagestory.Common.ModContainer { Assembly: { } assembly }) byAssembly.TryAdd(assembly, modId);
             foreach (ModSystem system in mod.Systems)
             {
-                byAssembly.TryAdd(system.GetType().Assembly, mod.Info.ModID);
+                byAssembly.TryAdd(system.GetType().Assembly, modId);
             }
         }
 

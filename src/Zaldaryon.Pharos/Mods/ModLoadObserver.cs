@@ -140,7 +140,11 @@ internal static class ModLoadObserver
         trace.Containers.Clear();
         trace.Containers.AddRange(__result);
         foreach (ModContainer mod in __result)
-            ModSandboxGuard.RegisterMod(mod.Assembly, mod.Info.ModID);
+        {
+            string? modId = mod.Info?.ModID;
+            if (!string.IsNullOrWhiteSpace(modId))
+                ModSandboxGuard.RegisterMod(mod.Assembly, modId);
+        }
     }
 
     private static void AfterLoadMods(ModLoader __instance, List<ModContainer> mods)
@@ -153,9 +157,13 @@ internal static class ModLoadObserver
             {
                 trace.Containers.Add(mod);
             }
-            ModSandboxGuard.RegisterMod(mod.Assembly, mod.Info.ModID);
-            foreach (ModSystem system in mod.Systems)
-                ModSandboxGuard.RegisterMod(system.GetType().Assembly, mod.Info.ModID);
+            string? modId = mod.Info?.ModID;
+            if (!string.IsNullOrWhiteSpace(modId))
+            {
+                ModSandboxGuard.RegisterMod(mod.Assembly, modId);
+                foreach (ModSystem system in mod.Systems)
+                    ModSandboxGuard.RegisterMod(system.GetType().Assembly, modId);
+            }
         }
 
         trace.InstantiatedSystems.Clear();
@@ -353,16 +361,19 @@ internal static class ModLoadObserver
 
         foreach (Mod mod in api.ModLoader.Mods)
         {
-            string prefix = "compatibility/" + mod.Info.ModID + "/";
-            foreach (IAsset asset in api.Assets.GetManyInCategory("compatibility", mod.Info.ModID + "/", null, true))
+            string? modId = mod.Info?.ModID;
+            if (string.IsNullOrWhiteSpace(modId)) continue;
+
+            string prefix = "compatibility/" + modId + "/";
+            foreach (IAsset asset in api.Assets.GetManyInCategory("compatibility", modId + "/", null, true))
             {
                 string path = asset.Location.Path;
                 if (!path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) continue;
                 string targetPath = path[prefix.Length..];
-                AssetLocation target = new(mod.Info.ModID, targetPath);
+                AssetLocation target = new(modId, targetPath);
                 trace.Compatibility.Add(new CompatibilityCopy(
                     target.ToString(),
-                    mod.Info.ModID,
+                    modId,
                     asset.Location.Domain,
                     api.Assets.AllAssets.ContainsKey(target)));
             }
