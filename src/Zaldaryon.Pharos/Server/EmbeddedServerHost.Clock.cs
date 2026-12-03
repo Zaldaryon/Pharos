@@ -9,6 +9,8 @@ public sealed partial class EmbeddedServerHost
     private ServerClockState? _clockState;
     private VirtualClock? _virtualClock;
     private bool _clockStarting;
+    private LockstepBackground? _lockstepBackground;
+    private LockstepBackgroundInfo? _lastLockstepBackground;
 
     // The clock in use, or the last one the test used, for run.json.
     private VirtualClock? _lastClock;
@@ -20,6 +22,36 @@ public sealed partial class EmbeddedServerHost
         {
             lock (_clockLock) return _virtualClock;
         }
+    }
+
+    /// <summary>
+    /// Takes over the selected background systems and runs their work at fixed points in each
+    /// virtual-clock tick.
+    /// </summary>
+    /// <param name="systems">The systems to take over. Defaults to all supported systems.</param>
+    /// <exception cref="InvalidOperationException">
+    /// The server has no active virtual clock, is unseeded, is suspended, or already has a
+    /// lockstep background scope.
+    /// </exception>
+    public LockstepBackground UseLockstepBackground(BackgroundSystems systems = BackgroundSystems.All)
+    {
+        if (!_gameThread.IsCurrent) return RunOnGameThread(() => UseLockstepBackground(systems));
+        if (_lockstepBackground != null) throw new InvalidOperationException("Lockstep background work is already active; dispose it first.");
+
+        LockstepBackground background = new(this, systems);
+        _lastLockstepBackground = background.Info;
+        _lockstepBackground = background;
+        background.MarkRegistered();
+        return background;
+    }
+
+    internal LockstepBackgroundInfo? LockstepBackgroundInfo => _lockstepBackground?.Info ?? _lastLockstepBackground;
+
+    internal void EndLockstepBackground(LockstepBackground background, LockstepBackgroundInfo info)
+    {
+        if (!ReferenceEquals(_lockstepBackground, background)) return;
+        _lastLockstepBackground = info;
+        _lockstepBackground = null;
     }
 
     /// <summary>
@@ -129,6 +161,7 @@ public sealed partial class EmbeddedServerHost
         ServerClockState state = _clockState!;
         void End()
         {
+            _lockstepBackground?.DisposeOnGameThread();
             long end = state.Read();
             try
             {
@@ -169,6 +202,7 @@ public sealed partial class EmbeddedServerHost
         _faults?.Clear();
         EndVirtualClock();
         lock (_clockLock) _lastClock = null;
+        _lastLockstepBackground = null;
         LastSoakReport = null;
         LastStateHashes = null;
     }

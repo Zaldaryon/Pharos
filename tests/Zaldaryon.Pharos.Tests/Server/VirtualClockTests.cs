@@ -400,6 +400,95 @@ public class LiveVirtualClockTests : ServerScenarioBase
     }
 
     [ServerScenario]
+    [Seeded(344)]
+    public async Task LockstepBackground_TakesOverEverySystemAndDefersNewPathsOneTick()
+    {
+        using VirtualClock clock = Server.UseVirtualClock(tickMs: 50);
+        await CreateTestPlayerAsync("Lockstep");
+        await Server.WaitForBackgroundWorkAsync();
+
+        object chunkThread = AccessTools.Field(typeof(ServerMain), "chunkThread")!.GetValue(Server.Server)!;
+        int parallelWorldgenThreads = (int)AccessTools.Field(chunkThread.GetType(), "additionalWorldGenThreadsCount")!.GetValue(chunkThread)!;
+        BlockPos origin = Server.RunOnGameThread(() => Server.Server.DefaultSpawnPosition.AsBlockPos);
+        BlockPos newColumn = origin.AddCopy(256, 0, 0);
+
+        using LockstepBackground background = Server.UseLockstepBackground(BackgroundSystems.All);
+        string[] expectedTakenOver = parallelWorldgenThreads == 0
+            ? ["Lighting", "RandomTicks", "CreatureSpawning", "Chunks", "Pathfinding"]
+            : ["Lighting", "RandomTicks", "CreatureSpawning", "Pathfinding"];
+        Assert.Equal(expectedTakenOver, background.TakenOver);
+        if (parallelWorldgenThreads == 0)
+        {
+            Assert.Empty(background.Skipped);
+            await Server.EnsureChunksLoadedAsync(newColumn, newColumn);
+            Assert.NotNull(Server.RunOnGameThread(() => Server.Server.WorldMap.GetChunk(newColumn.X / 32, newColumn.Y / 32, newColumn.Z / 32)));
+        }
+        else
+        {
+            Assert.Contains(background.Skipped, skipped => skipped.StartsWith("chunks: the server uses parallel world-generation workers", StringComparison.Ordinal));
+        }
+
+        BlockPos torch = origin.AddCopy(2, 0, 2);
+        BlockPos beside = torch.AddCopy(1, 0, 0);
+        this.SetBlock(torch, "game:torch-basic-lit-up");
+
+        object pathfinder = ServerApi.ModLoader.Systems.First(system => system.GetType().FullName == "Vintagestory.Essentials.PathfindingAsync");
+        var pathTasks = (System.Collections.Concurrent.ConcurrentQueue<PathfinderTask>)AccessTools.Field(pathfinder.GetType(), "PathfinderTasks")!.GetValue(pathfinder)!;
+        PathfinderTask first = new(origin.Copy(), origin.AddCopy(1, 0, 0), 0, 3, 1, new Cuboidf(-0.3f, 0, -0.3f, 0.3f, 1.8f, 0.3f), 100);
+        PathfinderTask second = new(origin.Copy(), origin.AddCopy(0, 0, 1), 0, 3, 1, new Cuboidf(-0.3f, 0, -0.3f, 0.3f, 1.8f, 0.3f), 100);
+        long enqueue = 0;
+        enqueue = Server.RunOnGameThread(() => ServerApi.Event.RegisterGameTickListener(_ =>
+        {
+            pathTasks.Enqueue(first);
+            pathTasks.Enqueue(second);
+            ServerApi.Event.UnregisterGameTickListener(enqueue);
+        }, 1, 0));
+
+        (int BlockTickInterval, bool EntitySpawning) originalSettings = Server.RunOnGameThread(() =>
+        {
+            ServerMain server = Server.Server;
+            int interval = server.Config.BlockTickInterval;
+            object saveGame = AccessTools.Field(typeof(ServerMain), "SaveGameData")!.GetValue(server)!;
+            FieldInfo entitySpawningField = AccessTools.Field(saveGame.GetType(), "EntitySpawning")!;
+            bool entitySpawning = (bool)entitySpawningField.GetValue(saveGame)!;
+            server.Config.BlockTickInterval = clock.TickMs;
+            entitySpawningField.SetValue(saveGame, true);
+            return (interval, entitySpawning);
+        });
+
+        try
+        {
+            long ticksBefore = background.Ticks;
+            long randomPassesBefore = BackgroundWork.Finished(BackgroundWork.Kind.RandomTicks);
+            long spawnerPassesBefore = BackgroundWork.Finished(BackgroundWork.Kind.Spawner);
+            Server.Tick();
+            Assert.False(first.Finished, "A path request should wait until the tick after it was queued.");
+            Assert.False(second.Finished, "The main-thread overflow pathfinder must not bypass lockstep.");
+            Assert.Equal(1, background.Ticks - ticksBefore);
+
+            Server.Tick();
+            Assert.True(first.Finished);
+            Assert.True(second.Finished);
+            Assert.Equal(2, background.Ticks - ticksBefore);
+
+            Server.Ticks(8);
+            Assert.True(BlockLight(beside) > 0, "The fixed lighting pass did not propagate the torch's light.");
+            Assert.True(BackgroundWork.Finished(BackgroundWork.Kind.RandomTicks) - randomPassesBefore >= 10, "Random ticks did not run once per virtual interval.");
+            Assert.True(BackgroundWork.Finished(BackgroundWork.Kind.Spawner) > spawnerPassesBefore, "Creature spawn searches did not follow virtual ticks.");
+        }
+        finally
+        {
+            Server.RunOnGameThread(() =>
+            {
+                ServerMain server = Server.Server;
+                server.Config.BlockTickInterval = originalSettings.BlockTickInterval;
+                object saveGame = AccessTools.Field(typeof(ServerMain), "SaveGameData")!.GetValue(server)!;
+                AccessTools.Field(saveGame.GetType(), "EntitySpawning")!.SetValue(saveGame, originalSettings.EntitySpawning);
+            });
+        }
+    }
+
+    [ServerScenario]
     public void PlayerDataQueries_WaitForWorldDatabaseTransactions()
     {
         object chunkThread = (AccessTools.Field(typeof(ServerMain), "chunkThread")
@@ -474,6 +563,14 @@ public sealed class LiveVirtualClockLifecycleTests : IDisposable
         Assert.Equal(40, clock.GetProperty("tickMs").GetInt32());
         Assert.False(clock.GetProperty("active").GetBoolean());
         Assert.Equal(120, clock.GetProperty("simulatedMs").GetInt64());
+
+        JsonElement lockstep = run.RootElement.GetProperty("lockstepBackground");
+        Assert.Equal("lockstep", lockstep.GetProperty("mode").GetString());
+        Assert.Equal(40, lockstep.GetProperty("tickMs").GetInt32());
+        Assert.Equal(344, lockstep.GetProperty("seed").GetInt32());
+        Assert.Contains("Lighting", lockstep.GetProperty("takenOver").EnumerateArray().Select(value => value.GetString()));
+        Assert.Equal(JsonValueKind.Array, lockstep.GetProperty("skipped").ValueKind);
+        Assert.Equal(3, lockstep.GetProperty("ticks").GetInt64());
     }
 
 #pragma warning disable xUnit1000 // Samples are private so the real test run does not discover them.
@@ -501,10 +598,12 @@ public sealed class LiveVirtualClockLifecycleTests : IDisposable
         }
 
         [ServerScenario]
+        [Seeded(344)]
         public void FailsOnAClock()
         {
-            using VirtualClock clock = Host!.UseVirtualClock(tickMs: 40);
-            Host.Ticks(3);
+            using VirtualClock clock = Server.UseVirtualClock(tickMs: 40);
+            using LockstepBackground background = Server.UseLockstepBackground(BackgroundSystems.All);
+            Server.Ticks(3);
             throw new InvalidOperationException("failed on purpose");
         }
     }
