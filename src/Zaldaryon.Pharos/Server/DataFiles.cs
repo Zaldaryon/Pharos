@@ -189,7 +189,7 @@ internal sealed partial class DataFileSet
         if (first.Equals("Mods", StringComparison.OrdinalIgnoreCase) || first.Equals("ModsByServer", StringComparison.OrdinalIgnoreCase)
             || (side == EnumAppSide.Server && first.Equals("ClientMods", StringComparison.OrdinalIgnoreCase)))
         {
-            throw new ArgumentException($"Data files cannot go into {first}/: stage mods with [ServerMods] or [PharosMods].");
+            throw new ArgumentException($"Data files cannot go into {first}/: stage mods with [ServerMods], [ClientMods] or [PharosMods].");
         }
 
         // The game holds these open or writes them as it runs: putting them back under a running

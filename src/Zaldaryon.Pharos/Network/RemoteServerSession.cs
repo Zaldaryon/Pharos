@@ -56,18 +56,29 @@ public sealed class RemoteServerSession : IDisposable
     /// </summary>
     public async Task<bool> WaitForPlayerJoinedAsync(TimeSpan timeout, CancellationToken ct = default)
     {
+        ClientJoinResult result = await WaitForJoinResultAsync(timeout, ct).ConfigureAwait(false);
+        return result.Status == ClientJoinStatus.Joined;
+    }
+
+    /// <summary>
+    /// Renders client frames until the client joins, disconnects, is told which required mods are
+    /// missing, or <paramref name="timeout"/> passes. Does not open the download screen or download
+    /// mods.
+    /// </summary>
+    public async Task<ClientJoinResult> WaitForJoinResultAsync(TimeSpan timeout, CancellationToken ct = default)
+    {
         DateTime start = DateTime.UtcNow;
         while (DateTime.UtcNow - start < timeout)
         {
             await StepAsync(ct: ct).ConfigureAwait(false);
-            if (IsJoined) return true;
-            if (DisconnectReason != null) return false;
+            if (ClientJoinResult.Capture(Client) is { } result) return result;
 
             // The server and the auth server answer in real time; give them a moment.
             await Task.Delay(5, ct).ConfigureAwait(false);
         }
 
-        return false;
+        return ClientJoinResult.Capture(Client)
+            ?? new ClientJoinResult(ClientJoinStatus.TimedOut);
     }
 
     /// <summary>Leaves the server and ends the client's game session.</summary>

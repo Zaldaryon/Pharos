@@ -726,22 +726,34 @@ public sealed partial class ClientServerLoopbackSession : IDisposable
     /// </summary>
     public async Task<bool> WaitForPlayerJoinedAsync(TimeSpan timeout, float dt = 1f / 60f, CancellationToken ct = default)
     {
+        ClientJoinResult result = await WaitForJoinResultAsync(timeout, dt, ct).ConfigureAwait(false);
+        return result.Status == ClientJoinStatus.Joined;
+    }
+
+    /// <summary>
+    /// Drives the client and server until the client joins, disconnects, is told which required
+    /// mods are missing, or <paramref name="timeout"/> passes. Does not open the download screen
+    /// or download mods.
+    /// </summary>
+    public async Task<ClientJoinResult> WaitForJoinResultAsync(TimeSpan timeout, float dt = 1f / 60f, CancellationToken ct = default)
+    {
         DateTime start = DateTime.UtcNow;
         while (DateTime.UtcNow - start < timeout)
         {
             ct.ThrowIfCancellationRequested();
             await StepAsync(dt, ct: ct).ConfigureAwait(false);
-
-            if (HasJoined)
+            if (ClientJoinResult.Capture(Client) is { } result)
             {
-                MarkJoined();
-                return true;
+                if (result.Status == ClientJoinStatus.Joined) MarkJoined();
+                return result;
             }
 
             await Task.Delay(1, ct).ConfigureAwait(false);
         }
 
-        return false;
+        ClientJoinResult? final = ClientJoinResult.Capture(Client);
+        if (final is { Status: ClientJoinStatus.Joined }) MarkJoined();
+        return final ?? new ClientJoinResult(ClientJoinStatus.TimedOut);
     }
 
     /// <summary>

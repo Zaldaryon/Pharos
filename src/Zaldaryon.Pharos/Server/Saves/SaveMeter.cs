@@ -177,7 +177,11 @@ internal sealed class SaveMeter
         }
 
         HashSet<string> mods = new(StringComparer.Ordinal);
-        foreach (Mod mod in api.ModLoader.Mods) mods.Add(mod.Info.ModID);
+        foreach (Mod mod in api.ModLoader.Mods)
+        {
+            string? modId = mod.Info?.ModID;
+            if (!string.IsNullOrWhiteSpace(modId)) mods.Add(modId);
+        }
 
         foreach ((string key, long bytes) in byKey)
         {

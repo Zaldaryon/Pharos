@@ -43,6 +43,12 @@ false.
 `ElapsedMs` and `Succeeded`. `Phases` gives the wall time of each run phase, from `Pre` through
 `Normal`.
 
+For client/server mod mismatches, `LoadedMod.Side`, `Version` and `NetworkVersion` can be compared
+across `Client.Mods` and `Server.Mods`. `PharosAssert.ModVersionsMatch(server, client)` reports
+version differences for shared mod IDs. `PharosAssert.ChannelDifferences(session)` compares
+registered mod channels by name, TCP/UDP transport and message type names, without relying on
+server-assigned channel IDs.
+
 ```csharp
 using Zaldaryon.Pharos.Mods;
 LoadedSystem late = Assert.Single(Server.Mods.Systems, system => system.Key == "mymod:LateSystem");

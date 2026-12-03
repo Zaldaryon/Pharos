@@ -485,15 +485,14 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
     protected virtual IEnumerable<string> AllowedLoggedErrors => [];
 
     /// <summary>
-    /// The mods staged into the server, and into the client, which needs every universal mod the
-    /// server runs. Defaults to every <see cref="ServerModsAttribute"/> on the class, its base
-    /// classes and its assembly.
+    /// Mods staged into the server. When no explicit <see cref="ClientModsAttribute"/> is
+    /// declared, these are also staged into the client for backwards compatibility.
     /// </summary>
     protected virtual IReadOnlyList<string> ServerModPaths => ScenarioAttributes.ServerMods(GetType());
 
     /// <summary>
-    /// Mods staged into the client only. Defaults to every <see cref="PharosModsAttribute"/> on
-    /// the class, its base classes and its assembly.
+    /// Client-specific mods. Defaults to <see cref="ClientModsAttribute"/> when declared, or to
+    /// legacy <see cref="PharosModsAttribute"/> paths when no explicit client set is declared.
     /// </summary>
     protected virtual IReadOnlyList<string> ClientModPaths => ScenarioAttributes.ClientMods(GetType());
 
@@ -750,13 +749,13 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
         // Create sandbox for isolated server storage
         _sandbox = new ServerSandbox();
 
-        // The server's mods go to both sides: a real client needs every universal mod the server
-        // runs, and an in-memory client has no mod download step to fetch them.
+        // Preserve the historic server-to-client mirror unless the scenario declares an exact
+        // client set. ClientModsAttribute can intentionally leave server mods off the client.
         IReadOnlyList<string> serverMods = ServerModPaths;
         ScenarioAttributes.StageServerMods(GetType(), serverMods, _sandbox.ModsPath);
         _clientModsDirectory = Path.Combine(_sandbox.RootPath, "ClientMods");
         IReadOnlyList<HotReloadModSource> hotReloadMods = ScenarioAttributes.StageServerMods(
-            GetType(), [.. serverMods, .. ClientModPaths], _clientModsDirectory);
+            GetType(), StagedClientModPaths, _clientModsDirectory);
         _files.WriteTo(_sandbox.RootPath, EnumAppSide.Server);
         _configuration.WriteServerConfig(_sandbox.RootPath);
         if (_files.HasFilesFor(EnumAppSide.Client) && ClientOptions.DataPath != null)
@@ -827,7 +826,7 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
         return new ClientServerPoolKey(
             world,
             ScenarioAttributes.ServerModsKey(GetType(), ServerModPaths),
-            string.Join("|", [.. ClientModPaths, .. client.ModPaths]),
+            string.Join("|", [.. StagedClientModPaths, .. client.ModPaths]),
             PlayerName,
             client.BootMode,
             client.Width,
@@ -835,6 +834,10 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
             _files.Key,
             _configuration.Key);
     }
+
+    private IReadOnlyList<string> StagedClientModPaths => ScenarioAttributes.HasExplicitClientMods(GetType())
+        ? ClientModPaths
+        : [.. ServerModPaths, .. ClientModPaths];
 
     /// <summary>
     /// The port a <c>{{pharos:port:NAME}}</c> placeholder got in this test's data files, the same

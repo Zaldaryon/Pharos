@@ -93,7 +93,7 @@ public abstract class ModSmokeTestBase : ClientServerScenarioBase
         if (ServerModPaths.Count == 0 && ClientModPaths.Count == 0)
         {
             throw new InvalidOperationException(
-                $"{GetType().Name} names no mod: add [ServerMods(...)] or [PharosMods(...)], or it only smoke-tests vanilla.");
+                $"{GetType().Name} names no mod: add [ServerMods(...)], [ClientMods(...)] or [PharosMods(...)], or it only smoke-tests vanilla.");
         }
 
         return base.InitializeAsync();
