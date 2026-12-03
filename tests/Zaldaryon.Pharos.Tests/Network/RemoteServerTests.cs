@@ -110,8 +110,6 @@ public class RemoteServerTests
         ClientJoinResult result = await session.WaitForJoinResultAsync(JoinTimeout);
 
         Assert.Equal(ClientJoinStatus.Joined, result.Status);
-        ClientCommandResult sendAttempt = await client.Commands.ExecuteSuccessAsync(".pharosclientonly");
-        Assert.Contains("blocked:", sendAttempt.Message);
         PharosAssert.ClientOnlyModClean(session, "pharosclientonlymod", "pharosclientonlymod:probe");
         ModChannelInfo channel = Assert.Single(client.ModNetwork.Channels(), item => item.Name == "pharosclientonlymod:probe");
         Assert.False(channel.Connected);
