@@ -5,6 +5,7 @@ using Zaldaryon.Pharos.Core;
 using Zaldaryon.Pharos.Network;
 using Zaldaryon.Pharos.Player;
 using Zaldaryon.Pharos.Assertions;
+using Zaldaryon.Pharos.Server;
 using Zaldaryon.Pharos.XUnit;
 
 namespace Zaldaryon.Pharos.Tests.Network;
@@ -97,13 +98,16 @@ public class RemoteServerTests
     {
         using IDisposable gate = await ScenarioHostPool.EnterAsync(TimeSpan.FromMinutes(10));
         (string host, int port) = RemoteServer.Endpoint!.Value;
+        using ServerSandbox modSandbox = new();
+        string clientMod = Path.Combine(AppContext.BaseDirectory, "TestMods", "pharosclientonlymod");
+        ScenarioAttributes.StageMods([clientMod], modSandbox.ModsPath);
         using HeadlessClient client = HeadlessClientBootstrap.Boot(new HeadlessClientOptions
         {
             BootMode = ClientBootMode.Engine,
             Width = 640,
             Height = 360,
             LoadBridge = false,
-            ModPaths = [Path.Combine(AppContext.BaseDirectory, "TestMods", "pharosclientonlymod")],
+            ModPaths = [modSandbox.ModsPath],
         });
         using RemoteServerSession session = client.ConnectRemote(host, port, ClientAuth.Offline("PharosClientOnly"));
 
