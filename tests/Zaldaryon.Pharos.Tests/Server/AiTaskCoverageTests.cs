@@ -237,7 +237,21 @@ public sealed class AiTaskCoverageTests : ServerScenarioBase
 
         try
         {
-            Server.Entities.StartTask(entity, taskCode);
+            if (taskCode == "seekbobber")
+            {
+                Server.RunOnGameThread(() =>
+                {
+                    // The entity task manager can consume this thread-local random stream between
+                    // fixture setup and a direct start. Reset it in the same game-thread turn as
+                    // StartTask so the task's readiness predicate gets the intended random sample.
+                    ResetTaskRandom(typeof(AiTaskBase), "randTL");
+                    Server.Entities.StartTask(entity, taskCode);
+                });
+            }
+            else
+            {
+                Server.Entities.StartTask(entity, taskCode);
+            }
         }
         catch (InvalidOperationException exception)
         {
