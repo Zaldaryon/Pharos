@@ -558,6 +558,7 @@ Zaldaryon.Pharos.Scenarios.PropertyValueCodec<T>.Deserialize.get -> System.Func<
 Zaldaryon.Pharos.Scenarios.PropertyValueCodec<T>.PropertyValueCodec(System.Func<T, string!>! serialize, System.Func<string!, T>! deserialize) -> void
 Zaldaryon.Pharos.Scenarios.PropertyValueCodec<T>.Serialize.get -> System.Func<T, string!>!
 Zaldaryon.Pharos.Server.EmbeddedServerHost.PropertyTestAsync<T>(string! property, Zaldaryon.Pharos.Scenarios.Gen<T>! generator, System.Func<T, System.Threading.Tasks.Task!>! assertion, Zaldaryon.Pharos.Scenarios.PropertyTestOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Scenarios.PropertyTestReport!>!
+Zaldaryon.Pharos.Server.EmbeddedServerHost.UseLockstepBackground(Zaldaryon.Pharos.Server.BackgroundSystems systems = Zaldaryon.Pharos.Server.BackgroundSystems.All) -> Zaldaryon.Pharos.Server.LockstepBackground!
 const Zaldaryon.Pharos.Scenarios.PropertyReplay.CurrentSchema = 1 -> int
 override Zaldaryon.Pharos.Scenarios.PropertyReplayEnvironment.Equals(object? obj) -> bool
 override Zaldaryon.Pharos.Scenarios.PropertyReplayEnvironment.GetHashCode() -> int
@@ -641,3 +642,16 @@ static Zaldaryon.Pharos.Assertions.PharosAssert.ClientOnlyModClean(Zaldaryon.Pha
 static Zaldaryon.Pharos.Assertions.PharosAssert.ModVersionsMatch(Zaldaryon.Pharos.Server.EmbeddedServerHost! server, Zaldaryon.Pharos.Core.HeadlessClient! client) -> void
 Zaldaryon.Pharos.Network.RemoteServerSession.WaitForJoinResultAsync(System.TimeSpan timeout, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Network.ClientJoinResult!>!
 Zaldaryon.Pharos.Server.ClientServerLoopbackSession.WaitForJoinResultAsync(System.TimeSpan timeout, float dt = 0.016666668, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Network.ClientJoinResult!>!
+Zaldaryon.Pharos.Server.BackgroundSystems
+Zaldaryon.Pharos.Server.BackgroundSystems.All = Zaldaryon.Pharos.Server.BackgroundSystems.Lighting | Zaldaryon.Pharos.Server.BackgroundSystems.RandomTicks | Zaldaryon.Pharos.Server.BackgroundSystems.CreatureSpawning | Zaldaryon.Pharos.Server.BackgroundSystems.Chunks | Zaldaryon.Pharos.Server.BackgroundSystems.Pathfinding -> Zaldaryon.Pharos.Server.BackgroundSystems
+Zaldaryon.Pharos.Server.BackgroundSystems.Chunks = 8 -> Zaldaryon.Pharos.Server.BackgroundSystems
+Zaldaryon.Pharos.Server.BackgroundSystems.CreatureSpawning = 4 -> Zaldaryon.Pharos.Server.BackgroundSystems
+Zaldaryon.Pharos.Server.BackgroundSystems.Lighting = 1 -> Zaldaryon.Pharos.Server.BackgroundSystems
+Zaldaryon.Pharos.Server.BackgroundSystems.None = 0 -> Zaldaryon.Pharos.Server.BackgroundSystems
+Zaldaryon.Pharos.Server.BackgroundSystems.Pathfinding = 16 -> Zaldaryon.Pharos.Server.BackgroundSystems
+Zaldaryon.Pharos.Server.BackgroundSystems.RandomTicks = 2 -> Zaldaryon.Pharos.Server.BackgroundSystems
+Zaldaryon.Pharos.Server.LockstepBackground
+Zaldaryon.Pharos.Server.LockstepBackground.Dispose() -> void
+Zaldaryon.Pharos.Server.LockstepBackground.Skipped.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.Server.LockstepBackground.TakenOver.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.Server.LockstepBackground.Ticks.get -> long

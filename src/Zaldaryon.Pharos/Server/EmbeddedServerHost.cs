@@ -927,7 +927,9 @@ public sealed partial class EmbeddedServerHost : IDisposable, IAsyncDisposable
             _faults?.BeforeTick();
             long processStarted = Stopwatch.GetTimestamp();
             ModNetwork.Flush();
+            _lockstepBackground?.BeforeTick();
             Server.Process();
+            _lockstepBackground?.AfterTick();
             ModNetwork.Flush();
             TickTimes?.Add(Stopwatch.GetTimestamp() - processStarted);
             _tickCount++;
