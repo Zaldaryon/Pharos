@@ -106,6 +106,7 @@ jobs:
           python3 -m unittest discover -s scripts/tests -v
           bash -n scripts/run-offline-smoke.sh
           python3 scripts/agent/generate-entity-surface-matrix.py --check
+          python3 scripts/agent/generate-block-hook-matrix.py --check
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4

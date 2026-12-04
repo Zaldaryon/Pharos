@@ -1,5 +1,13 @@
 #nullable enable
+Zaldaryon.Pharos.Server.BlockOutcomeDriver.Activate(Vintagestory.API.MathTools.BlockPos! pos, Vintagestory.API.Datastructures.ITreeAttribute? activationArgs = null) -> void
+Zaldaryon.Pharos.Server.BlockOutcomeDriver.BreakDecor(Vintagestory.API.MathTools.BlockPos! pos, Vintagestory.API.MathTools.BlockFacing? side = null, int? decorIndex = null) -> bool
+Zaldaryon.Pharos.Server.BlockOutcomeDriver.CanAcceptFallOnto(Vintagestory.API.MathTools.BlockPos! pos, string! fallingBlockCode, Vintagestory.API.Datastructures.TreeAttribute? blockEntityAttributes = null) -> bool
 Zaldaryon.Pharos.Server.BlockOutcomeDriver.Exchange(Vintagestory.API.MathTools.BlockPos! pos, string! newBlockCode) -> void
+Zaldaryon.Pharos.Server.BlockOutcomeDriver.OnFallOnto(Vintagestory.API.MathTools.BlockPos! pos, string! fallingBlockCode, Vintagestory.API.Datastructures.TreeAttribute? blockEntityAttributes = null) -> bool
+Zaldaryon.Pharos.Server.ServerWorldgenDriver.TryPlaceBlockForWorldGen(string! blockCode, Vintagestory.API.MathTools.BlockPos! pos, Vintagestory.API.MathTools.BlockFacing! onBlockFace, long seed = 0, Vintagestory.API.Common.BlockPatchAttributes? attributes = null) -> bool
+Zaldaryon.Pharos.Server.ServerWorldgenDriver.TryPlaceBlockForWorldGenUnderwater(string! blockCode, Vintagestory.API.MathTools.BlockPos! pos, Vintagestory.API.MathTools.BlockFacing! onBlockFace, int minWaterDepth, int maxWaterDepth, long seed = 0, Vintagestory.API.Common.BlockPatchAttributes? attributes = null) -> bool
+Zaldaryon.Pharos.Server.SnowDriver.PerformSnowLevelUpdate(Vintagestory.API.MathTools.BlockPos! pos, string! snowBlockCode, float snowLevel) -> void
+Zaldaryon.Pharos.Server.SnowDriver.SnowCoveredVariantAt(Vintagestory.API.MathTools.BlockPos! pos, float snowLevel) -> Vintagestory.API.Common.Block?
 Zaldaryon.Pharos.Core.HeadlessClient.ReloadModAsync(string! modId, bool allowErrors = false, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Core.ReloadResult!>!>!
 Zaldaryon.Pharos.Core.ClientSettingsFactor
 Zaldaryon.Pharos.Core.ClientSettingsFactor.ClientSettingsFactor(string! key, params object![]! values) -> void

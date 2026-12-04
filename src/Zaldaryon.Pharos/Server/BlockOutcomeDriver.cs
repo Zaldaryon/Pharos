@@ -1,6 +1,7 @@
 using HarmonyLib;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
+using Vintagestory.API.Datastructures;
 using Vintagestory.API.MathTools;
 using Zaldaryon.Pharos.XUnit;
 
@@ -384,6 +385,103 @@ public sealed class BlockOutcomeDriver
             Block block = _host.Api.World.GetBlock(new AssetLocation(newBlockCode))
                 ?? throw new ArgumentException($"The world has no block '{newBlockCode}'.", nameof(newBlockCode));
             _host.Api.World.BlockAccessor.ExchangeBlock(block.BlockId, pos);
+        });
+    }
+
+    /// <summary>
+    /// Activates the block at <paramref name="pos"/> through <see cref="Block.Activate"/> and its
+    /// attached behaviors, using a caller located at that block.
+    /// </summary>
+    /// <param name="pos">The block to activate.</param>
+    /// <param name="activationArgs">The activation data the block receives.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="pos"/> is null.</exception>
+    public void Activate(BlockPos pos, ITreeAttribute? activationArgs = null)
+    {
+        ArgumentNullException.ThrowIfNull(pos);
+
+        _host.RunOnGameThread(() =>
+        {
+            BlockPos position = pos.Copy();
+            Block block = _host.Api.World.BlockAccessor.GetBlock(position);
+            BlockSelection selection = new(position, BlockFacing.UP, block);
+            Caller caller = new()
+            {
+                Type = EnumCallerType.Block,
+                Pos = new Vec3d(position.X, position.Y, position.Z),
+            };
+            block.Activate(_host.Api.World, caller, selection, activationArgs ?? new TreeAttribute());
+        });
+    }
+
+    /// <summary>
+    /// Breaks decor at <paramref name="pos"/> through the containing world chunk. The engine calls
+    /// <see cref="Block.OnBrokenAsDecor(IWorldAccessor, BlockPos, BlockFacing)"/> for each
+    /// selected decor and removes it.
+    /// </summary>
+    /// <param name="pos">The block position that holds the decor.</param>
+    /// <param name="side">The face to break, or null to break decor on every face.</param>
+    /// <param name="decorIndex">One decor on <paramref name="side"/>, or null to break all decor on the selected face(s).</param>
+    /// <returns>Whether the chunk found and broke any decor.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="pos"/> is null.</exception>
+    /// <exception cref="ArgumentException"><paramref name="decorIndex"/> was supplied without a face.</exception>
+    /// <exception cref="InvalidOperationException">The block's chunk is not loaded.</exception>
+    public bool BreakDecor(BlockPos pos, BlockFacing? side = null, int? decorIndex = null)
+    {
+        ArgumentNullException.ThrowIfNull(pos);
+        if (decorIndex != null && side == null)
+        {
+            throw new ArgumentException("A decor index requires a face.", nameof(decorIndex));
+        }
+
+        return _host.RunOnGameThread(() =>
+        {
+            BlockPos position = pos.Copy();
+            IWorldAccessor world = _host.Api.World;
+            IWorldChunk chunk = world.BlockAccessor.GetChunkAtBlockPos(position)
+                ?? throw new InvalidOperationException($"The chunk at {position} is not loaded.");
+            return chunk.BreakDecor(world, position, side, decorIndex);
+        });
+    }
+
+    /// <summary>Asks the block at <paramref name="pos"/> whether it can accept a falling block.</summary>
+    /// <param name="pos">The landing position.</param>
+    /// <param name="fallingBlockCode">The registered block that is falling.</param>
+    /// <param name="blockEntityAttributes">Optional state carried by the falling block entity.</param>
+    /// <returns>Whether the landing block accepts the falling block.</returns>
+    public bool CanAcceptFallOnto(BlockPos pos, string fallingBlockCode, TreeAttribute? blockEntityAttributes = null)
+    {
+        ArgumentNullException.ThrowIfNull(pos);
+        ArgumentException.ThrowIfNullOrWhiteSpace(fallingBlockCode);
+
+        return _host.RunOnGameThread(() =>
+        {
+            BlockPos position = pos.Copy();
+            IWorldAccessor world = _host.Api.World;
+            Block landingBlock = world.BlockAccessor.GetBlock(position);
+            Block fallingBlock = world.GetBlock(new AssetLocation(fallingBlockCode))
+                ?? throw new ArgumentException($"The world has no block '{fallingBlockCode}'.", nameof(fallingBlockCode));
+            return landingBlock.CanAcceptFallOnto(world, position, fallingBlock, blockEntityAttributes);
+        });
+    }
+
+    /// <summary>Notifies the block at <paramref name="pos"/> that a falling block landed on it.</summary>
+    /// <param name="pos">The landing position.</param>
+    /// <param name="fallingBlockCode">The registered block that landed.</param>
+    /// <param name="blockEntityAttributes">Optional state carried by the falling block entity.</param>
+    /// <returns>The result returned by the landing block hook.</returns>
+    public bool OnFallOnto(BlockPos pos, string fallingBlockCode, TreeAttribute? blockEntityAttributes = null)
+    {
+        ArgumentNullException.ThrowIfNull(pos);
+        ArgumentException.ThrowIfNullOrWhiteSpace(fallingBlockCode);
+
+        return _host.RunOnGameThread(() =>
+        {
+            BlockPos position = pos.Copy();
+            IWorldAccessor world = _host.Api.World;
+            Block landingBlock = world.BlockAccessor.GetBlock(position);
+            Block fallingBlock = world.GetBlock(new AssetLocation(fallingBlockCode))
+                ?? throw new ArgumentException($"The world has no block '{fallingBlockCode}'.", nameof(fallingBlockCode));
+            return landingBlock.OnFallOnto(world, position, fallingBlock, blockEntityAttributes);
         });
     }
 

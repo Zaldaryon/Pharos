@@ -1,0 +1,12 @@
+{
+  "code": "hooksurface",
+  "class": "PharosHookBlock",
+  "behaviors": [
+    { "name": "PharosHookBlockBehavior" }
+  ],
+  "shape": { "base": "game:block/basic/cube" },
+  "textures": { "all": { "base": "game:block/stone/rock/granite1" } },
+  "blockmaterial": "Stone",
+  "resistance": 1.0,
+  "creativeinventory": { "general": [ "*" ] }
+}
