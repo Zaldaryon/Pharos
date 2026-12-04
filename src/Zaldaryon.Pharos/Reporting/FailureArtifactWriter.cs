@@ -261,6 +261,11 @@ internal static class FailureArtifactWriter
             SaveScreenshot(client, Path.Combine(directory, "screenshot.png"), files, problems);
         }
 
+        if (failure.Client is { IsDisposed: false } recordedClient)
+        {
+            files.AddRange(recordedClient.WriteFailureFrameArtifacts(directory, problems));
+        }
+
         if (artifacts.HasFlag(FailureArtifacts.Screenshot))
         {
             int index = 0;
@@ -494,6 +499,12 @@ internal static class FailureArtifactWriter
     /// <summary>Runs one step with a time limit; a step that fails or hangs is listed, not thrown.</summary>
     private static void Step(string name, List<string> files, List<string> problems, Action step)
     {
+        if (TryStep(name, problems, step)) files.Add(name);
+    }
+
+    /// <summary>Runs one best-effort artifact step with a time limit.</summary>
+    internal static bool TryStep(string name, List<string> problems, Action step)
+    {
         // A thread of its own: a wedged game must not take a thread pool thread with it.
         Exception? error = null;
         Thread thread = new(() =>
@@ -526,15 +537,14 @@ internal static class FailureArtifactWriter
         if (!thread.Join(StepTimeout))
         {
             problems.Add($"{name} (gave up after {StepTimeout.TotalSeconds:0} s)");
+            return false;
         }
         else if (error != null)
         {
             problems.Add($"{name} ({error.GetType().Name}: {error.Message})");
+            return false;
         }
-        else
-        {
-            files.Add(name);
-        }
+        return true;
     }
 
     private static void WriteLog(LogCapture logs, string path)

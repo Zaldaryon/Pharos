@@ -31,6 +31,8 @@ using Zaldaryon.Pharos.Network;
 using Zaldaryon.Pharos.UI;
 using Zaldaryon.Pharos.World;
 using Zaldaryon.Pharos.XUnit.Execution;
+using Zaldaryon.Pharos.Visual;
+using Zaldaryon.Pharos.Scenarios;
 
 namespace Zaldaryon.Pharos.Core;
 
@@ -44,6 +46,8 @@ public sealed class HeadlessClient : IDisposable
     private readonly string? _tempDataPath;
     private bool _retainDataPath;
     private readonly Dictionary<string, HotReloadModSource> _hotReloadMods = new(StringComparer.OrdinalIgnoreCase);
+    private readonly object _frameSequenceGate = new();
+    private readonly List<FrameSequenceRecorder> _frameSequences = [];
 
     // A reconnect swaps in the next game session's objects; the window, platform and drivers stay.
     private volatile ClientMain _game;
@@ -91,6 +95,95 @@ public sealed class HeadlessClient : IDisposable
     public ClientMain ClientMain => Client;
     public ChunkTesselatorManager? ChunkTesselatorManager { get; private set; }
     public bool IsDisposed => _disposed;
+
+    /// <summary>
+    /// Records every <paramref name="every"/>th completed frame, up to <paramref name="max"/>.
+    /// Captures are opt-in and stop at a bounded 128 MiB pixel budget.
+    /// </summary>
+    public FrameSequenceRecorder RecordFrames(int every = 1, int max = 300)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(every);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(max);
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        FrameSequenceRecorder recorder = new(this, every, max);
+        lock (_frameSequenceGate) _frameSequences.Add(recorder);
+        return recorder;
+    }
+
+    /// <summary>Reads the current frame directly while the client's render context is current.</summary>
+    internal FramebufferSnapshot CaptureFrameOnCurrentClientThread()
+    {
+        if (_clientThread is { IsCurrent: false })
+            throw new InvalidOperationException("A frame callback must capture pixels on the client's GL thread.");
+        if (_clientThread == null)
+        {
+            Window.NativeWindow.MakeCurrent();
+            return Framebuffer.Capture();
+        }
+        return HeadlessFramebuffer.CaptureDefault(Platform.WindowSize.Width, Platform.WindowSize.Height);
+    }
+
+    /// <summary>Writes every recording captured during a failing scenario.</summary>
+    internal IReadOnlyList<string> WriteFailureFrameArtifacts(string directory, List<string> problems)
+    {
+        FrameSequenceRecorder[] recorders = DrainFrameSequences();
+        List<string> files = [];
+        for (int i = 0; i < recorders.Length; i++)
+        {
+            recorders[i].Dispose();
+            IReadOnlyList<string> written = [];
+            IReadOnlyList<string> errors = [];
+            if (FailureArtifactWriter.TryStep($"frame recording {i + 1}", problems,
+                () => written = recorders[i].WriteArtifacts(directory, i + 1, out errors)))
+            {
+                files.AddRange(written);
+                problems.AddRange(errors);
+            }
+        }
+        return files;
+    }
+
+    /// <summary>Writes recordings marked with <see cref="FrameSequenceRecorder.Keep"/> after a pass.</summary>
+    internal Exception? WriteKeptFrameArtifacts()
+    {
+        try
+        {
+            FrameSequenceRecorder[] recorders = DrainFrameSequences();
+            FrameSequenceRecorder[] kept = recorders.Where(recorder => recorder.IsKept).ToArray();
+            foreach (FrameSequenceRecorder recorder in recorders) recorder.Dispose();
+            if (kept.Length == 0) return null;
+
+            string directory = ScenarioTestInfo.Current is { } test
+                ? FailureArtifactWriter.CreateResultDirectory(test)
+                : Path.Combine(FailureArtifactWriter.Root, "kept-frame-recordings", Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(directory);
+            ScenarioAttemptState.Current?.AddArtifactDirectory(directory);
+            List<string> problems = [];
+            for (int i = 0; i < kept.Length; i++)
+            {
+                IReadOnlyList<string> errors = [];
+                if (FailureArtifactWriter.TryStep($"kept frame recording {i + 1}", problems,
+                    () => _ = kept[i].WriteArtifacts(directory, i + 1, out errors)))
+                {
+                    problems.AddRange(errors);
+                }
+            }
+            if (problems.Count > 0)
+                return new InvalidOperationException("Pharos could not save kept frame recordings: " + string.Join("; ", problems));
+            return null;
+        }
+        catch (Exception ex) { return ex; }
+    }
+
+    private FrameSequenceRecorder[] DrainFrameSequences()
+    {
+        lock (_frameSequenceGate)
+        {
+            FrameSequenceRecorder[] recorders = [.. _frameSequences];
+            _frameSequences.Clear();
+            return recorders;
+        }
+    }
 
     private ClientWorldMapAccessor? _worldMapAccessor;
 
@@ -170,6 +263,23 @@ public sealed class HeadlessClient : IDisposable
         ScenarioAbort.ThrowIfAborted();
         if (_clientThread == null) action();
         else _clientThread.Invoke(action);
+    }
+
+    /// <summary>Runs required state restoration on the client thread even after a scenario body is aborted.</summary>
+    internal void RunOnClientThreadForCleanup(Action action)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+        AbortScope? previous = ScenarioAbort.Current;
+        ScenarioAbort.Enter(null);
+        try
+        {
+            if (_clientThread == null) action();
+            else _clientThread.Invoke(action);
+        }
+        finally
+        {
+            ScenarioAbort.Enter(previous);
+        }
     }
 
     /// <summary>
@@ -471,6 +581,18 @@ public sealed class HeadlessClient : IDisposable
     /// See <see cref="HotkeyDriver"/>.
     /// </summary>
     public HotkeyDriver Hotkeys => _hotkeys ??= new HotkeyDriver(this);
+
+    /// <summary>The game's F12 screenshot system, including mod hooks.</summary>
+    public ScreenshotDriver Screenshots => _screenshots ??= new ScreenshotDriver(this);
+    private ScreenshotDriver? _screenshots;
+
+    /// <summary>The game's video recorder with a scoped in-memory AVI encoder.</summary>
+    public VideoRecorderDriver VideoRecorder => _videoRecorder ??= new VideoRecorderDriver(this);
+    private VideoRecorderDriver? _videoRecorder;
+
+    /// <summary>Loads and deterministically plays the game's cinematic camera paths.</summary>
+    public CameraPathDriver CameraPath => _cameraPath ??= new CameraPathDriver(this);
+    private CameraPathDriver? _cameraPath;
 
     private HotkeyDriver? _hotkeys;
 
