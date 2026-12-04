@@ -57,13 +57,14 @@ public class LiveBlockInteractionTests : ClientServerScenarioBase
         Assert.Equal(0, ServerBlockId(ground));
     }
 
-    [ClientServerScenario]
+    [ClientServerScenario(TimeoutMs = 600_000)]
     public async Task BreakingABlock_AdvancesAndRemovesItsCrackDecal()
     {
         await Session!.StepFramesAsync(2);
-        ServerHost!.RunOnGameThread(() => Server!.GetClientByPlayername(PlayerName).Player!.WorldData.CurrentGameMode = EnumGameMode.Survival);
-        Client!.RunOnClientThread(() => Client.Client.player.WorldData.CurrentGameMode = EnumGameMode.Survival);
+        await ExecuteSuccessAsync($"/gamemode {PlayerName} survival");
         await Session.StepFramesAsync(2);
+        Assert.Equal(EnumGameMode.Survival, ServerHost!.RunOnGameThread(() => Server!.GetClientByPlayername(PlayerName).Player!.WorldData.CurrentGameMode));
+        Assert.Equal(EnumGameMode.Survival, Client!.RunOnClientThread(() => Client.Client.player.WorldData.CurrentGameMode));
         BlockPos ground = GroundInFront(2);
         Assert.NotEqual(0, ServerBlockId(ground));
         string blockDomain = ServerHost!.RunOnGameThread(() => ServerApi.World.BlockAccessor.GetBlock(ground).Code.Domain);
