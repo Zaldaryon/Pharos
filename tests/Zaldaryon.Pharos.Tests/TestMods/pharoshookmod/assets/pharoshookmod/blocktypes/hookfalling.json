@@ -1,0 +1,13 @@
+{
+  "code": "hookfalling",
+  "class": "PharosHookBlock",
+  "behaviors": [
+    { "name": "PharosHookBlockBehavior" },
+    { "name": "UnstableFalling" }
+  ],
+  "shape": { "base": "game:block/basic/cube" },
+  "textures": { "all": { "base": "game:block/stone/rock/granite1" } },
+  "blockmaterial": "Sand",
+  "resistance": 0.5,
+  "creativeinventory": { "general": [ "*" ] }
+}

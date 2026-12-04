@@ -14,6 +14,8 @@ public sealed class PharosHookModSystem : ModSystem
 {
     public override void Start(ICoreAPI api)
     {
+        api.RegisterBlockClass("PharosHookBlock", typeof(PharosHookBlock));
+        api.RegisterBlockBehaviorClass("PharosHookBlockBehavior", typeof(PharosHookBlockBehavior));
         api.RegisterBlockEntityClass("PharosHookBlockEntity", typeof(PharosHookBlockEntity));
         api.RegisterBlockEntityBehaviorClass("PharosHookBehavior", typeof(PharosHookBehavior));
     }

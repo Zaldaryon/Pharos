@@ -1,3 +1,6 @@
+using Vintagestory.API.Common;
+using Vintagestory.API.MathTools;
+
 namespace Zaldaryon.Pharos.Server;
 
 /// <summary>
@@ -16,6 +19,100 @@ public sealed class ServerWorldgenDriver
     private readonly EmbeddedServerHost _host;
 
     internal ServerWorldgenDriver(EmbeddedServerHost host) => _host = host;
+
+    /// <summary>
+    /// Invokes the target block's worldgen placement hook with a position-seeded random.
+    /// The call runs on the server game thread; use <see cref="MeasureAsync"/> to exercise the full
+    /// chunk-generation queue.
+    /// </summary>
+    /// <param name="blockCode">The registered block whose hook to call.</param>
+    /// <param name="pos">The candidate position.</param>
+    /// <param name="onBlockFace">The face the placement attaches to.</param>
+    /// <param name="seed">The deterministic random seed.</param>
+    /// <param name="attributes">Optional worldgen attributes.</param>
+    /// <returns>Whether the block placed itself.</returns>
+    /// <exception cref="ArgumentException"><paramref name="blockCode"/> is blank or not registered.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="pos"/> or <paramref name="onBlockFace"/> is null.</exception>
+    public bool TryPlaceBlockForWorldGen(
+        string blockCode,
+        BlockPos pos,
+        BlockFacing onBlockFace,
+        long seed = 0,
+        BlockPatchAttributes? attributes = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(blockCode);
+        ArgumentNullException.ThrowIfNull(pos);
+        ArgumentNullException.ThrowIfNull(onBlockFace);
+
+        return _host.RunOnGameThread(() =>
+        {
+            Block block = _host.Api.World.GetBlock(new AssetLocation(blockCode))
+                ?? throw new ArgumentException($"The world has no block '{blockCode}'.", nameof(blockCode));
+            BlockPos position = pos.Copy();
+            LCGRandom random = new(seed);
+            random.InitPositionSeed(position.X, position.Y, position.Z);
+            return block.TryPlaceBlockForWorldGen(
+                _host.Api.World.BlockAccessor,
+                position,
+                onBlockFace,
+                random,
+                attributes);
+        });
+    }
+
+    /// <summary>
+    /// Invokes the target block's underwater worldgen placement hook with a position-seeded random.
+    /// The call runs on the server game thread; use <see cref="MeasureAsync"/> to exercise the full
+    /// chunk-generation queue.
+    /// </summary>
+    /// <param name="blockCode">The registered block whose hook to call.</param>
+    /// <param name="pos">The candidate position.</param>
+    /// <param name="onBlockFace">The face the placement attaches to.</param>
+    /// <param name="minWaterDepth">The least water depth accepted by the placement.</param>
+    /// <param name="maxWaterDepth">The greatest water depth accepted by the placement.</param>
+    /// <param name="seed">The deterministic random seed.</param>
+    /// <param name="attributes">Optional worldgen attributes.</param>
+    /// <returns>Whether the block placed itself.</returns>
+    /// <exception cref="ArgumentException"><paramref name="blockCode"/> is blank or not registered.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="pos"/> or <paramref name="onBlockFace"/> is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A depth is negative, or the maximum is less than the minimum.</exception>
+    public bool TryPlaceBlockForWorldGenUnderwater(
+        string blockCode,
+        BlockPos pos,
+        BlockFacing onBlockFace,
+        int minWaterDepth,
+        int maxWaterDepth,
+        long seed = 0,
+        BlockPatchAttributes? attributes = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(blockCode);
+        ArgumentNullException.ThrowIfNull(pos);
+        ArgumentNullException.ThrowIfNull(onBlockFace);
+        ArgumentOutOfRangeException.ThrowIfNegative(minWaterDepth);
+        ArgumentOutOfRangeException.ThrowIfNegative(maxWaterDepth);
+        if (maxWaterDepth < minWaterDepth)
+        {
+            throw new ArgumentOutOfRangeException(nameof(maxWaterDepth), maxWaterDepth,
+                "Maximum water depth must be greater than or equal to minimum water depth.");
+        }
+
+        return _host.RunOnGameThread(() =>
+        {
+            Block block = _host.Api.World.GetBlock(new AssetLocation(blockCode))
+                ?? throw new ArgumentException($"The world has no block '{blockCode}'.", nameof(blockCode));
+            BlockPos position = pos.Copy();
+            LCGRandom random = new(seed);
+            random.InitPositionSeed(position.X, position.Y, position.Z);
+            return block.TryPlaceBlockForWorldGenUnderwater(
+                _host.Api.World.BlockAccessor,
+                position,
+                onBlockFace,
+                random,
+                minWaterDepth,
+                maxWaterDepth,
+                attributes);
+        });
+    }
 
     /// <summary>Generates the chunk area and returns the profile.</summary>
     /// <param name="chunkX1">The first chunk X, inclusive.</param>
