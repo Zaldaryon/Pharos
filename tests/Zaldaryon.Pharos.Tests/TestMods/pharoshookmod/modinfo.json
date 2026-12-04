@@ -1,0 +1,9 @@
+{
+  "type": "code",
+  "modid": "pharoshookmod",
+  "name": "Pharos Block Entity Hook Probe",
+  "description": "Block entity and behavior fixtures for hook coverage tests.",
+  "version": "1.0.0",
+  "side": "Universal",
+  "authors": [ "Pharos" ]
+}

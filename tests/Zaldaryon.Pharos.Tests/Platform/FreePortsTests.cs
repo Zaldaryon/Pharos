@@ -47,7 +47,7 @@ public sealed class FreePortsTests
             {
                 attempts++;
                 throw new SocketException((int)SocketError.AccessDenied);
-            }, maxAttempts: 3));
+            }, maxAttempts: 3, udpCandidate: _ => 0));
 
         Assert.Equal(3, attempts);
         Assert.Contains("after 3 attempts", error.Message, StringComparison.Ordinal);

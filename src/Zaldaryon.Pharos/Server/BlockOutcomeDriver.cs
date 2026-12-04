@@ -364,6 +364,30 @@ public sealed class BlockOutcomeDriver
     }
 
     /// <summary>
+    /// Exchanges the block at <paramref name="pos"/> using the game's
+    /// <see cref="IBlockAccessor.ExchangeBlock(int, BlockPos)"/> path. The existing block entity
+    /// stays attached; the game calls <see cref="BlockEntity.OnExchanged(Block)"/> for non-fluid
+    /// replacement blocks.
+    /// </summary>
+    /// <param name="pos">The position to exchange.</param>
+    /// <param name="newBlockCode">The code of the block to put there.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="pos"/> or <paramref name="newBlockCode"/> is null.</exception>
+    /// <exception cref="ArgumentException"><paramref name="newBlockCode"/> is blank or not registered in the world.</exception>
+    public void Exchange(BlockPos pos, string newBlockCode)
+    {
+        ArgumentNullException.ThrowIfNull(pos);
+        ArgumentNullException.ThrowIfNull(newBlockCode);
+        ArgumentException.ThrowIfNullOrWhiteSpace(newBlockCode);
+
+        _host.RunOnGameThread(() =>
+        {
+            Block block = _host.Api.World.GetBlock(new AssetLocation(newBlockCode))
+                ?? throw new ArgumentException($"The world has no block '{newBlockCode}'.", nameof(newBlockCode));
+            _host.Api.World.BlockAccessor.ExchangeBlock(block.BlockId, pos);
+        });
+    }
+
+    /// <summary>
     /// Records the contacts between the entities and the blocks of a region.
     /// </summary>
     /// <param name="center">The middle of the region.</param>

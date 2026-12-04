@@ -1,0 +1,12 @@
+{
+  "code": "hookblock",
+  "class": "Block",
+  "entityClass": "PharosHookBlockEntity",
+  "entityBehaviors": [
+    { "name": "PharosHookBehavior" }
+  ],
+  "shape": { "base": "game:block/basic/cube" },
+  "textures": { "all": { "base": "game:block/stone/rock/granite1" } },
+  "blockmaterial": "Stone",
+  "creativeinventory": { "general": [ "*" ] }
+}

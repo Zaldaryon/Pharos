@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using Vintagestory.API.Common;
 using Newtonsoft.Json.Linq;
 using Vintagestory.API.Common.Entities;
 using Vintagestory.API.Config;
@@ -30,6 +31,14 @@ public sealed class EntitySurfaceInventoryTests : ServerScenarioBase
         AssertSet("EntityBehavior virtual members",
             manifest["behaviorMembers"]!.Select(row => row!["signature"]!.Value<string>()!),
             VirtualMemberSignatures(typeof(EntityBehavior)),
+            gameVersion);
+        AssertSet("BlockEntity virtual members",
+            manifest["blockEntityMembers"]!.Select(row => row!["signature"]!.Value<string>()!),
+            VirtualMemberSignatures(typeof(BlockEntity)),
+            gameVersion);
+        AssertSet("BlockEntityBehavior virtual members",
+            manifest["blockEntityBehaviorMembers"]!.Select(row => row!["signature"]!.Value<string>()!),
+            VirtualMemberSignatures(typeof(BlockEntityBehavior)),
             gameVersion);
 
         Dictionary<string, string> expectedBehaviors = manifest["behaviors"]!.ToDictionary(

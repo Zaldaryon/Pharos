@@ -21,6 +21,17 @@ the number of rolls that dropped it.
 The drops are the game's own, so they follow the player: the held tool and the player's state
 decide what falls. A block that needs a tool drops nothing when the hand is empty.
 
+## Exchanging a block
+
+`Server.Blocks.Exchange` uses the game's `IBlockAccessor.ExchangeBlock` path. The block entity at
+that position stays attached; the game calls `OnExchanged` for non-fluid replacement blocks.
+
+```csharp
+Server.Blocks.Exchange(pos, "mymod:lit-lamp");
+
+Assert.Equal("mymod:lit-lamp", Api.World.BlockAccessor.GetBlock(pos).Code.ToString());
+```
+
 ## Breaking a block
 
 `Server.Blocks.BreakAndCollectAsync` breaks a block for real, the way a player does, and returns

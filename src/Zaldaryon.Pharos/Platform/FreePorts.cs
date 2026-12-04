@@ -44,10 +44,18 @@ internal static class FreePorts
     public static int TakeTcpUdp(string address) => TakeTcpUdp(address, ProbeUdp, TcpUdpAttempts);
 
     internal static int TakeTcpUdp(string address, Action<IPAddress, int> udpProbe, int maxAttempts)
+        => TakeTcpUdp(address, udpProbe, maxAttempts, UdpCandidate);
+
+    internal static int TakeTcpUdp(
+        string address,
+        Action<IPAddress, int> udpProbe,
+        int maxAttempts,
+        Func<IPAddress, int> udpCandidate)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(address);
         ArgumentNullException.ThrowIfNull(udpProbe);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxAttempts);
+        ArgumentNullException.ThrowIfNull(udpCandidate);
         IPAddress ipAddress = IPAddress.Parse(address);
         SocketException? lastUdpFailure = null;
         List<TcpListener> held = [];
@@ -62,7 +70,7 @@ internal static class FreePorts
                     // Windows reserves port ranges for each protocol on its own (Hyper-V, WinNAT), and the system only
                     // skips the ranges of the protocol it is asked for. Every other attempt takes its candidate from
                     // UDP, so TCP candidates that all sit in a range reserved for UDP do not exhaust the attempts.
-                    int candidate = attempt % 2 == 0 ? UdpCandidate(ipAddress) : 0;
+                    int candidate = attempt % 2 == 0 ? udpCandidate(ipAddress) : 0;
                     tcpProbe = new TcpListener(ipAddress, candidate);
                     tcpProbe.Start();
                     // Keep rejected candidates reserved too: otherwise the OS can repeatedly
