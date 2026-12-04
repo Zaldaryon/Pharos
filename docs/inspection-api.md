@@ -75,9 +75,40 @@ Assert.True(Client.Particles.Alive(EnumParticleModel.Quad) > 0);
     `includeOffThread: false` to leave out the particle thread's.
   - A spawn is recorded when its pool takes it, with what the pool took (`Spawned`), which can
     be fewer than asked when the particle setting limits them.
-  - The values are copied then, because the game reuses and changes properties objects.
-  - For `SimpleParticleProperties` they include position, quantity, color, life length and size.
+  - Each `SpawnedParticles` gives the provider type, requesting mod (or `null` when the caller is
+    engine code), whether it requested async spawning, whether the pool ran it on the particle
+    thread, the client frame when an async request was queued during capture (or when the pool
+    accepted other calls), and the number accepted. Async requests can be processed later than the
+    frame in which they were requested.
+  - `Properties` contains the min/max values actually assigned to the accepted particles: position,
+    velocity, size, life, gravity, color channels and evolution settings. These are copied from the
+    created particles. Pharos does not call provider getters again, because they can consume random
+    values and change the game's behavior. `Position`, `Quantity`, `Color`, `LifeLength` and `Size`
+    retain the configured minimum values for `SimpleParticleProperties` for compatibility; use
+    `Properties` for emitted values.
   - `limit` caps how many spawns are kept; `Truncated` says when it cut some.
+- **Seeded capture.** In a `[Seeded]` scenario, `Capture(seeded: true)` records that scenario's
+  client seed and fails if no Pharos client seed is active. This records test context; async
+  scheduling and the engine's separate particle-pool random generator are still governed by the
+  game.
+- **Async usage.** `Async` reports alive particles and the nominal admission threshold in off-thread
+  pools, plus off-thread spawn calls the pool accepted zero particles for. The engine checks that
+  threshold once per request, so a large burst can exceed it; the physical pool size is the hard
+  ceiling. A zero result can also come from fractional random quantities, not just a full pool. It
+  does not count partially accepted calls as dropped. `includeOffThread: false` excludes those calls
+  from a capture.
+- **Budgets.** `PharosAssert.ParticlesWithin(capture, maxPerFrame, maxAlive)` checks accepted count
+  per observed frame and the peak alive count sampled during the capture. It requires at least one
+  completed client-frame sample and refuses truncated data. For async spawns, the frame is when the
+  request was queued when capture was already active; a request that was already queued when capture
+  opened uses the frame when the pool processes it.
+- **Block decals.** `Client.Decals.Active` copies active block-breaking decals, including position,
+  stage, the vanilla crack texture when the block uses the default decal hooks, age since the last
+  stage change, and block domain. Custom decal hooks and per-vertex stages have no reliably inferred
+  single texture, so `Texture` is null for them.
+  `WaitForDecalAsync(pos)` advances frames until a decal appears at that position. Vintage Story
+  1.22.7 does not retain a decal face, timer lifetime or creator mod; those snapshot fields are
+  `null`. Multi-stage block decals also have no single texture name.
 
 ### Highlights
 

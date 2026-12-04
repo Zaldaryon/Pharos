@@ -6,6 +6,7 @@ using Vintagestory.Common;
 using Zaldaryon.Pharos.Core;
 using Zaldaryon.Pharos.Culling;
 using Zaldaryon.Pharos.Graphics;
+using Zaldaryon.Pharos.Inspection;
 using Zaldaryon.Pharos.Memory;
 using Zaldaryon.Pharos.Mods;
 using Zaldaryon.Pharos.Network;
@@ -24,6 +25,36 @@ namespace Zaldaryon.Pharos.Assertions;
 /// </summary>
 public static class PharosAssert
 {
+    /// <summary>
+    /// Asserts that a particle capture stayed within its per-frame spawn and peak-alive budgets.
+    /// </summary>
+    /// <param name="capture">The capture to inspect.</param>
+    /// <param name="maxPerFrame">The greatest number of particles the engine may accept in one frame.</param>
+    /// <param name="maxAlive">The greatest combined alive count observed while the capture was open.</param>
+    public static void ParticlesWithin(ParticleCapture capture, int maxPerFrame, int maxAlive)
+    {
+        ArgumentNullException.ThrowIfNull(capture);
+        ArgumentOutOfRangeException.ThrowIfNegative(maxPerFrame);
+        ArgumentOutOfRangeException.ThrowIfNegative(maxAlive);
+
+        if (capture.Truncated)
+        {
+            throw new PharosAssertException("Particle capture exceeded its limit; increase the capture limit before checking a budget.");
+        }
+
+        if (capture.FrameSamples == 0)
+        {
+            throw new PharosAssertException("Particle capture has no completed-frame samples; step at least one client frame before checking a budget.");
+        }
+
+        if (capture.MaxSpawnedPerFrame > maxPerFrame || capture.PeakAlive > maxAlive)
+        {
+            throw new PharosAssertException(
+                $"Particle budget exceeded: {capture.MaxSpawnedPerFrame} accepted in one frame (limit {maxPerFrame}), " +
+                $"{capture.PeakAlive} alive at once (limit {maxAlive}).");
+        }
+    }
+
     /// <summary>
     /// Dirties a running server, restores its snapshot in place, and asserts that the built-in and
     /// registered rollback participants return to their captured state.

@@ -656,3 +656,161 @@ Zaldaryon.Pharos.Server.LockstepBackground.Dispose() -> void
 Zaldaryon.Pharos.Server.LockstepBackground.Skipped.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Zaldaryon.Pharos.Server.LockstepBackground.TakenOver.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Zaldaryon.Pharos.Server.LockstepBackground.Ticks.get -> long
+Zaldaryon.Pharos.Core.HeadlessClient.Decals.get -> Zaldaryon.Pharos.Inspection.DecalInspector!
+Zaldaryon.Pharos.Inspection.AsyncParticleSnapshot
+Zaldaryon.Pharos.Inspection.AsyncParticleSnapshot.<Clone>$() -> Zaldaryon.Pharos.Inspection.AsyncParticleSnapshot!
+Zaldaryon.Pharos.Inspection.AsyncParticleSnapshot.Alive.get -> int
+Zaldaryon.Pharos.Inspection.AsyncParticleSnapshot.Alive.init -> void
+Zaldaryon.Pharos.Inspection.AsyncParticleSnapshot.AsyncParticleSnapshot(int Alive, int Capacity, long DroppedRequests) -> void
+Zaldaryon.Pharos.Inspection.AsyncParticleSnapshot.Capacity.get -> int
+Zaldaryon.Pharos.Inspection.AsyncParticleSnapshot.Capacity.init -> void
+Zaldaryon.Pharos.Inspection.AsyncParticleSnapshot.Deconstruct(out int Alive, out int Capacity, out long DroppedRequests) -> void
+Zaldaryon.Pharos.Inspection.AsyncParticleSnapshot.DroppedRequests.get -> long
+Zaldaryon.Pharos.Inspection.AsyncParticleSnapshot.DroppedRequests.init -> void
+Zaldaryon.Pharos.Inspection.AsyncParticleSnapshot.Equals(Zaldaryon.Pharos.Inspection.AsyncParticleSnapshot? other) -> bool
+Zaldaryon.Pharos.Inspection.ClientDecalSnapshot
+Zaldaryon.Pharos.Inspection.ClientDecalSnapshot.<Clone>$() -> Zaldaryon.Pharos.Inspection.ClientDecalSnapshot!
+Zaldaryon.Pharos.Inspection.ClientDecalSnapshot.AgeMilliseconds.get -> long
+Zaldaryon.Pharos.Inspection.ClientDecalSnapshot.AgeMilliseconds.init -> void
+Zaldaryon.Pharos.Inspection.ClientDecalSnapshot.ClientDecalSnapshot(int Id, Vintagestory.API.MathTools.BlockPos! Position, int Stage, string? Texture, string? Face, long AgeMilliseconds, long? LifetimeMilliseconds, string? Mod) -> void
+Zaldaryon.Pharos.Inspection.ClientDecalSnapshot.Deconstruct(out int Id, out Vintagestory.API.MathTools.BlockPos! Position, out int Stage, out string? Texture, out string? Face, out long AgeMilliseconds, out long? LifetimeMilliseconds, out string? Mod) -> void
+Zaldaryon.Pharos.Inspection.ClientDecalSnapshot.Equals(Zaldaryon.Pharos.Inspection.ClientDecalSnapshot? other) -> bool
+Zaldaryon.Pharos.Inspection.ClientDecalSnapshot.Face.get -> string?
+Zaldaryon.Pharos.Inspection.ClientDecalSnapshot.Face.init -> void
+Zaldaryon.Pharos.Inspection.ClientDecalSnapshot.Id.get -> int
+Zaldaryon.Pharos.Inspection.ClientDecalSnapshot.Id.init -> void
+Zaldaryon.Pharos.Inspection.ClientDecalSnapshot.LifetimeMilliseconds.get -> long?
+Zaldaryon.Pharos.Inspection.ClientDecalSnapshot.LifetimeMilliseconds.init -> void
+Zaldaryon.Pharos.Inspection.ClientDecalSnapshot.Mod.get -> string?
+Zaldaryon.Pharos.Inspection.ClientDecalSnapshot.Mod.init -> void
+Zaldaryon.Pharos.Inspection.ClientDecalSnapshot.Position.get -> Vintagestory.API.MathTools.BlockPos!
+Zaldaryon.Pharos.Inspection.ClientDecalSnapshot.Position.init -> void
+Zaldaryon.Pharos.Inspection.ClientDecalSnapshot.Stage.get -> int
+Zaldaryon.Pharos.Inspection.ClientDecalSnapshot.Stage.init -> void
+Zaldaryon.Pharos.Inspection.ClientDecalSnapshot.Texture.get -> string?
+Zaldaryon.Pharos.Inspection.ClientDecalSnapshot.Texture.init -> void
+Zaldaryon.Pharos.Inspection.DecalInspector
+Zaldaryon.Pharos.Inspection.DecalInspector.Active.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Inspection.ClientDecalSnapshot!>!
+Zaldaryon.Pharos.Inspection.DecalInspector.WaitForDecalAsync(Vintagestory.API.MathTools.BlockPos! pos, int maxFrames = 600, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Inspection.ParticleCapture.MaxSpawnedPerFrame.get -> int
+Zaldaryon.Pharos.Inspection.ParticleCapture.PeakAlive.get -> int
+Zaldaryon.Pharos.Inspection.ParticleCapture.Seed.get -> int?
+Zaldaryon.Pharos.Inspection.ParticleCapture.Seeded.get -> bool
+Zaldaryon.Pharos.Inspection.ParticleCapture.Spawns.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Inspection.SpawnedParticles!>!
+Zaldaryon.Pharos.Inspection.ParticleColorRange
+Zaldaryon.Pharos.Inspection.ParticleColorRange.<Clone>$() -> Zaldaryon.Pharos.Inspection.ParticleColorRange!
+Zaldaryon.Pharos.Inspection.ParticleColorRange.Alpha.get -> Zaldaryon.Pharos.Inspection.ParticleValueRange!
+Zaldaryon.Pharos.Inspection.ParticleColorRange.Alpha.init -> void
+Zaldaryon.Pharos.Inspection.ParticleColorRange.Blue.get -> Zaldaryon.Pharos.Inspection.ParticleValueRange!
+Zaldaryon.Pharos.Inspection.ParticleColorRange.Blue.init -> void
+Zaldaryon.Pharos.Inspection.ParticleColorRange.Deconstruct(out Zaldaryon.Pharos.Inspection.ParticleValueRange! Red, out Zaldaryon.Pharos.Inspection.ParticleValueRange! Green, out Zaldaryon.Pharos.Inspection.ParticleValueRange! Blue, out Zaldaryon.Pharos.Inspection.ParticleValueRange! Alpha) -> void
+Zaldaryon.Pharos.Inspection.ParticleColorRange.Equals(Zaldaryon.Pharos.Inspection.ParticleColorRange? other) -> bool
+Zaldaryon.Pharos.Inspection.ParticleColorRange.Green.get -> Zaldaryon.Pharos.Inspection.ParticleValueRange!
+Zaldaryon.Pharos.Inspection.ParticleColorRange.Green.init -> void
+Zaldaryon.Pharos.Inspection.ParticleColorRange.ParticleColorRange(Zaldaryon.Pharos.Inspection.ParticleValueRange! Red, Zaldaryon.Pharos.Inspection.ParticleValueRange! Green, Zaldaryon.Pharos.Inspection.ParticleValueRange! Blue, Zaldaryon.Pharos.Inspection.ParticleValueRange! Alpha) -> void
+Zaldaryon.Pharos.Inspection.ParticleColorRange.Red.get -> Zaldaryon.Pharos.Inspection.ParticleValueRange!
+Zaldaryon.Pharos.Inspection.ParticleColorRange.Red.init -> void
+Zaldaryon.Pharos.Inspection.ParticleEvolutionSnapshot
+Zaldaryon.Pharos.Inspection.ParticleEvolutionSnapshot.<Clone>$() -> Zaldaryon.Pharos.Inspection.ParticleEvolutionSnapshot!
+Zaldaryon.Pharos.Inspection.ParticleEvolutionSnapshot.Deconstruct(out Vintagestory.API.MathTools.EnumTransformFunction Transform, out float Factor, out float? MaxValue) -> void
+Zaldaryon.Pharos.Inspection.ParticleEvolutionSnapshot.Equals(Zaldaryon.Pharos.Inspection.ParticleEvolutionSnapshot? other) -> bool
+Zaldaryon.Pharos.Inspection.ParticleEvolutionSnapshot.Factor.get -> float
+Zaldaryon.Pharos.Inspection.ParticleEvolutionSnapshot.Factor.init -> void
+Zaldaryon.Pharos.Inspection.ParticleEvolutionSnapshot.MaxValue.get -> float?
+Zaldaryon.Pharos.Inspection.ParticleEvolutionSnapshot.MaxValue.init -> void
+Zaldaryon.Pharos.Inspection.ParticleEvolutionSnapshot.ParticleEvolutionSnapshot(Vintagestory.API.MathTools.EnumTransformFunction Transform, float Factor, float? MaxValue) -> void
+Zaldaryon.Pharos.Inspection.ParticleEvolutionSnapshot.Transform.get -> Vintagestory.API.MathTools.EnumTransformFunction
+Zaldaryon.Pharos.Inspection.ParticleEvolutionSnapshot.Transform.init -> void
+Zaldaryon.Pharos.Inspection.ParticleInspector.Async.get -> Zaldaryon.Pharos.Inspection.AsyncParticleSnapshot!
+Zaldaryon.Pharos.Inspection.ParticlePropertiesSnapshot
+Zaldaryon.Pharos.Inspection.ParticlePropertiesSnapshot.<Clone>$() -> Zaldaryon.Pharos.Inspection.ParticlePropertiesSnapshot!
+Zaldaryon.Pharos.Inspection.ParticlePropertiesSnapshot.BlueEvolution.get -> Zaldaryon.Pharos.Inspection.ParticleEvolutionSnapshot?
+Zaldaryon.Pharos.Inspection.ParticlePropertiesSnapshot.BlueEvolution.init -> void
+Zaldaryon.Pharos.Inspection.ParticlePropertiesSnapshot.Color.get -> Zaldaryon.Pharos.Inspection.ParticleColorRange!
+Zaldaryon.Pharos.Inspection.ParticlePropertiesSnapshot.Color.init -> void
+Zaldaryon.Pharos.Inspection.ParticlePropertiesSnapshot.Deconstruct(out Zaldaryon.Pharos.Inspection.ParticleVectorRange! Position, out Zaldaryon.Pharos.Inspection.ParticleVectorRange! Velocity, out Zaldaryon.Pharos.Inspection.ParticleValueRange! Size, out Zaldaryon.Pharos.Inspection.ParticleValueRange! LifeLength, out Zaldaryon.Pharos.Inspection.ParticleValueRange! GravityStrength, out Zaldaryon.Pharos.Inspection.ParticleColorRange! Color, out Zaldaryon.Pharos.Inspection.ParticleEvolutionSnapshot? OpacityEvolution, out Zaldaryon.Pharos.Inspection.ParticleEvolutionSnapshot? RedEvolution, out Zaldaryon.Pharos.Inspection.ParticleEvolutionSnapshot? GreenEvolution, out Zaldaryon.Pharos.Inspection.ParticleEvolutionSnapshot? BlueEvolution, out Zaldaryon.Pharos.Inspection.ParticleEvolutionSnapshot? SizeEvolution, out System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Inspection.ParticleEvolutionSnapshot?>? VelocityEvolution) -> void
+Zaldaryon.Pharos.Inspection.ParticlePropertiesSnapshot.Equals(Zaldaryon.Pharos.Inspection.ParticlePropertiesSnapshot? other) -> bool
+Zaldaryon.Pharos.Inspection.ParticlePropertiesSnapshot.GravityStrength.get -> Zaldaryon.Pharos.Inspection.ParticleValueRange!
+Zaldaryon.Pharos.Inspection.ParticlePropertiesSnapshot.GravityStrength.init -> void
+Zaldaryon.Pharos.Inspection.ParticlePropertiesSnapshot.GreenEvolution.get -> Zaldaryon.Pharos.Inspection.ParticleEvolutionSnapshot?
+Zaldaryon.Pharos.Inspection.ParticlePropertiesSnapshot.GreenEvolution.init -> void
+Zaldaryon.Pharos.Inspection.ParticlePropertiesSnapshot.LifeLength.get -> Zaldaryon.Pharos.Inspection.ParticleValueRange!
+Zaldaryon.Pharos.Inspection.ParticlePropertiesSnapshot.LifeLength.init -> void
+Zaldaryon.Pharos.Inspection.ParticlePropertiesSnapshot.OpacityEvolution.get -> Zaldaryon.Pharos.Inspection.ParticleEvolutionSnapshot?
+Zaldaryon.Pharos.Inspection.ParticlePropertiesSnapshot.OpacityEvolution.init -> void
+Zaldaryon.Pharos.Inspection.ParticlePropertiesSnapshot.ParticlePropertiesSnapshot(Zaldaryon.Pharos.Inspection.ParticleVectorRange! Position, Zaldaryon.Pharos.Inspection.ParticleVectorRange! Velocity, Zaldaryon.Pharos.Inspection.ParticleValueRange! Size, Zaldaryon.Pharos.Inspection.ParticleValueRange! LifeLength, Zaldaryon.Pharos.Inspection.ParticleValueRange! GravityStrength, Zaldaryon.Pharos.Inspection.ParticleColorRange! Color, Zaldaryon.Pharos.Inspection.ParticleEvolutionSnapshot? OpacityEvolution, Zaldaryon.Pharos.Inspection.ParticleEvolutionSnapshot? RedEvolution, Zaldaryon.Pharos.Inspection.ParticleEvolutionSnapshot? GreenEvolution, Zaldaryon.Pharos.Inspection.ParticleEvolutionSnapshot? BlueEvolution, Zaldaryon.Pharos.Inspection.ParticleEvolutionSnapshot? SizeEvolution, System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Inspection.ParticleEvolutionSnapshot?>? VelocityEvolution) -> void
+Zaldaryon.Pharos.Inspection.ParticlePropertiesSnapshot.Position.get -> Zaldaryon.Pharos.Inspection.ParticleVectorRange!
+Zaldaryon.Pharos.Inspection.ParticlePropertiesSnapshot.Position.init -> void
+Zaldaryon.Pharos.Inspection.ParticlePropertiesSnapshot.RedEvolution.get -> Zaldaryon.Pharos.Inspection.ParticleEvolutionSnapshot?
+Zaldaryon.Pharos.Inspection.ParticlePropertiesSnapshot.RedEvolution.init -> void
+Zaldaryon.Pharos.Inspection.ParticlePropertiesSnapshot.Size.get -> Zaldaryon.Pharos.Inspection.ParticleValueRange!
+Zaldaryon.Pharos.Inspection.ParticlePropertiesSnapshot.Size.init -> void
+Zaldaryon.Pharos.Inspection.ParticlePropertiesSnapshot.SizeEvolution.get -> Zaldaryon.Pharos.Inspection.ParticleEvolutionSnapshot?
+Zaldaryon.Pharos.Inspection.ParticlePropertiesSnapshot.SizeEvolution.init -> void
+Zaldaryon.Pharos.Inspection.ParticlePropertiesSnapshot.Velocity.get -> Zaldaryon.Pharos.Inspection.ParticleVectorRange!
+Zaldaryon.Pharos.Inspection.ParticlePropertiesSnapshot.Velocity.init -> void
+Zaldaryon.Pharos.Inspection.ParticlePropertiesSnapshot.VelocityEvolution.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Inspection.ParticleEvolutionSnapshot?>?
+Zaldaryon.Pharos.Inspection.ParticlePropertiesSnapshot.VelocityEvolution.init -> void
+Zaldaryon.Pharos.Inspection.ParticleValueRange
+Zaldaryon.Pharos.Inspection.ParticleValueRange.<Clone>$() -> Zaldaryon.Pharos.Inspection.ParticleValueRange!
+Zaldaryon.Pharos.Inspection.ParticleValueRange.Deconstruct(out double Min, out double Max) -> void
+Zaldaryon.Pharos.Inspection.ParticleValueRange.Equals(Zaldaryon.Pharos.Inspection.ParticleValueRange? other) -> bool
+Zaldaryon.Pharos.Inspection.ParticleValueRange.Max.get -> double
+Zaldaryon.Pharos.Inspection.ParticleValueRange.Max.init -> void
+Zaldaryon.Pharos.Inspection.ParticleValueRange.Min.get -> double
+Zaldaryon.Pharos.Inspection.ParticleValueRange.Min.init -> void
+Zaldaryon.Pharos.Inspection.ParticleValueRange.ParticleValueRange(double Min, double Max) -> void
+Zaldaryon.Pharos.Inspection.ParticleVectorRange
+Zaldaryon.Pharos.Inspection.ParticleVectorRange.<Clone>$() -> Zaldaryon.Pharos.Inspection.ParticleVectorRange!
+Zaldaryon.Pharos.Inspection.ParticleVectorRange.Deconstruct(out Zaldaryon.Pharos.Inspection.ParticleValueRange! X, out Zaldaryon.Pharos.Inspection.ParticleValueRange! Y, out Zaldaryon.Pharos.Inspection.ParticleValueRange! Z) -> void
+Zaldaryon.Pharos.Inspection.ParticleVectorRange.Equals(Zaldaryon.Pharos.Inspection.ParticleVectorRange? other) -> bool
+Zaldaryon.Pharos.Inspection.ParticleVectorRange.ParticleVectorRange(Zaldaryon.Pharos.Inspection.ParticleValueRange! X, Zaldaryon.Pharos.Inspection.ParticleValueRange! Y, Zaldaryon.Pharos.Inspection.ParticleValueRange! Z) -> void
+Zaldaryon.Pharos.Inspection.ParticleVectorRange.X.get -> Zaldaryon.Pharos.Inspection.ParticleValueRange!
+Zaldaryon.Pharos.Inspection.ParticleVectorRange.X.init -> void
+Zaldaryon.Pharos.Inspection.ParticleVectorRange.Y.get -> Zaldaryon.Pharos.Inspection.ParticleValueRange!
+Zaldaryon.Pharos.Inspection.ParticleVectorRange.Y.init -> void
+Zaldaryon.Pharos.Inspection.ParticleVectorRange.Z.get -> Zaldaryon.Pharos.Inspection.ParticleValueRange!
+Zaldaryon.Pharos.Inspection.ParticleVectorRange.Z.init -> void
+Zaldaryon.Pharos.Inspection.SpawnedParticles.Frame.get -> long
+Zaldaryon.Pharos.Inspection.SpawnedParticles.Frame.init -> void
+Zaldaryon.Pharos.Inspection.SpawnedParticles.Mod.get -> string?
+Zaldaryon.Pharos.Inspection.SpawnedParticles.Mod.init -> void
+Zaldaryon.Pharos.Inspection.SpawnedParticles.Properties.get -> Zaldaryon.Pharos.Inspection.ParticlePropertiesSnapshot?
+Zaldaryon.Pharos.Inspection.SpawnedParticles.Properties.init -> void
+override Zaldaryon.Pharos.Inspection.AsyncParticleSnapshot.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Inspection.AsyncParticleSnapshot.GetHashCode() -> int
+override Zaldaryon.Pharos.Inspection.AsyncParticleSnapshot.ToString() -> string!
+override Zaldaryon.Pharos.Inspection.ClientDecalSnapshot.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Inspection.ClientDecalSnapshot.GetHashCode() -> int
+override Zaldaryon.Pharos.Inspection.ClientDecalSnapshot.ToString() -> string!
+override Zaldaryon.Pharos.Inspection.ParticleColorRange.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Inspection.ParticleColorRange.GetHashCode() -> int
+override Zaldaryon.Pharos.Inspection.ParticleColorRange.ToString() -> string!
+override Zaldaryon.Pharos.Inspection.ParticleEvolutionSnapshot.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Inspection.ParticleEvolutionSnapshot.GetHashCode() -> int
+override Zaldaryon.Pharos.Inspection.ParticleEvolutionSnapshot.ToString() -> string!
+override Zaldaryon.Pharos.Inspection.ParticlePropertiesSnapshot.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Inspection.ParticlePropertiesSnapshot.GetHashCode() -> int
+override Zaldaryon.Pharos.Inspection.ParticlePropertiesSnapshot.ToString() -> string!
+override Zaldaryon.Pharos.Inspection.ParticleValueRange.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Inspection.ParticleValueRange.GetHashCode() -> int
+override Zaldaryon.Pharos.Inspection.ParticleValueRange.ToString() -> string!
+override Zaldaryon.Pharos.Inspection.ParticleVectorRange.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Inspection.ParticleVectorRange.GetHashCode() -> int
+override Zaldaryon.Pharos.Inspection.ParticleVectorRange.ToString() -> string!
+static Zaldaryon.Pharos.Assertions.PharosAssert.ParticlesWithin(Zaldaryon.Pharos.Inspection.ParticleCapture! capture, int maxPerFrame, int maxAlive) -> void
+static Zaldaryon.Pharos.Inspection.AsyncParticleSnapshot.operator !=(Zaldaryon.Pharos.Inspection.AsyncParticleSnapshot? left, Zaldaryon.Pharos.Inspection.AsyncParticleSnapshot? right) -> bool
+static Zaldaryon.Pharos.Inspection.AsyncParticleSnapshot.operator ==(Zaldaryon.Pharos.Inspection.AsyncParticleSnapshot? left, Zaldaryon.Pharos.Inspection.AsyncParticleSnapshot? right) -> bool
+static Zaldaryon.Pharos.Inspection.ClientDecalSnapshot.operator !=(Zaldaryon.Pharos.Inspection.ClientDecalSnapshot? left, Zaldaryon.Pharos.Inspection.ClientDecalSnapshot? right) -> bool
+static Zaldaryon.Pharos.Inspection.ClientDecalSnapshot.operator ==(Zaldaryon.Pharos.Inspection.ClientDecalSnapshot? left, Zaldaryon.Pharos.Inspection.ClientDecalSnapshot? right) -> bool
+static Zaldaryon.Pharos.Inspection.ParticleColorRange.operator !=(Zaldaryon.Pharos.Inspection.ParticleColorRange? left, Zaldaryon.Pharos.Inspection.ParticleColorRange? right) -> bool
+static Zaldaryon.Pharos.Inspection.ParticleColorRange.operator ==(Zaldaryon.Pharos.Inspection.ParticleColorRange? left, Zaldaryon.Pharos.Inspection.ParticleColorRange? right) -> bool
+static Zaldaryon.Pharos.Inspection.ParticleEvolutionSnapshot.operator !=(Zaldaryon.Pharos.Inspection.ParticleEvolutionSnapshot? left, Zaldaryon.Pharos.Inspection.ParticleEvolutionSnapshot? right) -> bool
+static Zaldaryon.Pharos.Inspection.ParticleEvolutionSnapshot.operator ==(Zaldaryon.Pharos.Inspection.ParticleEvolutionSnapshot? left, Zaldaryon.Pharos.Inspection.ParticleEvolutionSnapshot? right) -> bool
+static Zaldaryon.Pharos.Inspection.ParticlePropertiesSnapshot.operator !=(Zaldaryon.Pharos.Inspection.ParticlePropertiesSnapshot? left, Zaldaryon.Pharos.Inspection.ParticlePropertiesSnapshot? right) -> bool
+static Zaldaryon.Pharos.Inspection.ParticlePropertiesSnapshot.operator ==(Zaldaryon.Pharos.Inspection.ParticlePropertiesSnapshot? left, Zaldaryon.Pharos.Inspection.ParticlePropertiesSnapshot? right) -> bool
+static Zaldaryon.Pharos.Inspection.ParticleValueRange.operator !=(Zaldaryon.Pharos.Inspection.ParticleValueRange? left, Zaldaryon.Pharos.Inspection.ParticleValueRange? right) -> bool
+static Zaldaryon.Pharos.Inspection.ParticleValueRange.operator ==(Zaldaryon.Pharos.Inspection.ParticleValueRange? left, Zaldaryon.Pharos.Inspection.ParticleValueRange? right) -> bool
+static Zaldaryon.Pharos.Inspection.ParticleVectorRange.operator !=(Zaldaryon.Pharos.Inspection.ParticleVectorRange? left, Zaldaryon.Pharos.Inspection.ParticleVectorRange? right) -> bool
+static Zaldaryon.Pharos.Inspection.ParticleVectorRange.operator ==(Zaldaryon.Pharos.Inspection.ParticleVectorRange? left, Zaldaryon.Pharos.Inspection.ParticleVectorRange? right) -> bool
+Zaldaryon.Pharos.Inspection.ParticleInspector.Capture(bool? seeded) -> Zaldaryon.Pharos.Inspection.ParticleCapture!

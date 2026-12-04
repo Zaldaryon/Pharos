@@ -1,10 +1,13 @@
+using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
+using Vintagestory.Client.NoObf;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.MathTools;
 using Vintagestory.API.Server;
 using Xunit;
 using Zaldaryon.Pharos.Bootstrap;
+using Zaldaryon.Pharos.Assertions;
 using Zaldaryon.Pharos.Core;
 using Zaldaryon.Pharos.Inspection;
 using Zaldaryon.Pharos.XUnit;
@@ -76,18 +79,31 @@ public partial class LiveClientInspectionTests : ClientServerScenarioBase
     }
 
     [ClientServerScenario]
+    [Seeded(123)]
     public async Task SpawnedParticles_AreCaptured_AndAlive()
     {
         Vec3d at = Client!.RunOnClientThread(() => Client.Client.EntityPlayer.Pos.XYZ.AddCopy(0, 1, 0));
         SpawnedParticles mine;
-        using (ParticleCapture capture = Client.Particles.Capture(includeOffThread: false))
+        using (ParticleCapture capture = Client.Particles.Capture(seeded: true))
         {
             await Client.Commands.ExecuteSuccessAsync(".pharosfx particles");
             await StepFramesAsync(2);
+            // Ambient engine effects also count toward PeakAlive; keep this integration budget
+            // above the scene's background particle load while unit tests cover strict limits.
+            PharosAssert.ParticlesWithin(capture, maxPerFrame: 1_000, maxAlive: 5_000);
             mine = Assert.Single(capture.Spawned, p => p.ProviderType == nameof(SimpleParticleProperties) && p.Color == ColorUtil.ToRgba(255, 200, 40, 40));
+            Assert.Equal(123, capture.Seed);
+            Assert.True(capture.Seeded);
         }
 
         Assert.Equal(EnumParticleModel.Quad, mine.Model);
+        Assert.Equal(Mod, mine.Mod);
+        Assert.InRange(mine.Frame, 1, Client.FrameController.TotalFrames);
+        Assert.NotNull(mine.Properties);
+        Assert.Equal(new ParticleValueRange(1, 1), mine.Properties.Size);
+        Assert.Equal(new ParticleValueRange(200, 200), mine.Properties.Color.Red);
+        Assert.Equal(new ParticleValueRange(40, 40), mine.Properties.Color.Blue);
+        Assert.True(mine.Properties.LifeLength.Min > 0);
         Assert.Equal(7, mine.Quantity);
         // The pool scales the quantity with the speed of time.
         Assert.InRange(mine.Spawned, 1, 7);
@@ -97,6 +113,68 @@ public partial class LiveClientInspectionTests : ClientServerScenarioBase
         Assert.True(Client.Particles.Alive(EnumParticleModel.Quad) > 0, $"Expected alive quad particles, found {Client.Particles.Alive(EnumParticleModel.Quad)}");
         // The game can spawn particles between client-thread reads, so these are independent samples.
         Assert.True(Client.Particles.Alive() > 0, "Expected particles of any model to be alive");
+    }
+
+    [ClientServerScenario]
+    public async Task SimpleParticleHelperOverload_ReportsCallingMod()
+    {
+        using ParticleCapture capture = Client!.Particles.Capture();
+        await Client.Commands.ExecuteSuccessAsync(".pharosfx helperparticles");
+        await StepFramesAsync(2);
+
+        SpawnedParticles spawn = Assert.Single(capture.Spawned, p => p.Color == ColorUtil.ToRgba(255, 30, 220, 80));
+        Assert.Equal(nameof(SimpleParticleProperties), spawn.ProviderType);
+        Assert.Equal(Mod, spawn.Mod);
+        Assert.InRange(spawn.Frame, 1, Client.FrameController.TotalFrames);
+        Assert.NotNull(spawn.Properties);
+        Assert.Equal(3, spawn.Quantity);
+        Assert.InRange(spawn.Spawned, 1, 3);
+    }
+
+    [ClientServerScenario]
+    public async Task AsyncParticles_ReportOffThreadUsageAndRejectedCalls()
+    {
+        using ParticleCapture capture = Client!.Particles.Capture();
+        long beforeRequest = Client.FrameController.TotalFrames;
+        await Client.Commands.ExecuteSuccessAsync(".pharosfx asyncparticles");
+        long afterRequest = Client.FrameController.TotalFrames;
+        await Client.WaitForAsync(() => capture.Spawned.Any(p => p.Mod == Mod && p.Async), maxFrames: 120);
+
+        SpawnedParticles spawn = Assert.Single(capture.Spawned, p => p.Mod == Mod && p.Async);
+        Assert.True(spawn.OffThread);
+        Assert.InRange(spawn.Frame, beforeRequest, afterRequest);
+        AsyncParticleSnapshot async = Client.Particles.Async;
+        Assert.True(async.Capacity > 0);
+        Assert.InRange(spawn.Spawned, 1, 4);
+        Assert.True(async.Alive > 0, "Expected the accepted async particles to be alive in the off-thread pool");
+    }
+
+    [ClientServerScenario]
+    public async Task AsyncParticleCallsRejectedByAZeroCapacityPool_AreCounted()
+    {
+        using IDisposable noParticles = Client!.Settings.Apply(ClientSettingsProfile.Of("no particles", ("particleLevel", 0)));
+        await Session!.StepFramesAsync(2);
+        int previousParticleLevel = Client!.RunOnClientThread(() => ParticleLevel(Client.Client));
+        Client.RunOnClientThread(() => ParticleLevel(Client.Client) = 0);
+        try
+        {
+            Assert.Equal(0, Client.Particles.Async.Capacity);
+            long before = Client.Particles.Async.DroppedRequests;
+
+            using ParticleCapture capture = Client.Particles.Capture();
+            await Client.Commands.ExecuteSuccessAsync(".pharosfx asyncparticles");
+            Assert.True(await Client.TryWaitForAsync(() => Client.Particles.Async.DroppedRequests > before, maxFrames: 120),
+                "An async spawn rejected by the zero-capacity pool was not counted");
+
+            SpawnedParticles rejected = Assert.Single(capture.Spawned, p => p.Mod == Mod && p.Async);
+            Assert.True(rejected.OffThread);
+            Assert.Equal(0, rejected.Spawned);
+            Assert.Equal(0, Client.Particles.Async.Capacity);
+        }
+        finally
+        {
+            Client.RunOnClientThread(() => ParticleLevel(Client.Client) = previousParticleLevel);
+        }
     }
 
     [ClientServerScenario]
@@ -132,6 +210,9 @@ public partial class LiveClientInspectionTests : ClientServerScenarioBase
         Assert.True(await Session.StepUntilAsync(() => Client.Highlights(10)?.Positions.Count == 0, maxFrames: 300), "the server's clear never arrived");
         Assert.Null(Client.Highlights(77));
     }
+
+    [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "particleLevel")]
+    private static extern ref int ParticleLevel(ClientMain game);
 
     private Task StepFramesAsync(int frames) => Session!.StepFramesAsync(frames);
 
