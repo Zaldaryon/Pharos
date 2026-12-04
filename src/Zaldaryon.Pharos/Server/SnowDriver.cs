@@ -55,6 +55,45 @@ public sealed class SnowDriver
         });
     }
 
+    /// <summary>Gets the block variant this block chooses for the given snow level.</summary>
+    /// <param name="pos">The block position.</param>
+    /// <param name="snowLevel">The snow level requested by the weather system.</param>
+    /// <returns>The snow-covered block, or null if this block has no covered variant.</returns>
+    public Block? SnowCoveredVariantAt(BlockPos pos, float snowLevel)
+    {
+        ArgumentNullException.ThrowIfNull(pos);
+        ArgumentOutOfRangeException.ThrowIfNegative(snowLevel);
+        if (!float.IsFinite(snowLevel)) throw new ArgumentOutOfRangeException(nameof(snowLevel));
+
+        return _host.RunOnGameThread(() =>
+        {
+            BlockPos position = pos.Copy();
+            Block block = _host.Api.World.BlockAccessor.GetBlock(position);
+            return block.GetSnowCoveredVariant(position, snowLevel);
+        });
+    }
+
+    /// <summary>Applies the weather system's snow-level update to the block at a position.</summary>
+    /// <param name="pos">The block position.</param>
+    /// <param name="snowBlockCode">The registered block used to represent snow.</param>
+    /// <param name="snowLevel">The new snow level.</param>
+    public void PerformSnowLevelUpdate(BlockPos pos, string snowBlockCode, float snowLevel)
+    {
+        ArgumentNullException.ThrowIfNull(pos);
+        ArgumentException.ThrowIfNullOrWhiteSpace(snowBlockCode);
+        ArgumentOutOfRangeException.ThrowIfNegative(snowLevel);
+        if (!float.IsFinite(snowLevel)) throw new ArgumentOutOfRangeException(nameof(snowLevel));
+
+        _host.RunOnGameThread(() =>
+        {
+            BlockPos position = pos.Copy();
+            Block block = _host.Api.World.BlockAccessor.GetBlock(position);
+            Block snowBlock = _host.Api.World.GetBlock(new AssetLocation(snowBlockCode))
+                ?? throw new ArgumentException($"The world has no block '{snowBlockCode}'.", nameof(snowBlockCode));
+            block.PerformSnowLevelUpdate(_host.Api.World.BlockAccessor, position, snowBlock, snowLevel);
+        });
+    }
+
     /// <summary>
     /// Asks the game's own snow system to look at the chunks of a region now, and waits for the
     /// snow to settle.
