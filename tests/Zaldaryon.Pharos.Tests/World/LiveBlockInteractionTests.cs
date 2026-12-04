@@ -11,6 +11,7 @@ using Zaldaryon.Pharos.XUnit;
 namespace Zaldaryon.Pharos.Tests.World;
 
 [Collection("Sequential")]
+[ServerWorld(seed: 424242, playStyle: "creativebuilding", worldType: "superflat")]
 public class LiveBlockInteractionTests : ClientServerScenarioBase
 {
     protected override HeadlessClientOptions ClientOptions => new()
@@ -57,12 +58,12 @@ public class LiveBlockInteractionTests : ClientServerScenarioBase
         Assert.Equal(0, ServerBlockId(ground));
     }
 
+    [ServerWorld(seed: 424242, playStyle: "surviveandbuild", worldType: "superflat")]
     [ClientServerScenario(TimeoutMs = 600_000)]
     public async Task BreakingABlock_AdvancesAndRemovesItsCrackDecal()
     {
         await Session!.StepFramesAsync(2);
-        await ExecuteSuccessAsync($"/gamemode {PlayerName} survival");
-        await Session.StepFramesAsync(2);
+        Assert.Equal("surviveandbuild", ServerHost!.Options.PlayStyle);
         Assert.Equal(EnumGameMode.Survival, ServerHost!.RunOnGameThread(() => Server!.GetClientByPlayername(PlayerName).Player!.WorldData.CurrentGameMode));
         Assert.Equal(EnumGameMode.Survival, Client!.RunOnClientThread(() => Client.Client.player.WorldData.CurrentGameMode));
         BlockPos ground = GroundInFront(2);
