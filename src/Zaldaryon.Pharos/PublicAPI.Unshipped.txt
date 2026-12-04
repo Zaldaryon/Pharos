@@ -1,4 +1,5 @@
 #nullable enable
+Zaldaryon.Pharos.Server.BlockOutcomeDriver.Exchange(Vintagestory.API.MathTools.BlockPos! pos, string! newBlockCode) -> void
 Zaldaryon.Pharos.Core.HeadlessClient.ReloadModAsync(string! modId, bool allowErrors = false, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Core.ReloadResult!>!>!
 Zaldaryon.Pharos.Core.ClientSettingsFactor
 Zaldaryon.Pharos.Core.ClientSettingsFactor.ClientSettingsFactor(string! key, params object![]! values) -> void

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate or check the checked-in Entity, EntityBehavior and AI task matrix."""
+"""Generate or check the checked-in entity, block entity and AI task matrix."""
 
 from __future__ import annotations
 
@@ -48,19 +48,57 @@ def _require_unique(items: list[dict[str, Any]], key: str, label: str) -> None:
 
 
 def _require_complete(manifest: dict[str, Any]) -> None:
-    for key in ("entityMembers", "behaviorMembers", "behaviors", "aiTasks"):
+    for key in (
+        "entityMembers", "behaviorMembers", "blockEntityMembers",
+        "blockEntityBehaviorMembers", "behaviors", "aiTasks",
+    ):
         if not manifest.get(key):
             raise ValueError(f"manifest section {key} is empty")
 
     for label, entries, unique_key in (
         ("Entity members", manifest["entityMembers"], "signature"),
         ("EntityBehavior members", manifest["behaviorMembers"], "signature"),
+        ("BlockEntity members", manifest["blockEntityMembers"], "signature"),
+        ("BlockEntityBehavior members", manifest["blockEntityBehaviorMembers"], "signature"),
         ("Entity behaviors", manifest["behaviors"], "code"),
         ("AI tasks", manifest["aiTasks"], "code"),
     ):
         _require_unique(entries, unique_key, label)
         if any(not entry.get("domainIssue") for entry in entries):
             raise ValueError(f"every {label} row needs a domain issue attribution")
+
+    hook_tests = ROOT / "tests/Zaldaryon.Pharos.Tests/Server"
+    hook_test_source = "\n".join(
+        path.read_text(encoding="utf-8") for path in hook_tests.glob("BlockEntity*Tests.cs")
+    )
+    for label, entries in (
+        ("BlockEntity members", manifest["blockEntityMembers"]),
+        ("BlockEntityBehavior members", manifest["blockEntityBehaviorMembers"]),
+    ):
+        _require_unique(entries, "proofKey", label + " proof keys")
+        for entry in entries:
+            if not entry.get("proofKey") or not entry.get("coverage") or not entry.get("scenario"):
+                raise ValueError(f"every {label} row needs a proof key, coverage description, and scenario")
+            proof_member = entry["proofKey"].rsplit("/", 1)[0].split(".", 1)[0]
+            if proof_member != entry["name"]:
+                raise ValueError(f"{label} proof key {entry['proofKey']} does not identify {entry['name']}")
+            if not entry["proofKey"].rsplit("/", 1)[-1].isdigit():
+                raise ValueError(f"{label} proof key {entry['proofKey']} needs a numeric probe arity")
+            if entry["name"] == "RegisterGameTickListener":
+                overload = entry["proofKey"].rsplit("/", 1)[0].rsplit(".", 1)[-1]
+                expected_overload = "World" if "System.Action`3[" in entry["signature"] else "Single"
+                if overload != expected_overload:
+                    raise ValueError(f"{label} proof key {entry['proofKey']} does not match its signature overload")
+            if entry["name"] == "OnLoadCollectibleMappings":
+                overload = entry["proofKey"].rsplit("/", 1)[0].rsplit(".", 1)[-1]
+                expected_overload = "ResolveImports" if entry["signature"].endswith("Boolean)") else "Legacy"
+                if overload != expected_overload:
+                    raise ValueError(f"{label} proof key {entry['proofKey']} does not match its signature overload")
+            method_name = entry["scenario"].rsplit(".", 1)[-1]
+            if f"Task {method_name}(" not in hook_test_source:
+                raise ValueError(f"{label} row references missing runtime scenario {entry['scenario']}")
+            if f"nameof({method_name})" not in hook_test_source:
+                raise ValueError(f"{label} row references a scenario that is not bound to a runtime proof: {entry['scenario']}")
 
     task_test = ROOT / "tests/Zaldaryon.Pharos.Tests/Server/AiTaskCoverageTests.cs"
     task_test_source = task_test.read_text(encoding="utf-8") if task_test.exists() else ""
@@ -99,17 +137,20 @@ def _table(headers: tuple[str, ...], rows: list[tuple[object, ...]]) -> str:
 def render(manifest: dict[str, Any]) -> str:
     _require_complete(manifest)
     lines = [
-        "# Entity and AI task surface coverage",
+        "# Entity, block entity, and AI task surface coverage",
         "",
         f"This matrix is generated from `tests/Zaldaryon.Pharos.Tests/Fixtures/entity-surface-manifest.json` for Vintage Story {manifest['gameVersion']}.",
-        "The live server scenario compares the exact virtual member signatures and code-to-type registrations with this manifest.",
+        "The live server scenario compares exact virtual member signatures and registered entity behavior and AI task mappings with this manifest.",
+        "The block entity hook scenario also verifies the block entity and block entity behavior registrations used by its executable probes.",
+        "The BlockEntity and BlockEntityBehavior sections also require a proof key, a coverage description, and an executable hook scenario for every virtual member.",
+        "On Vintage Story 1.22.7, collectible mapping callbacks run during schematic export/import; opening a world save does not dispatch these hooks.",
         "Each AI task row links to an executable proof family checked against that task's registered code. Trigger, outcome, and after-stop text is descriptive documentation and is not fed to the test assertions.",
         "The 500 ms after-stop observation suppresses rescheduling of the isolated task. Movement proofs confirm the task remains inactive; an in-flight path may continue after the task is stopped.",
         "The quick CI lane checks that this generated file is current; the full CI lane runs the live registry comparison.",
         "",
         "Regenerate with `python3 scripts/agent/generate-entity-surface-matrix.py`; use `--check` in CI.",
         "",
-        f"Counts: {len(manifest['entityMembers'])} `Entity` members, {len(manifest['behaviorMembers'])} `EntityBehavior` members, {len(manifest['behaviors'])} registered behaviors, and {len(manifest['aiTasks'])} registered AI tasks.",
+        f"Counts: {len(manifest['entityMembers'])} `Entity` members, {len(manifest['behaviorMembers'])} `EntityBehavior` members, {len(manifest['blockEntityMembers'])} `BlockEntity` members, {len(manifest['blockEntityBehaviorMembers'])} `BlockEntityBehavior` members, {len(manifest['behaviors'])} registered behaviors, and {len(manifest['aiTasks'])} registered AI tasks.",
         "",
         "## Entity virtual members",
         "",
@@ -123,6 +164,30 @@ def render(manifest: dict[str, Any]) -> str:
         _table(("Member", "Kind", "Domain issue"), [
             (f"`{item['signature']}`", item["kind"], f"[#{item['domainIssue']}](https://github.com/Zaldaryon/Pharos/issues/{item['domainIssue']})")
             for item in manifest["behaviorMembers"]
+        ]),
+        "",
+        "## BlockEntity virtual members",
+        "",
+        _table(("Member", "Hook proof", "Coverage scenario", "Domain issue"), [
+            (
+                f"`{item['signature']}`",
+                item["coverage"],
+                f"`{item['scenario']}`",
+                f"[#{item['domainIssue']}](https://github.com/Zaldaryon/Pharos/issues/{item['domainIssue']})",
+            )
+            for item in manifest["blockEntityMembers"]
+        ]),
+        "",
+        "## BlockEntityBehavior virtual members",
+        "",
+        _table(("Member", "Hook proof", "Coverage scenario", "Domain issue"), [
+            (
+                f"`{item['signature']}`",
+                item["coverage"],
+                f"`{item['scenario']}`",
+                f"[#{item['domainIssue']}](https://github.com/Zaldaryon/Pharos/issues/{item['domainIssue']})",
+            )
+            for item in manifest["blockEntityBehaviorMembers"]
         ]),
         "",
         "## Registered entity behaviors",

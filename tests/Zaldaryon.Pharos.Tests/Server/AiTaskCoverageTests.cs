@@ -241,11 +241,19 @@ public sealed class AiTaskCoverageTests : ServerScenarioBase
             {
                 Server.RunOnGameThread(() =>
                 {
-                    // The entity task manager can consume this thread-local random stream between
-                    // fixture setup and a direct start. Reset it in the same game-thread turn as
-                    // StartTask so the task's readiness predicate gets the intended random sample.
-                    ResetTaskRandom(typeof(AiTaskBase), "randTL");
-                    Server.Entities.StartTask(entity, taskCode);
+                    FieldInfo randomField = GetTaskRandomField(typeof(AiTaskBase), "randTL");
+                    object? previousRandom = randomField.GetValue(null);
+                    try
+                    {
+                        // AiTaskSeekEntity has a 50% readiness gate. Scope a known-success sample
+                        // to the explicit start so unrelated game-thread ticks cannot consume it.
+                        randomField.SetValue(null, new AlwaysReadyRandom());
+                        Server.Entities.StartTask(entity, taskCode);
+                    }
+                    finally
+                    {
+                        randomField.SetValue(null, previousRandom);
+                    }
                 });
             }
             else
@@ -480,7 +488,7 @@ public sealed class AiTaskCoverageTests : ServerScenarioBase
         {
             baseTask.WhenInEmotionStates = null;
             baseTask.ExecutionChance = 1;
-            ResetTaskRandom(typeof(AiTaskBase), "randTL");
+            if (code != "seekbobber") ResetTaskRandom(typeof(AiTaskBase), "randTL");
         }
 
         object? rConfig = FindField(task.GetType(), "baseConfig")?.GetValue(task);
@@ -882,8 +890,7 @@ public sealed class AiTaskCoverageTests : ServerScenarioBase
 
     private static void ResetTaskRandom(Type taskBaseType, string fieldName)
     {
-        FieldInfo randomField = taskBaseType.GetField(fieldName, BindingFlags.Static | BindingFlags.NonPublic)
-            ?? throw new InvalidOperationException($"{taskBaseType.FullName}.{fieldName} is unavailable.");
+        FieldInfo randomField = GetTaskRandomField(taskBaseType, fieldName);
         int seed = 0;
         while (true)
         {
@@ -895,6 +902,15 @@ public sealed class AiTaskCoverageTests : ServerScenarioBase
             }
             seed++;
         }
+    }
+
+    private static FieldInfo GetTaskRandomField(Type taskBaseType, string fieldName) =>
+        taskBaseType.GetField(fieldName, BindingFlags.Static | BindingFlags.NonPublic)
+        ?? throw new InvalidOperationException($"{taskBaseType.FullName}.{fieldName} is unavailable.");
+
+    private sealed class AlwaysReadyRandom : Random
+    {
+        public override double NextDouble() => 0;
     }
 
     private static bool IsTargetSearchTask(string code) => code is "bellalarm" or "bellalarm-r" or "cometoowner" or "cometoowner-r"

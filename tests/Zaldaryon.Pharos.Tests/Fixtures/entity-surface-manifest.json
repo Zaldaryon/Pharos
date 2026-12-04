@@ -856,6 +856,379 @@
       "domainIssue": 239
     }
   ],
+  "blockEntityMembers": [
+    {
+      "signature": "Void CreateBehaviors(Vintagestory.API.Common.Block, Vintagestory.API.Common.IWorldAccessor)",
+      "name": "CreateBehaviors",
+      "kind": "virtual member",
+      "domainIssue": 311,
+      "proofKey": "CreateBehaviors/2",
+      "coverage": "The hookblock asset registers the behavior, so engine initialization calls this factory.",
+      "scenario": "BlockEntityHookCoverageTests.EveryBlockEntityHookIsObservedByItsExecutableProbe"
+    },
+    {
+      "signature": "Void FromTreeAttributes(Vintagestory.API.Datastructures.ITreeAttribute, Vintagestory.API.Common.IWorldAccessor)",
+      "name": "FromTreeAttributes",
+      "kind": "virtual member",
+      "domainIssue": 311,
+      "proofKey": "FromTreeAttributes/2",
+      "coverage": "The schematic export and import path writes then restores the block entity tree.",
+      "scenario": "BlockEntityHookCoverageTests.EveryBlockEntityHookIsObservedByItsExecutableProbe"
+    },
+    {
+      "signature": "Void GetBlockInfo(Vintagestory.API.Common.IPlayer, System.Text.StringBuilder)",
+      "name": "GetBlockInfo",
+      "kind": "virtual member",
+      "domainIssue": 311,
+      "proofKey": "GetBlockInfo/2",
+      "coverage": "The focused server hook scenario invokes this override and asserts its per-instance counter.",
+      "scenario": "BlockEntityHookCoverageTests.EveryBlockEntityHookIsObservedByItsExecutableProbe"
+    },
+    {
+      "signature": "Void HistoryStateRestore()",
+      "name": "HistoryStateRestore",
+      "kind": "virtual member",
+      "domainIssue": 311,
+      "proofKey": "HistoryStateRestore/0",
+      "coverage": "A revertable block undo restores the serialized block entity and invokes the history restore hook.",
+      "scenario": "BlockEntityHookCoverageTests.RevertableBlockUndoRestoresBlockEntityHistory"
+    },
+    {
+      "signature": "Void Initialize(Vintagestory.API.Common.ICoreAPI)",
+      "name": "Initialize",
+      "kind": "virtual member",
+      "domainIssue": 311,
+      "proofKey": "Initialize/1",
+      "coverage": "Creating the hookblock through the server block accessor initializes the entity and its attached behavior.",
+      "scenario": "BlockEntityHookCoverageTests.EveryBlockEntityHookIsObservedByItsExecutableProbe"
+    },
+    {
+      "signature": "Void MarkDirty(Boolean, Vintagestory.API.Common.IPlayer)",
+      "name": "MarkDirty",
+      "kind": "virtual member",
+      "domainIssue": 311,
+      "proofKey": "MarkDirty/2",
+      "coverage": "The focused server hook scenario invokes this override and asserts its per-instance counter.",
+      "scenario": "BlockEntityHookCoverageTests.EveryBlockEntityHookIsObservedByItsExecutableProbe"
+    },
+    {
+      "signature": "Void OnBlockBroken(Vintagestory.API.Common.IPlayer)",
+      "name": "OnBlockBroken",
+      "kind": "virtual member",
+      "domainIssue": 311,
+      "proofKey": "OnBlockBroken/1",
+      "coverage": "A player bot breaks the hookblock through the engine interaction packet; the entity forwards the callback to its behavior.",
+      "scenario": "BlockEntityHookCoverageTests.PlayerBotPlacementAndBreakingDispatchBlockEntityHooks"
+    },
+    {
+      "signature": "Void OnBlockPlaced(Vintagestory.API.Common.ItemStack)",
+      "name": "OnBlockPlaced",
+      "kind": "virtual member",
+      "domainIssue": 311,
+      "proofKey": "OnBlockPlaced/1",
+      "coverage": "A player bot places the hookblock through the engine interaction packet; the entity forwards the callback to its behavior.",
+      "scenario": "BlockEntityHookCoverageTests.PlayerBotPlacementAndBreakingDispatchBlockEntityHooks"
+    },
+    {
+      "signature": "Void OnBlockRemoved()",
+      "name": "OnBlockRemoved",
+      "kind": "virtual member",
+      "domainIssue": 311,
+      "proofKey": "OnBlockRemoved/0",
+      "coverage": "Breaking the hookblock through the player bot removes the entity and dispatches the behavior removal hook.",
+      "scenario": "BlockEntityHookCoverageTests.PlayerBotPlacementAndBreakingDispatchBlockEntityHooks"
+    },
+    {
+      "signature": "Void OnBlockUnloaded()",
+      "name": "OnBlockUnloaded",
+      "kind": "virtual member",
+      "domainIssue": 311,
+      "proofKey": "OnBlockUnloaded/0",
+      "coverage": "The server unloads the entity chunk through WorldManager.UnloadChunkColumn, then reloads it and verifies serialized state.",
+      "scenario": "BlockEntityHookCoverageTests.ChunkUnloadAndReloadUnloadsAndRestoresTheBlockEntity"
+    },
+    {
+      "signature": "Void OnExchanged(Vintagestory.API.Common.Block)",
+      "name": "OnExchanged",
+      "kind": "virtual member",
+      "domainIssue": 311,
+      "proofKey": "OnExchanged/1",
+      "coverage": "Host.Blocks.Exchange uses IBlockAccessor.ExchangeBlock and preserves the existing entity.",
+      "scenario": "BlockEntityHookCoverageTests.EveryBlockEntityHookIsObservedByItsExecutableProbe"
+    },
+    {
+      "signature": "Void OnLoadCollectibleMappings(Vintagestory.API.Common.IWorldAccessor, System.Collections.Generic.Dictionary`2[System.Int32,Vintagestory.API.Common.AssetLocation], System.Collections.Generic.Dictionary`2[System.Int32,Vintagestory.API.Common.AssetLocation], Int32)",
+      "name": "OnLoadCollectibleMappings",
+      "kind": "virtual member",
+      "domainIssue": 311,
+      "proofKey": "OnLoadCollectibleMappings.Legacy/0",
+      "coverage": "The focused server test invokes the legacy mapping overload directly because Vintage Story 1.22.7 does not call it from schematic import.",
+      "scenario": "BlockEntityHookCoverageTests.EveryBlockEntityHookIsObservedByItsExecutableProbe"
+    },
+    {
+      "signature": "Void OnLoadCollectibleMappings(Vintagestory.API.Common.IWorldAccessor, System.Collections.Generic.Dictionary`2[System.Int32,Vintagestory.API.Common.AssetLocation], System.Collections.Generic.Dictionary`2[System.Int32,Vintagestory.API.Common.AssetLocation], Int32, Boolean)",
+      "name": "OnLoadCollectibleMappings",
+      "kind": "virtual member",
+      "domainIssue": 311,
+      "proofKey": "OnLoadCollectibleMappings.ResolveImports/0",
+      "coverage": "The focused server hook scenario invokes this override and asserts its per-instance counter.",
+      "scenario": "BlockEntityHookCoverageTests.EveryBlockEntityHookIsObservedByItsExecutableProbe"
+    },
+    {
+      "signature": "Void OnPlacementBySchematic(Vintagestory.API.Server.ICoreServerAPI, Vintagestory.API.Common.IBlockAccessor, Vintagestory.API.MathTools.BlockPos, System.Collections.Generic.Dictionary`2[System.Int32,System.Collections.Generic.Dictionary`2[System.Int32,System.Int32]], Int32, Vintagestory.API.Common.Block, Boolean)",
+      "name": "OnPlacementBySchematic",
+      "kind": "virtual member",
+      "domainIssue": 311,
+      "proofKey": "OnPlacementBySchematic/7",
+      "coverage": "Host.PlaceSchematicAsync imports the entity through BlockSchematic.PlaceEntitiesAndBlockEntities.",
+      "scenario": "BlockEntityHookCoverageTests.EveryBlockEntityHookIsObservedByItsExecutableProbe"
+    },
+    {
+      "signature": "Void OnReceivedClientPacket(Vintagestory.API.Common.IPlayer, Int32, Byte[])",
+      "name": "OnReceivedClientPacket",
+      "kind": "virtual member",
+      "domainIssue": 311,
+      "proofKey": "OnReceivedClientPacket/3",
+      "coverage": "A real client sends a block entity packet to the server and the test asserts this instance hook.",
+      "scenario": "BlockEntityPacketHookTests.BlockEntityPacketsReachTheClientAndServerHooks"
+    },
+    {
+      "signature": "Void OnReceivedServerPacket(Int32, Byte[])",
+      "name": "OnReceivedServerPacket",
+      "kind": "virtual member",
+      "domainIssue": 311,
+      "proofKey": "OnReceivedServerPacket/2",
+      "coverage": "The server broadcasts a block entity packet and the test asserts this client instance hook before its reply.",
+      "scenario": "BlockEntityPacketHookTests.BlockEntityPacketsReachTheClientAndServerHooks"
+    },
+    {
+      "signature": "Void OnStoreCollectibleMappings(System.Collections.Generic.Dictionary`2[System.Int32,Vintagestory.API.Common.AssetLocation], System.Collections.Generic.Dictionary`2[System.Int32,Vintagestory.API.Common.AssetLocation])",
+      "name": "OnStoreCollectibleMappings",
+      "kind": "virtual member",
+      "domainIssue": 311,
+      "proofKey": "OnStoreCollectibleMappings/2",
+      "coverage": "Constructing a BlockSchematic exports the entity and records its legacy collectible mapping.",
+      "scenario": "BlockEntityHookCoverageTests.EveryBlockEntityHookIsObservedByItsExecutableProbe"
+    },
+    {
+      "signature": "Boolean OnTesselation(Vintagestory.API.Client.ITerrainMeshPool, Vintagestory.API.Client.ITesselatorAPI)",
+      "name": "OnTesselation",
+      "kind": "virtual member",
+      "domainIssue": 311,
+      "proofKey": "OnTesselation/2",
+      "coverage": "A real client meshes the hook block after receiving its chunk, then asserts the client-side hook counter.",
+      "scenario": "BlockEntityPacketHookTests.BlockEntityPacketsReachTheClientAndServerHooks"
+    },
+    {
+      "signature": "Int64 RegisterDelayedCallback(System.Action`1[System.Single], Int32)",
+      "name": "RegisterDelayedCallback",
+      "kind": "virtual member",
+      "domainIssue": 311,
+      "proofKey": "RegisterDelayedCallback/2",
+      "coverage": "The focused server hook scenario invokes this override and asserts its per-instance counter.",
+      "scenario": "BlockEntityHookCoverageTests.EveryBlockEntityHookIsObservedByItsExecutableProbe"
+    },
+    {
+      "signature": "Int64 RegisterGameTickListener(System.Action`1[System.Single], Int32, Int32)",
+      "name": "RegisterGameTickListener",
+      "kind": "virtual member",
+      "domainIssue": 311,
+      "proofKey": "RegisterGameTickListener.Single/0",
+      "coverage": "The focused server hook scenario invokes this override and asserts its per-instance counter.",
+      "scenario": "BlockEntityHookCoverageTests.EveryBlockEntityHookIsObservedByItsExecutableProbe"
+    },
+    {
+      "signature": "Int64 RegisterGameTickListener(System.Action`3[Vintagestory.API.Common.IWorldAccessor,Vintagestory.API.MathTools.BlockPos,System.Single], Int32, Int32)",
+      "name": "RegisterGameTickListener",
+      "kind": "virtual member",
+      "domainIssue": 311,
+      "proofKey": "RegisterGameTickListener.World/0",
+      "coverage": "The focused server hook scenario invokes this override and asserts its per-instance counter.",
+      "scenario": "BlockEntityHookCoverageTests.EveryBlockEntityHookIsObservedByItsExecutableProbe"
+    },
+    {
+      "signature": "Void TickingExceptionHandler(System.Exception)",
+      "name": "TickingExceptionHandler",
+      "kind": "virtual member",
+      "domainIssue": 311,
+      "proofKey": "TickingExceptionHandler/1",
+      "coverage": "A registered listener throws on a host tick and the engine calls this exception handler.",
+      "scenario": "BlockEntityHookCoverageTests.EveryBlockEntityHookIsObservedByItsExecutableProbe"
+    },
+    {
+      "signature": "Void ToTreeAttributes(Vintagestory.API.Datastructures.ITreeAttribute)",
+      "name": "ToTreeAttributes",
+      "kind": "virtual member",
+      "domainIssue": 311,
+      "proofKey": "ToTreeAttributes/1",
+      "coverage": "BlockSchematic export serializes the entity and its attached behavior tree attributes.",
+      "scenario": "BlockEntityHookCoverageTests.EveryBlockEntityHookIsObservedByItsExecutableProbe"
+    },
+    {
+      "signature": "Void UnregisterAllTickListeners()",
+      "name": "UnregisterAllTickListeners",
+      "kind": "virtual member",
+      "domainIssue": 311,
+      "proofKey": "UnregisterAllTickListeners/0",
+      "coverage": "The focused server hook scenario invokes this override and asserts its per-instance counter.",
+      "scenario": "BlockEntityHookCoverageTests.EveryBlockEntityHookIsObservedByItsExecutableProbe"
+    },
+    {
+      "signature": "Void UnregisterDelayedCallback(Int64)",
+      "name": "UnregisterDelayedCallback",
+      "kind": "virtual member",
+      "domainIssue": 311,
+      "proofKey": "UnregisterDelayedCallback/1",
+      "coverage": "The focused server hook scenario invokes this override and asserts its per-instance counter.",
+      "scenario": "BlockEntityHookCoverageTests.EveryBlockEntityHookIsObservedByItsExecutableProbe"
+    },
+    {
+      "signature": "Void UnregisterGameTickListener(Int64)",
+      "name": "UnregisterGameTickListener",
+      "kind": "virtual member",
+      "domainIssue": 311,
+      "proofKey": "UnregisterGameTickListener/1",
+      "coverage": "The focused server hook scenario invokes this override and asserts its per-instance counter.",
+      "scenario": "BlockEntityHookCoverageTests.EveryBlockEntityHookIsObservedByItsExecutableProbe"
+    }
+  ],
+  "blockEntityBehaviorMembers": [
+    {
+      "signature": "Void FromTreeAttributes(Vintagestory.API.Datastructures.ITreeAttribute, Vintagestory.API.Common.IWorldAccessor)",
+      "name": "FromTreeAttributes",
+      "kind": "virtual member",
+      "domainIssue": 311,
+      "proofKey": "FromTreeAttributes/2",
+      "coverage": "The schematic export and import path writes then restores the block entity tree.",
+      "scenario": "BlockEntityHookCoverageTests.EveryBlockEntityHookIsObservedByItsExecutableProbe"
+    },
+    {
+      "signature": "Void GetBlockInfo(Vintagestory.API.Common.IPlayer, System.Text.StringBuilder)",
+      "name": "GetBlockInfo",
+      "kind": "virtual member",
+      "domainIssue": 311,
+      "proofKey": "GetBlockInfo/2",
+      "coverage": "The focused server hook scenario invokes this override and asserts its per-instance counter.",
+      "scenario": "BlockEntityHookCoverageTests.EveryBlockEntityHookIsObservedByItsExecutableProbe"
+    },
+    {
+      "signature": "Void Initialize(Vintagestory.API.Common.ICoreAPI, Vintagestory.API.Datastructures.JsonObject)",
+      "name": "Initialize",
+      "kind": "virtual member",
+      "domainIssue": 311,
+      "proofKey": "Initialize/2",
+      "coverage": "Creating the hookblock through the server block accessor initializes the entity and its attached behavior.",
+      "scenario": "BlockEntityHookCoverageTests.EveryBlockEntityHookIsObservedByItsExecutableProbe"
+    },
+    {
+      "signature": "Void OnBlockBroken(Vintagestory.API.Common.IPlayer)",
+      "name": "OnBlockBroken",
+      "kind": "virtual member",
+      "domainIssue": 311,
+      "proofKey": "OnBlockBroken/1",
+      "coverage": "A player bot breaks the hookblock through the engine interaction packet; the entity forwards the callback to its behavior.",
+      "scenario": "BlockEntityHookCoverageTests.PlayerBotPlacementAndBreakingDispatchBlockEntityHooks"
+    },
+    {
+      "signature": "Void OnBlockPlaced(Vintagestory.API.Common.ItemStack)",
+      "name": "OnBlockPlaced",
+      "kind": "virtual member",
+      "domainIssue": 311,
+      "proofKey": "OnBlockPlaced/1",
+      "coverage": "A player bot places the hookblock through the engine interaction packet; the entity forwards the callback to its behavior.",
+      "scenario": "BlockEntityHookCoverageTests.PlayerBotPlacementAndBreakingDispatchBlockEntityHooks"
+    },
+    {
+      "signature": "Void OnBlockRemoved()",
+      "name": "OnBlockRemoved",
+      "kind": "virtual member",
+      "domainIssue": 311,
+      "proofKey": "OnBlockRemoved/0",
+      "coverage": "Breaking the hookblock through the player bot removes the entity and dispatches the behavior removal hook.",
+      "scenario": "BlockEntityHookCoverageTests.PlayerBotPlacementAndBreakingDispatchBlockEntityHooks"
+    },
+    {
+      "signature": "Void OnBlockUnloaded()",
+      "name": "OnBlockUnloaded",
+      "kind": "virtual member",
+      "domainIssue": 311,
+      "proofKey": "OnBlockUnloaded/0",
+      "coverage": "The server unloads the entity chunk through WorldManager.UnloadChunkColumn, then reloads it and verifies serialized state.",
+      "scenario": "BlockEntityHookCoverageTests.ChunkUnloadAndReloadUnloadsAndRestoresTheBlockEntity"
+    },
+    {
+      "signature": "Void OnLoadCollectibleMappings(Vintagestory.API.Common.IWorldAccessor, System.Collections.Generic.Dictionary`2[System.Int32,Vintagestory.API.Common.AssetLocation], System.Collections.Generic.Dictionary`2[System.Int32,Vintagestory.API.Common.AssetLocation], Int32)",
+      "name": "OnLoadCollectibleMappings",
+      "kind": "virtual member",
+      "domainIssue": 311,
+      "proofKey": "OnLoadCollectibleMappings.Legacy/0",
+      "coverage": "The focused server test invokes the legacy mapping overload directly because Vintage Story 1.22.7 does not call it from schematic import.",
+      "scenario": "BlockEntityHookCoverageTests.EveryBlockEntityHookIsObservedByItsExecutableProbe"
+    },
+    {
+      "signature": "Void OnLoadCollectibleMappings(Vintagestory.API.Common.IWorldAccessor, System.Collections.Generic.Dictionary`2[System.Int32,Vintagestory.API.Common.AssetLocation], System.Collections.Generic.Dictionary`2[System.Int32,Vintagestory.API.Common.AssetLocation], Int32, Boolean)",
+      "name": "OnLoadCollectibleMappings",
+      "kind": "virtual member",
+      "domainIssue": 311,
+      "proofKey": "OnLoadCollectibleMappings.ResolveImports/0",
+      "coverage": "The focused server hook scenario invokes this override and asserts its per-instance counter.",
+      "scenario": "BlockEntityHookCoverageTests.EveryBlockEntityHookIsObservedByItsExecutableProbe"
+    },
+    {
+      "signature": "Void OnPlacementBySchematic(Vintagestory.API.Server.ICoreServerAPI, Vintagestory.API.Common.IBlockAccessor, Vintagestory.API.MathTools.BlockPos, System.Collections.Generic.Dictionary`2[System.Int32,System.Collections.Generic.Dictionary`2[System.Int32,System.Int32]], Int32, Vintagestory.API.Common.Block, Boolean)",
+      "name": "OnPlacementBySchematic",
+      "kind": "virtual member",
+      "domainIssue": 311,
+      "proofKey": "OnPlacementBySchematic/7",
+      "coverage": "Host.PlaceSchematicAsync imports the entity through BlockSchematic.PlaceEntitiesAndBlockEntities.",
+      "scenario": "BlockEntityHookCoverageTests.EveryBlockEntityHookIsObservedByItsExecutableProbe"
+    },
+    {
+      "signature": "Void OnReceivedClientPacket(Vintagestory.API.Common.IPlayer, Int32, Byte[])",
+      "name": "OnReceivedClientPacket",
+      "kind": "virtual member",
+      "domainIssue": 311,
+      "proofKey": "OnReceivedClientPacket/3",
+      "coverage": "A real client sends a block entity packet to the server and the test asserts this instance hook.",
+      "scenario": "BlockEntityPacketHookTests.BlockEntityPacketsReachTheClientAndServerHooks"
+    },
+    {
+      "signature": "Void OnReceivedServerPacket(Int32, Byte[])",
+      "name": "OnReceivedServerPacket",
+      "kind": "virtual member",
+      "domainIssue": 311,
+      "proofKey": "OnReceivedServerPacket/2",
+      "coverage": "The server broadcasts a block entity packet and the test asserts this client instance hook before its reply.",
+      "scenario": "BlockEntityPacketHookTests.BlockEntityPacketsReachTheClientAndServerHooks"
+    },
+    {
+      "signature": "Void OnStoreCollectibleMappings(System.Collections.Generic.Dictionary`2[System.Int32,Vintagestory.API.Common.AssetLocation], System.Collections.Generic.Dictionary`2[System.Int32,Vintagestory.API.Common.AssetLocation])",
+      "name": "OnStoreCollectibleMappings",
+      "kind": "virtual member",
+      "domainIssue": 311,
+      "proofKey": "OnStoreCollectibleMappings/2",
+      "coverage": "Constructing a BlockSchematic exports the entity and records its legacy collectible mapping.",
+      "scenario": "BlockEntityHookCoverageTests.EveryBlockEntityHookIsObservedByItsExecutableProbe"
+    },
+    {
+      "signature": "Boolean OnTesselation(Vintagestory.API.Client.ITerrainMeshPool, Vintagestory.API.Client.ITesselatorAPI)",
+      "name": "OnTesselation",
+      "kind": "virtual member",
+      "domainIssue": 311,
+      "proofKey": "OnTesselation/2",
+      "coverage": "A real client meshes the hook block after receiving its chunk, then asserts the client-side hook counter.",
+      "scenario": "BlockEntityPacketHookTests.BlockEntityPacketsReachTheClientAndServerHooks"
+    },
+    {
+      "signature": "Void ToTreeAttributes(Vintagestory.API.Datastructures.ITreeAttribute)",
+      "name": "ToTreeAttributes",
+      "kind": "virtual member",
+      "domainIssue": 311,
+      "proofKey": "ToTreeAttributes/1",
+      "coverage": "BlockSchematic export serializes the entity and its attached behavior tree attributes.",
+      "scenario": "BlockEntityHookCoverageTests.EveryBlockEntityHookIsObservedByItsExecutableProbe"
+    }
+  ],
   "behaviors": [
     {
       "code": "activitydriven",
