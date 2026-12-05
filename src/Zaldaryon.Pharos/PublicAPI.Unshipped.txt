@@ -8,6 +8,47 @@ Zaldaryon.Pharos.Server.ServerWorldgenDriver.TryPlaceBlockForWorldGen(string! bl
 Zaldaryon.Pharos.Server.ServerWorldgenDriver.TryPlaceBlockForWorldGenUnderwater(string! blockCode, Vintagestory.API.MathTools.BlockPos! pos, Vintagestory.API.MathTools.BlockFacing! onBlockFace, int minWaterDepth, int maxWaterDepth, long seed = 0, Vintagestory.API.Common.BlockPatchAttributes? attributes = null) -> bool
 Zaldaryon.Pharos.Server.SnowDriver.PerformSnowLevelUpdate(Vintagestory.API.MathTools.BlockPos! pos, string! snowBlockCode, float snowLevel) -> void
 Zaldaryon.Pharos.Server.SnowDriver.SnowCoveredVariantAt(Vintagestory.API.MathTools.BlockPos! pos, float snowLevel) -> Vintagestory.API.Common.Block?
+Zaldaryon.Pharos.Bootstrap.HeadlessWindow.DropFilesAsync(System.Collections.Generic.IEnumerable<string!>! paths, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Bootstrap.HeadlessWindow.GainFocusAsync(System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Bootstrap.HeadlessWindow.LoseFocusAsync(System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Input.GamepadAxis
+Zaldaryon.Pharos.Input.GamepadAxis.LeftTrigger = 4 -> Zaldaryon.Pharos.Input.GamepadAxis
+Zaldaryon.Pharos.Input.GamepadAxis.LeftX = 0 -> Zaldaryon.Pharos.Input.GamepadAxis
+Zaldaryon.Pharos.Input.GamepadAxis.LeftY = 1 -> Zaldaryon.Pharos.Input.GamepadAxis
+Zaldaryon.Pharos.Input.GamepadAxis.RightTrigger = 5 -> Zaldaryon.Pharos.Input.GamepadAxis
+Zaldaryon.Pharos.Input.GamepadAxis.RightX = 2 -> Zaldaryon.Pharos.Input.GamepadAxis
+Zaldaryon.Pharos.Input.GamepadAxis.RightY = 3 -> Zaldaryon.Pharos.Input.GamepadAxis
+Zaldaryon.Pharos.Input.GamepadButton
+Zaldaryon.Pharos.Input.GamepadButton.A = 0 -> Zaldaryon.Pharos.Input.GamepadButton
+Zaldaryon.Pharos.Input.GamepadButton.B = 1 -> Zaldaryon.Pharos.Input.GamepadButton
+Zaldaryon.Pharos.Input.GamepadButton.Back = 6 -> Zaldaryon.Pharos.Input.GamepadButton
+Zaldaryon.Pharos.Input.GamepadButton.DpadDown = 13 -> Zaldaryon.Pharos.Input.GamepadButton
+Zaldaryon.Pharos.Input.GamepadButton.DpadLeft = 14 -> Zaldaryon.Pharos.Input.GamepadButton
+Zaldaryon.Pharos.Input.GamepadButton.DpadRight = 12 -> Zaldaryon.Pharos.Input.GamepadButton
+Zaldaryon.Pharos.Input.GamepadButton.DpadUp = 11 -> Zaldaryon.Pharos.Input.GamepadButton
+Zaldaryon.Pharos.Input.GamepadButton.Guide = 8 -> Zaldaryon.Pharos.Input.GamepadButton
+Zaldaryon.Pharos.Input.GamepadButton.LeftBumper = 4 -> Zaldaryon.Pharos.Input.GamepadButton
+Zaldaryon.Pharos.Input.GamepadButton.LeftStick = 9 -> Zaldaryon.Pharos.Input.GamepadButton
+Zaldaryon.Pharos.Input.GamepadButton.RightBumper = 5 -> Zaldaryon.Pharos.Input.GamepadButton
+Zaldaryon.Pharos.Input.GamepadButton.RightStick = 10 -> Zaldaryon.Pharos.Input.GamepadButton
+Zaldaryon.Pharos.Input.GamepadButton.Start = 7 -> Zaldaryon.Pharos.Input.GamepadButton
+Zaldaryon.Pharos.Input.GamepadButton.X = 2 -> Zaldaryon.Pharos.Input.GamepadButton
+Zaldaryon.Pharos.Input.GamepadButton.Y = 3 -> Zaldaryon.Pharos.Input.GamepadButton
+Zaldaryon.Pharos.Input.GamepadLayout
+Zaldaryon.Pharos.Input.GamepadLayout.Xbox = 0 -> Zaldaryon.Pharos.Input.GamepadLayout
+Zaldaryon.Pharos.Input.VirtualGamepad
+Zaldaryon.Pharos.Input.VirtualGamepad.Connect(Zaldaryon.Pharos.Input.GamepadLayout layout = Zaldaryon.Pharos.Input.GamepadLayout.Xbox) -> void
+Zaldaryon.Pharos.Input.VirtualGamepad.Disconnect() -> void
+Zaldaryon.Pharos.Input.VirtualGamepad.Index.get -> int
+Zaldaryon.Pharos.Input.VirtualGamepad.IsConnected.get -> bool
+Zaldaryon.Pharos.Input.VirtualGamepad.Press(Zaldaryon.Pharos.Input.GamepadButton button) -> void
+Zaldaryon.Pharos.Input.VirtualGamepad.Release(Zaldaryon.Pharos.Input.GamepadButton button) -> void
+Zaldaryon.Pharos.Input.VirtualGamepad.SetAxis(Zaldaryon.Pharos.Input.GamepadAxis axis, float value) -> void
+Zaldaryon.Pharos.Input.VirtualInputController.Gamepad(int index) -> Zaldaryon.Pharos.Input.VirtualGamepad!
+Zaldaryon.Pharos.Input.VirtualInputController.HoldKeyAsync(Vintagestory.API.Client.GlKeys key, int frames, bool repeat = false, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+const Zaldaryon.Pharos.Input.VirtualInputController.KeyRepeatDelayFrames = 30 -> int
+const Zaldaryon.Pharos.Input.VirtualInputController.KeyRepeatIntervalFrames = 3 -> int
+Zaldaryon.Pharos.Input.VirtualInputController.MoveMouseAsync(int deltaX, int deltaY, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Zaldaryon.Pharos.Core.HeadlessClient.ReloadModAsync(string! modId, bool allowErrors = false, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Core.ReloadResult!>!>!
 Zaldaryon.Pharos.Core.ClientSettingsFactor
 Zaldaryon.Pharos.Core.ClientSettingsFactor.ClientSettingsFactor(string! key, params object![]! values) -> void

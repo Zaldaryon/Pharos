@@ -103,7 +103,49 @@ client.Input.PressKey(GlKeys.Enter);
 client.Input.Click(320, 180);                        // move the cursor and click
 ```
 
-As on a real keyboard, a printable key reports both the key going down and the character it types. Hotkeys use the key and text fields use the character. The window of an engine-mode client counts as focused, because the game ignores the mouse in an unfocused window. Use `GlKeys` for any key; `VirtualKey` covers the common ones.
+As on a real keyboard, a printable key reports both the key going down and the character it types. Hotkeys use the key and text fields use the character. An engine-mode client's hidden window starts logically focused, because the game ignores the mouse in an unfocused window. Use `GlKeys` for any key; `VirtualKey` covers the common ones.
+
+`MoveMouseAsync` injects a relative movement and advances one frame. The game's current mouse
+sensitivity, smoothing, Y inversion, direct-mouse and immersive-mouse settings are applied by the
+same camera and GUI handlers used by native input. `InjectMouseDelta` remains available when a test
+needs to queue movement before advancing its own frame.
+
+`HoldKeyAsync` holds a key for a number of frames and releases it even if cancellation interrupts
+the hold. With `repeat: true`, it sends repeat events after 30 frames and every 3 frames thereafter;
+printable keys repeat their character event too. These are frame counts at the default 60 Hz step.
+The scroll path applies `MouseWheelSensivity`, including the game's macOS clamp.
+
+Focus and file drops use the window event handlers:
+
+```csharp
+await client.Window.LoseFocusAsync(); // releases held keys and mouse buttons
+Assert.False(client.Controls.IsHeld(PlayerAction.Forward));
+await client.Window.GainFocusAsync();
+
+await client.Window.DropFilesAsync(["Fixtures/house.json"]);
+```
+
+`DropFilesAsync` accepts existing files relative to the client's isolated data directory. It
+rejects absolute paths, traversal outside that directory and symbolic links; the event receives
+resolved full paths, as a native file drop does. Vintage Story 1.22.7 forwards only the first path
+from one file-drop event.
+
+The game itself has no gamepad support, but controller mods can poll GLFW. Pharos can provide a
+standard virtual Xbox-compatible device on that client's engine thread:
+
+```csharp
+VirtualGamepad pad = client.Input.Gamepad(0);
+pad.Connect(GamepadLayout.Xbox);
+pad.SetAxis(GamepadAxis.LeftY, -1f);
+pad.Press(GamepadButton.A);
+await client.FramesAsync(30);
+pad.Release(GamepadButton.A);
+pad.Disconnect();
+```
+
+The device appears through GLFW's joystick and gamepad queries only on the owning client's main
+thread. Other joystick indices appear absent there, so host hardware cannot affect the test. The
+client owns virtual devices and releases them during teardown.
 
 ## Moving and interacting with blocks
 
