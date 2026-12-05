@@ -206,6 +206,27 @@ public sealed class BlockHookVisualCoverageTests : ClientServerScenarioBase
             "The engine did not call Block.OnDecalTesselation while meshing the block's crack decal.");
         Assert.Contains($"pos:{position.X},{position.Y},{position.Z}", LastArguments(clientBlock, DecalTesselationProbe));
 
+        const string finishingPickaxeCode = "game:pickaxe-steel";
+        ServerPlayer.GiveItem(finishingPickaxeCode);
+        bool finishingPickaxeArrived = await TryStepUntilAsync(
+            () => Client!.RunOnClientThread(() => Client.TestPlayer.Inventory.Hotbar?.Any(slot =>
+                slot?.Itemstack?.Collectible.Code.ToString() == finishingPickaxeCode) == true),
+            maxFrames: 120);
+        Assert.True(finishingPickaxeArrived, "The survival player's steel pickaxe never reached the client hotbar");
+        int finishingPickaxeSlot = Client!.RunOnClientThread(() =>
+        {
+            IInventory hotbar = Client.TestPlayer.Inventory.Hotbar!;
+            return Enumerable.Range(0, hotbar.Count).First(index =>
+                hotbar[index]?.Itemstack?.Collectible.Code.ToString() == finishingPickaxeCode);
+        });
+        Client.Input.PressKey(finishingPickaxeSlot == 9 ? GlKeys.Number0 : GlKeys.Number1 + finishingPickaxeSlot);
+        await Session.StepFramesAsync(2);
+        Assert.Equal(finishingPickaxeSlot, Client.RunOnClientThread(() => Client.Client.player.InventoryManager.ActiveHotbarSlotNumber));
+        bool finishingPickaxeSelectedOnServer = await TryStepUntilAsync(
+            () => Server!.RunOnGameThread(() => ServerPlayer.Player?.InventoryManager.ActiveHotbarSlotNumber == finishingPickaxeSlot),
+            maxFrames: 120);
+        Assert.True(finishingPickaxeSelectedOnServer, "The server never observed the survival player's steel pickaxe selection");
+
         Assert.True(await Session.Blocks.BreakAsync(position, maxFrames: 300),
             "The hook block did not break through the engine interaction path.");
         Assert.True(CallCount(clientBlock, GettingBrokenProbe) > gettingBrokenBefore,
