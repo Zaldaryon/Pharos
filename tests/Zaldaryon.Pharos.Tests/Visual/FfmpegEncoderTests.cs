@@ -1,5 +1,4 @@
 using System.Text;
-using Xunit.Sdk;
 using Zaldaryon.Pharos.Core;
 using Zaldaryon.Pharos.Timing;
 using Zaldaryon.Pharos.Visual;
@@ -12,15 +11,21 @@ public sealed class FfmpegEncoderCollection
     public const string Name = "FFmpeg executable";
 }
 
+[AttributeUsage(AttributeTargets.Method)]
+public sealed class PosixFactAttribute : FactAttribute
+{
+    public PosixFactAttribute()
+    {
+        if (OperatingSystem.IsWindows()) Skip = "The test executable shim uses a POSIX shell.";
+    }
+}
+
 [Collection(FfmpegEncoderCollection.Name)]
 public sealed class FfmpegEncoderTests
 {
-    [Fact]
+    [PosixFact]
     public void WriteArtifacts_UsesFfmpegOnPathAndWritesRgbaFramesToMp4()
     {
-        if (OperatingSystem.IsWindows())
-            throw SkipException.ForSkip("The test executable shim uses a POSIX shell.");
-
         string root = Path.Combine(Path.GetTempPath(), "pharos ffmpeg " + Guid.NewGuid().ToString("N"));
         string bin = Path.Combine(root, "bin");
         string output = Path.Combine(root, "artifacts with spaces");
