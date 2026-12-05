@@ -54,9 +54,7 @@ public sealed class FireDriver
             api.World.BlockAccessor.SetBlock(fireBlock.BlockId, pos);
             object behavior = BurningBehaviorOf(api.World.BlockAccessor.GetBlockEntity(pos))
                 ?? throw new InvalidOperationException($"The fire at {pos} has no {BurningBehavior} behaviour.");
-            var onFirePlaced = behavior.GetType().GetMethod("OnFirePlaced", [typeof(BlockFacing), typeof(string)])
-                ?? throw new MissingMethodException(behavior.GetType().FullName, "OnFirePlaced");
-            onFirePlaced.Invoke(behavior, [fuel.Opposite, null]);
+            GameMembers.Call(behavior, "OnFirePlaced", fuel.Opposite, null);
         });
     }
 
@@ -71,7 +69,7 @@ public sealed class FireDriver
             ICoreServerAPI api = ServerApi;
             string code = api.World.BlockAccessor.GetBlock(pos).Code.ToString();
             object? behavior = BurningBehaviorOf(api.World.BlockAccessor.GetBlockEntity(pos));
-            bool burning = behavior is not null && ProcessingDriver.Member(behavior, "IsBurning") is true;
+            bool burning = behavior is not null && GameMembers.Get(behavior, "IsBurning") is true;
             return new FireState(code, burning);
         });
     }

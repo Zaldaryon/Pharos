@@ -9,6 +9,8 @@ native library is one line with a fix hint instead of a stack trace from inside 
 ```bash
 pharos doctor
 pharos doctor --json
+pharos doctor --game /opt/vintagestory --contracts-only --json
+pharos doctor --contracts-reference /opt/vs-1.22.7 --game /opt/vs-1.23.0 --contracts-only --json
 pharos doctor --project tests/MyMod.Tests --fix
 ```
 
@@ -37,8 +39,27 @@ The checks are:
   a project in the folder.
 - **Ports**: four loopback ports can be bound for a server and its clients.
 
-`--json` writes the same report as one object with `allGood`, `exitCode` and a `checks` array. A
-check has `name`, `status` (`ok`, `warn` or `fail`), `message` and sometimes `hint`.
+`--json` writes schema version 2 with `allGood`, `exitCode` and a `checks` array. A check has
+`name`, `status` (`ok`, `warn` or `fail`), `message` and sometimes `hint`. When an install is
+available, `gameContracts` includes the reference game version, checked game version, member
+signatures, all Pharos drivers that use each contract, a per-driver `coverageMatrix`, and the elapsed
+time. Matrix entries are `available`, `unavailable`, or `unverified` for the checked game version;
+runtime failures recorded in the process are merged into the same matrix. The public
+`GameContractAvailability.GetStatus` API returns `Unknown` when that process has no verification
+record for the requested driver and version.
+The compatibility workflow pins the reference version and attaches this JSON for each checked
+install. `--contracts-only` skips machine checks so the same contract report can run in compatibility CI.
+
+The CLI embeds a versioned 1.22.7 contract manifest covering reflected members, Harmony targets, and
+`UnsafeAccessor` targets. Doctor checks its signatures against the selected install in under a second.
+`--contracts-reference` is optional; when supplied, its game version must match the embedded manifest
+baseline. Compatibility CI preserves the pinned baseline install and passes it while checking each
+matrix version. Runtime-dependent lookups are listed in `dynamicLookups` and classified in exactly one
+of `requiredDynamicLookups`, `optionalDynamicLookups` or `coveredDynamicLookups`. Optional entries
+include a reason and remain visible without blocking the contract gate; required unresolved lookups
+mark their driver surface `unverified`. Missing or ambiguous members resolved through `GameMembers` throw
+`GameContractException` with the target, member, driver and loaded game version. Runtime failures
+also mark that driver unavailable in `GameContractAvailability.CoverageMatrix` until the process ends.
 
 `--fix` writes only files that are safe to write:
 

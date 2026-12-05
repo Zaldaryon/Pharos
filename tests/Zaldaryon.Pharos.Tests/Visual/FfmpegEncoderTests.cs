@@ -44,10 +44,13 @@ public sealed class FfmpegEncoderTests
             "/bin/cat > \"$PHAROS_TEST_FFMPEG_INPUT\"\n" +
             "printf 'fake-mp4' > \"$last\"\n",
             new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
-        File.SetUnixFileMode(executable,
-            UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute |
-            UnixFileMode.GroupRead | UnixFileMode.GroupExecute |
-            UnixFileMode.OtherRead | UnixFileMode.OtherExecute);
+        if (!OperatingSystem.IsWindows())
+        {
+            File.SetUnixFileMode(executable,
+                UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute |
+                UnixFileMode.GroupRead | UnixFileMode.GroupExecute |
+                UnixFileMode.OtherRead | UnixFileMode.OtherExecute);
+        }
 
         string? originalPath = Environment.GetEnvironmentVariable("PATH");
         string? originalArguments = Environment.GetEnvironmentVariable("PHAROS_TEST_FFMPEG_ARGS");

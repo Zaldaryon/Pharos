@@ -80,6 +80,7 @@ public sealed class BlockHookVisualCoverageTests : ClientServerScenarioBase
             };
             visualHookCalls.Add((probeKey, signature, probe, CallCount(probe, probeKey)));
         }
+        Assert.NotEmpty(visualHookCalls);
 
         long jsonBefore = CallCount(clientBlock, JsonTesselationProbe);
         long positionColorBefore = CallCount(clientBlock, RandomColorAtPositionProbe);
