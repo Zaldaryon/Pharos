@@ -1,3 +1,4 @@
+using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
 using Vintagestory.API.MathTools;
@@ -70,6 +71,24 @@ public class LiveBlockInteractionTests : ClientServerScenarioBase
         Assert.NotEqual(0, ServerBlockId(ground));
         string blockDomain = ServerHost!.RunOnGameThread(() => ServerApi.World.BlockAccessor.GetBlock(ground).Code.Domain);
         Assert.True(await Session.Blocks.AimAtAsync(ground), $"The client could not aim at the block at {ground}");
+
+        // A survival player cannot break the superflat ground reliably with an empty hand in
+        // headless CI. Give the player a shovel and select it through the client's number key so
+        // the server sees the same held tool as it would during normal play.
+        ServerPlayer.GiveItem("game:shovel-iron");
+        bool shovelArrived = await StepUntilAsync(
+            () => Client!.RunOnClientThread(() => Client.TestPlayer.Inventory.Hotbar?.Any(slot =>
+                slot?.Itemstack?.Collectible.Code.ToString() == "game:shovel-iron") == true),
+            maxFrames: 120);
+        Assert.True(shovelArrived, "The survival player's iron shovel never reached the client hotbar");
+        int shovelSlot = Client!.RunOnClientThread(() =>
+        {
+            IInventory hotbar = Client.TestPlayer.Inventory.Hotbar!;
+            return Enumerable.Range(0, hotbar.Count).First(index =>
+                hotbar[index]?.Itemstack?.Collectible.Code.ToString() == "game:shovel-iron");
+        });
+        Client.Input.PressKey(shovelSlot == 9 ? GlKeys.Number0 : GlKeys.Number1 + shovelSlot);
+        await Session.StepFramesAsync(2);
 
         SortedSet<int> stages = [];
         bool checkedMetadata = false;
