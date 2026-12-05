@@ -61,8 +61,8 @@ public sealed class BlockHookVisualCoverageTests : ClientServerScenarioBase
             ?? throw new InvalidOperationException("Test mod falling block 'pharoshookmod:hookfalling' was not loaded on the client."));
         BlockBehavior clientParticleBehavior = Client.RunOnClientThread(() => Assert.Single(clientBlock.BlockBehaviors,
             candidate => candidate.GetType().FullName == "PharosHookMod.PharosHookBlockBehavior"));
-        Client.RunOnClientThread(() => EnableFixtureHook(clientParticleBehavior, "EnableClientParticleTicksForCoverage"));
-        Client.RunOnClientThread(() => EnableFixtureHook(clientParticleBehavior, "EnableBlockInteractionsForCoverage"));
+        Client.RunOnClientThread(() => InvokeFixtureHook(clientParticleBehavior, "EnableClientParticleTicksForCoverage"));
+        Client.RunOnClientThread(() => InvokeFixtureHook(clientParticleBehavior, "EnableBlockInteractionsForCoverage"));
 
         JObject hookManifest = JObject.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "block-hook-manifest.json")));
         string visualScenario = $"{nameof(BlockHookVisualCoverageTests)}.{nameof(EngineClientVisualHooksReceiveChunkAndParticleCalls)}";
@@ -159,6 +159,7 @@ public sealed class BlockHookVisualCoverageTests : ClientServerScenarioBase
         }
         AssertValidCancelReason(clientBlock, InteractCancelBlockProbe);
         AssertValidBehaviorHandling(clientParticleBehavior, InteractCancelBehaviorProbe);
+        Client.RunOnClientThread(() => InvokeFixtureHook(clientParticleBehavior, "DisableBlockInteractionsForCoverage"));
         int retessellated = 0;
         Client.RunOnClientThread(() => Client.Client.api.World.BlockAccessor.MarkBlockDirty(
             position,
@@ -284,7 +285,7 @@ public sealed class BlockHookVisualCoverageTests : ClientServerScenarioBase
         return (string?)method.Invoke(probe, [signature]) ?? "";
     }
 
-    private static void EnableFixtureHook(object probe, string methodName)
+    private static void InvokeFixtureHook(object probe, string methodName)
     {
         MethodInfo method = probe.GetType().GetMethod(methodName, BindingFlags.Public | BindingFlags.Instance)
             ?? throw new InvalidOperationException($"{probe.GetType().FullName} does not expose {methodName}.");
