@@ -115,10 +115,12 @@ public sealed class GameContractDoctorTests
             .ToHashSet(StringComparer.Ordinal);
         HashSet<string> explicitBindings = [];
         HashSet<string> boundManifestContracts = [];
+        HashSet<string> sourceResolvedBindings = [];
         foreach (JsonElement binding in contractTable.GetProperty("coveredDynamicLookups").EnumerateArray())
         {
             string site = binding.GetProperty("site").GetString()!;
             explicitBindings.Add(site);
+            bool allBindingContractsResolved = true;
             foreach (JsonElement contract in binding.GetProperty("contracts").EnumerateArray())
             {
                 string driver = contract.GetProperty("driver").GetString()!;
@@ -133,7 +135,9 @@ public sealed class GameContractDoctorTests
                 string fullContractKey = $"{contractKey}|{driver}";
                 Assert.Contains(fullContractKey, manifestContracts);
                 boundManifestContracts.Add(fullContractKey);
+                allBindingContractsResolved &= sourceContracts.Contains(fullContractKey);
             }
+            if (allBindingContractsResolved) sourceResolvedBindings.Add(site);
         }
 
         HashSet<string> accountedLookups = unresolvedLookups.Concat(excludedLookups).Concat(explicitBindings).ToHashSet(StringComparer.Ordinal);
@@ -141,7 +145,17 @@ public sealed class GameContractDoctorTests
             .Concat(unresolvedLookups.Intersect(explicitBindings))
             .Concat(excludedLookups.Intersect(explicitBindings))
             .Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
-        List<string> staleLookups = accountedLookups.Except(sourceDynamicLookups).Order(StringComparer.Ordinal).ToList();
+        List<string> staleLookups = accountedLookups.Except(sourceDynamicLookups).Except(sourceResolvedBindings).Order(StringComparer.Ordinal).ToList();
+        const string handbookLookup = "Zaldaryon.Pharos.UI.HandbookDriver.DialogOrNull|dialog";
+        string handbookContract = ContractKey(
+            "VSSurvivalMod",
+            "Vintagestory.GameContent.ModSystemSurvivalHandbook",
+            "field",
+            "dialog",
+            ["private instance Vintagestory.GameContent.GuiDialogHandbook dialog"],
+            exactOverload: false) + "|Zaldaryon.Pharos.UI.HandbookDriver.DialogOrNull";
+        Assert.True(sourceDynamicLookups.Contains(handbookLookup) || sourceContracts.Contains(handbookContract),
+            "The handbook lookup must be discovered dynamically or resolved to its exact source contract.");
         List<string> staleContracts = manifestContracts.Except(sourceContracts)
             .Except(boundManifestContracts)
             // The IL scanner cannot associate the platform callback's literal with its target Type token.
