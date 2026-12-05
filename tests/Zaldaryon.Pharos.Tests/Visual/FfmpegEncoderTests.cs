@@ -1,5 +1,4 @@
 using System.Text;
-using Xunit;
 using Zaldaryon.Pharos.Core;
 using Zaldaryon.Pharos.Timing;
 using Zaldaryon.Pharos.Visual;
@@ -12,10 +11,19 @@ public sealed class FfmpegEncoderCollection
     public const string Name = "FFmpeg executable";
 }
 
+[AttributeUsage(AttributeTargets.Method)]
+public sealed class PosixFactAttribute : FactAttribute
+{
+    public PosixFactAttribute()
+    {
+        if (OperatingSystem.IsWindows()) Skip = "The test executable shim uses a POSIX shell.";
+    }
+}
+
 [Collection(FfmpegEncoderCollection.Name)]
 public sealed class FfmpegEncoderTests
 {
-    [PosixOnlyFact]
+    [PosixFact]
     public void WriteArtifacts_UsesFfmpegOnPathAndWritesRgbaFramesToMp4()
     {
         string root = Path.Combine(Path.GetTempPath(), "pharos ffmpeg " + Guid.NewGuid().ToString("N"));
@@ -36,10 +44,13 @@ public sealed class FfmpegEncoderTests
             "/bin/cat > \"$PHAROS_TEST_FFMPEG_INPUT\"\n" +
             "printf 'fake-mp4' > \"$last\"\n",
             new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
-        File.SetUnixFileMode(executable,
-            UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute |
-            UnixFileMode.GroupRead | UnixFileMode.GroupExecute |
-            UnixFileMode.OtherRead | UnixFileMode.OtherExecute);
+        if (!OperatingSystem.IsWindows())
+        {
+            File.SetUnixFileMode(executable,
+                UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute |
+                UnixFileMode.GroupRead | UnixFileMode.GroupExecute |
+                UnixFileMode.OtherRead | UnixFileMode.OtherExecute);
+        }
 
         string? originalPath = Environment.GetEnvironmentVariable("PATH");
         string? originalArguments = Environment.GetEnvironmentVariable("PHAROS_TEST_FFMPEG_ARGS");
@@ -85,13 +96,4 @@ public sealed class FfmpegEncoderTests
 
     private static FramebufferSnapshot Snapshot(byte red, byte green, byte blue, byte alpha) =>
         new([red, green, blue, alpha], 1, 1);
-}
-
-public sealed class PosixOnlyFactAttribute : FactAttribute
-{
-    public PosixOnlyFactAttribute()
-    {
-        if (OperatingSystem.IsWindows())
-            Skip = "The test executable shim uses a POSIX shell.";
-    }
 }
