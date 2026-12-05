@@ -1,4 +1,3 @@
-using System.Reflection;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
 using Vintagestory.API.MathTools;
@@ -68,7 +67,7 @@ public sealed class FirepitFacade
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
         _host.RunOnGameThread(() =>
         {
-            ItemSlot target = Inventory()[(int)slot];
+            ItemSlot target = ((InventoryBase)GameMembers.Get(Block(), "Inventory")!)[(int)slot];
             CollectibleObject collectible = ProcessingDriver.CollectibleNamed(ServerApi.World, code);
             target.Itemstack = new ItemStack(collectible, quantity);
             ProcessingDriver.MarkSlot((BlockEntity)Block(), target);
@@ -100,7 +99,7 @@ public sealed class FirepitFacade
             }
 
             object be = Block();
-            object state = be.GetType().GetMethod("GetIgnitableState")!.Invoke(be, [(float)secondsHeld])!;
+            object state = GameMembers.Call(be, "GetIgnitableState", (float)secondsHeld)!;
             if (!string.Equals(state.ToString(), "IgniteNow", StringComparison.Ordinal))
             {
                 throw new InvalidOperationException($"The firepit is not ignitable yet: {state} after {secondsHeld} s.");
@@ -108,7 +107,7 @@ public sealed class FirepitFacade
 
             Block firepit = ServerApi.World.BlockAccessor.GetBlock(_pos);
             object[] args = [player.Entity!, _pos.Copy(), (float)secondsHeld, EnumHandling.PassThrough];
-            firepit.GetType().GetMethod("OnTryIgniteBlockOver")!.Invoke(firepit, args);
+            GameMembers.Call(firepit, "OnTryIgniteBlockOver", args);
         });
         return this;
     }
@@ -128,7 +127,7 @@ public sealed class FirepitFacade
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
         _host.RunOnGameThread(() =>
         {
-            ItemSlot[] slots = (ItemSlot[])(ProcessingDriver.Member(Block(), "otherCookingSlots")
+            ItemSlot[] slots = (ItemSlot[])(GameMembers.Get(Block(), "otherCookingSlots")
                 ?? throw new InvalidOperationException("The firepit exposes no cooking slots."));
             if (slots.Length == 0) throw new InvalidOperationException("The input slot holds no cooking container, so there are no cooking slots.");
             if (index < 0 || index >= slots.Length) throw new ArgumentOutOfRangeException(nameof(index), $"The container has {slots.Length} cooking slots.");
@@ -146,7 +145,7 @@ public sealed class FirepitFacade
     /// </summary>
     public (string Recipe, int Servings)? OutputMeal => _host.RunOnGameThread<(string Recipe, int Servings)?>(() =>
     {
-        ItemStack? output = Inventory()[(int)FirepitSlot.Output].Itemstack;
+        ItemStack? output = ((InventoryBase)GameMembers.Get(Block(), "Inventory")!)[(int)FirepitSlot.Output].Itemstack;
         string? recipe = output?.Attributes.GetString("recipeCode");
         if (recipe is null) return null;
         return (recipe, output!.Attributes.GetInt("quantityServings", 1));
@@ -160,7 +159,7 @@ public sealed class FirepitFacade
     public IDisposable WatchSlotChanges(Action<int> onChanged)
     {
         ArgumentNullException.ThrowIfNull(onChanged);
-        InventoryBase inventory = _host.RunOnGameThread(() => Inventory());
+        InventoryBase inventory = _host.RunOnGameThread(() => ((InventoryBase)GameMembers.Get(Block(), "Inventory")!));
         return _host.RunOnGameThread(() => new SlotWatch(inventory, onChanged));
     }
 
@@ -180,7 +179,7 @@ public sealed class FirepitFacade
     }
 
     /// <summary>The pieces of fuel left in the fuel slot.</summary>
-    public int FuelLeft => _host.RunOnGameThread(() => Inventory()[(int)FirepitSlot.Fuel].Itemstack?.StackSize ?? 0);
+    public int FuelLeft => _host.RunOnGameThread(() => ((InventoryBase)GameMembers.Get(Block(), "Inventory")!)[(int)FirepitSlot.Fuel].Itemstack?.StackSize ?? 0);
 
     /// <summary>
     /// Lights the firepit with a firestarter, the hand drill the player turns against it. The drill turns for
@@ -213,8 +212,8 @@ public sealed class FirepitFacade
             for (int attempt = 0; attempt < attempts; attempt++)
             {
                 if (hand.Empty) throw new InvalidOperationException("The firestarter broke before the firepit caught.");
-                drill.GetType().GetMethod("OnHeldInteractStop")!.Invoke(drill, [(float)secondsHeld, hand, entity, selection, null]);
-                if ((bool)(ProcessingDriver.Member(Block(), "canIgniteFuel") ?? false)) return;
+                GameMembers.Call(drill, "OnHeldInteractStop", (float)secondsHeld, hand, entity, selection, null);
+                if ((bool)(GameMembers.Get(Block(), "canIgniteFuel") ?? false)) return;
             }
 
             throw new InvalidOperationException($"The firepit did not catch after {attempts} turns of {secondsHeld} s.");
@@ -232,7 +231,7 @@ public sealed class FirepitFacade
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
         _host.RunOnGameThread(() =>
         {
-            ItemSlot fuel = Inventory()[(int)FirepitSlot.Fuel];
+            ItemSlot fuel = ((InventoryBase)GameMembers.Get(Block(), "Inventory")!)[(int)FirepitSlot.Fuel];
             CollectibleObject collectible = ProcessingDriver.CollectibleNamed(ServerApi.World, code);
             if (fuel.Empty)
             {
@@ -246,7 +245,7 @@ public sealed class FirepitFacade
             {
                 throw new InvalidOperationException($"The fuel slot holds {fuel.Itemstack.Collectible.Code}, not {code}.");
             }
-            ProcessingDriver.MarkSlot((BlockEntity)Block(), Inventory()[(int)FirepitSlot.Fuel]);
+            ProcessingDriver.MarkSlot((BlockEntity)Block(), ((InventoryBase)GameMembers.Get(Block(), "Inventory")!)[(int)FirepitSlot.Fuel]);
         });
         return this;
     }
@@ -255,15 +254,15 @@ public sealed class FirepitFacade
     public FirepitState State => _host.RunOnGameThread(() =>
     {
         object be = Block();
-        float temperature = (float)Field(be, "furnaceTemperature");
-        float fuel = (float)Field(be, "fuelBurnTime");
-        float cooking = (float)Field(be, "inputStackCookingTime");
-        float maxCooking = Convert.ToSingle(be.GetType().GetMethod("maxCookingTime")!.Invoke(be, null));
-        ItemSlot output = Inventory()[(int)FirepitSlot.Output];
+        float temperature = (float)GameMembers.Get(be, "furnaceTemperature");
+        float fuel = (float)GameMembers.Get(be, "fuelBurnTime");
+        float cooking = (float)GameMembers.Get(be, "inputStackCookingTime");
+        float maxCooking = Convert.ToSingle(GameMembers.Call(be, "maxCookingTime"));
+        ItemSlot output = ((InventoryBase)GameMembers.Get(Block(), "Inventory")!)[(int)FirepitSlot.Output];
         return new FirepitState(
             temperature,
             fuel,
-            maxCooking > 0 && Inventory()[(int)FirepitSlot.Input].Itemstack is not null ? Math.Clamp(cooking / maxCooking, 0, 1) : 0,
+            maxCooking > 0 && ((InventoryBase)GameMembers.Get(Block(), "Inventory")!)[(int)FirepitSlot.Input].Itemstack is not null ? Math.Clamp(cooking / maxCooking, 0, 1) : 0,
             fuel > 0,
             Describe(output));
     });
@@ -286,13 +285,8 @@ public sealed class FirepitFacade
     private object Block() => ServerApi.World.BlockAccessor.GetBlockEntity(_pos)
         ?? throw new InvalidOperationException($"There is no block entity at {_pos}.");
 
-    private InventoryBase Inventory() => ProcessingDriver.InventoryOf(Block());
-
     internal static (string, int)? Describe(ItemSlot slot) =>
         slot.Itemstack is { } stack ? (stack.Collectible.Code.ToString(), stack.StackSize) : null;
-
-    private static object? Field(object target, string name) =>
-        target.GetType().GetField(name, BindingFlags.Public | BindingFlags.Instance)!.GetValue(target);
 }
 
 /// <summary>Fills and reads a barrel, and runs its sealing for a span of calendar time.</summary>
@@ -318,7 +312,7 @@ public sealed class BarrelFacade
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
         _host.RunOnGameThread(() =>
         {
-            ItemSlot target = Inventory()[(int)slot];
+            ItemSlot target = ((InventoryBase)GameMembers.Get(Block(), "Inventory")!)[(int)slot];
             CollectibleObject collectible = ProcessingDriver.CollectibleNamed(ServerApi.World, code);
             target.Itemstack = new ItemStack(collectible, quantity);
             ProcessingDriver.MarkSlot((BlockEntity)Block(), target);
@@ -330,7 +324,7 @@ public sealed class BarrelFacade
     /// <returns>This facade.</returns>
     public BarrelFacade Seal()
     {
-        _host.RunOnGameThread(() => Block().GetType().GetMethod("SealBarrel")!.Invoke(Block(), null));
+        _host.RunOnGameThread(() => GameMembers.Call(Block(), "SealBarrel"));
         return this;
     }
 
@@ -339,10 +333,10 @@ public sealed class BarrelFacade
     {
         object be = Block();
         return new BarrelState(
-            (bool)Field(be, "Sealed")!,
-            (double)Field(be, "SealedSinceTotalHours")!,
-            FirepitFacade.Describe(Inventory()[(int)BarrelSlot.Items]),
-            FirepitFacade.Describe(Inventory()[(int)BarrelSlot.Liquid]));
+            (bool)GameMembers.Get(be, "Sealed")!,
+            (double)GameMembers.Get(be, "SealedSinceTotalHours")!,
+            FirepitFacade.Describe(((InventoryBase)GameMembers.Get(Block(), "Inventory")!)[(int)BarrelSlot.Items]),
+            FirepitFacade.Describe(((InventoryBase)GameMembers.Get(Block(), "Inventory")!)[(int)BarrelSlot.Liquid]));
     });
 
     /// <summary>
@@ -365,11 +359,6 @@ public sealed class BarrelFacade
     private object Block() => ServerApi.World.BlockAccessor.GetBlockEntity(_pos)
         ?? throw new InvalidOperationException($"There is no block entity at {_pos}.");
 
-    private InventoryBase Inventory() => ProcessingDriver.InventoryOf(Block());
-
-    private static object? Field(object target, string name) =>
-        target.GetType().GetField(name, BindingFlags.Public | BindingFlags.Instance)?.GetValue(target)
-        ?? target.GetType().GetProperty(name, BindingFlags.Public | BindingFlags.Instance)?.GetValue(target);
 }
 
 /// <summary>The state of a quern.</summary>
@@ -406,7 +395,7 @@ public sealed class QuernFacade
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
         _host.RunOnGameThread(() =>
         {
-            ItemSlot target = (ItemSlot)ProcessingDriver.Member(Block(), "InputSlot")!;
+            ItemSlot target = (ItemSlot)GameMembers.Get(Block(), "InputSlot")!;
             CollectibleObject collectible = ProcessingDriver.CollectibleNamed(ServerApi.World, code);
             target.Itemstack = new ItemStack(collectible, quantity);
             ProcessingDriver.MarkSlot((BlockEntity)Block(), target);
@@ -418,11 +407,11 @@ public sealed class QuernFacade
     public QuernState State => _host.RunOnGameThread(() =>
     {
         object be = Block();
-        float progress = (float)ProcessingDriver.Member(be, "inputGrindTime")!;
-        float max = Convert.ToSingle(be.GetType().GetMethod("maxGrindingTime")!.Invoke(be, null));
+        float progress = (float)GameMembers.Get(be, "inputGrindTime")!;
+        float max = Convert.ToSingle(GameMembers.Call(be, "maxGrindingTime"));
         return new QuernState(
-            FirepitFacade.Describe((ItemSlot)ProcessingDriver.Member(be, "InputSlot")!),
-            FirepitFacade.Describe((ItemSlot)ProcessingDriver.Member(be, "OutputSlot")!),
+            FirepitFacade.Describe((ItemSlot)GameMembers.Get(be, "InputSlot")!),
+            FirepitFacade.Describe((ItemSlot)GameMembers.Get(be, "OutputSlot")!),
             max > 0 ? Math.Clamp(progress / max, 0, 1) : 0);
     });
 
@@ -445,7 +434,11 @@ public sealed class QuernFacade
             SelectionBoxIndex = 1,
         });
 
-        bool started = _host.RunOnGameThread(() => (bool)Interact(byPlayer, handle, "OnBlockInteractStart"));
+        bool started = _host.RunOnGameThread(() =>
+        {
+            Block block = ServerApi.World.BlockAccessor.GetBlock(_pos);
+            return (bool)(GameMembers.Call(block, "OnBlockInteractStart", ServerApi.World, byPlayer, handle) ?? false);
+        });
         if (!started) throw new InvalidOperationException($"The quern at {_pos} did not start grinding for {player.PlayerUID}.");
         try
         {
@@ -454,14 +447,22 @@ public sealed class QuernFacade
             {
                 ct.ThrowIfCancellationRequested();
                 TimeSpan slice = span - played < RenewEvery ? span - played : RenewEvery;
-                _host.RunOnGameThread(() => Interact(byPlayer, handle, "OnBlockInteractStep", (float)slice.TotalSeconds));
+                _host.RunOnGameThread(() =>
+                {
+                    Block block = ServerApi.World.BlockAccessor.GetBlock(_pos);
+                    GameMembers.Call(block, "OnBlockInteractStep", (float)slice.TotalSeconds, ServerApi.World, byPlayer, handle);
+                });
                 await _host.TickListeners.FastForwardAsync(_pos, slice, ct: ct);
                 played += slice;
             }
         }
         finally
         {
-            _host.RunOnGameThread(() => Interact(byPlayer, handle, "OnBlockInteractStop", (float)span.TotalSeconds));
+            _host.RunOnGameThread(() =>
+            {
+                Block block = ServerApi.World.BlockAccessor.GetBlock(_pos);
+                GameMembers.Call(block, "OnBlockInteractStop", (float)span.TotalSeconds, ServerApi.World, byPlayer, handle);
+            });
         }
     }
 
@@ -502,19 +503,6 @@ public sealed class QuernFacade
             _host.Tick();
             await Task.Delay(1).ConfigureAwait(false);
         }
-    }
-
-    private object Interact(IPlayer byPlayer, BlockSelection handle, string method, float seconds = 0)
-    {
-        object block = ServerApi.World.BlockAccessor.GetBlock(_pos);
-        MethodInfo info = block.GetType().GetMethod(method, BindingFlags.Public | BindingFlags.Instance)
-            ?? throw new InvalidOperationException($"The quern block has no {method} method.");
-        object[] args = method == "OnBlockInteractStart"
-            ? [ServerApi.World, byPlayer, handle]
-            : method == "OnBlockInteractStep"
-                ? [seconds, ServerApi.World, byPlayer, handle]
-                : [seconds, ServerApi.World, byPlayer, handle];
-        return info.Invoke(block, args) ?? false;
     }
 
     private ICoreServerAPI ServerApi => (ICoreServerAPI)_host.Server.Api;
@@ -568,7 +556,7 @@ public sealed class OvenFacade
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
         _host.RunOnGameThread(() =>
         {
-            ItemSlot target = ProcessingDriver.InventoryOf(Block())[(int)slot];
+            ItemSlot target = ((InventoryBase)GameMembers.Get(Block(), "Inventory")!)[(int)slot];
             CollectibleObject collectible = ProcessingDriver.CollectibleNamed(ServerApi.World, code);
             target.Itemstack = new ItemStack(collectible, quantity);
             ProcessingDriver.MarkSlot((BlockEntity)Block(), target);
@@ -598,15 +586,15 @@ public sealed class OvenFacade
             }
 
             Block oven = ServerApi.World.BlockAccessor.GetBlock(_pos);
-            object state = oven.GetType().GetMethod("OnTryIgniteBlock")!.Invoke(oven, [entity, _pos.Copy(), (float)secondsHeld])!;
+            object state = GameMembers.Call(oven, "OnTryIgniteBlock", entity, _pos.Copy(), (float)secondsHeld)!;
             if (!string.Equals(state.ToString(), "IgniteNow", StringComparison.Ordinal))
             {
                 throw new InvalidOperationException($"The oven is not ignitable yet: {state} after {secondsHeld} s.");
             }
 
             object[] args = [entity, _pos.Copy(), (float)secondsHeld, EnumHandling.PassThrough];
-            oven.GetType().GetMethod("OnTryIgniteBlockOver")!.Invoke(oven, args);
-            if (!(bool)ProcessingDriver.Member(Block(), "IsBurning")!)
+            GameMembers.Call(oven, "OnTryIgniteBlockOver", args);
+            if (!(bool)GameMembers.Get(Block(), "IsBurning")!)
             {
                 throw new InvalidOperationException("The oven did not light. It needs fuel in its first slot.");
             }
@@ -629,8 +617,7 @@ public sealed class OvenFacade
             CollectibleObject collectible = ProcessingDriver.CollectibleNamed(ServerApi.World, code);
             object be = Block();
             var source = new DummySlot(new ItemStack(collectible, 1));
-            bool put = (bool)(be.GetType().GetMethod("TryPut", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public)!
-                .Invoke(be, [source]) ?? false);
+            bool put = (bool)(GameMembers.Call(be, "TryPut", source) ?? false);
             if (!put) throw new InvalidOperationException($"The oven refused {code}. It cannot take bakeables while it burns or holds fuel.");
         });
         return this;
@@ -643,8 +630,8 @@ public sealed class OvenFacade
     {
         _host.RunOnGameThread(() =>
         {
-            if ((bool)ProcessingDriver.Member(Block(), "IsBurning")!) throw new InvalidOperationException("The oven is still burning, so its fuel cannot be removed.");
-            ItemSlot first = ProcessingDriver.InventoryOf(Block())[0];
+            if ((bool)GameMembers.Get(Block(), "IsBurning")!) throw new InvalidOperationException("The oven is still burning, so its fuel cannot be removed.");
+            ItemSlot first = ((InventoryBase)GameMembers.Get(Block(), "Inventory")!)[0];
             first.Itemstack = null;
             ProcessingDriver.MarkSlot((BlockEntity)Block(), first);
         });
@@ -655,12 +642,12 @@ public sealed class OvenFacade
     public OvenState State => _host.RunOnGameThread(() =>
     {
         object be = Block();
-        InventoryBase inventory = ProcessingDriver.InventoryOf(be);
+        InventoryBase inventory = (InventoryBase)GameMembers.Get(be, "Inventory")!;
         var slots = new List<(string Code, int Quantity)?>();
         for (int i = 0; i < 4; i++) slots.Add(FirepitFacade.Describe(inventory[i]));
         return new OvenState(
-            (float)ProcessingDriver.Member(be, "ovenTemperature")!,
-            (bool)ProcessingDriver.Member(be, "IsBurning")!,
+            (float)GameMembers.Get(be, "ovenTemperature")!,
+            (bool)GameMembers.Get(be, "IsBurning")!,
             slots);
     });
 
@@ -711,20 +698,6 @@ public sealed class ProcessingDriver
             ?? world.GetBlock(location)
             ?? throw new ArgumentException($"The game has no item or block named {code}.", nameof(code));
     }
-
-    /// <summary>A public field or property of a game object, read by name.</summary>
-    internal static object? Member(object target, string name)
-    {
-        BindingFlags flags = BindingFlags.Public | BindingFlags.Instance;
-        return target.GetType().GetField(name, flags)?.GetValue(target)
-            ?? target.GetType().GetProperty(name, flags)?.GetValue(target)
-            ?? throw new InvalidOperationException($"{target.GetType().Name} has no public member {name}.");
-    }
-
-    /// <summary>The inventory a block entity exposes, read through its public <c>Inventory</c> property.</summary>
-    internal static InventoryBase InventoryOf(object blockEntity) =>
-        (InventoryBase)(blockEntity.GetType().GetProperty("Inventory", BindingFlags.Public | BindingFlags.Instance)?.GetValue(blockEntity)
-            ?? throw new InvalidOperationException($"{blockEntity.GetType().Name} exposes no inventory."));
 
     /// <summary>A firepit at a position.</summary>
     /// <param name="pos">The firepit's position.</param>

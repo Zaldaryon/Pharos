@@ -14,6 +14,10 @@ def read_results(paths: Iterable[str]) -> list[dict[str, Any]]:
             raise ValueError(f"{path}: result must contain a version string")
         if not isinstance(result.get("status"), str):
             raise ValueError(f"{path}: result must contain a status string")
+        if not isinstance(result.get("contracts_status"), str):
+            raise ValueError(f"{path}: result must contain a contracts_status string")
+        if not isinstance(result.get("required_unverified_count"), int):
+            raise ValueError(f"{path}: result must contain a required_unverified_count integer")
         results.append(result)
     return results
 
@@ -26,6 +30,10 @@ def validate_coverage(
     by_version: dict[str, dict[str, Any]] = {}
     for result in results:
         version = result["version"]
+        if not isinstance(result.get("contracts_status"), str):
+            raise ValueError(f"result for Vintage Story {version} has no contracts_status string")
+        if not isinstance(result.get("required_unverified_count"), int):
+            raise ValueError(f"result for Vintage Story {version} has no required_unverified_count integer")
         if version in by_version:
             raise ValueError(f"duplicate result for Vintage Story {version}")
         by_version[version] = result
@@ -41,7 +49,13 @@ def validate_coverage(
     if missing_required:
         raise ValueError(f"required supported version(s) were not requested: {', '.join(missing_required)}")
 
-    failures = [by_version[version] for version in sorted(required) if by_version[version]["status"] != "pass"]
+    failures = [
+        by_version[version]
+        for version in sorted(required)
+        if by_version[version]["status"] != "pass"
+        or by_version[version]["contracts_status"] != "pass"
+        or by_version[version]["required_unverified_count"] > 0
+    ]
     return failures, missing
 
 
@@ -73,7 +87,8 @@ def main(args: list[str]) -> int:
     for result in failures:
         print(
             f"Supported Vintage Story {result['version']} did not pass compatibility: "
-            f"{result['status']} (build: {result.get('build', 'unknown')}, "
+            f"{result['status']} (contracts: {result.get('contracts_status', 'unknown')}, "
+            f"required unverified: {result.get('required_unverified_count', 'unknown')}, build: {result.get('build', 'unknown')}, "
             f"failed tests: {result.get('failed', 'unknown')}).",
             file=sys.stderr,
         )
@@ -83,7 +98,10 @@ def main(args: list[str]) -> int:
         return 1
 
     optional_failures = [
-        result for result in results if result["version"] not in required and result["status"] != "pass"
+        result
+        for result in results
+        if result["version"] not in required
+        and (result["status"] != "pass" or result["contracts_status"] != "pass" or result["required_unverified_count"] > 0)
     ]
     for result in optional_failures:
         print(

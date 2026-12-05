@@ -16,6 +16,19 @@ from check_compatibility_results import main, read_results, validate_coverage  #
 
 
 class CompatibilityResultsTests(unittest.TestCase):
+    def test_workflow_checks_each_version_against_the_pinned_contract_baseline(self) -> None:
+        configuration = json.loads((REPO_ROOT / "scripts/compatibility-supported-versions.json").read_text(encoding="utf-8"))
+        workflow = (REPO_ROOT / ".github/workflows/compat.yml").read_text(encoding="utf-8")
+
+        self.assertEqual("1.22.7", configuration["contractBaselineVersion"])
+        self.assertIn("contract_baseline_version", workflow)
+        self.assertIn("contract-cli/Zaldaryon.Pharos.Cli.dll", workflow)
+        self.assertIn("--contracts-reference", workflow)
+        self.assertIn("contract-reference", workflow)
+        self.assertIn("contract_reference_version", workflow)
+        doctor = (REPO_ROOT / "src/Zaldaryon.Pharos/Cli/DoctorCommand.cs").read_text(encoding="utf-8")
+        self.assertIn("--contracts-reference", doctor)
+
     def test_windows_gpu_support_matches_tested_software_rendering(self) -> None:
         compatibility = (REPO_ROOT / "docs/compatibility.md").read_text(encoding="utf-8")
 
@@ -25,8 +38,8 @@ class CompatibilityResultsTests(unittest.TestCase):
 
     def test_failed_build_blocks_supported_version_gate(self) -> None:
         results = [
-            {"version": "1.22.7", "status": "pass"},
-            {"version": "1.22.0", "status": "build failed"},
+            {"version": "1.22.7", "status": "pass", "contracts_status": "pass", "required_unverified_count": 0},
+            {"version": "1.22.0", "status": "build failed", "contracts_status": "not run", "required_unverified_count": 0},
         ]
 
         failures, _ = validate_coverage(results, ["1.22.0", "1.22.7"], ["1.22.7"])
@@ -34,8 +47,8 @@ class CompatibilityResultsTests(unittest.TestCase):
 
     def test_failed_required_version_blocks_gate(self) -> None:
         results = [
-            {"version": "1.22.7", "status": "build failed"},
-            {"version": "1.22.0", "status": "pass"},
+            {"version": "1.22.7", "status": "build failed", "contracts_status": "not run", "required_unverified_count": 0},
+            {"version": "1.22.0", "status": "pass", "contracts_status": "pass", "required_unverified_count": 0},
         ]
 
         failures, _ = validate_coverage(results, ["1.22.0", "1.22.7"], ["1.22.7"])
@@ -43,29 +56,49 @@ class CompatibilityResultsTests(unittest.TestCase):
 
     def test_all_passing_versions_leave_gate_open(self) -> None:
         results = [
-            {"version": "1.22.7", "status": "pass"},
-            {"version": "1.22.0", "status": "pass"},
+            {"version": "1.22.7", "status": "pass", "contracts_status": "pass", "required_unverified_count": 0},
+            {"version": "1.22.0", "status": "pass", "contracts_status": "pass", "required_unverified_count": 0},
         ]
 
         failures, _ = validate_coverage(results, ["1.22.0", "1.22.7"], ["1.22.7"])
         self.assertEqual([], failures)
 
+    def test_failed_contract_check_blocks_supported_version_gate(self) -> None:
+        results = [
+            {"version": "1.22.7", "status": "pass", "contracts_status": "fail", "required_unverified_count": 0},
+            {"version": "1.22.0", "status": "pass", "contracts_status": "pass", "required_unverified_count": 0},
+        ]
+
+        failures, _ = validate_coverage(results, ["1.22.0", "1.22.7"], ["1.22.7"])
+
+        self.assertEqual(["1.22.7"], [result["version"] for result in failures])
+
+    def test_required_unverified_contract_blocks_supported_version_gate(self) -> None:
+        results = [
+            {"version": "1.22.7", "status": "pass", "contracts_status": "pass", "required_unverified_count": 1},
+            {"version": "1.22.0", "status": "pass", "contracts_status": "pass", "required_unverified_count": 0},
+        ]
+
+        failures, _ = validate_coverage(results, ["1.22.0", "1.22.7"], ["1.22.7"])
+
+        self.assertEqual(["1.22.7"], [result["version"] for result in failures])
+
     def test_missing_requested_result_fails_coverage(self) -> None:
-        results = [{"version": "1.22.7", "status": "pass"}]
+        results = [{"version": "1.22.7", "status": "pass", "contracts_status": "pass", "required_unverified_count": 0}]
 
         with self.assertRaisesRegex(ValueError, "missing result.*1.22.0"):
             validate_coverage(results, ["1.22.0", "1.22.7"], ["1.22.7"])
 
     def test_missing_required_version_from_request_fails_coverage(self) -> None:
-        results = [{"version": "1.22.0", "status": "pass"}]
+        results = [{"version": "1.22.0", "status": "pass", "contracts_status": "pass", "required_unverified_count": 0}]
 
         with self.assertRaisesRegex(ValueError, "required supported version.*1.22.7"):
             validate_coverage(results, ["1.22.0"], ["1.22.7"])
 
     def test_duplicate_result_fails_coverage(self) -> None:
         results = [
-            {"version": "1.22.7", "status": "pass"},
-            {"version": "1.22.7", "status": "pass"},
+            {"version": "1.22.7", "status": "pass", "contracts_status": "pass", "required_unverified_count": 0},
+            {"version": "1.22.7", "status": "pass", "contracts_status": "pass", "required_unverified_count": 0},
         ]
 
         with self.assertRaisesRegex(ValueError, "duplicate result"):
@@ -75,12 +108,12 @@ class CompatibilityResultsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp_dir:
             result_path = Path(temp_dir) / "result-1.22.7.json"
             result_path.write_text(
-                json.dumps({"version": "1.22.7", "status": "pass"}),
+                json.dumps({"version": "1.22.7", "status": "pass", "contracts_status": "pass", "required_unverified_count": 0}),
                 encoding="utf-8",
             )
 
             self.assertEqual(
-                [{"version": "1.22.7", "status": "pass"}],
+                [{"version": "1.22.7", "status": "pass", "contracts_status": "pass", "required_unverified_count": 0}],
                 read_results([str(result_path)]),
             )
 
@@ -88,7 +121,7 @@ class CompatibilityResultsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp_dir:
             result_path = Path(temp_dir) / "result-1.22.0.json"
             result_path.write_text(
-                json.dumps({"version": "1.22.0", "status": "build failed"}),
+                json.dumps({"version": "1.22.0", "status": "build failed", "contracts_status": "not run", "required_unverified_count": 0}),
                 encoding="utf-8",
             )
             error = StringIO()
