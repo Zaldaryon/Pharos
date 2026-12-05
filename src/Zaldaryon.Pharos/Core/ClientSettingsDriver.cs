@@ -1,4 +1,5 @@
 using System.Globalization;
+using OpenTK.Windowing.GraphicsLibraryFramework;
 using Vintagestory.Client;
 using Vintagestory.Client.NoObf;
 using Vintagestory.Common;
@@ -136,6 +137,8 @@ public sealed class ClientSettingsDriver
     private static object? Read(string key)
     {
         ClientSettings settings = ClientSettings.Inst;
+        if (key.Equals("directMouseMode", StringComparison.OrdinalIgnoreCase)) return ClientSettings.DirectMouseMode;
+
         Type? type = settings.GetSettingType(key);
         if (type == typeof(int)) return settings.GetIntSetting(key);
         if (type == typeof(float)) return settings.GetFloatSetting(key);
@@ -152,6 +155,7 @@ public sealed class ClientSettingsDriver
         ClientSettings settings = ClientSettings.Inst;
         bool graphics = false;
         bool colorPreset = false;
+        bool directMouseMode = false;
 
         ShaderRegistry.SupressShaderAndBufferReloads = true;
         try
@@ -176,12 +180,18 @@ public sealed class ClientSettingsDriver
 
                 graphics |= s_graphicsSettings.Contains(key);
                 colorPreset |= key.Equals("guiColorsPreset", StringComparison.OrdinalIgnoreCase);
+                directMouseMode |= key.Equals("directMouseMode", StringComparison.OrdinalIgnoreCase);
             }
         }
         finally
         {
             ShaderRegistry.SupressShaderAndBufferReloads = false;
             if (colorPreset) _client.Client.api.ColorPreset.OnUpdateSetting();
+        }
+
+        if (directMouseMode && _client.IsEngineMode && GLFW.RawMouseMotionSupported())
+        {
+            _client.Platform.SetDirectMouseMode(ClientSettings.DirectMouseMode);
         }
 
         if (graphics && _client.IsEngineMode)

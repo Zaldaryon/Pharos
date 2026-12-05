@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
+using Zaldaryon.Pharos.Core;
 
 namespace Zaldaryon.Pharos.Input;
 
@@ -11,6 +12,12 @@ namespace Zaldaryon.Pharos.Input;
 /// </summary>
 public sealed class VirtualInputController
 {
+    /// <summary>The default delay before a held key begins repeating, in 60 Hz frames.</summary>
+    public const int KeyRepeatDelayFrames = 30;
+
+    /// <summary>The interval between repeated key events, in 60 Hz frames.</summary>
+    public const int KeyRepeatIntervalFrames = 3;
+
     private readonly object _lock = new();
 
     // Current state
@@ -20,6 +27,9 @@ public sealed class VirtualInputController
     private readonly HashSet<VirtualKey> _pressedKeys = new();
     private readonly HashSet<GlKeys> _pressedGlKeys = new();
     private readonly HashSet<VirtualMouseButton> _pressedButtons = new();
+    private readonly HashSet<EnumMouseButton> _pressedEngineButtons = new();
+    private readonly Dictionary<int, VirtualGamepad> _gamepads = new();
+    private HeadlessClient? _owner;
 
     /// <summary>Pharos-owned clipboard for headless Ctrl+C/Ctrl+V.</summary>
     public ClipboardDriver Clipboard { get; } = new();
@@ -30,6 +40,87 @@ public sealed class VirtualInputController
     /// controller only records state.
     /// </summary>
     internal IVirtualInputSink? Sink { get; set; }
+
+    internal void AttachOwner(HeadlessClient owner) => _owner = owner;
+
+    /// <summary>
+    /// Returns a GLFW-visible virtual controller at <paramref name="index"/>. The device is
+    /// isolated to this engine-mode client's main thread; unregistered indices report absent
+    /// there even if the host machine has a physical controller.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">The index is outside GLFW's 0 to 15 range.</exception>
+    /// <exception cref="InvalidOperationException">This input controller is not attached to a client.</exception>
+    /// <exception cref="NotSupportedException">The owner is not an engine-mode client.</exception>
+    public VirtualGamepad Gamepad(int index)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(index, 15);
+        HeadlessClient owner = EngineOwner();
+
+        lock (_lock)
+        {
+            if (_gamepads.TryGetValue(index, out VirtualGamepad? existing)) return existing;
+
+            VirtualGamepad gamepad = new(index);
+            try
+            {
+                VirtualGamepadPatcher.Register(owner, gamepad);
+                _gamepads.Add(index, gamepad);
+                return gamepad;
+            }
+            catch
+            {
+                gamepad.Dispose();
+                throw;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Injects a relative mouse movement and advances one client frame so the engine applies its
+    /// current sensitivity, smoothing, inversion, and mouse-mode settings.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">This input controller is not attached to a client.</exception>
+    /// <exception cref="NotSupportedException">The owner is not an engine-mode client.</exception>
+    public async Task MoveMouseAsync(int deltaX, int deltaY, CancellationToken ct = default)
+    {
+        HeadlessClient owner = EngineOwner();
+        InjectMouseDelta(deltaX, deltaY);
+        await owner.FrameAsync(ct: ct).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Holds a key for the requested number of client frames. When <paramref name="repeat"/> is
+    /// true, key-down and printable-character events repeat after <see cref="KeyRepeatDelayFrames"/>
+    /// and every <see cref="KeyRepeatIntervalFrames"/> frames.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="frames"/> is not positive.</exception>
+    /// <exception cref="InvalidOperationException">This input controller is not attached to a client.</exception>
+    /// <exception cref="NotSupportedException">The owner is not an engine-mode client.</exception>
+    public async Task HoldKeyAsync(GlKeys key, int frames, bool repeat = false, CancellationToken ct = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(frames);
+        HeadlessClient owner = EngineOwner();
+        InjectKey(key, pressed: true);
+        try
+        {
+            for (int frame = 1; frame <= frames; frame++)
+            {
+                ct.ThrowIfCancellationRequested();
+                if (repeat && frame >= KeyRepeatDelayFrames
+                    && (frame - KeyRepeatDelayFrames) % KeyRepeatIntervalFrames == 0)
+                {
+                    SendKey(key, pressed: true);
+                }
+
+                await owner.FrameAsync(ct: ct).ConfigureAwait(false);
+            }
+        }
+        finally
+        {
+            InjectKey(key, pressed: false);
+        }
+    }
 
     /// <summary>
     /// Injects a mouse move event to the specified position.
@@ -79,10 +170,12 @@ public sealed class VirtualInputController
             if (pressed)
             {
                 _pressedButtons.Add(button);
+                _pressedEngineButtons.Add(ToEngineButton(button));
             }
             else
             {
                 _pressedButtons.Remove(button);
+                _pressedEngineButtons.Remove(ToEngineButton(button));
             }
         }
 
@@ -110,6 +203,12 @@ public sealed class VirtualInputController
         {
             InjectMouseButton(tracked, pressed);
             return;
+        }
+
+        lock (_lock)
+        {
+            if (pressed) _pressedEngineButtons.Add(button);
+            else _pressedEngineButtons.Remove(button);
         }
 
         (int x, int y) = GetMousePosition();
@@ -423,13 +522,78 @@ public sealed class VirtualInputController
     /// </summary>
     public void Reset()
     {
+        ReleaseHeldInput();
         lock (_lock)
         {
             _mouseX = 0;
             _mouseY = 0;
             _scrollDelta = 0;
             _pressedKeys.Clear();
+            _pressedGlKeys.Clear();
             _pressedButtons.Clear();
+            _pressedEngineButtons.Clear();
         }
+    }
+
+    /// <summary>Releases held keyboard and mouse state, as the platform does when its window loses focus.</summary>
+    internal void ReleaseHeldInput()
+    {
+        GlKeys[] keys;
+        EnumMouseButton[] buttons;
+        int x;
+        int y;
+        lock (_lock)
+        {
+            keys = _pressedGlKeys
+                .Concat(_pressedKeys.Select(ToGlKey))
+                .Where(key => key != GlKeys.Unknown)
+                .Distinct()
+                .OrderBy(key => key)
+                .ToArray();
+            buttons = _pressedEngineButtons.ToArray();
+            x = _mouseX;
+            y = _mouseY;
+            _pressedKeys.Clear();
+            _pressedGlKeys.Clear();
+            _pressedButtons.Clear();
+            _pressedEngineButtons.Clear();
+            _scrollDelta = 0;
+        }
+
+        IVirtualInputSink? sink = Sink;
+        if (sink == null) return;
+        foreach (GlKeys key in keys) sink.KeyUp(key, shift: false, ctrl: false, alt: false);
+        foreach (EnumMouseButton button in buttons) sink.MouseButton(button, pressed: false, x, y, modifiers: 0);
+    }
+
+    internal void DisposeOnClientThread()
+    {
+        bool hadGamepads;
+        try
+        {
+            ReleaseHeldInput();
+        }
+        finally
+        {
+            lock (_lock)
+            {
+                _mouseX = 0;
+                _mouseY = 0;
+                _scrollDelta = 0;
+                hadGamepads = _gamepads.Count > 0;
+                foreach (VirtualGamepad gamepad in _gamepads.Values) gamepad.Dispose();
+                _gamepads.Clear();
+            }
+
+            if (hadGamepads) VirtualGamepadPatcher.UnregisterCurrentThread();
+        }
+    }
+
+    private HeadlessClient EngineOwner()
+    {
+        HeadlessClient owner = _owner ?? throw new InvalidOperationException("This input controller is not attached to a client.");
+        ObjectDisposedException.ThrowIf(owner.IsDisposed, owner);
+        if (!owner.IsEngineMode) throw new NotSupportedException("Frame-driven mouse and key input and virtual gamepads require an engine-mode client.");
+        return owner;
     }
 }
