@@ -228,8 +228,17 @@ public sealed class BlockHookVisualCoverageTests : ClientServerScenarioBase
         Assert.True(finishingPickaxeSelectedOnServer, "The server never observed the survival player's steel pickaxe selection");
 
         // Engine-mode mining advances with client frames; allow slower headless Windows clients
-        // enough time to finish breaking this stone fixture.
-        Assert.True(await Session.Blocks.BreakAsync(position, maxFrames: 1_200),
+        // enough time to finish breaking this stone fixture. The earlier copper-pickaxe pass
+        // already exercised real resistance and crack-decal progression; make only the final
+        // strike quick so this visual-hook check does not depend on the runner's render speed.
+        Client.RunOnClientThread(() => clientBlock.Resistance = 0.05f);
+        Server.RunOnGameThread(() =>
+        {
+            Block serverBlock = Server!.Api.World.GetBlock(new AssetLocation(HookBlockCode))
+                ?? throw new InvalidOperationException($"Test mod block '{HookBlockCode}' was not loaded on the server.");
+            serverBlock.Resistance = 0.05f;
+        });
+        Assert.True(await Session.Blocks.BreakAsync(position, maxFrames: 300),
             "The hook block did not break through the engine interaction path.");
         Assert.True(CallCount(clientBlock, GettingBrokenProbe) > gettingBrokenBefore,
             "The client mining interaction did not call Block.OnGettingBroken.");
