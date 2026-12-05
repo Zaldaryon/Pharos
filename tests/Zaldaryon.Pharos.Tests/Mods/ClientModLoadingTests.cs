@@ -47,5 +47,10 @@ public class ClientModLoadingTests : ClientServerScenarioBase
         Assert.True(hud.Ran);
         Assert.True(hud.LoadsOn(Vintagestory.API.Common.EnumAppSide.Client));
         Assert.False(hud.LoadsOn(Vintagestory.API.Common.EnumAppSide.Server));
+        Assert.Contains(Client.Mods.Registrations, registration => registration.Kind == "channel-tcp"
+            && registration.Code == "pharosloadtest"
+            && registration.ModId == "pharosloadmod"
+            && registration.Side == Vintagestory.API.Common.EnumAppSide.Client);
+        Assert.DoesNotContain(Client.Mods.Notes, note => note.StartsWith("Registry conflict inspection is incomplete:", StringComparison.Ordinal));
     }
 }

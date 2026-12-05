@@ -82,6 +82,8 @@ internal static class ModLoadObserver
     private static readonly object s_lock = new();
     private static readonly Harmony s_harmony = new("zaldaryon.pharos.mod-load");
     private static readonly Dictionary<MethodBase, string> s_registryHooks = [];
+    private static readonly HashSet<Assembly> s_scannedRegistryAssemblies = [];
+    private static readonly List<string> s_registryHookFailures = [];
     private static readonly List<string> s_extendedNotes = [];
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ModLoader, ModLoadTrace> s_traces = new();
     private static bool s_installed;
@@ -443,6 +445,7 @@ internal static class ModLoadObserver
         HashSet<string> available = s_registryHooks.Values.ToHashSet(StringComparer.Ordinal);
         foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
         {
+            if (!s_scannedRegistryAssemblies.Add(assembly)) continue;
             foreach (Type type in SafeTypes(assembly))
             {
                 if (type.IsInterface || type.IsAbstract) continue;
@@ -471,10 +474,17 @@ internal static class ModLoadObserver
                     }
                     catch (Exception exception)
                     {
-                        trace.Notes.Add($"Registry conflict inspection is incomplete: could not hook {type.FullName}.{method.Name} ({exception.GetType().Name}).");
+                        string note = $"Registry conflict inspection is incomplete: could not hook {type.FullName}.{method.Name} ({exception.GetType().Name}).";
+                        if (!s_registryHookFailures.Contains(note, StringComparer.Ordinal)) s_registryHookFailures.Add(note);
+                        trace.Notes.Add(note);
                     }
                 }
             }
+        }
+
+        foreach (string note in s_registryHookFailures)
+        {
+            if (!trace.Notes.Contains(note, StringComparer.Ordinal)) trace.Notes.Add(note);
         }
 
         string[] expected = trace.Side == EnumAppSide.Client
