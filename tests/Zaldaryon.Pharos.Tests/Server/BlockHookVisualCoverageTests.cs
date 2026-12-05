@@ -227,7 +227,9 @@ public sealed class BlockHookVisualCoverageTests : ClientServerScenarioBase
             maxFrames: 120);
         Assert.True(finishingPickaxeSelectedOnServer, "The server never observed the survival player's steel pickaxe selection");
 
-        Assert.True(await Session.Blocks.BreakAsync(position, maxFrames: 300),
+        // Engine-mode mining advances with client frames; allow slower headless Windows clients
+        // enough time to finish breaking this stone fixture.
+        Assert.True(await Session.Blocks.BreakAsync(position, maxFrames: 1_200),
             "The hook block did not break through the engine interaction path.");
         Assert.True(CallCount(clientBlock, GettingBrokenProbe) > gettingBrokenBefore,
             "The client mining interaction did not call Block.OnGettingBroken.");

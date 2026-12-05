@@ -43,7 +43,12 @@ public sealed class UnmanagedMemoryTracker
         }
 
         long currentBytes = GC.GetTotalMemory(forceFullGC);
-        return currentBytes - _baselineBytes;
+        return CalculateGrowthBytes(currentBytes, _baselineBytes);
+    }
+
+    internal static long CalculateGrowthBytes(long currentBytes, long baselineBytes)
+    {
+        return currentBytes - baselineBytes;
     }
 
     /// <summary>

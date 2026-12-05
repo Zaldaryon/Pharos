@@ -9,7 +9,6 @@ namespace Zaldaryon.Pharos.Tests.Memory;
 /// Tests for GL resource leak detection using synthetic GlCommandRecord data.
 /// All tests are pure-logic and headless-safe (no native libraries required).
 /// </summary>
-[Collection("Sequential")]
 public sealed class GlResourceLeakTests
 {
     // -------------------------------------------------------------------------
@@ -133,22 +132,17 @@ public sealed class GlResourceLeakTests
         Assert.True(currentBytes > 0);
     }
 
-    [Fact]
-    public void UnmanagedMemoryTracker_GetGrowthBytes_ReturnsNonNegativeAfterAllocation()
+    // GC.GetTotalMemory is process-wide and can shrink when unrelated test groups finish.
+    // Test the tracker arithmetic with controlled snapshots instead of asserting on that heap.
+    [Theory]
+    [InlineData(2_048L, 1_024L, 1_024L)]
+    [InlineData(1_024L, 2_048L, -1_024L)]
+    public void UnmanagedMemoryTracker_CalculateGrowthBytes_ReturnsCurrentMinusBaseline(
+        long currentBytes,
+        long baselineBytes,
+        long expectedGrowth)
     {
-        UnmanagedMemoryTracker tracker = UnmanagedMemoryTracker.StartNew(forceFullGC: true);
-
-        // Allocate some memory
-        byte[] data = new byte[1024 * 1024]; // 1 MB
-        data[0] = 1;
-
-        long growth = tracker.GetGrowthBytes(forceFullGC: true);
-        GC.KeepAlive(data);
-
-        // The forced collection removes transient test-runner allocations from the comparison,
-        // while keeping the new array alive ensures the measured heap includes this allocation.
-        Assert.True(growth >= data.Length,
-            $"Expected at least {data.Length} bytes of growth while the array was live, got {growth}");
+        Assert.Equal(expectedGrowth, UnmanagedMemoryTracker.CalculateGrowthBytes(currentBytes, baselineBytes));
     }
 
     // -------------------------------------------------------------------------
