@@ -93,7 +93,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.run == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ matrix.shard == 1 && needs.plan.outputs.full == 'true' && 90 || 45 }}
+    timeout-minutes: ${{ matrix.shard == 1 && needs.plan.outputs.full == 'true' && 90 || needs.plan.outputs.full == 'true' && 60 || 45 }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
@@ -177,12 +177,15 @@ jobs:
           PHAROS_VS_SESSIONKEY: ${{ secrets.PHAROS_VS_SESSIONKEY }}
           PHAROS_VS_SESSIONSIGNATURE: ${{ secrets.PHAROS_VS_SESSIONSIGNATURE }}
           PHAROS_ARTIFACTS: ${{ github.workspace }}/artifacts/pharos
+          FULL_CI: ${{ needs.plan.outputs.full }}
           TEST_FILTER: ${{ needs.plan.outputs.filter }}
         run: |
           mkdir -p artifacts/pharos
           filter_arg=""
           if [ -n "$TEST_FILTER" ]; then filter_arg="--filter $TEST_FILTER"; fi
-          pharos run tests/Zaldaryon.Pharos.Tests --no-build --parallel 3 --shard ${{ matrix.shard }}/${{ matrix.total }} $filter_arg --json artifacts/pharos/run-${{ matrix.shard }}.json --trx artifacts/pharos/shard-${{ matrix.shard }}.trx
+          parallel=3
+          if [ "$FULL_CI" = "true" ]; then parallel=2; fi
+          pharos run tests/Zaldaryon.Pharos.Tests --no-build --parallel "$parallel" --shard ${{ matrix.shard }}/${{ matrix.total }} $filter_arg --json artifacts/pharos/run-${{ matrix.shard }}.json --trx artifacts/pharos/shard-${{ matrix.shard }}.trx
 
       - name: Run end-to-end performance gates
         if: needs.plan.outputs.full == 'true' && matrix.shard == 1

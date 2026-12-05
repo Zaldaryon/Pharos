@@ -2,6 +2,8 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using Zaldaryon.Pharos.Reporting;
+using Zaldaryon.Pharos.Mods;
+using Zaldaryon.Pharos.Assertions;
 using Zaldaryon.Pharos.Scenarios;
 using Zaldaryon.Pharos.Server;
 using Zaldaryon.Pharos.XUnit;
@@ -14,6 +16,9 @@ public sealed record SmokeOptions
 {
     /// <summary>The mods to load on the server and the client: folders, .zip or .dll files.</summary>
     public IReadOnlyList<string> Mods { get; init; } = [];
+
+    /// <summary>The pack manifest whose entries were added to <see cref="Mods"/>.</summary>
+    public string? PackPath { get; init; }
 
     /// <summary>How many frames to play.</summary>
     public int Frames { get; init; } = 600;
@@ -82,10 +87,12 @@ public static class SmokeCommand
         crash, a timeout, a failed command, a logged error, a sandbox-blocked operation or, with
         --strict, a boot warning.
 
-        Usage: pharos smoke --mod <path> [--mod <path>...] [options]
+        Usage: pharos smoke [--mod <path>...] [--pack <manifest>] [options]
 
         Options:
           --mod <path>            A mod to load: a folder, a .zip or a .dll (repeatable, required)
+          --pack <manifest>        A local restored pack manifest; print and gate on its conflict report
+          --cache <dir>            Cache root for resolving a pack (default: $PHAROS_CACHE or the per-user Pharos cache)
           --frames <n>            Frames to play, the server ticking once per frame (default: 600)
           --command <text>        A server console command to run after the join (repeatable)
           --strict                Fail on any warning logged while booting
@@ -117,6 +124,8 @@ public static class SmokeCommand
     public static SmokeOptions? Parse(IReadOnlyList<string> args)
     {
         List<string> mods = [], commands = [], allow = [], allowErrors = [];
+        string? packPath = null;
+        string? cacheRoot = null;
         SmokeOptions options = new();
 
         for (int i = 0; i < args.Count; i++)
@@ -128,6 +137,13 @@ public static class SmokeCommand
                     return null;
                 case "--mod":
                     mods.Add(Value(args, ref i, arg));
+                    break;
+                case "--pack":
+                    if (packPath != null) throw new ArgumentException("Name only one mod pack with --pack.");
+                    packPath = Value(args, ref i, arg);
+                    break;
+                case "--cache":
+                    cacheRoot = Path.GetFullPath(Value(args, ref i, arg));
                     break;
                 case "--command":
                     commands.Add(Value(args, ref i, arg));
@@ -178,9 +194,25 @@ public static class SmokeCommand
             }
         }
 
-        if (mods.Count == 0) throw new ArgumentException("Name at least one mod with --mod.");
+        if (packPath != null)
+        {
+            try
+            {
+                mods.AddRange(ModPackResolver.Resolve(packPath, cacheRoot).Select(mod => mod.Path));
+                packPath = Path.GetFullPath(packPath);
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or System.Text.Json.JsonException)
+            {
+                throw new ArgumentException($"Could not resolve mod pack '{packPath}': {exception.Message}", nameof(args), exception);
+            }
+        }
+        else if (cacheRoot != null)
+        {
+            throw new ArgumentException("--cache requires --pack.");
+        }
+        if (mods.Count == 0) throw new ArgumentException("Name at least one mod with --mod or --pack.");
 
-        return options with { Mods = mods, Commands = commands, Allow = allow, AllowErrors = allowErrors };
+        return options with { Mods = mods, PackPath = packPath, Commands = commands, Allow = allow, AllowErrors = allowErrors };
     }
 
     /// <summary>Runs <c>pharos smoke</c> with <paramref name="args"/>, the arguments after <c>smoke</c>.</summary>
@@ -282,6 +314,22 @@ public static class SmokeCommand
         {
             stderr.WriteLine("Error: the smoke test returned no result.");
             return ExitError;
+        }
+
+        if (options.PackPath != null && CliModSmokeTest.LastConflictReport is { } conflictReport)
+        {
+            stdout.WriteLine("Mod pack conflict report:");
+            stdout.Write(conflictReport.Format());
+            try
+            {
+                PharosAssert.NoConflicts(conflictReport);
+            }
+            catch (PharosAssertException exception)
+            {
+                stdout.WriteLine("Smoke test failed: the mod pack has conflict findings or incomplete conflict coverage.");
+                stdout.WriteLine(exception.Message);
+                return ExitFailed;
+            }
         }
 
         string eventsPath = Path.Combine(artifacts, "sandbox-events.json");
@@ -427,6 +475,15 @@ public static class SmokeCommand
     /// <summary>The smoke test the command runs: a <see cref="ModSmokeTestBase"/> configured by the options.</summary>
     internal sealed class CliModSmokeTest(SmokeOptions options) : ModSmokeTestBase
     {
+        internal static ModConflictReport? LastConflictReport { get; set; }
+
+        public override async Task InitializeAsync()
+        {
+            LastConflictReport = null;
+            await base.InitializeAsync().ConfigureAwait(false);
+            LastConflictReport = ModConflicts.Analyze(Server!, Client!);
+        }
+
         protected override IReadOnlyList<string> ServerModPaths => [.. options.Mods.Select(Path.GetFullPath)];
 
         protected override IReadOnlyList<string> ClientModPaths => [];

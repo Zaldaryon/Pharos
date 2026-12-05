@@ -1,8 +1,11 @@
 using System.Globalization;
+using System.Reflection;
+using HarmonyLib;
 using Newtonsoft.Json.Linq;
 using Vintagestory.API.Common;
 using Vintagestory.API.Datastructures;
 using Vintagestory.Common;
+using Zaldaryon.Pharos.Inspection;
 using Zaldaryon.Pharos.Metrics;
 
 namespace Zaldaryon.Pharos.Mods;
@@ -17,7 +20,7 @@ public sealed class ModLoadReport : IMetricSource
 {
     private readonly IReadOnlyDictionary<string, LoadedMod> _byId;
 
-    private ModLoadReport(
+    internal ModLoadReport(
         EnumAppSide side,
         IReadOnlyList<LoadedMod> loaded,
         IReadOnlyList<string> missingDependencies,
@@ -26,6 +29,8 @@ public sealed class ModLoadReport : IMetricSource
         IReadOnlyList<RunPhase> phases,
         IReadOnlyList<PatchResult> patches,
         IReadOnlyList<CompatibilityAsset> compatibilityAssets,
+        IReadOnlyList<HarmonyPatchRecord> harmonyPatches,
+        IReadOnlyList<RegistryRegistration> registrations,
         IReadOnlyList<string> notes)
     {
         Side = side;
@@ -35,6 +40,8 @@ public sealed class ModLoadReport : IMetricSource
         Phases = phases;
         Patches = patches;
         CompatibilityAssets = compatibilityAssets;
+        HarmonyPatches = harmonyPatches;
+        Registrations = registrations;
         Notes = notes;
         _byId = loaded.ToDictionary(mod => mod.Id, StringComparer.OrdinalIgnoreCase);
     }
@@ -64,6 +71,12 @@ public sealed class ModLoadReport : IMetricSource
     /// <summary>The compatibility assets the loader copied into another mod's domain.</summary>
     public IReadOnlyList<CompatibilityAsset> CompatibilityAssets { get; }
 
+    /// <summary>Harmony patches installed when this snapshot was captured.</summary>
+    public IReadOnlyList<HarmonyPatchRecord> HarmonyPatches { get; }
+
+    /// <summary>Registry and channel registrations observed while this loader ran.</summary>
+    public IReadOnlyList<RegistryRegistration> Registrations { get; }
+
     /// <summary>What could not be observed, such as a game build without a patch loader.</summary>
     public IReadOnlyList<string> Notes { get; }
 
@@ -77,7 +90,7 @@ public sealed class ModLoadReport : IMetricSource
 
     /// <summary>An empty report for a host or client that has not loaded mods yet.</summary>
     public static ModLoadReport Empty(EnumAppSide side) => new(
-        side, [], [], [], [], [], [], [], []);
+        side, [], [], [], [], [], [], [], [], [], []);
 
     /// <summary>Reads the live loader and the observer's trace. Run on the game's thread.</summary>
     internal static ModLoadReport Capture(ICoreAPI? api)
@@ -108,14 +121,80 @@ public sealed class ModLoadReport : IMetricSource
             .ToList() ?? [];
         List<RunPhase> phases = trace?.Phases.Select(phase => new RunPhase(phase.Phase, phase.ElapsedMs)).ToList() ?? [];
         List<PatchResult> patches = BuildPatches(api, trace, loaded);
+        List<HarmonyPatchRecord> harmony = BuildHarmonyPatches(api, notes);
+        List<RegistryRegistration> registrations = trace?.Registrations
+            .OrderBy(registration => registration.Sequence)
+            .Select(registration => new RegistryRegistration(
+                registration.Kind, registration.Code, registration.ModId, registration.Side, registration.Sequence))
+            .ToList() ?? [];
         List<CompatibilityAsset> compatibility = trace?.Compatibility
             .Select(copy => new CompatibilityAsset(copy.Path, copy.TargetMod, copy.ProviderMod, copy.Replaced))
             .DistinctBy(copy => (copy.Path, copy.TargetMod, copy.ProviderMod))
             .OrderBy(copy => copy.TargetMod, StringComparer.OrdinalIgnoreCase)
             .ThenBy(copy => copy.Path, StringComparer.OrdinalIgnoreCase)
             .ToList() ?? [];
-        return new ModLoadReport(api.Side, loaded, missing, systems, runLog, phases, patches, compatibility, notes);
+        return new ModLoadReport(api.Side, loaded, missing, systems, runLog, phases, patches, compatibility, harmony, registrations, notes);
     }
+
+    private static List<HarmonyPatchRecord> BuildHarmonyPatches(ICoreAPI api, List<string> notes)
+    {
+        List<HarmonyPatchRecord> result = [];
+        try
+        {
+            ModOwners owners = ModOwners.Of(api);
+            foreach (MethodBase original in Harmony.GetAllPatchedMethods())
+            {
+                object? info = Harmony.GetPatchInfo(original);
+                if (info == null) continue;
+                foreach ((string patchType, string collection) in new[]
+                {
+                    ("Prefix", "Prefixes"), ("Postfix", "Postfixes"), ("Transpiler", "Transpilers"), ("Finalizer", "Finalizers"),
+                })
+                {
+                    if (ReadMember(info, collection) is not System.Collections.IEnumerable patches) continue;
+                    foreach (object? patch in patches)
+                    {
+                        if (patch == null) continue;
+                        MethodInfo? patchMethod = ReadMember(patch, "PatchMethod") as MethodInfo;
+                        string owner = ReadMember(patch, "owner")?.ToString() ?? "(unknown)";
+                        if (owner.StartsWith("zaldaryon.pharos.", StringComparison.OrdinalIgnoreCase)) continue;
+                        result.Add(new HarmonyPatchRecord(
+                            FormatMethod(original),
+                            owner,
+                            patchType,
+                            patchMethod == null ? "(unknown)" : FormatMethod(patchMethod),
+                            ReadInt(patch, "priority"),
+                            ReadStrings(patch, "before"),
+                            ReadStrings(patch, "after"),
+                            patchType == "Prefix" && patchMethod?.ReturnType == typeof(bool),
+                            owners.OfType(patchMethod?.DeclaringType)));
+                    }
+                }
+            }
+        }
+        catch (Exception exception)
+        {
+            notes.Add($"Harmony patch inspection is unavailable: {exception.GetType().Name}: {exception.Message}");
+        }
+
+        return result;
+    }
+
+    private static object? ReadMember(object target, string name)
+    {
+        Type type = target.GetType();
+        return type.GetProperty(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)?.GetValue(target)
+            ?? type.GetField(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)?.GetValue(target);
+    }
+
+    private static int ReadInt(object target, string name) =>
+        ReadMember(target, name) is int value ? value : 0;
+
+    private static IReadOnlyList<string> ReadStrings(object target, string name) =>
+        ReadMember(target, name) is IEnumerable<string> values ? values.ToArray() : [];
+
+    private static string FormatMethod(MethodBase method) =>
+        $"{method.DeclaringType?.FullName ?? "?"}.{method.Name}";
 
     private static List<ModContainer> ReadContainers(ICoreAPI api, ModLoadTrace? trace)
     {
@@ -334,7 +413,10 @@ public sealed class ModLoadReport : IMetricSource
                             attempt.Side ?? side,
                             enabled,
                             attempt.Outcome,
-                            attempt.Detail));
+                            attempt.Detail)
+                        {
+                            ApplyOrder = attempt.Sequence,
+                        });
                     }
 
                     observed.Add((source, index));
@@ -581,6 +663,9 @@ public sealed record PatchResult(
     PatchOutcome Outcome,
     string? Detail = null)
 {
+    /// <summary>The observed order in which the game applied this patch attempt, or null when unavailable.</summary>
+    public int? ApplyOrder { get; init; }
+
     /// <inheritdoc />
     public override string ToString() =>
         $"{Source}[{Index}] {Op} {Target}{Path} -> {Outcome}{(Detail == null ? "" : ": " + Detail)}";

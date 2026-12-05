@@ -896,3 +896,109 @@ static Zaldaryon.Pharos.Visual.CameraPathPoint.operator !=(Zaldaryon.Pharos.Visu
 static Zaldaryon.Pharos.Visual.CameraPathPoint.operator ==(Zaldaryon.Pharos.Visual.CameraPathPoint? left, Zaldaryon.Pharos.Visual.CameraPathPoint? right) -> bool
 static Zaldaryon.Pharos.Visual.VideoRecordingResult.operator !=(Zaldaryon.Pharos.Visual.VideoRecordingResult? left, Zaldaryon.Pharos.Visual.VideoRecordingResult? right) -> bool
 static Zaldaryon.Pharos.Visual.VideoRecordingResult.operator ==(Zaldaryon.Pharos.Visual.VideoRecordingResult? left, Zaldaryon.Pharos.Visual.VideoRecordingResult? right) -> bool
+Zaldaryon.Pharos.Mods.HarmonyPatchRecord
+Zaldaryon.Pharos.Mods.HarmonyPatchRecord.<Clone>$() -> Zaldaryon.Pharos.Mods.HarmonyPatchRecord!
+Zaldaryon.Pharos.Mods.HarmonyPatchRecord.After.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.Mods.HarmonyPatchRecord.After.init -> void
+Zaldaryon.Pharos.Mods.HarmonyPatchRecord.Before.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.Mods.HarmonyPatchRecord.Before.init -> void
+Zaldaryon.Pharos.Mods.HarmonyPatchRecord.CanSkipOriginal.get -> bool
+Zaldaryon.Pharos.Mods.HarmonyPatchRecord.CanSkipOriginal.init -> void
+Zaldaryon.Pharos.Mods.HarmonyPatchRecord.Deconstruct(out string! TargetMethod, out string! Owner, out string! PatchType, out string! PatchMethod, out int Priority, out System.Collections.Generic.IReadOnlyList<string!>! Before, out System.Collections.Generic.IReadOnlyList<string!>! After, out bool CanSkipOriginal, out string? ModId) -> void
+Zaldaryon.Pharos.Mods.HarmonyPatchRecord.Equals(Zaldaryon.Pharos.Mods.HarmonyPatchRecord? other) -> bool
+Zaldaryon.Pharos.Mods.HarmonyPatchRecord.HarmonyPatchRecord(string! TargetMethod, string! Owner, string! PatchType, string! PatchMethod, int Priority, System.Collections.Generic.IReadOnlyList<string!>! Before, System.Collections.Generic.IReadOnlyList<string!>! After, bool CanSkipOriginal, string? ModId) -> void
+Zaldaryon.Pharos.Mods.HarmonyPatchRecord.ModId.get -> string?
+Zaldaryon.Pharos.Mods.HarmonyPatchRecord.ModId.init -> void
+Zaldaryon.Pharos.Mods.HarmonyPatchRecord.Owner.get -> string!
+Zaldaryon.Pharos.Mods.HarmonyPatchRecord.Owner.init -> void
+Zaldaryon.Pharos.Mods.HarmonyPatchRecord.PatchMethod.get -> string!
+Zaldaryon.Pharos.Mods.HarmonyPatchRecord.PatchMethod.init -> void
+Zaldaryon.Pharos.Mods.HarmonyPatchRecord.PatchType.get -> string!
+Zaldaryon.Pharos.Mods.HarmonyPatchRecord.PatchType.init -> void
+Zaldaryon.Pharos.Mods.HarmonyPatchRecord.Priority.get -> int
+Zaldaryon.Pharos.Mods.HarmonyPatchRecord.Priority.init -> void
+Zaldaryon.Pharos.Mods.HarmonyPatchRecord.TargetMethod.get -> string!
+Zaldaryon.Pharos.Mods.HarmonyPatchRecord.TargetMethod.init -> void
+Zaldaryon.Pharos.Mods.ModConflictFinding
+Zaldaryon.Pharos.Mods.ModConflictFinding.<Clone>$() -> Zaldaryon.Pharos.Mods.ModConflictFinding!
+Zaldaryon.Pharos.Mods.ModConflictFinding.Deconstruct(out Zaldaryon.Pharos.Mods.ModConflictKind Kind, out Zaldaryon.Pharos.Mods.ModConflictSeverity Severity, out Vintagestory.API.Common.EnumAppSide Side, out string! Key, out System.Collections.Generic.IReadOnlyList<string!>! Mods, out string! Evidence) -> void
+Zaldaryon.Pharos.Mods.ModConflictFinding.Equals(Zaldaryon.Pharos.Mods.ModConflictFinding? other) -> bool
+Zaldaryon.Pharos.Mods.ModConflictFinding.Evidence.get -> string!
+Zaldaryon.Pharos.Mods.ModConflictFinding.Evidence.init -> void
+Zaldaryon.Pharos.Mods.ModConflictFinding.Key.get -> string!
+Zaldaryon.Pharos.Mods.ModConflictFinding.Key.init -> void
+Zaldaryon.Pharos.Mods.ModConflictFinding.Kind.get -> Zaldaryon.Pharos.Mods.ModConflictKind
+Zaldaryon.Pharos.Mods.ModConflictFinding.Kind.init -> void
+Zaldaryon.Pharos.Mods.ModConflictFinding.ModConflictFinding(Zaldaryon.Pharos.Mods.ModConflictKind Kind, Zaldaryon.Pharos.Mods.ModConflictSeverity Severity, Vintagestory.API.Common.EnumAppSide Side, string! Key, System.Collections.Generic.IReadOnlyList<string!>! Mods, string! Evidence) -> void
+Zaldaryon.Pharos.Mods.ModConflictFinding.Mods.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.Mods.ModConflictFinding.Mods.init -> void
+Zaldaryon.Pharos.Mods.ModConflictFinding.Severity.get -> Zaldaryon.Pharos.Mods.ModConflictSeverity
+Zaldaryon.Pharos.Mods.ModConflictFinding.Severity.init -> void
+Zaldaryon.Pharos.Mods.ModConflictFinding.Side.get -> Vintagestory.API.Common.EnumAppSide
+Zaldaryon.Pharos.Mods.ModConflictFinding.Side.init -> void
+Zaldaryon.Pharos.Mods.ModConflictKind
+Zaldaryon.Pharos.Mods.ModConflictKind.AssetPatchOverlap = 1 -> Zaldaryon.Pharos.Mods.ModConflictKind
+Zaldaryon.Pharos.Mods.ModConflictKind.DependencyFailure = 8 -> Zaldaryon.Pharos.Mods.ModConflictKind
+Zaldaryon.Pharos.Mods.ModConflictKind.DisabledOrErroredMod = 9 -> Zaldaryon.Pharos.Mods.ModConflictKind
+Zaldaryon.Pharos.Mods.ModConflictKind.DuplicateBlockCode = 3 -> Zaldaryon.Pharos.Mods.ModConflictKind
+Zaldaryon.Pharos.Mods.ModConflictKind.DuplicateEntityCode = 5 -> Zaldaryon.Pharos.Mods.ModConflictKind
+Zaldaryon.Pharos.Mods.ModConflictKind.DuplicateItemCode = 4 -> Zaldaryon.Pharos.Mods.ModConflictKind
+Zaldaryon.Pharos.Mods.ModConflictKind.DuplicateNetworkChannel = 7 -> Zaldaryon.Pharos.Mods.ModConflictKind
+Zaldaryon.Pharos.Mods.ModConflictKind.HarmonyPatchOverlap = 0 -> Zaldaryon.Pharos.Mods.ModConflictKind
+Zaldaryon.Pharos.Mods.ModConflictKind.PatchFailure = 2 -> Zaldaryon.Pharos.Mods.ModConflictKind
+Zaldaryon.Pharos.Mods.ModConflictKind.RecipeOutputCollision = 6 -> Zaldaryon.Pharos.Mods.ModConflictKind
+Zaldaryon.Pharos.Mods.ModConflictReport
+Zaldaryon.Pharos.Mods.ModConflictReport.Findings.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Mods.ModConflictFinding!>!
+Zaldaryon.Pharos.Mods.ModConflictReport.Format() -> string!
+Zaldaryon.Pharos.Mods.ModConflictReport.IsComplete.get -> bool
+Zaldaryon.Pharos.Mods.ModConflictReport.Notes.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.Mods.ModConflictSeverity
+Zaldaryon.Pharos.Mods.ModConflictSeverity.Error = 1 -> Zaldaryon.Pharos.Mods.ModConflictSeverity
+Zaldaryon.Pharos.Mods.ModConflictSeverity.Warning = 0 -> Zaldaryon.Pharos.Mods.ModConflictSeverity
+Zaldaryon.Pharos.Mods.ModConflicts
+Zaldaryon.Pharos.Mods.ModLoadReport.HarmonyPatches.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Mods.HarmonyPatchRecord!>!
+Zaldaryon.Pharos.Mods.ModLoadReport.Registrations.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Mods.RegistryRegistration!>!
+Zaldaryon.Pharos.Mods.PatchResult.ApplyOrder.get -> int?
+Zaldaryon.Pharos.Mods.PatchResult.ApplyOrder.init -> void
+Zaldaryon.Pharos.Mods.RegistryRegistration
+Zaldaryon.Pharos.Mods.RegistryRegistration.<Clone>$() -> Zaldaryon.Pharos.Mods.RegistryRegistration!
+Zaldaryon.Pharos.Mods.RegistryRegistration.Code.get -> string!
+Zaldaryon.Pharos.Mods.RegistryRegistration.Code.init -> void
+Zaldaryon.Pharos.Mods.RegistryRegistration.Deconstruct(out string! Kind, out string! Code, out string? ModId, out Vintagestory.API.Common.EnumAppSide Side, out int Order) -> void
+Zaldaryon.Pharos.Mods.RegistryRegistration.Equals(Zaldaryon.Pharos.Mods.RegistryRegistration? other) -> bool
+Zaldaryon.Pharos.Mods.RegistryRegistration.Kind.get -> string!
+Zaldaryon.Pharos.Mods.RegistryRegistration.Kind.init -> void
+Zaldaryon.Pharos.Mods.RegistryRegistration.ModId.get -> string?
+Zaldaryon.Pharos.Mods.RegistryRegistration.ModId.init -> void
+Zaldaryon.Pharos.Mods.RegistryRegistration.Order.get -> int
+Zaldaryon.Pharos.Mods.RegistryRegistration.Order.init -> void
+Zaldaryon.Pharos.Mods.RegistryRegistration.RegistryRegistration(string! Kind, string! Code, string? ModId, Vintagestory.API.Common.EnumAppSide Side, int Order) -> void
+Zaldaryon.Pharos.Mods.RegistryRegistration.Side.get -> Vintagestory.API.Common.EnumAppSide
+Zaldaryon.Pharos.Mods.RegistryRegistration.Side.init -> void
+Zaldaryon.Pharos.XUnit.ModPackAttribute
+Zaldaryon.Pharos.XUnit.ModPackAttribute.ModPackAttribute(string! path) -> void
+Zaldaryon.Pharos.XUnit.ModPackAttribute.Path.get -> string!
+override Zaldaryon.Pharos.Mods.HarmonyPatchRecord.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Mods.HarmonyPatchRecord.GetHashCode() -> int
+override Zaldaryon.Pharos.Mods.HarmonyPatchRecord.ToString() -> string!
+override Zaldaryon.Pharos.Mods.ModConflictFinding.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Mods.ModConflictFinding.GetHashCode() -> int
+override Zaldaryon.Pharos.Mods.ModConflictFinding.ToString() -> string!
+override Zaldaryon.Pharos.Mods.RegistryRegistration.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Mods.RegistryRegistration.GetHashCode() -> int
+override Zaldaryon.Pharos.Mods.RegistryRegistration.ToString() -> string!
+static Zaldaryon.Pharos.Assertions.PharosAssert.NoConflicts(Zaldaryon.Pharos.Mods.ModConflictReport! report, params string![]! allow) -> void
+static Zaldaryon.Pharos.Assertions.PharosAssert.NoPatchOverlap(Zaldaryon.Pharos.Mods.ModConflictReport! report, string! modId) -> void
+static Zaldaryon.Pharos.Mods.HarmonyPatchRecord.operator !=(Zaldaryon.Pharos.Mods.HarmonyPatchRecord? left, Zaldaryon.Pharos.Mods.HarmonyPatchRecord? right) -> bool
+static Zaldaryon.Pharos.Mods.HarmonyPatchRecord.operator ==(Zaldaryon.Pharos.Mods.HarmonyPatchRecord? left, Zaldaryon.Pharos.Mods.HarmonyPatchRecord? right) -> bool
+static Zaldaryon.Pharos.Mods.ModConflictFinding.operator !=(Zaldaryon.Pharos.Mods.ModConflictFinding? left, Zaldaryon.Pharos.Mods.ModConflictFinding? right) -> bool
+static Zaldaryon.Pharos.Mods.ModConflictFinding.operator ==(Zaldaryon.Pharos.Mods.ModConflictFinding? left, Zaldaryon.Pharos.Mods.ModConflictFinding? right) -> bool
+static Zaldaryon.Pharos.Mods.ModConflicts.Analyze(Zaldaryon.Pharos.Core.HeadlessClient! client) -> Zaldaryon.Pharos.Mods.ModConflictReport!
+static Zaldaryon.Pharos.Mods.ModConflicts.Analyze(Zaldaryon.Pharos.Mods.ModLoadReport! report) -> Zaldaryon.Pharos.Mods.ModConflictReport!
+static Zaldaryon.Pharos.Mods.ModConflicts.Analyze(Zaldaryon.Pharos.Mods.ModLoadReport! server, Zaldaryon.Pharos.Mods.ModLoadReport? client) -> Zaldaryon.Pharos.Mods.ModConflictReport!
+static Zaldaryon.Pharos.Mods.ModConflicts.Analyze(Zaldaryon.Pharos.Server.EmbeddedServerHost! host) -> Zaldaryon.Pharos.Mods.ModConflictReport!
+static Zaldaryon.Pharos.Mods.ModConflicts.Analyze(Zaldaryon.Pharos.Server.EmbeddedServerHost! server, Zaldaryon.Pharos.Core.HeadlessClient! client) -> Zaldaryon.Pharos.Mods.ModConflictReport!
+static Zaldaryon.Pharos.Mods.RegistryRegistration.operator !=(Zaldaryon.Pharos.Mods.RegistryRegistration? left, Zaldaryon.Pharos.Mods.RegistryRegistration? right) -> bool
+static Zaldaryon.Pharos.Mods.RegistryRegistration.operator ==(Zaldaryon.Pharos.Mods.RegistryRegistration? left, Zaldaryon.Pharos.Mods.RegistryRegistration? right) -> bool
+Zaldaryon.Pharos.Cli.SmokeOptions.PackPath.get -> string?
+Zaldaryon.Pharos.Cli.SmokeOptions.PackPath.init -> void

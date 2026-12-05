@@ -57,9 +57,15 @@ export VINTAGE_STORY=/path/to/vintagestory
 xvfb-run -a pharos smoke --mod bin/Release/mymod.zip --strict
 ```
 
+For a restored multi-mod manifest, pass `--pack packs/survival-plus.json`. Pharos loads the pack
+offline, prints its conflict report and fails when the report has an unallowed finding or an
+inspection gap; see [Mod packs](mod-packs.md) for restore, allow patterns and bisect. If restore
+used a custom cache root, pass it with `--cache` here too.
+
 | Option | Meaning |
 |--------|---------|
 | `--mod <path>` | A mod to load: a folder, a `.zip` or a `.dll`. Repeat it for several mods. Required. |
+| `--cache <dir>` | Cache root for resolving `--pack`; defaults to `$PHAROS_CACHE` or the per-user Pharos cache. |
 | `--frames <n>` | Frames to play, the server ticking once per frame. 600 by default, ten seconds of game time. |
 | `--command <text>` | A server console command to run after the join, as an admin. Repeatable. Each must succeed. |
 | `--strict` | Fail on any warning logged while booting. |

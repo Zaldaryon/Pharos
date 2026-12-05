@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "mods": [
+    { "path": "mods/attribute-pack-mod" }
+  ]
+}
