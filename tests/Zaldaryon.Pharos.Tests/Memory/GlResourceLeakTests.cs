@@ -132,19 +132,17 @@ public sealed class GlResourceLeakTests
         Assert.True(currentBytes > 0);
     }
 
-    [Fact]
-    public void UnmanagedMemoryTracker_GetGrowthBytes_ReturnsNonNegativeAfterAllocation()
+    // GC.GetTotalMemory is process-wide and can shrink when unrelated test groups finish.
+    // Test the tracker arithmetic with controlled snapshots instead of asserting on that heap.
+    [Theory]
+    [InlineData(2_048L, 1_024L, 1_024L)]
+    [InlineData(1_024L, 2_048L, -1_024L)]
+    public void UnmanagedMemoryTracker_CalculateGrowthBytes_ReturnsCurrentMinusBaseline(
+        long currentBytes,
+        long baselineBytes,
+        long expectedGrowth)
     {
-        UnmanagedMemoryTracker tracker = UnmanagedMemoryTracker.StartNew();
-
-        // Allocate some memory
-        byte[] data = new byte[1024 * 1024]; // 1 MB
-        _ = data.Length; // Prevent optimization
-
-        long growth = tracker.GetGrowthBytes();
-
-        // Growth should be measurable (at least close to the allocation)
-        Assert.True(growth >= 0, $"Expected non-negative growth, got {growth}");
+        Assert.Equal(expectedGrowth, UnmanagedMemoryTracker.CalculateGrowthBytes(currentBytes, baselineBytes));
     }
 
     // -------------------------------------------------------------------------
