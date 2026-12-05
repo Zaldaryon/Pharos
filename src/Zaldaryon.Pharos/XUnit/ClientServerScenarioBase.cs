@@ -837,7 +837,7 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
 
     private IReadOnlyList<string> StagedClientModPaths => ScenarioAttributes.HasExplicitClientMods(GetType())
         ? ClientModPaths
-        : [.. ServerModPaths, .. ClientModPaths];
+        : ServerModPaths.Concat(ClientModPaths).Distinct(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal).ToArray();
 
     /// <summary>
     /// The port a <c>{{pharos:port:NAME}}</c> placeholder got in this test's data files, the same

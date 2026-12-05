@@ -3,6 +3,8 @@ using System.Reflection;
 using HarmonyLib;
 using Vintagestory.API.Common;
 using Vintagestory.API.Config;
+using Vintagestory.API.Common.Entities;
+using Vintagestory.API.Server;
 using Vintagestory.Common;
 using Zaldaryon.Pharos.Platform;
 
@@ -21,9 +23,12 @@ internal sealed class ModLoadTrace
     public List<SystemRunTrace> RunLog { get; } = [];
     public List<PhaseRunTrace> Phases { get; } = [];
     public List<PatchAttempt> Patches { get; } = [];
+    public List<RegistryRegistrationTrace> Registrations { get; } = [];
     public List<CompatibilityCopy> Compatibility { get; } = [];
     public List<string> Notes { get; } = [];
     public int NextSequence { get; set; }
+    public int NextPatchSequence { get; set; }
+    public int NextRegistrationSequence { get; set; }
 }
 
 internal sealed record SystemRunTrace(
@@ -43,7 +48,15 @@ internal sealed record PatchAttempt(
     string? Path,
     string? Side,
     PatchOutcome Outcome,
-    string? Detail);
+    string? Detail,
+    int Sequence);
+
+internal sealed record RegistryRegistrationTrace(
+    string Kind,
+    string Code,
+    string? ModId,
+    EnumAppSide Side,
+    int Sequence);
 
 internal sealed record CompatibilityCopy(
     string Path,
@@ -68,6 +81,8 @@ internal static class ModLoadObserver
 {
     private static readonly object s_lock = new();
     private static readonly Harmony s_harmony = new("zaldaryon.pharos.mod-load");
+    private static readonly Dictionary<MethodBase, string> s_registryHooks = [];
+    private static readonly List<string> s_extendedNotes = [];
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ModLoader, ModLoadTrace> s_traces = new();
     private static bool s_installed;
     private static bool s_extended;
@@ -78,6 +93,9 @@ internal static class ModLoadObserver
 
     [ThreadStatic]
     private static ModLoadTrace? t_trace;
+
+    [ThreadStatic]
+    private static ModSystem? t_system;
 
     /// <summary>Patches the mod loader, once. Safe to call from every boot.</summary>
     public static void Install()
@@ -111,11 +129,13 @@ internal static class ModLoadObserver
             s_harmony.Patch(
                 tryRun,
                 prefix: new HarmonyMethod(typeof(ModLoadObserver), nameof(BeforeTryRun)),
-                postfix: new HarmonyMethod(typeof(ModLoadObserver), nameof(AfterTryRun)));
+                postfix: new HarmonyMethod(typeof(ModLoadObserver), nameof(AfterTryRun)),
+                finalizer: new HarmonyMethod(typeof(ModLoadObserver), nameof(FinallyTryRun)));
             s_harmony.Patch(
                 runPhase,
                 prefix: new HarmonyMethod(typeof(ModLoadObserver), nameof(BeforeRunPhase)),
-                postfix: new HarmonyMethod(typeof(ModLoadObserver), nameof(AfterRunPhase)));
+                postfix: new HarmonyMethod(typeof(ModLoadObserver), nameof(AfterRunPhase)),
+                finalizer: new HarmonyMethod(typeof(ModLoadObserver), nameof(FinallyRunPhase)));
         }
     }
 
@@ -170,7 +190,14 @@ internal static class ModLoadObserver
         trace.InstantiatedSystems.AddRange(__instance.Systems);
         trace.MissingDependencies.Clear();
         trace.MissingDependencies.AddRange(__instance.MissingDependencies);
-        InstallExtendedHooks(trace);
+        try
+        {
+            InstallExtendedHooks(trace);
+        }
+        catch (Exception exception)
+        {
+            AddExtendedNote(trace, $"Registry conflict inspection is incomplete: hook discovery failed ({exception.GetType().Name}).");
+        }
     }
 
     private static EnumAppSide ReadSide(ModLoader loader)
@@ -184,7 +211,17 @@ internal static class ModLoadObserver
 
     private static void InstallExtendedHooks(ModLoadTrace trace)
     {
-        if (s_extended) return;
+        lock (s_lock) InstallExtendedHooksLocked(trace);
+    }
+
+    private static void InstallExtendedHooksLocked(ModLoadTrace trace)
+    {
+        if (s_extended)
+        {
+            trace.Notes.AddRange(s_extendedNotes);
+            InstallRegistryHooks(trace);
+            return;
+        }
         s_extended = true;
 
         Type? patchLoader = AccessTools.TypeByName("Vintagestory.ServerMods.NoObf.ModJsonPatchLoader");
@@ -193,7 +230,7 @@ internal static class ModLoadObserver
         Type? patchType = AccessTools.TypeByName("Vintagestory.ServerMods.NoObf.JsonPatch");
         if (applyPatch == null || patchType == null)
         {
-            trace.Notes.Add("JSON patch inspection is unavailable: the game's ModJsonPatchLoader was not loaded.");
+            AddExtendedNote(trace, "JSON patch inspection is unavailable: the game's ModJsonPatchLoader was not loaded.");
         }
         else
         {
@@ -201,16 +238,34 @@ internal static class ModLoadObserver
             s_jsonPatchPath = AccessTools.Field(patchType, "Path");
             s_jsonPatchOp = AccessTools.Field(patchType, "Op");
             s_jsonPatchSide = AccessTools.Field(patchType, "Side");
-            s_harmony.Patch(
-                applyPatch,
-                prefix: new HarmonyMethod(typeof(ModLoadObserver), nameof(BeforeApplyPatch)),
-                postfix: new HarmonyMethod(typeof(ModLoadObserver), nameof(AfterApplyPatch)));
-            if (processPatch != null)
+            if (s_jsonPatchFile == null || s_jsonPatchPath == null || s_jsonPatchOp == null || s_jsonPatchSide == null)
+                AddExtendedNote(trace, "JSON patch inspection is incomplete: patch metadata fields were unavailable.");
+            try
             {
                 s_harmony.Patch(
-                    processPatch,
-                    prefix: new HarmonyMethod(typeof(ModLoadObserver), nameof(BeforeProcessPatch)),
-                    postfix: new HarmonyMethod(typeof(ModLoadObserver), nameof(AfterProcessPatch)));
+                    applyPatch,
+                    prefix: new HarmonyMethod(typeof(ModLoadObserver), nameof(BeforeApplyPatch)),
+                    postfix: new HarmonyMethod(typeof(ModLoadObserver), nameof(AfterApplyPatch)));
+            }
+            catch (Exception exception)
+            {
+                AddExtendedNote(trace, $"JSON patch inspection is unavailable: could not hook ApplyPatch ({exception.GetType().Name}).");
+            }
+            if (processPatch == null)
+                AddExtendedNote(trace, "JSON patch inspection is incomplete: ProcessSinglePatch was not found.");
+            else
+            {
+                try
+                {
+                    s_harmony.Patch(
+                        processPatch,
+                        prefix: new HarmonyMethod(typeof(ModLoadObserver), nameof(BeforeProcessPatch)),
+                        postfix: new HarmonyMethod(typeof(ModLoadObserver), nameof(AfterProcessPatch)));
+                }
+                catch (Exception exception)
+                {
+                    AddExtendedNote(trace, $"JSON patch inspection is incomplete: could not hook ProcessSinglePatch ({exception.GetType().Name}).");
+                }
             }
         }
 
@@ -218,13 +273,31 @@ internal static class ModLoadObserver
         MethodInfo? compatibilityAssets = compatibility == null ? null : AccessTools.Method(compatibility, "AssetsLoaded");
         if (compatibilityAssets == null)
         {
-            trace.Notes.Add("Compatibility asset inspection is unavailable: ModCompatiblityUtil was not loaded.");
+            AddExtendedNote(trace, "Compatibility asset inspection is unavailable: ModCompatiblityUtil was not loaded.");
         }
         else
         {
-            s_harmony.Patch(
-                compatibilityAssets,
-                prefix: new HarmonyMethod(typeof(ModLoadObserver), nameof(BeforeCompatibilityAssets)));
+            try
+            {
+                s_harmony.Patch(
+                    compatibilityAssets,
+                    prefix: new HarmonyMethod(typeof(ModLoadObserver), nameof(BeforeCompatibilityAssets)));
+            }
+            catch (Exception exception)
+            {
+                AddExtendedNote(trace, $"Compatibility asset inspection is unavailable: could not hook AssetsLoaded ({exception.GetType().Name}).");
+            }
+        }
+
+        InstallRegistryHooks(trace);
+    }
+
+    private static void AddExtendedNote(ModLoadTrace trace, string note)
+    {
+        lock (s_lock)
+        {
+            if (!s_extendedNotes.Contains(note, StringComparer.Ordinal)) s_extendedNotes.Add(note);
+            if (!trace.Notes.Contains(note, StringComparer.Ordinal)) trace.Notes.Add(note);
         }
     }
 
@@ -243,15 +316,30 @@ internal static class ModLoadObserver
         t_trace = __state.Previous;
     }
 
-    private static void BeforeTryRun(ModSystem __1, ModRunPhase __3, out long __state) =>
-        __state = Stopwatch.GetTimestamp();
+    private static Exception? FinallyRunPhase(Exception? __exception, RunPhaseState __state)
+    {
+        t_trace = __state.Previous;
+        return __exception;
+    }
 
-    private static void AfterTryRun(ModSystem __1, ModRunPhase __3, bool __result, long __state)
+    private static void BeforeTryRun(ModSystem __1, ModRunPhase __3, out TryRunState __state)
+    {
+        __state = new TryRunState(Stopwatch.GetTimestamp(), t_system);
+        t_system = __1;
+    }
+
+    private static void AfterTryRun(ModSystem __1, ModRunPhase __3, bool __result, TryRunState __state)
     {
         ModLoadTrace? trace = t_trace;
         if (trace == null) return;
-        double elapsed = (Stopwatch.GetTimestamp() - __state) * 1000.0 / Stopwatch.Frequency;
+        double elapsed = (Stopwatch.GetTimestamp() - __state.Started) * 1000.0 / Stopwatch.Frequency;
         trace.RunLog.Add(new SystemRunTrace(trace.NextSequence++, __1, __3, elapsed, __result));
+    }
+
+    private static Exception? FinallyTryRun(Exception? __exception, TryRunState __state)
+    {
+        t_system = __state.Previous;
+        return __exception;
     }
 
     private static void BeforeApplyPatch(
@@ -340,7 +428,153 @@ internal static class ModLoadObserver
             meta.Path,
             meta.Side,
             outcome.Value,
-            null));
+            null,
+            trace.NextPatchSequence++));
+    }
+
+    private static void InstallRegistryHooks(ModLoadTrace trace)
+    {
+        trace.Notes.RemoveAll(note => note.StartsWith("Registry conflict inspection is incomplete:", StringComparison.Ordinal));
+        (string Name, string Coverage)[] hooks = [
+            ("RegisterBlock", "block"), ("RegisterItem", "item"), ("RegisterCraftingRecipe", "recipe-output"),
+            ("RegisterEntityClass", "entity"),
+            ("RegisterChannel", "channel-tcp"), ("RegisterUdpChannel", "channel-udp"),
+        ];
+        HashSet<string> available = s_registryHooks.Values.ToHashSet(StringComparer.Ordinal);
+        foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
+        {
+            foreach (Type type in SafeTypes(assembly))
+            {
+                if (type.IsInterface || type.IsAbstract) continue;
+                bool api = typeof(ICoreAPI).IsAssignableFrom(type)
+                    || typeof(ICoreServerAPI).IsAssignableFrom(type)
+                    || typeof(ICoreAPICommon).IsAssignableFrom(type)
+                    || typeof(INetworkAPI).IsAssignableFrom(type);
+                if (!api) continue;
+
+                foreach (MethodInfo method in type.GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
+                {
+                    (string Name, string Coverage) match = hooks.FirstOrDefault(item => method.Name.EndsWith(item.Name, StringComparison.Ordinal));
+                    if (match.Name == null || !ValidRegistrationSignature(match.Name, method)) continue;
+                    string hook = match.Name;
+                    string coverage = match.Coverage;
+                    if (s_registryHooks.ContainsKey(method))
+                    {
+                        available.Add(coverage);
+                        continue;
+                    }
+                    try
+                    {
+                        s_harmony.Patch(method, prefix: new HarmonyMethod(typeof(ModLoadObserver), RegistrationPrefix(hook)));
+                        s_registryHooks.Add(method, coverage);
+                        available.Add(coverage);
+                    }
+                    catch (Exception exception)
+                    {
+                        trace.Notes.Add($"Registry conflict inspection is incomplete: could not hook {type.FullName}.{method.Name} ({exception.GetType().Name}).");
+                    }
+                }
+            }
+        }
+
+        string[] expected = trace.Side == EnumAppSide.Client
+            ? ["entity", "channel-tcp", "channel-udp"]
+            : ["block", "item", "recipe-output", "entity", "channel-tcp", "channel-udp"];
+        string[] missing = expected.Where(kind => !available.Contains(kind)).ToArray();
+        if (missing.Length > 0)
+            trace.Notes.Add($"Registry conflict inspection is incomplete: registration hooks unavailable for {string.Join(", ", missing)}.");
+    }
+
+    private static IEnumerable<Type> SafeTypes(Assembly assembly)
+    {
+        try { return assembly.GetTypes(); }
+        catch (ReflectionTypeLoadException exception) { return exception.Types.OfType<Type>(); }
+        catch { return []; }
+    }
+
+    private static bool ValidRegistrationSignature(string hook, MethodInfo method)
+    {
+        ParameterInfo[] parameters = method.GetParameters();
+        return hook switch
+        {
+            "RegisterBlock" => parameters is [{ ParameterType: var block }] && typeof(Block).IsAssignableFrom(block),
+            "RegisterItem" => parameters is [{ ParameterType: var item }] && typeof(Item).IsAssignableFrom(item),
+            "RegisterCraftingRecipe" => parameters is [{ ParameterType: var recipe }] && typeof(GridRecipe).IsAssignableFrom(recipe),
+            "RegisterEntityClass" => parameters.Length == 2 && parameters[0].ParameterType == typeof(string) && parameters[1].ParameterType == typeof(EntityProperties),
+            "RegisterChannel" or "RegisterUdpChannel" => parameters is [{ ParameterType: var channel }] && channel == typeof(string),
+            _ => false,
+        };
+    }
+
+    private static string RegistrationPrefix(string hook) => hook switch
+    {
+        "RegisterBlock" => nameof(BeforeRegisterBlock),
+        "RegisterItem" => nameof(BeforeRegisterItem),
+        "RegisterCraftingRecipe" => nameof(BeforeRegisterRecipe),
+        "RegisterEntityClass" => nameof(BeforeRegisterEntityClass),
+        "RegisterChannel" => nameof(BeforeRegisterTcpChannel),
+        "RegisterUdpChannel" => nameof(BeforeRegisterUdpChannel),
+        _ => throw new ArgumentOutOfRangeException(nameof(hook)),
+    };
+
+    private static void BeforeRegisterBlock(object __0) => RecordRegistration("block", ReadCode(__0), __0, codeDomainFirst: true);
+    private static void BeforeRegisterItem(object __0) => RecordRegistration("item", ReadCode(__0), __0, codeDomainFirst: true);
+    private static void BeforeRegisterRecipe(object __0) => RecordRegistration("recipe-output", ReadOutputCode(__0));
+    private static void BeforeRegisterEntityClass(string __0, EntityProperties __1) =>
+        RecordRegistration("entity", __1.Code?.ToString() ?? __0, codeDomainFirst: true);
+    private static void BeforeRegisterTcpChannel(string __0) => RecordRegistration("channel-tcp", __0);
+    private static void BeforeRegisterUdpChannel(string __0) => RecordRegistration("channel-udp", __0);
+
+    private static string ReadCode(object value)
+    {
+        object? code = ReadObjectMember(value, "Code");
+        return code?.ToString() ?? string.Empty;
+    }
+
+    private static string ReadOutputCode(object value)
+    {
+        object? output = ReadObjectMember(value, "Output");
+        object? collectible = output == null ? null : ReadObjectMember(output, "Collectible");
+        object? code = collectible == null ? null : ReadObjectMember(collectible, "Code");
+        code ??= output == null ? null : ReadObjectMember(output, "Code");
+        return code?.ToString() ?? string.Empty;
+    }
+
+    private static object? ReadObjectMember(object instance, string name)
+    {
+        Type type = instance.GetType();
+        return AccessTools.Property(type, name)?.GetValue(instance) ?? AccessTools.Field(type, name)?.GetValue(instance);
+    }
+
+    private static void RecordRegistration(string kind, string? code, object? registeredObject = null, bool codeDomainFirst = false)
+    {
+        ModLoadTrace? trace = t_trace;
+        if (trace == null || string.IsNullOrWhiteSpace(code)) return;
+        string? assemblyModId = registeredObject == null ? null : ModIdOfAssembly(trace, registeredObject.GetType().Assembly);
+        string? domainModId = codeDomainFirst ? ModIdOfCodeDomain(trace, code) : null;
+        string? currentSystemModId = t_system?.Mod?.Info?.ModID;
+        string? modId = assemblyModId ?? domainModId ?? currentSystemModId ?? ModIdOfCodeDomain(trace, code);
+        trace.Registrations.Add(new RegistryRegistrationTrace(kind, code, modId, trace.Side, trace.NextRegistrationSequence++));
+    }
+
+    private static string? ModIdOfAssembly(ModLoadTrace trace, Assembly assembly)
+    {
+        foreach (ModContainer container in trace.Containers)
+        {
+            string? modId = container.Info?.ModID;
+            if (string.IsNullOrWhiteSpace(modId)) continue;
+            if (container.Assembly == assembly || container.Systems.Any(system => system.GetType().Assembly == assembly)) return modId;
+        }
+        return null;
+    }
+
+    private static string? ModIdOfCodeDomain(ModLoadTrace trace, string code)
+    {
+        int separator = code.IndexOf(':');
+        if (separator <= 0) return null;
+        string domain = code[..separator];
+        return trace.Containers.Select(container => container.Info?.ModID)
+            .FirstOrDefault(modId => modId?.Equals(domain, StringComparison.OrdinalIgnoreCase) == true);
     }
 
     private static PatchMeta ReadPatchMeta(object? patch)
@@ -385,6 +619,8 @@ internal static class ModLoadObserver
         ModLoadTrace Trace,
         long Started,
         ModRunPhase Phase);
+
+    private readonly record struct TryRunState(long Started, ModSystem? Previous);
 
     private readonly record struct ApplyPatchState(
         PatchCounters Before,
