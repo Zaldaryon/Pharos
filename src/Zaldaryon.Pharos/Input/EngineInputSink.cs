@@ -1,6 +1,8 @@
 using System.Reflection;
 using Vintagestory.API.Client;
+using Vintagestory.API.Config;
 using Vintagestory.API.Common;
+using Vintagestory.API.MathTools;
 using Vintagestory.Client;
 using Vintagestory.Client.NoObf;
 using Zaldaryon.Pharos.Core;
@@ -127,10 +129,21 @@ internal sealed class EngineInputSink : IVirtualInputSink
 
     public void MouseWheel(int delta) => _client.RunOnClientThread(() =>
     {
-        _wheelValue += delta;
+        float scaledDelta = delta * ClientSettings.MouseWheelSensivity;
+        if (RuntimeEnv.OS == OS.Mac) scaledDelta = GameMath.Clamp(scaledDelta, -1f, 1f);
+        int engineDelta = (int)scaledDelta;
+        // Match ClientPlatformWindows: dispatch integer deltas while retaining its fractional
+        // wheel accumulator in valuePrecise for later native-style wheel events.
+        _wheelValue += scaledDelta;
         foreach (MouseEventHandler handler in Platform.mouseEventHandlers.ToArray())
         {
-            handler.OnMouseWheel(new MouseWheelEventArgs { delta = delta, deltaPrecise = delta, value = (int)_wheelValue, valuePrecise = _wheelValue });
+            handler.OnMouseWheel(new MouseWheelEventArgs
+            {
+                delta = engineDelta,
+                deltaPrecise = engineDelta,
+                value = (int)_wheelValue,
+                valuePrecise = _wheelValue,
+            });
         }
     });
 }

@@ -791,6 +791,7 @@ public sealed class HeadlessClient : IDisposable
         _screen = runningGameScreen;
         Window = window;
         window.Owner = this;
+        Input.AttachOwner(this);
         Options = options;
         _tempDataPath = tempDataPath;
         FrameController = new DeterministicFrameController(() => Client, platform, screenManager, () => RunningGameScreen, window)
@@ -1698,6 +1699,14 @@ public sealed class HeadlessClient : IDisposable
 
     private void DisposeCore()
     {
+        try
+        {
+            Input.DisposeOnClientThread();
+        }
+        catch
+        {
+            // Input callbacks can call mod code during teardown; always continue client shutdown.
+        }
 
         try
         {

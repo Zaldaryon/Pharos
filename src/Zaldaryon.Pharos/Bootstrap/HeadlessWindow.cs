@@ -1,4 +1,5 @@
 using System;
+using System.Reflection;
 using OpenTK.Graphics.OpenGL;
 using OpenTK.Mathematics;
 using OpenTK.Windowing.Common;
@@ -7,6 +8,7 @@ using OpenTK.Windowing.GraphicsLibraryFramework;
 // ErrorCode exists in both OpenTK.Graphics.OpenGL and the GLFW bindings imported above.
 using GlfwErrorCode = OpenTK.Windowing.GraphicsLibraryFramework.ErrorCode;
 using Vintagestory.Client.NoObf;
+using Zaldaryon.Pharos.Input;
 using Zaldaryon.Pharos.Core;
 using Zaldaryon.Pharos.Platform;
 
@@ -17,6 +19,9 @@ namespace Zaldaryon.Pharos.Bootstrap;
 /// </summary>
 public sealed class HeadlessWindow : IDisposable
 {
+    private static readonly MethodInfo s_fileDrop = typeof(ClientPlatformWindows).GetMethod(
+        "Window_FileDrop", BindingFlags.Instance | BindingFlags.NonPublic)
+        ?? throw new MissingMethodException(typeof(ClientPlatformWindows).FullName, "Window_FileDrop");
     private bool _disposed;
 
     public GameWindowNative NativeWindow { get; }
@@ -51,7 +56,9 @@ public sealed class HeadlessWindow : IDisposable
     public int CurrentHeight => Owner?.Platform.WindowSize.Height ?? Height;
 
     public bool IsVisible => !_disposed && NativeWindow.IsVisible;
-    public bool IsFocused => !_disposed && NativeWindow.IsFocused;
+    public bool IsFocused => !_disposed && (Owner is { IsEngineMode: true } owner
+        ? EngineFocusPatcher.IsFocused(owner.Platform)
+        : NativeWindow.IsFocused);
 
     /// <summary>
     /// The most recent error GLFW reported, or null when it has reported none.
@@ -255,6 +262,75 @@ public sealed class HeadlessWindow : IDisposable
         return ResizeAsync(size.Width, size.Height, ct);
     }
 
+    /// <summary>Raises the engine's focus-lost event and releases held virtual input.</summary>
+    /// <exception cref="NotSupportedException">The client is not in engine mode.</exception>
+    public Task LoseFocusAsync(CancellationToken ct = default) => SetFocusAsync(isFocused: false, ct);
+
+    /// <summary>Raises the engine's focus-gained event.</summary>
+    /// <exception cref="NotSupportedException">The client is not in engine mode.</exception>
+    public Task GainFocusAsync(CancellationToken ct = default) => SetFocusAsync(isFocused: true, ct);
+
+    /// <summary>
+    /// Delivers a native-style file-drop event for files inside the client's data directory.
+    /// Paths must be relative to that directory and must name existing, non-symlink files.
+    /// Vintage Story 1.22.7's handler forwards the first path in each event.
+    /// </summary>
+    public async Task DropFilesAsync(IEnumerable<string> paths, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(paths);
+        string[] relativePaths = paths.ToArray();
+        if (relativePaths.Length == 0) throw new ArgumentException("Drop at least one file.", nameof(paths));
+        HeadlessClient client = EngineOwner();
+        client.RunOnClientThread(() =>
+        {
+            string root = client.DataPath
+                ?? throw new InvalidOperationException("The client has no isolated data directory for file drops.");
+            string[] sandboxPaths = relativePaths.Select(path => ResolveDropPath(root, path)).ToArray();
+            s_fileDrop.Invoke(client.Platform, [new FileDropEventArgs(sandboxPaths)]);
+        });
+
+        await client.FrameAsync(ct: ct).ConfigureAwait(false);
+    }
+
+    private async Task SetFocusAsync(bool isFocused, CancellationToken ct)
+    {
+        HeadlessClient client = EngineOwner();
+        client.RunOnClientThread(() =>
+        {
+            if (!isFocused) client.Input.ReleaseHeldInput();
+            EngineFocusPatcher.RaiseFocusChanged(client.Platform, isFocused);
+        });
+
+        await client.FrameAsync(ct: ct).ConfigureAwait(false);
+    }
+
+    private static string ResolveDropPath(string root, string relativePath)
+    {
+        if (string.IsNullOrWhiteSpace(relativePath)) throw new ArgumentException("A dropped file path cannot be empty.", nameof(relativePath));
+        if (Path.IsPathRooted(relativePath)) throw new ArgumentException("Dropped file paths must be relative to the client's data directory.", nameof(relativePath));
+
+        string fullRoot = Path.GetFullPath(root);
+        DirectoryInfo rootInfo = new(fullRoot);
+        string sandboxRoot = Path.GetFullPath(rootInfo.ResolveLinkTarget(returnFinalTarget: true)?.FullName ?? rootInfo.FullName);
+        string path = Path.GetFullPath(Path.Combine(sandboxRoot, relativePath));
+        StringComparison comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        string prefix = Path.EndsInDirectorySeparator(sandboxRoot) ? sandboxRoot : sandboxRoot + Path.DirectorySeparatorChar;
+        if (!path.StartsWith(prefix, comparison)) throw new ArgumentException("Dropped file paths must stay inside the client's data directory.", nameof(relativePath));
+
+        string current = sandboxRoot;
+        foreach (string segment in Path.GetRelativePath(sandboxRoot, path).Split(
+            [Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar],
+            StringSplitOptions.RemoveEmptyEntries))
+        {
+            current = Path.Combine(current, segment);
+            FileSystemInfo entry = Directory.Exists(current) ? new DirectoryInfo(current) : new FileInfo(current);
+            if (entry.LinkTarget != null) throw new ArgumentException("Dropped file paths cannot traverse symbolic links.", nameof(relativePath));
+        }
+
+        if (!File.Exists(path)) throw new FileNotFoundException("The dropped file must exist inside the client's data directory.", path);
+        return path;
+    }
+
     /// <summary>
     /// Resizes the window and sets the GUI scale of <paramref name="layout"/>, runs a frame, and
     /// puts the size and the scale back when the result is disposed.
@@ -312,7 +388,8 @@ public sealed class HeadlessWindow : IDisposable
     {
         if (_disposed) throw new ObjectDisposedException(nameof(HeadlessWindow));
         HeadlessClient client = Owner ?? throw new InvalidOperationException("The window belongs to no client yet.");
-        if (!client.IsEngineMode) throw new NotSupportedException("Only an engine-mode client's window is resized.");
+        ObjectDisposedException.ThrowIf(client.IsDisposed, client);
+        if (!client.IsEngineMode) throw new NotSupportedException("This window operation requires an engine-mode client.");
         return client;
     }
 
