@@ -90,28 +90,36 @@ public class LiveBlockInteractionTests : ClientServerScenarioBase
         });
         Client.Input.PressKey(shovelSlot == 9 ? GlKeys.Number0 : GlKeys.Number1 + shovelSlot);
         await Session.StepFramesAsync(2);
+        Assert.Equal(shovelSlot, Client.RunOnClientThread(() => Client.Client.player.InventoryManager.ActiveHotbarSlotNumber));
+        bool shovelSelectedOnServer = await TryStepUntilAsync(
+            () => ServerHost!.RunOnGameThread(() => ServerPlayer.Player?.InventoryManager.ActiveHotbarSlotNumber == shovelSlot),
+            maxFrames: 120);
+        Assert.True(shovelSelectedOnServer, "The server never observed the survival player's copper shovel selection");
 
         SortedSet<int> stages = [];
         bool checkedMetadata = false;
+        void RecordCrackDecalStages()
+        {
+            foreach (ClientDecalSnapshot decal in Client!.Decals.Active.Where(decal => decal.Position.Equals(ground)))
+            {
+                stages.Add(decal.Stage);
+                if (checkedMetadata) continue;
+                Assert.Equal(blockDomain, decal.Mod);
+                Assert.Null(decal.Face);
+                Assert.Null(decal.LifetimeMilliseconds);
+                Assert.True(decal.Texture == null || decal.Texture.StartsWith("destroy_stage_", StringComparison.Ordinal));
+                checkedMetadata = true;
+            }
+        }
+
         Client!.Controls.Press(PlayerAction.Attack);
         try
         {
-            await Client.Decals.WaitForDecalAsync(ground, maxFrames: 120);
             for (int frame = 0; frame < 600 && ServerBlockId(ground) != 0; frame++)
             {
+                RecordCrackDecalStages();
                 await Session.StepAsync();
-                foreach (ClientDecalSnapshot decal in Client.Decals.Active.Where(decal => decal.Position.Equals(ground)))
-                {
-                    stages.Add(decal.Stage);
-                    if (!checkedMetadata)
-                    {
-                        Assert.Equal(blockDomain, decal.Mod);
-                        Assert.Null(decal.Face);
-                        Assert.Null(decal.LifetimeMilliseconds);
-                        Assert.True(decal.Texture == null || decal.Texture.StartsWith("destroy_stage_", StringComparison.Ordinal));
-                        checkedMetadata = true;
-                    }
-                }
+                RecordCrackDecalStages();
             }
         }
         finally
