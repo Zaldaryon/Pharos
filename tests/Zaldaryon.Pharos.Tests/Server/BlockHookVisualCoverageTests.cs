@@ -184,6 +184,22 @@ public sealed class BlockHookVisualCoverageTests : ClientServerScenarioBase
             "The engine did not call Block.OnDecalTesselation while meshing the block's crack decal.");
         Assert.Contains($"pos:{position.X},{position.Y},{position.Z}", LastArguments(clientBlock, DecalTesselationProbe));
 
+        // This fixture is stone in a survival world, so the engine mining path needs a pickaxe.
+        ServerPlayer.GiveItem("game:pickaxe-iron");
+        bool pickaxeArrived = await WaitStepUntilAsync(
+            () => Client!.RunOnClientThread(() => Client.TestPlayer.Inventory.Hotbar?.Any(slot =>
+                slot?.Itemstack?.Collectible.Code.ToString() == "game:pickaxe-iron") == true),
+            maxFrames: 120);
+        Assert.True(pickaxeArrived, "The survival player's iron pickaxe never reached the client hotbar");
+        int pickaxeSlot = Client!.RunOnClientThread(() =>
+        {
+            IInventory hotbar = Client.TestPlayer.Inventory.Hotbar!;
+            return Enumerable.Range(0, hotbar.Count).First(index =>
+                hotbar[index]?.Itemstack?.Collectible.Code.ToString() == "game:pickaxe-iron");
+        });
+        Client.Input.PressKey(pickaxeSlot == 9 ? GlKeys.Number0 : GlKeys.Number1 + pickaxeSlot);
+        await Session.StepFramesAsync(2);
+
         Assert.True(await Session.Blocks.BreakAsync(position, maxFrames: 300),
             "The hook block did not break through the engine interaction path.");
         Assert.True(CallCount(clientBlock, GettingBrokenProbe) > gettingBrokenBefore,
