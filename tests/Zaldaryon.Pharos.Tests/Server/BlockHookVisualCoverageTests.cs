@@ -213,9 +213,9 @@ public sealed class BlockHookVisualCoverageTests : ClientServerScenarioBase
         Assert.DoesNotContain("player:null", gettingBrokenArguments);
 
         // The player-driven mining above covers resistance and crack-decal progression. Force the
-        // final client-side engine damage step so this visual-hook scenario does not depend on how
+        // final client-side engine break step so this visual-hook scenario does not depend on how
         // many render frames the runner can produce while a block is being mined.
-        Client.RunOnClientThread(() => Client.Client.api.World.BlockAccessor.DamageBlock(position, BlockFacing.UP, 1_000f));
+        Client.RunOnClientThread(() => Client.Client.api.World.BlockAccessor.BreakBlock(position, Client.Client.player, 1f));
         await WaitStepUntilAsync(() => ClientBlockId(position) == 0, maxFrames: 120);
         Server.RunOnGameThread(() => Server!.Api.World.BlockAccessor.SetBlock(0, position));
         await WaitStepUntilAsync(() => ServerBlockId(position) == 0 && ClientBlockId(position) == 0, maxFrames: 120);
@@ -281,6 +281,12 @@ public sealed class BlockHookVisualCoverageTests : ClientServerScenarioBase
         EntityPos player = Client!.Client.EntityPlayer.Pos;
         return new BlockPos((int)Math.Floor(player.X) + distance, (int)Math.Floor(player.Y) - 1, (int)Math.Floor(player.Z), 0);
     }
+
+    private int ServerBlockId(BlockPos pos) =>
+        Server!.RunOnGameThread(() => Server.Api.World.BlockAccessor.GetBlock(pos).BlockId);
+
+    private int ClientBlockId(BlockPos pos) =>
+        Client!.RunOnClientThread(() => Client.Client.World.BlockAccessor.GetBlock(pos).BlockId);
 
     private static long CallCount(object probe, string signature)
     {
