@@ -99,6 +99,8 @@ public sealed class GameMembersTests
     [Fact]
     public void Availability_IsIsolatedByDriverAndGameVersion()
     {
+        Assert.Equal(0, new AvailabilityTarget().Value);
+
         string driver = $"AvailabilityFixture.{Guid.NewGuid():N}";
         string versionA = $"fixture-a-{Guid.NewGuid():N}";
         string versionB = $"fixture-b-{Guid.NewGuid():N}";
@@ -178,6 +180,6 @@ public sealed class GameMembersTests
 
     private sealed class AvailabilityTarget
     {
-        public int Value;
+        public int Value = 0;
     }
 }

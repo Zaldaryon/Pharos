@@ -410,7 +410,7 @@ internal static class GameContractInspector
         {
             return;
         }
-        if (il == null) return;
+        if (body == null || il == null) return;
 
         Type? pendingType = null;
         Type? pendingObjectType = null;
@@ -481,11 +481,15 @@ internal static class GameContractInspector
             {
                 try
                 {
-                    FieldInfo field = module.ResolveField(
+                    FieldInfo? field = module.ResolveField(
                         token.Value,
                         method.DeclaringType?.GetGenericArguments(),
                         method.IsGenericMethod ? method.GetGenericArguments() : null);
-                    if ((opCode.Name ?? "").StartsWith("ld", StringComparison.Ordinal))
+                    if (field == null)
+                    {
+                        pendingObjectType = null;
+                    }
+                    else if ((opCode.Name ?? "").StartsWith("ld", StringComparison.Ordinal))
                     {
                         if (field.FieldType == typeof(Type))
                             resolvedTypeFields.TryGetValue((field.Module, field.MetadataToken), out currentType);

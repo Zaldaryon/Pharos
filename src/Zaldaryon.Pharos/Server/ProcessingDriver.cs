@@ -208,7 +208,8 @@ public sealed class FirepitFacade
 
             Block firepit = ServerApi.World.BlockAccessor.GetBlock(_pos);
             BlockSelection selection = new(_pos.Copy(), BlockFacing.UP, firepit);
-            CollectibleObject drill = hand.Itemstack.Collectible;
+            ItemStack firestarter = hand.Itemstack ?? throw new InvalidOperationException($"The player holds {held}, not a firestarter.");
+            CollectibleObject drill = firestarter.Collectible;
             for (int attempt = 0; attempt < attempts; attempt++)
             {
                 if (hand.Empty) throw new InvalidOperationException("The firestarter broke before the firepit caught.");
@@ -254,9 +255,9 @@ public sealed class FirepitFacade
     public FirepitState State => _host.RunOnGameThread(() =>
     {
         object be = Block();
-        float temperature = (float)GameMembers.Get(be, "furnaceTemperature");
-        float fuel = (float)GameMembers.Get(be, "fuelBurnTime");
-        float cooking = (float)GameMembers.Get(be, "inputStackCookingTime");
+        float temperature = (float)GameMembers.Get(be, "furnaceTemperature")!;
+        float fuel = (float)GameMembers.Get(be, "fuelBurnTime")!;
+        float cooking = (float)GameMembers.Get(be, "inputStackCookingTime")!;
         float maxCooking = Convert.ToSingle(GameMembers.Call(be, "maxCookingTime"));
         ItemSlot output = ((InventoryBase)GameMembers.Get(Block(), "Inventory")!)[(int)FirepitSlot.Output];
         return new FirepitState(

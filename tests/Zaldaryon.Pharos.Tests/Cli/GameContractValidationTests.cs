@@ -279,7 +279,7 @@ public sealed class GameContractValidationTests
 
     private sealed class ContractTarget
     {
-        private int PrivateValue;
+        private int PrivateValue = 1;
 
         private string Run(int value) => value.ToString();
 
