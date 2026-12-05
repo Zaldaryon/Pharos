@@ -896,6 +896,55 @@ public static class PharosAssert
         }
     }
 
+    /// <summary>Asserts that a mod conflict report contains no unallowed finding or coverage gap.</summary>
+    /// <param name="report">The report from <see cref="ModConflicts.Analyze(EmbeddedServerHost)"/> or the paired overload.</param>
+    /// <param name="allow">Case-insensitive glob patterns matched against finding keys, such as <c>game:recipes/grid/bread*</c>.</param>
+    /// <exception cref="PharosAssertException">A conflict remains, or the report could not inspect a supported category.</exception>
+    public static void NoConflicts(ModConflictReport report, params string[] allow)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+        allow ??= [];
+        if (allow.Any(string.IsNullOrWhiteSpace)) throw new ArgumentException("Conflict allow patterns cannot be empty.", nameof(allow));
+
+        ModConflictFinding[] conflicts = report.Findings
+            .Where(finding => !allow.Any(pattern => ConflictKeyMatches(finding.Key, pattern)))
+            .ToArray();
+        if (conflicts.Length == 0 && report.Notes.Count == 0) return;
+
+        string findings = conflicts.Length == 0
+            ? "No conflict findings were reported."
+            : string.Join(Environment.NewLine, conflicts.Select(finding =>
+                $"  {finding.Severity} {finding.Kind} [{finding.Side}] {finding.Key}: {finding.Evidence}"));
+        string notes = report.Notes.Count == 0
+            ? string.Empty
+            : Environment.NewLine + "Inspection gaps:" + Environment.NewLine + string.Join(Environment.NewLine, report.Notes.Select(note => "  " + note));
+        throw new PharosAssertException($"Expected no mod conflicts.{Environment.NewLine}{findings}{notes}");
+    }
+
+    /// <summary>Asserts that <paramref name="modId"/> does not overlap another mod on an applied JSON patch target.</summary>
+    public static void NoPatchOverlap(ModConflictReport report, string modId)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+        ArgumentException.ThrowIfNullOrWhiteSpace(modId);
+        ModConflictFinding[] overlaps = report.Findings
+            .Where(finding => finding.Kind == ModConflictKind.AssetPatchOverlap
+                && finding.Mods.Contains(modId, StringComparer.OrdinalIgnoreCase))
+            .ToArray();
+        if (overlaps.Length == 0) return;
+        throw new PharosAssertException(
+            $"Expected no JSON patch target overlap for '{modId}':{Environment.NewLine}" +
+            string.Join(Environment.NewLine, overlaps.Select(finding => $"  {finding.Key}: {finding.Evidence}")));
+    }
+
+    private static bool ConflictKeyMatches(string key, string pattern)
+    {
+        string expression = "^" + System.Text.RegularExpressions.Regex.Escape(pattern)
+            .Replace("\\*", ".*", StringComparison.Ordinal)
+            .Replace("\\?", ".", StringComparison.Ordinal) + "$";
+        return System.Text.RegularExpressions.Regex.IsMatch(key, expression,
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+    }
+
     /// <summary>Lists channel registrations that differ between a loopback client's two sides.</summary>
     /// <exception cref="ArgumentNullException"><paramref name="session"/> is null.</exception>
     /// <exception cref="NotSupportedException">The session does not use an embedded server.</exception>

@@ -201,6 +201,7 @@ internal static class ScenarioAttributes
     /// </summary>
     public static IReadOnlyList<string> ServerMods(Type testClass) =>
         Collect<ServerModsAttribute>(testClass, a => a.ModPaths)
+            .Concat(ModPackPaths(testClass))
             .Concat(ServerModProjects(testClass).Select(project => project.OutputDirectory))
             .Distinct(StringComparer.Ordinal)
             .ToArray();
@@ -242,14 +243,42 @@ internal static class ScenarioAttributes
     {
         ArgumentNullException.ThrowIfNull(testClass);
         ClientModsAttribute[] explicitSets = [.. CollectAttributes<ClientModsAttribute>(testClass)];
-        return explicitSets.Length > 0
-            ? explicitSets.SelectMany(attribute => attribute.ModPaths).Distinct(StringComparer.Ordinal).ToArray()
+        IEnumerable<string> declared = explicitSets.Length > 0
+            ? explicitSets.SelectMany(attribute => attribute.ModPaths)
             : Collect<PharosModsAttribute>(testClass, attribute => attribute.ModPaths);
+        return declared.Concat(ModPackPaths(testClass)).Distinct(StringComparer.Ordinal).ToArray();
     }
 
     /// <summary>Whether a scenario declares an explicit client mod set, including an empty one.</summary>
     internal static bool HasExplicitClientMods(Type testClass) =>
-        CollectAttributes<ClientModsAttribute>(testClass).Any();
+        CollectAttributes<ClientModsAttribute>(testClass).Any()
+        || CollectAttributes<ModPackAttribute>(testClass).Any()
+        || !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(PackOverrideVariable));
+
+    /// <summary>Pack paths supplied by class/assembly attributes, or by the bisect runner.</summary>
+    internal static IReadOnlyList<string> ModPackPaths(Type testClass)
+    {
+        string? overridePack = Environment.GetEnvironmentVariable(PackOverrideVariable);
+        IEnumerable<string> manifests = string.IsNullOrWhiteSpace(overridePack)
+            ? CollectAttributes<ModPackAttribute>(testClass).Select(attribute => attribute.Path)
+            : [overridePack];
+        string[] selectedManifests = manifests.ToArray();
+        if (selectedManifests.Length == 0) return [];
+
+        string? assemblyDirectory = Path.GetDirectoryName(testClass.Assembly.Location);
+        return selectedManifests
+            .Select(manifest =>
+            {
+                if (Path.IsPathRooted(manifest)) return Path.GetFullPath(manifest);
+                if (string.IsNullOrWhiteSpace(assemblyDirectory))
+                    throw new InvalidOperationException($"Could not resolve the test assembly directory for {testClass.FullName}.");
+                return Path.GetFullPath(Path.Combine(assemblyDirectory, manifest));
+            })
+            .SelectMany(manifest => Zaldaryon.Pharos.Mods.ModPackResolver.Resolve(
+                manifest, allowEmpty: !string.IsNullOrWhiteSpace(overridePack)).Select(mod => mod.Path))
+            .Distinct(PathComparer)
+            .ToArray();
+    }
 
     /// <summary>
     /// Copies each mod (a folder, a .zip or a .dll) into <paramref name="modsDirectory"/>, where
@@ -490,6 +519,9 @@ internal static class ScenarioAttributes
 
     /// <summary>The environment variable that swaps a declared mod build for another one.</summary>
     public const string OverrideVariable = "PHAROS_MOD_OVERRIDE";
+
+    /// <summary>The manifest the pack-bisect runner supplies to each test process.</summary>
+    internal const string PackOverrideVariable = "PHAROS_PACK_OVERRIDE";
 
     /// <summary>
     /// The build of a declared mod that <paramref name="overrideRoot"/> points at, if any: a file,

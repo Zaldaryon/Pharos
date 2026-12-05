@@ -11,7 +11,7 @@ public sealed class PharosLoadSystem : ModSystem
 
     public override void StartPre(ICoreAPI api) { }
 
-    public override void Start(ICoreAPI api) { }
+    public override void Start(ICoreAPI api) => api.Network.RegisterChannel("pharosloadtest");
 
     public override void AssetsLoaded(ICoreAPI api) { }
 

@@ -150,3 +150,7 @@ The counts are exact.
   its `Status` and `Error`.
 - **Removal.** `ModCompatibilitySimulator` and its fake snapshot API are gone in 0.8. Stage the real
   mods with `[ServerMods]` or `[PharosMods]` and inspect them with this profile instead.
+
+For a combined Harmony, JSON patch, registry and dependency report, see
+[Mod packs](mod-packs.md#conflict-report). It builds on these real loader snapshots and explains
+which registry and patch inspection gaps make a negative result incomplete.

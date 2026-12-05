@@ -71,6 +71,9 @@ public static class PhCliRunner
                 case "smoke":
                     return SmokeCommand.Run(args[1..], stdout, stderr);
 
+                case "pack":
+                    return PackCommand.Run(args[1..], stdout, stderr);
+
                 case "run":
                     return ParallelRuns.RunCommand.Run(args[1..], stdout, stderr);
 
@@ -133,6 +136,10 @@ public static class PhCliRunner
 
                 case "help" when args.Length > 1 && args[1] == "smoke":
                     stdout.WriteLine(SmokeCommand.HelpText);
+                    return ExitCodeSuccess;
+
+                case "help" when args.Length > 1 && args[1] == "pack":
+                    stdout.WriteLine(PackCommand.HelpText);
                     return ExitCodeSuccess;
 
                 case "help" when args.Length > 1 && args[1] == "migrate-atlas":
