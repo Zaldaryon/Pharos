@@ -186,7 +186,7 @@ public sealed class BlockHookVisualCoverageTests : ClientServerScenarioBase
 
         // This fixture is stone in a survival world, so the engine mining path needs a pickaxe.
         ServerPlayer.GiveItem("game:pickaxe-iron");
-        bool pickaxeArrived = await WaitStepUntilAsync(
+        bool pickaxeArrived = await TryStepUntilAsync(
             () => Client!.RunOnClientThread(() => Client.TestPlayer.Inventory.Hotbar?.Any(slot =>
                 slot?.Itemstack?.Collectible.Code.ToString() == "game:pickaxe-iron") == true),
             maxFrames: 120);
