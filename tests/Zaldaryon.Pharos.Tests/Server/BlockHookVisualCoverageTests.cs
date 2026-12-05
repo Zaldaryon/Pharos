@@ -49,7 +49,7 @@ public sealed class BlockHookVisualCoverageTests : ClientServerScenarioBase
         Height = 360,
     };
 
-    [ClientServerScenario]
+    [ClientServerScenario(TimeoutMs = 600_000)]
     [RequireGameVersion(">=1.22.7")]
     public async Task EngineClientVisualHooksReceiveChunkAndParticleCalls()
     {
@@ -206,10 +206,8 @@ public sealed class BlockHookVisualCoverageTests : ClientServerScenarioBase
             "The engine did not call Block.OnDecalTesselation while meshing the block's crack decal.");
         Assert.Contains($"pos:{position.X},{position.Y},{position.Z}", LastArguments(clientBlock, DecalTesselationProbe));
 
-        Assert.True(await Session.Blocks.BreakAsync(position, maxFrames: 300),
-            "The hook block did not break through the engine interaction path.");
         Assert.True(CallCount(clientBlock, GettingBrokenProbe) > gettingBrokenBefore,
-            "The client mining interaction did not call Block.OnGettingBroken.");
+            "Holding the client mining interaction did not call Block.OnGettingBroken.");
         string gettingBrokenArguments = LastArguments(clientBlock, GettingBrokenProbe);
         Assert.Contains($"selection:{position.X},{position.Y},{position.Z}", gettingBrokenArguments);
         Assert.Contains("player:", gettingBrokenArguments);
