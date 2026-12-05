@@ -303,6 +303,7 @@ See the [inspection API reference](docs/inspection-api.md) for method signatures
 - [Writing Server Scenarios](docs/writing-server-scenarios.md): `[ServerScenario]`, `ServerScenarioBase`, `IServerTestPlayer`, and world helpers
 - [Engine Mode](docs/engine-mode.md): Booting a client that joins a real server offline, with character creation and the vanilla render pipeline
 - [Smoke Testing a Mod](docs/smoke-test.md): `pharos smoke` and `ModSmokeTest`, in a terminal or in CI
+- [Mod Packs](docs/mod-packs.md): exact offline pack manifests, conflict reports, smoke runs and test bisect
 - [Mod Sandbox Guards](docs/sandbox.md): file, network, process and credential-read checks while scenario mods run
 - [Doctor and Init](docs/doctor.md): `pharos doctor`, which checks the machine, and `pharos init`, which writes a first test project
 - [Game-state snapshots](docs/snapshots.md): Verify converters, block regions, runtime-value scrubbing and game-version baselines for xUnit v2 and v3
@@ -316,7 +317,7 @@ See the [inspection API reference](docs/inspection-api.md) for method signatures
 - [Comparing Before and After](docs/compare.md): `pharos compare`, which runs the same tests against a baseline and reports each metric's delta, verdict and budget
 - [Server Profiling](docs/server-profiling.md): `Server.Profile.MeasureAsync`, which breaks a measured stretch of ticks down by system, mod, block entity, entity, behavior, AI task and player traffic
 - [World Metrics](docs/world-metrics.md): `Server.Worldgen`, `Server.Saves` and `Server.WorldStats`, which attribute generation by pass and handler, split a save by category and mod data key, and count the loaded world
-- [Mod Loading](docs/mod-loading.md): `Server.Mods` and `Client.Mods`, which report mod states, systems, run order, JSON patch outcomes, compatibility assets and asset origins
+- [Mod Loading](docs/mod-loading.md): `Server.Mods` and `Client.Mods`, plus [mod-pack conflict analysis](docs/mod-packs.md) for Harmony, asset patches, registries, restore, smoke and bisect
 - [Content Sweep](docs/content-sweep.md): `[ContentSweep]` and `ContentSweep.RunAsync`, which place, break, round-trip and spawn each code from a mod
 - [Commands](docs/commands.md): `Server.Commands`, which reads a mod's command tree, runs its parsers without its handler, and records what the chat handlers did
 - [Held Items](docs/held-items.md): the held-item hooks, the mining times and the durability, and the holds a client or a bot makes

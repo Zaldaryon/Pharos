@@ -35,6 +35,9 @@ public class ModLoadingTests : ServerScenarioBase
             order.IndexOf("pharosloadmod") < order.IndexOf("pharosdependentmod"),
             "The dependency was not loaded before the mod that needs it: " + string.Join(", ", order));
         Assert.DoesNotContain("pharosmissingdependency", Server.Mods.MissingDependencies);
+        Assert.Contains(Server.Mods.Registrations, registration => registration.Kind == "channel-tcp"
+            && registration.Code == "pharosloadtest" && registration.ModId == "pharosloadmod");
+        Assert.DoesNotContain(Server.Mods.Notes, note => note.StartsWith("Registry conflict inspection is incomplete:", StringComparison.Ordinal));
     }
 
     [ServerScenario]
