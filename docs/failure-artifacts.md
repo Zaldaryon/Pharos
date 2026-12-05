@@ -16,6 +16,7 @@ has failure files gets `-2`, `-3` and so on. See [Metrics](metrics.md).
 | File | What it holds | Saved when |
 |------|---------------|------------|
 | `screenshot.png` | The last frame the client rendered. | The scenario has a client. |
+| `frames*.apng`, `frames*.mp4` | Frames captured by `Client.RecordFrames`. MP4 is attempted when `ffmpeg` is on `PATH`. | Any active frame recording; see [Visual capture](visual-capture.md). |
 | `client.log`, `server.log` | What the client and the server logged during the test. | `Logs` |
 | `client-logs/`, `server-logs/` | The game's own log files (`client-main.log`, `server-main.log` and the rest), up to their last 20 MB each. | `Logs` |
 | `packets.json` | The client-server traffic of the test, in the `PacketRecorder` format. | `Packets`, which is off by default |

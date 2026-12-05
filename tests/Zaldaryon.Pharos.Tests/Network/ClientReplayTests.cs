@@ -30,10 +30,13 @@ public class ClientReplayTests : ClientServerScenarioBase
         await StepUntilClientSees(pos, air);
         Assert.Equal(air, ClientBlock(pos));
 
+        using var capturedFrames = Client.RecordFrames(max: 300);
         TrafficReplayResult result = await Client.Replay.ServerTrafficAsync(recording);
 
         Assert.True(result.Delivered > 0, "The replay delivered nothing");
         Assert.True(result.Frames > 0, "The replay stepped no frames");
+        // Replay advances one initial synchronization frame before processing the packet groups.
+        Assert.Equal(Math.Min(result.Frames + 1, 300), capturedFrames.FrameCount);
         Assert.Equal(granite, ClientBlock(pos));
     }
 

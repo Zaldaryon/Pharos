@@ -49,7 +49,7 @@ public sealed class BlockHookVisualCoverageTests : ClientServerScenarioBase
         Height = 360,
     };
 
-    [ClientServerScenario]
+    [ClientServerScenario(TimeoutMs = 600_000)]
     [RequireGameVersion(">=1.22.7")]
     public async Task EngineClientVisualHooksReceiveChunkAndParticleCalls()
     {
@@ -61,8 +61,8 @@ public sealed class BlockHookVisualCoverageTests : ClientServerScenarioBase
             ?? throw new InvalidOperationException("Test mod falling block 'pharoshookmod:hookfalling' was not loaded on the client."));
         BlockBehavior clientParticleBehavior = Client.RunOnClientThread(() => Assert.Single(clientBlock.BlockBehaviors,
             candidate => candidate.GetType().FullName == "PharosHookMod.PharosHookBlockBehavior"));
-        Client.RunOnClientThread(() => EnableFixtureHook(clientParticleBehavior, "EnableClientParticleTicksForCoverage"));
-        Client.RunOnClientThread(() => EnableFixtureHook(clientParticleBehavior, "EnableBlockInteractionsForCoverage"));
+        Client.RunOnClientThread(() => InvokeFixtureHook(clientParticleBehavior, "EnableClientParticleTicksForCoverage"));
+        Client.RunOnClientThread(() => InvokeFixtureHook(clientParticleBehavior, "EnableBlockInteractionsForCoverage"));
 
         JObject hookManifest = JObject.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "block-hook-manifest.json")));
         string visualScenario = $"{nameof(BlockHookVisualCoverageTests)}.{nameof(EngineClientVisualHooksReceiveChunkAndParticleCalls)}";
@@ -159,6 +159,7 @@ public sealed class BlockHookVisualCoverageTests : ClientServerScenarioBase
         }
         AssertValidCancelReason(clientBlock, InteractCancelBlockProbe);
         AssertValidBehaviorHandling(clientParticleBehavior, InteractCancelBehaviorProbe);
+        Client.RunOnClientThread(() => InvokeFixtureHook(clientParticleBehavior, "DisableBlockInteractionsForCoverage"));
         int retessellated = 0;
         Client.RunOnClientThread(() => Client.Client.api.World.BlockAccessor.MarkBlockDirty(
             position,
@@ -169,11 +170,32 @@ public sealed class BlockHookVisualCoverageTests : ClientServerScenarioBase
             "The targeted chunk did not call Block.OnJsonTesselation on the hook block.");
         Assert.Contains($"pos:{position.X},{position.Y},{position.Z}", LastArguments(clientBlock, JsonTesselationProbe));
 
+        const string pickaxeCode = "game:pickaxe-copper";
+        ServerPlayer.GiveItem(pickaxeCode);
+        bool pickaxeArrived = await TryStepUntilAsync(
+            () => Client!.RunOnClientThread(() => Client.TestPlayer.Inventory.Hotbar?.Any(slot =>
+                slot?.Itemstack?.Collectible.Code.ToString() == pickaxeCode) == true),
+            maxFrames: 120);
+        Assert.True(pickaxeArrived, "The survival player's copper pickaxe never reached the client hotbar");
+        int pickaxeSlot = Client!.RunOnClientThread(() =>
+        {
+            IInventory hotbar = Client.TestPlayer.Inventory.Hotbar!;
+            return Enumerable.Range(0, hotbar.Count).First(index =>
+                hotbar[index]?.Itemstack?.Collectible.Code.ToString() == pickaxeCode);
+        });
+        Client.Input.PressKey(pickaxeSlot == 9 ? GlKeys.Number0 : GlKeys.Number1 + pickaxeSlot);
+        await Session.StepFramesAsync(2);
+        Assert.Equal(pickaxeSlot, Client.RunOnClientThread(() => Client.Client.player.InventoryManager.ActiveHotbarSlotNumber));
+        bool pickaxeSelectedOnServer = await TryStepUntilAsync(
+            () => Server!.RunOnGameThread(() => ServerPlayer.Player?.InventoryManager.ActiveHotbarSlotNumber == pickaxeSlot),
+            maxFrames: 120);
+        Assert.True(pickaxeSelectedOnServer, "The server never observed the survival player's copper pickaxe selection");
+
         Assert.True(await Session.Blocks.AimAtAsync(position), $"The client could not aim at the hook block at {position}.");
         Client.Controls.Press(PlayerAction.Attack);
         try
         {
-            await Client.Decals.WaitForDecalAsync(position, maxFrames: 180);
+            await Client.Decals.WaitForDecalAsync(position, maxFrames: 600);
         }
         finally
         {
@@ -183,6 +205,27 @@ public sealed class BlockHookVisualCoverageTests : ClientServerScenarioBase
         Assert.True(CallCount(clientBlock, DecalTesselationProbe) > decalBefore,
             "The engine did not call Block.OnDecalTesselation while meshing the block's crack decal.");
         Assert.Contains($"pos:{position.X},{position.Y},{position.Z}", LastArguments(clientBlock, DecalTesselationProbe));
+
+        const string finishingPickaxeCode = "game:pickaxe-steel";
+        ServerPlayer.GiveItem(finishingPickaxeCode);
+        bool finishingPickaxeArrived = await TryStepUntilAsync(
+            () => Client!.RunOnClientThread(() => Client.TestPlayer.Inventory.Hotbar?.Any(slot =>
+                slot?.Itemstack?.Collectible.Code.ToString() == finishingPickaxeCode) == true),
+            maxFrames: 120);
+        Assert.True(finishingPickaxeArrived, "The survival player's steel pickaxe never reached the client hotbar");
+        int finishingPickaxeSlot = Client!.RunOnClientThread(() =>
+        {
+            IInventory hotbar = Client.TestPlayer.Inventory.Hotbar!;
+            return Enumerable.Range(0, hotbar.Count).First(index =>
+                hotbar[index]?.Itemstack?.Collectible.Code.ToString() == finishingPickaxeCode);
+        });
+        Client.Input.PressKey(finishingPickaxeSlot == 9 ? GlKeys.Number0 : GlKeys.Number1 + finishingPickaxeSlot);
+        await Session.StepFramesAsync(2);
+        Assert.Equal(finishingPickaxeSlot, Client.RunOnClientThread(() => Client.Client.player.InventoryManager.ActiveHotbarSlotNumber));
+        bool finishingPickaxeSelectedOnServer = await TryStepUntilAsync(
+            () => Server!.RunOnGameThread(() => ServerPlayer.Player?.InventoryManager.ActiveHotbarSlotNumber == finishingPickaxeSlot),
+            maxFrames: 120);
+        Assert.True(finishingPickaxeSelectedOnServer, "The server never observed the survival player's steel pickaxe selection");
 
         Assert.True(await Session.Blocks.BreakAsync(position, maxFrames: 300),
             "The hook block did not break through the engine interaction path.");
@@ -268,7 +311,7 @@ public sealed class BlockHookVisualCoverageTests : ClientServerScenarioBase
         return (string?)method.Invoke(probe, [signature]) ?? "";
     }
 
-    private static void EnableFixtureHook(object probe, string methodName)
+    private static void InvokeFixtureHook(object probe, string methodName)
     {
         MethodInfo method = probe.GetType().GetMethod(methodName, BindingFlags.Public | BindingFlags.Instance)
             ?? throw new InvalidOperationException($"{probe.GetType().FullName} does not expose {methodName}.");

@@ -342,7 +342,7 @@ public static class ReportCommand
 
     private static void AppendHtmlArtifacts(StringBuilder html, string? directory, string artifactsRoot, string outputDirectory)
     {
-        if (directory == null) return;
+        if (directory == null || !Directory.Exists(directory)) return;
 
         html.AppendLine("<div class=\"links\">");
         string relative = Relative(directory, outputDirectory);
@@ -351,6 +351,16 @@ public static class ReportCommand
         if (File.Exists(screenshot))
         {
             html.Append("<a href=\"").Append(Html(Path.Combine(relative, "screenshot.png"))).AppendLine("\">Screenshot</a>");
+        }
+        string[] recordings = Directory.EnumerateFiles(directory, "frames*.apng")
+            .Concat(Directory.EnumerateFiles(directory, "frames*.mp4"))
+            .Order(StringComparer.Ordinal)
+            .ToArray();
+        foreach (string recording in recordings)
+        {
+            string name = Path.GetFileName(recording);
+            html.Append("<a href=\"").Append(Html(Path.Combine(relative, name))).Append("\">")
+                .Append(Html(name)).AppendLine("</a>");
         }
         foreach (string name in new[] { "server.log", "client.log", "run.json" })
         {
@@ -366,6 +376,13 @@ public static class ReportCommand
         {
             byte[] bytes = File.ReadAllBytes(screenshot);
             html.Append("<p><img alt=\"Screenshot of the failure\" src=\"data:image/png;base64,")
+                .Append(Convert.ToBase64String(bytes)).AppendLine("\"></p>");
+        }
+        string? apng = recordings.FirstOrDefault(path => path.EndsWith(".apng", StringComparison.OrdinalIgnoreCase));
+        if (apng != null && new FileInfo(apng).Length is > 0 and <= 4_000_000)
+        {
+            byte[] bytes = File.ReadAllBytes(apng);
+            html.Append("<p><img alt=\"Recorded scenario frames\" src=\"data:image/apng;base64,")
                 .Append(Convert.ToBase64String(bytes)).AppendLine("\"></p>");
         }
         foreach (string name in new[] { "server.log", "client.log" })

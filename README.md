@@ -313,6 +313,7 @@ See the [inspection API reference](docs/inspection-api.md) for method signatures
 - [Run Reports](docs/reports.md): `pharos report`, which turns a run into an HTML page, a Markdown summary and timings
 - [Test Worlds](docs/test-worlds.md): Schematics, saved worlds with `[ServerWorld(SaveFile = ...)]`, and `pharos fixture`
 - [Failure Artifacts and the Watchdog](docs/failure-artifacts.md): The screenshot, logs, traffic and run details a failing scenario saves, and the timeout that stops a hung one
+- [Visual capture](docs/visual-capture.md): deterministic frame sequences, vanilla screenshots and video, and cinematic camera paths
 - [Metrics](docs/metrics.md): Named per-test metrics, automatic frame/tick/memory/GL/network/world collectors, and the `result.json` schema
 - [Comparing Before and After](docs/compare.md): `pharos compare`, which runs the same tests against a baseline and reports each metric's delta, verdict and budget
 - [Server Profiling](docs/server-profiling.md): `Server.Profile.MeasureAsync`, which breaks a measured stretch of ticks down by system, mod, block entity, entity, behavior, AI task and player traffic
