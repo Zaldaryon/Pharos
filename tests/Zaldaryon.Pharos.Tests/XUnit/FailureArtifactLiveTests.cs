@@ -54,6 +54,26 @@ public sealed class FailureArtifactLiveTests : IDisposable
     }
 
     [Fact]
+    public async Task FailingScenario_SavesRecordedFramesAsApng()
+    {
+        ScenarioRunnerHarness.RunResult result = await ScenarioRunnerHarness.RunAsync(typeof(FailingRecordedFrames), nameof(FailingRecordedFrames.Fails));
+
+        Assert.Equal(typeof(ScenarioFailedException).FullName, result.FailureType);
+        string path = Path.Combine(ArtifactDirectory(nameof(FailingRecordedFrames), nameof(FailingRecordedFrames.Fails)), "frames.apng");
+        AssertApng(path);
+        Assert.Contains("frames.apng", result.FailureMessage);
+    }
+
+    [Fact]
+    public async Task PassingScenario_KeepWritesRecordedFramesToItsArtifacts()
+    {
+        ScenarioRunnerHarness.RunResult result = await ScenarioRunnerHarness.RunAsync(typeof(KeptRecordedFrames), nameof(KeptRecordedFrames.Passes));
+
+        Assert.Single(result.Passed);
+        AssertApng(Path.Combine(_root, nameof(KeptRecordedFrames), nameof(KeptRecordedFrames.Passes), "frames.apng"));
+    }
+
+    [Fact]
     public async Task TimedOutScenario_IsStopped_Captured_AndTheNextScenarioRuns()
     {
         ScenarioRunnerHarness.RunResult timedOut = await ScenarioRunnerHarness.RunAsync(typeof(SteppingPair), nameof(SteppingPair.StepsForever));
@@ -122,6 +142,15 @@ public sealed class FailureArtifactLiveTests : IDisposable
         Assert.Equal(s_pngSignature, bytes[..8]);
     }
 
+    private static void AssertApng(string path)
+    {
+        Assert.True(File.Exists(path), $"No {Path.GetFileName(path)}");
+        byte[] bytes = File.ReadAllBytes(path);
+        Assert.True(bytes.Length > 50, $"The animated PNG is only {bytes.Length} bytes");
+        Assert.Equal(s_pngSignature, bytes[..8]);
+        Assert.True(bytes.AsSpan().IndexOf("acTL"u8) >= 0, "The APNG has no animation control chunk");
+    }
+
 #pragma warning disable xUnit1000 // Samples are private so the real test run does not discover them.
     private sealed class FailingPair : ClientServerScenarioBase
     {
@@ -137,6 +166,35 @@ public sealed class FailureArtifactLiveTests : IDisposable
             await Session!.StepFramesAsync(20);
             ServerHost!.RunOnGameThread(() => Server!.Api.Logger.Error("Pharos test error"));
             Assert.Equal(1, 2);
+        }
+    }
+
+    private sealed class FailingRecordedFrames : ClientServerScenarioBase
+    {
+        protected override HeadlessClientOptions ClientOptions => new() { BootMode = ClientBootMode.Engine, Width = 640, Height = 360 };
+
+        protected override Isolation Isolation => Isolation.Restart;
+
+        [ClientServerScenario]
+        public async Task Fails()
+        {
+            using var recording = Client!.RecordFrames(max: 2);
+            await Session!.StepFramesAsync(2);
+            Assert.Equal(2, recording.FrameCount);
+            Assert.Fail("The recorded scenario failed on purpose");
+        }
+    }
+
+    private sealed class KeptRecordedFrames : ClientServerScenarioBase
+    {
+        protected override HeadlessClientOptions ClientOptions => new() { BootMode = ClientBootMode.Engine, Width = 640, Height = 360 };
+
+        [ClientServerScenario]
+        public async Task Passes()
+        {
+            using var recording = Client!.RecordFrames(max: 2).Keep();
+            await Session!.StepFramesAsync(2);
+            Assert.Equal(2, recording.FrameCount);
         }
     }
 

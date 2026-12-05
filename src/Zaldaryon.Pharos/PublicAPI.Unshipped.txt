@@ -822,6 +822,80 @@ static Zaldaryon.Pharos.Inspection.ParticleValueRange.operator ==(Zaldaryon.Phar
 static Zaldaryon.Pharos.Inspection.ParticleVectorRange.operator !=(Zaldaryon.Pharos.Inspection.ParticleVectorRange? left, Zaldaryon.Pharos.Inspection.ParticleVectorRange? right) -> bool
 static Zaldaryon.Pharos.Inspection.ParticleVectorRange.operator ==(Zaldaryon.Pharos.Inspection.ParticleVectorRange? left, Zaldaryon.Pharos.Inspection.ParticleVectorRange? right) -> bool
 Zaldaryon.Pharos.Inspection.ParticleInspector.Capture(bool? seeded) -> Zaldaryon.Pharos.Inspection.ParticleCapture!
+Zaldaryon.Pharos.Core.HeadlessClient.CameraPath.get -> Zaldaryon.Pharos.Visual.CameraPathDriver!
+Zaldaryon.Pharos.Core.HeadlessClient.RecordFrames(int every = 1, int max = 300) -> Zaldaryon.Pharos.Visual.FrameSequenceRecorder!
+Zaldaryon.Pharos.Core.HeadlessClient.Screenshots.get -> Zaldaryon.Pharos.Visual.ScreenshotDriver!
+Zaldaryon.Pharos.Core.HeadlessClient.VideoRecorder.get -> Zaldaryon.Pharos.Visual.VideoRecorderDriver!
+Zaldaryon.Pharos.Visual.CameraPath
+Zaldaryon.Pharos.Visual.CameraPath.PlayAsync(int framesPerPoint, System.Func<int, Zaldaryon.Pharos.Core.FramebufferSnapshot!, System.Threading.Tasks.Task!>? atPoint = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Visual.CameraPath.Points.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Visual.CameraPathPoint!>!
+Zaldaryon.Pharos.Visual.CameraPathDocument
+Zaldaryon.Pharos.Visual.CameraPathDocument.<Clone>$() -> Zaldaryon.Pharos.Visual.CameraPathDocument!
+Zaldaryon.Pharos.Visual.CameraPathDocument.CameraPathDocument(int Version, System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Visual.CameraPathPoint!>! Points) -> void
+Zaldaryon.Pharos.Visual.CameraPathDocument.Deconstruct(out int Version, out System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Visual.CameraPathPoint!>! Points) -> void
+Zaldaryon.Pharos.Visual.CameraPathDocument.Equals(Zaldaryon.Pharos.Visual.CameraPathDocument? other) -> bool
+Zaldaryon.Pharos.Visual.CameraPathDocument.Points.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Visual.CameraPathPoint!>!
+Zaldaryon.Pharos.Visual.CameraPathDocument.Points.init -> void
+Zaldaryon.Pharos.Visual.CameraPathDocument.Version.get -> int
+Zaldaryon.Pharos.Visual.CameraPathDocument.Version.init -> void
+Zaldaryon.Pharos.Visual.CameraPathDriver
+Zaldaryon.Pharos.Visual.CameraPathDriver.Load(string! path) -> Zaldaryon.Pharos.Visual.CameraPath!
+Zaldaryon.Pharos.Visual.CameraPathDriver.Save(string! path, System.Collections.Generic.IEnumerable<Zaldaryon.Pharos.Visual.CameraPathPoint!>! points) -> void
+Zaldaryon.Pharos.Visual.CameraPathPoint
+Zaldaryon.Pharos.Visual.CameraPathPoint.<Clone>$() -> Zaldaryon.Pharos.Visual.CameraPathPoint!
+Zaldaryon.Pharos.Visual.CameraPathPoint.CameraPathPoint(double X, double Y, double Z, float Pitch, float Yaw, float Roll) -> void
+Zaldaryon.Pharos.Visual.CameraPathPoint.Deconstruct(out double X, out double Y, out double Z, out float Pitch, out float Yaw, out float Roll) -> void
+Zaldaryon.Pharos.Visual.CameraPathPoint.Equals(Zaldaryon.Pharos.Visual.CameraPathPoint? other) -> bool
+Zaldaryon.Pharos.Visual.CameraPathPoint.Pitch.get -> float
+Zaldaryon.Pharos.Visual.CameraPathPoint.Pitch.init -> void
+Zaldaryon.Pharos.Visual.CameraPathPoint.Roll.get -> float
+Zaldaryon.Pharos.Visual.CameraPathPoint.Roll.init -> void
+Zaldaryon.Pharos.Visual.CameraPathPoint.X.get -> double
+Zaldaryon.Pharos.Visual.CameraPathPoint.X.init -> void
+Zaldaryon.Pharos.Visual.CameraPathPoint.Y.get -> double
+Zaldaryon.Pharos.Visual.CameraPathPoint.Y.init -> void
+Zaldaryon.Pharos.Visual.CameraPathPoint.Yaw.get -> float
+Zaldaryon.Pharos.Visual.CameraPathPoint.Yaw.init -> void
+Zaldaryon.Pharos.Visual.CameraPathPoint.Z.get -> double
+Zaldaryon.Pharos.Visual.CameraPathPoint.Z.init -> void
+Zaldaryon.Pharos.Visual.FrameSequenceRecorder
+Zaldaryon.Pharos.Visual.FrameSequenceRecorder.CaptureError.get -> System.Exception?
+Zaldaryon.Pharos.Visual.FrameSequenceRecorder.Dispose() -> void
+Zaldaryon.Pharos.Visual.FrameSequenceRecorder.Frame(int index) -> Zaldaryon.Pharos.Core.FramebufferSnapshot!
+Zaldaryon.Pharos.Visual.FrameSequenceRecorder.FrameCount.get -> int
+Zaldaryon.Pharos.Visual.FrameSequenceRecorder.Keep() -> Zaldaryon.Pharos.Visual.FrameSequenceRecorder!
+Zaldaryon.Pharos.Visual.FrameSequenceRecorder.KeepOnFailure() -> Zaldaryon.Pharos.Visual.FrameSequenceRecorder!
+Zaldaryon.Pharos.Visual.FrameSequenceRecorder.MemoryLimitReached.get -> bool
+Zaldaryon.Pharos.Visual.ScreenshotDriver
+Zaldaryon.Pharos.Visual.ScreenshotDriver.TakeAsync(bool scale = false, int maxFrames = 120, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+Zaldaryon.Pharos.Visual.VideoRecorderDriver
+Zaldaryon.Pharos.Visual.VideoRecorderDriver.RecordAsync(int frames, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Visual.VideoRecordingResult!>!
+Zaldaryon.Pharos.Visual.VideoRecordingResult
+Zaldaryon.Pharos.Visual.VideoRecordingResult.<Clone>$() -> Zaldaryon.Pharos.Visual.VideoRecordingResult!
+Zaldaryon.Pharos.Visual.VideoRecordingResult.Deconstruct(out int Width, out int Height, out System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Core.FramebufferSnapshot!>! Frames) -> void
+Zaldaryon.Pharos.Visual.VideoRecordingResult.Equals(Zaldaryon.Pharos.Visual.VideoRecordingResult? other) -> bool
+Zaldaryon.Pharos.Visual.VideoRecordingResult.Frames.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Core.FramebufferSnapshot!>!
+Zaldaryon.Pharos.Visual.VideoRecordingResult.Frames.init -> void
+Zaldaryon.Pharos.Visual.VideoRecordingResult.Height.get -> int
+Zaldaryon.Pharos.Visual.VideoRecordingResult.Height.init -> void
+Zaldaryon.Pharos.Visual.VideoRecordingResult.VideoRecordingResult(int Width, int Height, System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Core.FramebufferSnapshot!>! Frames) -> void
+Zaldaryon.Pharos.Visual.VideoRecordingResult.Width.get -> int
+Zaldaryon.Pharos.Visual.VideoRecordingResult.Width.init -> void
+override Zaldaryon.Pharos.Visual.CameraPathDocument.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Visual.CameraPathDocument.GetHashCode() -> int
+override Zaldaryon.Pharos.Visual.CameraPathDocument.ToString() -> string!
+override Zaldaryon.Pharos.Visual.CameraPathPoint.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Visual.CameraPathPoint.GetHashCode() -> int
+override Zaldaryon.Pharos.Visual.CameraPathPoint.ToString() -> string!
+override Zaldaryon.Pharos.Visual.VideoRecordingResult.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Visual.VideoRecordingResult.GetHashCode() -> int
+override Zaldaryon.Pharos.Visual.VideoRecordingResult.ToString() -> string!
+static Zaldaryon.Pharos.Visual.CameraPathDocument.operator !=(Zaldaryon.Pharos.Visual.CameraPathDocument? left, Zaldaryon.Pharos.Visual.CameraPathDocument? right) -> bool
+static Zaldaryon.Pharos.Visual.CameraPathDocument.operator ==(Zaldaryon.Pharos.Visual.CameraPathDocument? left, Zaldaryon.Pharos.Visual.CameraPathDocument? right) -> bool
+static Zaldaryon.Pharos.Visual.CameraPathPoint.operator !=(Zaldaryon.Pharos.Visual.CameraPathPoint? left, Zaldaryon.Pharos.Visual.CameraPathPoint? right) -> bool
+static Zaldaryon.Pharos.Visual.CameraPathPoint.operator ==(Zaldaryon.Pharos.Visual.CameraPathPoint? left, Zaldaryon.Pharos.Visual.CameraPathPoint? right) -> bool
+static Zaldaryon.Pharos.Visual.VideoRecordingResult.operator !=(Zaldaryon.Pharos.Visual.VideoRecordingResult? left, Zaldaryon.Pharos.Visual.VideoRecordingResult? right) -> bool
+static Zaldaryon.Pharos.Visual.VideoRecordingResult.operator ==(Zaldaryon.Pharos.Visual.VideoRecordingResult? left, Zaldaryon.Pharos.Visual.VideoRecordingResult? right) -> bool
 Zaldaryon.Pharos.Mods.HarmonyPatchRecord
 Zaldaryon.Pharos.Mods.HarmonyPatchRecord.<Clone>$() -> Zaldaryon.Pharos.Mods.HarmonyPatchRecord!
 Zaldaryon.Pharos.Mods.HarmonyPatchRecord.After.get -> System.Collections.Generic.IReadOnlyList<string!>!

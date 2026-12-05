@@ -869,6 +869,8 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
             return;
         }
 
+        Exception? keptFrameFailure = _client?.WriteKeptFrameArtifacts();
+
         Exception? environmentFailure = null;
         if (_environmentContext is { } environmentContext)
         {
@@ -885,6 +887,10 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
             AbandonRunningScenario();
             throw new TimeoutException("Scenario environment cleanup did not stop; the client and server were abandoned to avoid reusing them in a dirty state.", environmentFailure);
         }
+
+        Exception? teardownFailure = environmentFailure == null ? keptFrameFailure
+            : keptFrameFailure == null ? environmentFailure
+            : new AggregateException(environmentFailure, keptFrameFailure);
 
         // Settings are process-wide: the next scenario's client must not inherit them.
         try
@@ -954,10 +960,10 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
             ScenarioHostPool.Return(GetType(), _poolKey!, Detach());
             _gate?.Dispose();
             _gate = null;
-            Exception? teardownFailure = isolationFailure != null && environmentFailure != null
-                ? new AggregateException(isolationFailure, environmentFailure)
-                : isolationFailure ?? environmentFailure;
-            ScenarioFailures.ThrowAll(teardownFailure, () => LoggedErrorGate.ThrowIfAny(loggedErrors));
+            Exception? isolationTeardownFailure = isolationFailure != null && teardownFailure != null
+                ? new AggregateException(isolationFailure, teardownFailure)
+                : isolationFailure ?? teardownFailure;
+            ScenarioFailures.ThrowAll(isolationTeardownFailure, () => LoggedErrorGate.ThrowIfAny(loggedErrors));
             return;
         }
 
@@ -1020,9 +1026,9 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
         _gate?.Dispose();
         _gate = null;
 
-        Exception? finalFailure = isolationFailure != null && environmentFailure != null
-            ? new AggregateException(isolationFailure, environmentFailure)
-            : isolationFailure ?? environmentFailure;
+        Exception? finalFailure = isolationFailure != null && teardownFailure != null
+            ? new AggregateException(isolationFailure, teardownFailure)
+            : isolationFailure ?? teardownFailure;
         ScenarioFailures.ThrowAll(finalFailure, () => LoggedErrorGate.ThrowIfAny(loggedErrors));
     }
 

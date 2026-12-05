@@ -3,7 +3,9 @@ using System.Xml.Linq;
 using Xunit;
 using Zaldaryon.Pharos.Cli;
 using Zaldaryon.Pharos.Cli.ParallelRuns;
+using Zaldaryon.Pharos.Core;
 using Zaldaryon.Pharos.Scenarios;
+using Zaldaryon.Pharos.Visual;
 
 namespace Zaldaryon.Pharos.Tests.Cli;
 
@@ -35,6 +37,11 @@ public sealed class ReportCommandTests : IDisposable
         string trx = WriteTrx();
         string artifacts = Directory.CreateDirectory(Path.Combine(_root, "artifacts", "worker-1", "SampleTests", "Fails")).FullName;
         File.WriteAllBytes(Path.Combine(artifacts, "screenshot.png"), s_png);
+        ApngEncoder.Save(Path.Combine(artifacts, "frames.apng"),
+        [
+            new FrameSequenceRecorder.CapturedFrame(new FramebufferSnapshot([1, 2, 3, 255], 1, 1), 1f / 60),
+        ]);
+        File.WriteAllBytes(Path.Combine(artifacts, "frames.mp4"), [1, 2, 3]);
         File.WriteAllText(Path.Combine(artifacts, "server.log"), "line one\nline two\n");
         File.WriteAllText(Path.Combine(artifacts, "run.json"), "{}");
         string manifest = WriteManifest(trx, artifacts);
@@ -50,6 +57,9 @@ public sealed class ReportCommandTests : IDisposable
         Assert.Contains("1 failed", page, StringComparison.Ordinal);
         Assert.Contains("Boom", page, StringComparison.Ordinal);
         Assert.Contains("data:image/png;base64,", page, StringComparison.Ordinal);
+        Assert.Contains("data:image/apng;base64,", page, StringComparison.Ordinal);
+        Assert.Contains("frames.apng", page, StringComparison.Ordinal);
+        Assert.Contains("frames.mp4", page, StringComparison.Ordinal);
         Assert.Contains("Last lines of server.log", page, StringComparison.Ordinal);
         Assert.Contains("line two", page, StringComparison.Ordinal);
 

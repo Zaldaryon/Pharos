@@ -382,6 +382,8 @@ public abstract class ClientScenarioBase : IScenarioLifecycle, IAsyncDisposable
             return;
         }
 
+        Exception? keptFrameFailure = Client?.WriteKeptFrameArtifacts();
+
         Exception? environmentFailure = null;
         if (_environmentContext is { } environmentContext)
         {
@@ -449,7 +451,10 @@ public abstract class ClientScenarioBase : IScenarioLifecycle, IAsyncDisposable
             _gate = null;
         }
 
-        ScenarioFailures.ThrowAll(environmentFailure, () => LoggedErrorGate.ThrowIfAny(loggedErrors));
+        Exception? teardownFailure = environmentFailure == null ? keptFrameFailure
+            : keptFrameFailure == null ? environmentFailure
+            : new AggregateException(environmentFailure, keptFrameFailure);
+        ScenarioFailures.ThrowAll(teardownFailure, () => LoggedErrorGate.ThrowIfAny(loggedErrors));
     }
 
     ValueTask IAsyncDisposable.DisposeAsync() => new(DisposeAsync());

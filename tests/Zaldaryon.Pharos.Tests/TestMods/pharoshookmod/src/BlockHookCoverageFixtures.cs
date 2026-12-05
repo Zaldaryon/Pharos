@@ -7,6 +7,12 @@ using Vintagestory.API.MathTools;
 
 namespace PharosHookMod;
 
+public sealed partial class PharosHookBlockBehavior
+{
+    public void DisableBlockInteractionsForCoverage() =>
+        System.Threading.Interlocked.Exchange(ref _blockInteractionsEnabled, 0);
+}
+
 internal sealed class CoverageGeometryTester : IGeometryTester
 {
     public BlockEntity GetCurrentBlockEntityOnSide(BlockFacing side) =>
