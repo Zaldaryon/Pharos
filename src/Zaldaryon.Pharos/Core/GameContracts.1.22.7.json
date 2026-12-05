@@ -4276,6 +4276,20 @@
     {
       "assemblyName": "VintagestoryLib",
       "typeName": "Vintagestory.Client.NoObf.ClientPlatformWindows",
+      "kind": "Method",
+      "memberName": "Window_FileDrop",
+      "signatures": [
+        "private instance System.Void Window_FileDrop(OpenTK.Windowing.Common.FileDropEventArgs)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Bootstrap.HeadlessWindow..cctor"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryLib",
+      "typeName": "Vintagestory.Client.NoObf.ClientPlatformWindows",
       "kind": "Field",
       "memberName": "assetManager",
       "signatures": [
@@ -4283,6 +4297,20 @@
       ],
       "drivers": [
         "Zaldaryon.Pharos.Bootstrap.HeadlessClientBootstrap.Boot"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryLib",
+      "typeName": "Vintagestory.Client.NoObf.ClientPlatformWindows",
+      "kind": "Field",
+      "memberName": "focusChangedDelegates",
+      "signatures": [
+        "private instance System.Collections.Generic.List`1[[Vintagestory.Client.NoObf.ClientPlatformAbstract+OnFocusChanged, VintagestoryLib, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] focusChangedDelegates"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Bootstrap.EngineFocusPatcher..cctor"
       ],
       "required": true,
       "exactOverload": false
@@ -4339,6 +4367,20 @@
       ],
       "drivers": [
         "Zaldaryon.Pharos.Input.EngineInputSink..cctor"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryLib",
+      "typeName": "Vintagestory.Client.NoObf.ClientPlatformWindows",
+      "kind": "Method",
+      "memberName": "window_FocusChanged",
+      "signatures": [
+        "private instance System.Void window_FocusChanged(OpenTK.Windowing.Common.FocusedChangedEventArgs)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Bootstrap.EngineFocusPatcher..cctor"
       ],
       "required": true,
       "exactOverload": false
