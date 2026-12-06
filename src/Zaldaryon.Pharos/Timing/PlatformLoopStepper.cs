@@ -27,10 +27,6 @@ namespace Zaldaryon.Pharos.Timing;
 /// </remarks>
 public sealed class PlatformLoopStepper
 {
-    private static readonly FieldInfo? s_renderFrameMethod =
-        typeof(ClientPlatformWindows).GetField("window_RenderFrame", BindingFlags.Instance | BindingFlags.NonPublic)
-        ?? typeof(ClientPlatformWindows).GetField("_renderFrameHandler", BindingFlags.Instance | BindingFlags.NonPublic);
-
     private static readonly MethodInfo? s_onRenderFrame =
         typeof(ClientPlatformWindows).GetMethod("window_RenderFrame", BindingFlags.Instance | BindingFlags.NonPublic, null, [typeof(FrameEventArgs)], null);
 

@@ -1043,3 +1043,25 @@ static Zaldaryon.Pharos.Mods.RegistryRegistration.operator !=(Zaldaryon.Pharos.M
 static Zaldaryon.Pharos.Mods.RegistryRegistration.operator ==(Zaldaryon.Pharos.Mods.RegistryRegistration? left, Zaldaryon.Pharos.Mods.RegistryRegistration? right) -> bool
 Zaldaryon.Pharos.Cli.SmokeOptions.PackPath.get -> string?
 Zaldaryon.Pharos.Cli.SmokeOptions.PackPath.init -> void
+Zaldaryon.Pharos.Core.GameContractException
+Zaldaryon.Pharos.Core.GameContractException.Candidates.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.Core.GameContractException.Driver.get -> string!
+Zaldaryon.Pharos.Core.GameContractException.GameVersion.get -> string!
+Zaldaryon.Pharos.Core.GameContractException.MemberName.get -> string!
+Zaldaryon.Pharos.Core.GameContractException.TargetType.get -> string!
+Zaldaryon.Pharos.Core.GameContractAvailability
+static Zaldaryon.Pharos.Core.GameContractAvailability.CoverageMatrix.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Core.GameContractSurfaceAvailability!>!
+static Zaldaryon.Pharos.Core.GameContractAvailability.GetStatus(string! driver, string? gameVersion = null) -> Zaldaryon.Pharos.Core.GameContractAvailabilityStatus
+Zaldaryon.Pharos.Core.GameContractAvailabilityStatus
+Zaldaryon.Pharos.Core.GameContractAvailabilityStatus.Available = 1 -> Zaldaryon.Pharos.Core.GameContractAvailabilityStatus
+Zaldaryon.Pharos.Core.GameContractAvailabilityStatus.Unavailable = 2 -> Zaldaryon.Pharos.Core.GameContractAvailabilityStatus
+Zaldaryon.Pharos.Core.GameContractAvailabilityStatus.Unverified = 3 -> Zaldaryon.Pharos.Core.GameContractAvailabilityStatus
+Zaldaryon.Pharos.Core.GameContractAvailabilityStatus.Unknown = 0 -> Zaldaryon.Pharos.Core.GameContractAvailabilityStatus
+Zaldaryon.Pharos.Core.GameContractSurfaceAvailability
+Zaldaryon.Pharos.Core.GameContractSurfaceAvailability.Available.get -> bool?
+Zaldaryon.Pharos.Core.GameContractSurfaceAvailability.Driver.get -> string!
+Zaldaryon.Pharos.Core.GameContractSurfaceAvailability.Failures.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.Core.GameContractSurfaceAvailability.GameVersion.get -> string!
+Zaldaryon.Pharos.Core.GameContractSurfaceAvailability.Status.get -> Zaldaryon.Pharos.Core.GameContractAvailabilityStatus
+Zaldaryon.Pharos.Core.GameContractSurfaceAvailability.UnresolvedLookups.get -> System.Collections.Generic.IReadOnlyList<string!>!
+const Zaldaryon.Pharos.Cli.DoctorCommand.HelpText = "pharos doctor - check that this machine can run a Pharos suite\n\nUsage: pharos doctor [options]\n\nOptions:\n  --game <path>        The Vintage Story install; defaults to VINTAGE_STORY or a default\n  --contracts-reference <path>  Install matching the embedded 1.22.7 contract baseline\n  --project <path>     The test project or its folder; defaults to the current folder\n  --json               Write the report as JSON\n  --contracts-only    Check reflected game contracts and skip machine checks\n  --fix                Write the safe fixes: pharos-headless.sh and pharos.runsettings\n  -h, --help           Show this help\n\nExit codes: 0 no check failed, 1 a check failed, 2 doctor could not run.\n\nExamples:\n  pharos doctor\n  pharos doctor --json\n  pharos doctor --game /opt/vintagestory --contracts-only --json\n  pharos doctor --contracts-reference /opt/vs-1.22.7 --game /opt/vs-1.23.0 --contracts-only --json\n  pharos doctor --project tests/MyMod.Tests --fix" -> string!

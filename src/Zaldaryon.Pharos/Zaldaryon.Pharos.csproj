@@ -48,6 +48,10 @@
   </Target>
 
   <ItemGroup>
+    <EmbeddedResource Include="Core/GameContracts.1.22.7.json" LogicalName="Zaldaryon.Pharos.Core.GameContracts.1.22.7.json" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="Zaldaryon.Pharos.Tests" />
     <InternalsVisibleTo Include="Zaldaryon.Pharos.Verify" />
     <InternalsVisibleTo Include="Zaldaryon.Pharos.XUnit" />
