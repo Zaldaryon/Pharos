@@ -36,9 +36,10 @@ public sealed class DoctorCommandTests : IDisposable
         Assert.Equal(DoctorStatus.Ok, install.Status);
         Assert.Contains("unknown version", install.Message, StringComparison.Ordinal);
         Assert.Equal(DoctorStatus.Ok, report.Checks.Single(check => check.Name == "Natives").Status);
+        Assert.Equal(DoctorStatus.Fail, report.Checks.Single(check => check.Name == "Game contracts").Status);
         Assert.Equal(DoctorStatus.Ok, report.Checks.Single(check => check.Name == "Ports").Status);
-        Assert.True(report.AllGood);
-        Assert.Equal(0, report.ExitCode);
+        Assert.False(report.AllGood);
+        Assert.Equal(1, report.ExitCode);
     }
 
     [Fact]
@@ -63,13 +64,20 @@ public sealed class DoctorCommandTests : IDisposable
 
         int exit = DoctorCommand.Run(["--game", game, "--project", _root, "--json"], stdout, stderr);
 
-        Assert.Equal(0, exit);
+        Assert.Equal(1, exit);
         using JsonDocument document = JsonDocument.Parse(stdout.ToString());
         JsonElement root = document.RootElement;
-        Assert.Equal(1, root.GetProperty("schemaVersion").GetInt32());
-        Assert.True(root.GetProperty("allGood").GetBoolean());
+        Assert.Equal(2, root.GetProperty("schemaVersion").GetInt32());
+        Assert.False(root.GetProperty("allGood").GetBoolean());
+        JsonElement gameContracts = root.GetProperty("gameContracts");
+        Assert.True(gameContracts.GetProperty("checkedCount").GetInt32() > 0);
+        Assert.True(gameContracts.GetProperty("requiredCount").GetInt32() > 0);
+        Assert.True(gameContracts.GetProperty("findings").GetArrayLength() > 0);
         Assert.Equal("ok", root.GetProperty("checks")[0].GetProperty("status").GetString());
         Assert.Equal("Vintage Story", root.GetProperty("checks")[0].GetProperty("name").GetString());
+        Assert.Contains(root.GetProperty("checks").EnumerateArray(), check =>
+            check.GetProperty("name").GetString() == "Game contracts"
+            && check.GetProperty("status").GetString() == "fail");
         Assert.Equal("", stderr.ToString());
     }
 

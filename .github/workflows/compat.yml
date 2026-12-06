@@ -27,6 +27,7 @@ jobs:
     outputs:
       versions: ${{ steps.plan.outputs.versions }}
       required_versions: ${{ steps.plan.outputs.required_versions }}
+      contract_baseline_version: ${{ steps.plan.outputs.contract_baseline_version }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -40,10 +41,14 @@ jobs:
             || { echo "::error::versions must be a nonempty JSON array of unique game-version strings."; exit 1; }
           versions=$(echo "$VERSIONS" | jq -c .)
           required=$(jq -c '.requiredVersions' scripts/compatibility-supported-versions.json)
+          baseline=$(jq -r '.contractBaselineVersion' scripts/compatibility-supported-versions.json)
           jq -e -n --argjson versions "$versions" --argjson required "$required" '$required | all(.[]; . as $version | $versions | index($version) != null)' > /dev/null \
             || { echo "::error::the requested matrix must include every required supported game version: $required"; exit 1; }
+          jq -e -n --argjson versions "$versions" --arg baseline "$baseline" '$versions | index($baseline) != null' > /dev/null \
+            || { echo "::error::the requested matrix must include the contract baseline version: $baseline"; exit 1; }
           echo "versions=$versions" >> "$GITHUB_OUTPUT"
           echo "required_versions=$required" >> "$GITHUB_OUTPUT"
+          echo "contract_baseline_version=$baseline" >> "$GITHUB_OUTPUT"
 
   sweep:
     name: Vintage Story ${{ matrix.vs }}
@@ -64,7 +69,44 @@ jobs:
         with:
           dotnet-version: "10.0.x"
 
+      # Build the doctor against a pinned reference version, then compare that declaration set
+      # with each matrix install below.
+      - name: Set up the contract baseline
+        uses: ./.github/actions/setup-vintage-story
+        with:
+          version: ${{ needs.plan.outputs.contract_baseline_version }}
+          mesa: "false"
+          xvfb: "false"
+
+      - name: Preserve baseline game assemblies for dynamic type names
+        run: |
+          python3 - <<'PY'
+          import os
+          import shutil
+          from pathlib import Path
+
+          game = Path(os.environ["VINTAGE_STORY"])
+          reference = Path(os.environ["RUNNER_TEMP"]) / "contract-reference"
+          for source in (game, game / "Lib", game / "Mods"):
+              if not source.is_dir():
+                  continue
+              relative = source.relative_to(game)
+              target = reference / relative
+              target.mkdir(parents=True, exist_ok=True)
+              for assembly in source.glob("*.dll"):
+                  shutil.copy2(assembly, target / assembly.name)
+          PY
+
+      - name: Build the baseline contract CLI
+        run: |
+          dotnet build src/Zaldaryon.Pharos.Cli/Zaldaryon.Pharos.Cli.csproj -c Release
+          dotnet build src/Zaldaryon.Pharos.Bridge/Zaldaryon.Pharos.Bridge.csproj -c Release
+          mkdir -p "$RUNNER_TEMP/contract-cli"
+          cp -a src/Zaldaryon.Pharos.Cli/bin/Release/net10.0/. "$RUNNER_TEMP/contract-cli/"
+          cp src/Zaldaryon.Pharos.Bridge/bin/Release/net10.0/Zaldaryon.Pharos.Bridge.dll "$RUNNER_TEMP/contract-cli/"
+
       - name: Set up Vintage Story
+        id: vs
         uses: ./.github/actions/setup-vintage-story
         with:
           version: ${{ matrix.vs }}
@@ -85,6 +127,14 @@ jobs:
           dotnet tool install Zaldaryon.Pharos.Cli --tool-path "$RUNNER_TEMP/bin" --add-source ./tool-nupkg --version "0.0.0-compat.${{ github.run_id }}.${{ github.run_attempt }}"
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
 
+      - name: Check game member contracts
+        id: contracts
+        if: always() && steps.vs.outcome == 'success'
+        continue-on-error: true
+        run: |
+          mkdir -p out
+          dotnet "$RUNNER_TEMP/contract-cli/Zaldaryon.Pharos.Cli.dll" doctor --contracts-reference "$RUNNER_TEMP/contract-reference" --game "$VINTAGE_STORY" --contracts-only --json > "contract-${{ matrix.vs }}.json"
+
       - name: Live suite
         id: test
         if: steps.build.outcome == 'success' && steps.cli.outcome == 'success'
@@ -98,9 +148,18 @@ jobs:
         env:
           VS: ${{ matrix.vs }}
           BUILD: ${{ steps.build.outcome }}
+          CONTRACTS: ${{ steps.contracts.outcome }}
           TEST: ${{ steps.cli.outcome == 'failure' && 'failure' || steps.test.outcome }}
         run: |
           passed=0; failed=0; skipped=0; failures="[]"
+          contracts_status="not run"; contract_summary=""; contract_reference_version="unknown"; contract_failures=""; required_unverified_count=0
+          if [ -f "contract-$VS.json" ]; then
+            required_unverified_count=$(jq -r '.gameContracts.requiredUnverifiedCount // 0' "contract-$VS.json")
+            if [ "$CONTRACTS" = "success" ] && [ "$required_unverified_count" = "0" ]; then contracts_status="pass"; else contracts_status="fail"; fi
+            contract_summary=$(jq -r '[.checks[] | select(.name == "Game contracts") | .message][0] // "No game-contract summary was reported."' "contract-$VS.json")
+            contract_reference_version=$(jq -r '.gameContracts.referenceVersion // "unknown"' "contract-$VS.json")
+            contract_failures=$(jq -r '([.gameContracts.findings[]? | select(.status == "fail") | "\(.type).\(.member) (\((.drivers // [.driver]) | join(", ")))" ] + [.gameContracts.requiredDynamicLookups[]? | "unverified: \(.)"]) | join("; ")' "contract-$VS.json")
+          fi
           if [ -f out/live.trx ]; then
             counters=$(grep -o '<Counters [^>]*>' out/live.trx | head -1 || true)
             num() { echo "$counters" | grep -o " $1=\"[0-9]*\"" | grep -o '[0-9]*' || echo 0; }
@@ -109,11 +168,12 @@ jobs:
             failures=$(grep -o '<UnitTestResult [^>]*outcome="Failed"[^>]*>' out/live.trx | grep -o 'testName="[^"]*"' | sed 's/testName="//;s/"$//' | head -20 | jq -R . | jq -s -c . || echo '[]')
           fi
           if [ "$BUILD" != "success" ]; then status="build failed"
+          elif [ "$CONTRACTS" != "success" ] || [ "$required_unverified_count" != "0" ]; then status="contract fail"
           elif [ "$failed" != "0" ] || [ "$TEST" != "success" ]; then status="fail"
           else status="pass"; fi
-          jq -n --arg version "$VS" --arg build "$BUILD" --arg status "$status" \
+          jq -n --arg version "$VS" --arg build "$BUILD" --arg status "$status" --arg contracts_status "$contracts_status" --arg contract_reference_version "$contract_reference_version" --arg contract_summary "$contract_summary" --arg contract_failures "$contract_failures" --argjson required_unverified_count "$required_unverified_count" \
             --argjson passed "$passed" --argjson failed "$failed" --argjson skipped "$skipped" --argjson failures "$failures" \
-            '{version: $version, build: $build, status: $status, passed: $passed, failed: $failed, skipped: $skipped, failures: $failures}' \
+            '{version: $version, build: $build, status: $status, contracts_status: $contracts_status, contract_reference_version: $contract_reference_version, contract_summary: $contract_summary, contract_failures: $contract_failures, required_unverified_count: $required_unverified_count, passed: $passed, failed: $failed, skipped: $skipped, failures: $failures}' \
             > "result-$VS.json"
           cat "result-$VS.json"
 
@@ -124,6 +184,7 @@ jobs:
           name: compat-${{ matrix.vs }}
           path: |
             result-${{ matrix.vs }}.json
+            contract-${{ matrix.vs }}.json
             out/live.trx
           if-no-files-found: ignore
           retention-days: 30
@@ -151,12 +212,12 @@ jobs:
         run: |
           mkdir -p results
           {
-            echo "| Vintage Story | Build | Passed | Failed | Skipped | Status |"
-            echo "|---|---|---|---|---|---|"
+            echo "| Vintage Story | Build | Contract reference | Contracts | Contract result | Contract failures | Passed | Failed | Skipped | Status |"
+            echo "|---|---|---|---|---|---|---|---|---|---|"
             if compgen -G 'results/result-*.json' > /dev/null; then
-              jq -rs 'sort_by(.version | split("-")[0] | split(".") | map(tonumber)) | .[] | "| \(.version) | \(.build) | \(.passed) | \(.failed) | \(.skipped) | \(.status) |"' results/result-*.json
+              jq -rs 'sort_by(.version | split("-")[0] | split(".") | map(tonumber)) | .[] | "| \(.version) | \(.build) | \(.contract_reference_version) | \(.contracts_status) | \(.contract_summary) | \(.contract_failures) | \(.passed) | \(.failed) | \(.skipped) | \(.status) |"' results/result-*.json
             else
-              echo "| none | none | 0 | 0 | 0 | missing |"
+              echo "| none | none | unknown | missing | unavailable | unavailable | 0 | 0 | 0 | missing |"
             fi
             echo
             if compgen -G 'results/result-*.json' > /dev/null; then
@@ -172,7 +233,10 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: compatibility-table
-          path: compatibility-table.md
+          path: |
+            compatibility-table.md
+            results/result-*.json
+            results/contract-*.json
           retention-days: 90
 
       - name: Enforce supported versions

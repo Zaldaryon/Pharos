@@ -129,12 +129,12 @@ public sealed class WorldPhysicsDriver
                 ?? throw new MissingMethodException(RoomRegistryType, "GetRoomForPosition");
             object room = getRoom.Invoke(registry, [pos.Copy()])
                 ?? throw new InvalidOperationException($"The room registry found no room at {pos}.");
-            Cuboidi location = (Cuboidi)ProcessingDriver.Member(room, "Location")!;
+            Cuboidi location = (Cuboidi)GameMembers.Get(room, "Location")!;
             return new RoomReading(
-                (int)ProcessingDriver.Member(room, "ExitCount")!,
-                (int)ProcessingDriver.Member(room, "SkylightCount")!,
-                (int)ProcessingDriver.Member(room, "NonSkylightCount")!,
-                (bool)ProcessingDriver.Member(room, "IsSmallRoom")!,
+                (int)GameMembers.Get(room, "ExitCount")!,
+                (int)GameMembers.Get(room, "SkylightCount")!,
+                (int)GameMembers.Get(room, "NonSkylightCount")!,
+                (bool)GameMembers.Get(room, "IsSmallRoom")!,
                 new BlockPos(location.X1, location.Y1, location.Z1, pos.dimension),
                 new BlockPos(location.X2, location.Y2, location.Z2, pos.dimension));
         });

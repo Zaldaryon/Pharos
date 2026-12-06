@@ -1,6 +1,8 @@
 using System.Globalization;
+using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
+using System.Reflection;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -43,6 +45,8 @@ public sealed record DoctorOptions(string? GamePath = null, string? ProjectPath 
 /// <param name="Checks">The checks, in the order they ran.</param>
 public sealed record DoctorReport(string? GamePath, string? GameVersion, IReadOnlyList<DoctorCheck> Checks)
 {
+    internal GameContractInspection? GameContracts { get; init; }
+
     /// <summary>Whether no check failed.</summary>
     public bool AllGood => Checks.All(check => check.Status != DoctorStatus.Fail);
 
@@ -67,8 +71,10 @@ public static class DoctorCommand
 
         Options:
           --game <path>        The Vintage Story install; defaults to VINTAGE_STORY or a default
+          --contracts-reference <path>  Install matching the embedded 1.22.7 contract baseline
           --project <path>     The test project or its folder; defaults to the current folder
           --json               Write the report as JSON
+          --contracts-only    Check reflected game contracts and skip machine checks
           --fix                Write the safe fixes: pharos-headless.sh and pharos.runsettings
           -h, --help           Show this help
 
@@ -77,6 +83,8 @@ public static class DoctorCommand
         Examples:
           pharos doctor
           pharos doctor --json
+          pharos doctor --game /opt/vintagestory --contracts-only --json
+          pharos doctor --contracts-reference /opt/vs-1.22.7 --game /opt/vs-1.23.0 --contracts-only --json
           pharos doctor --project tests/MyMod.Tests --fix
         """;
 
@@ -95,18 +103,82 @@ public static class DoctorCommand
 
         try
         {
-            DoctorOptions options = Parse(args);
-            DoctorReport report = Inspect(options);
+            (DoctorOptions options, bool contractsOnly, string? contractReferencePath) = Parse(args);
+            DoctorReport report = Inspect(options, contractsOnly, contractReferencePath);
             List<string> fixes = options.Fix ? Fix(options, report) : [];
             if (options.Json)
             {
                 stdout.WriteLine(JsonSerializer.Serialize(new
                 {
-                    schemaVersion = 1,
+                    schemaVersion = 2,
                     allGood = report.AllGood,
                     exitCode = report.ExitCode,
                     gamePath = report.GamePath,
                     gameVersion = report.GameVersion,
+                    gameContracts = report.GameContracts is { } gameContracts ? new
+                    {
+                        referenceVersion = gameContracts.ReferenceGameVersion,
+                        checkedGameVersion = report.GameVersion,
+                        checkedCount = gameContracts.ContractCount,
+                        requiredCount = gameContracts.RequiredCount,
+                        resolvedCount = gameContracts.PassedCount,
+                        missingRequiredCount = gameContracts.MissingCount,
+                        optionalUnavailableCount = gameContracts.OptionalMissingCount,
+                        requiredUnverifiedCount = gameContracts.RequiredDynamicLookups,
+                        elapsedMilliseconds = gameContracts.Elapsed.TotalMilliseconds,
+                        findings = gameContracts.Findings.Select(finding => new
+                        {
+                            assembly = finding.Contract.AssemblyName,
+                            type = finding.Contract.TypeName,
+                            kind = finding.Contract.Kind switch
+                            {
+                                GameContractMemberKind.FieldOrProperty => "field-or-property",
+                                _ => finding.Contract.Kind.ToString().ToLowerInvariant(),
+                            },
+                            member = finding.Contract.MemberName,
+                            driver = finding.Contract.Drivers.FirstOrDefault(),
+                            drivers = finding.Contract.Drivers,
+                            required = finding.Contract.Required,
+                            exactOverload = finding.Contract.ExactOverload,
+                            expectedSignatures = finding.Contract.Signatures,
+                            actualSignature = finding.ActualSignature,
+                            expectedFromVersion = gameContracts.ReferenceGameVersion,
+                            verifiedOnVersion = report.GameVersion,
+                            status = finding.Found ? "ok" : finding.Contract.Required ? "fail" : "optional-unavailable",
+                        }),
+                        dynamicLookups = gameContracts.DynamicLookupSites,
+                        requiredDynamicLookups = gameContracts.RequiredDynamicLookupSites,
+                        optionalDynamicLookups = gameContracts.OptionalDynamicLookupSites.Select(lookup => new
+                        {
+                            site = lookup.Site,
+                            reason = lookup.Reason,
+                        }),
+                        coveredDynamicLookups = gameContracts.CoveredDynamicLookups.Select(binding => new
+                        {
+                            site = binding.Site,
+                            contracts = binding.Contracts.Select(contract => new
+                            {
+                                assembly = contract.AssemblyName,
+                                type = contract.TypeName,
+                                kind = contract.Kind switch
+                                {
+                                    GameContractMemberKind.FieldOrProperty => "field-or-property",
+                                    _ => contract.Kind.ToString().ToLowerInvariant(),
+                                },
+                                member = contract.MemberName,
+                                driver = contract.Driver,
+                                expectedSignatures = contract.Signatures,
+                                exactOverload = contract.ExactOverload,
+                            }),
+                        }),
+                        excludedLookups = gameContracts.ExcludedLookups.Select(excluded => new
+                        {
+                            driver = excluded.Driver,
+                            member = excluded.Member,
+                            reason = excluded.Reason,
+                        }),
+                        coverageMatrix = CoverageMatrix(gameContracts, report.GameVersion),
+                    } : null,
                     checks = report.Checks.Select(check => new
                     {
                         name = check.Name,
@@ -126,7 +198,7 @@ public static class DoctorCommand
             }
             return report.ExitCode;
         }
-        catch (Exception ex) when (ex is ArgumentException or IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is ArgumentException or IOException or UnauthorizedAccessException or BadImageFormatException or FileLoadException or TypeLoadException or InvalidOperationException or ReflectionTypeLoadException)
         {
             stderr.WriteLine($"pharos doctor: {ex.Message}");
             return 2;
@@ -136,22 +208,37 @@ public static class DoctorCommand
     /// <summary>Runs every check without printing anything.</summary>
     /// <param name="options">What to check.</param>
     public static DoctorReport Inspect(DoctorOptions options)
+        => Inspect(options, contractsOnly: false, contractReferencePath: null);
+
+    private static DoctorReport Inspect(DoctorOptions options, bool contractsOnly, string? contractReferencePath)
     {
         ArgumentNullException.ThrowIfNull(options);
 
         List<DoctorCheck> checks = [];
         (string? gamePath, string? gameVersion) = Install(options.GamePath, checks);
+        GameContractInspection? gameContracts = null;
+        if (gamePath != null)
+        {
+            long started = Stopwatch.GetTimestamp();
+            gameContracts = GameContractInspector.Inspect(gamePath, contractReferencePath);
+            gameContracts = gameContracts with { Elapsed = Stopwatch.GetElapsedTime(started) };
+            AddGameContractChecks(checks, gameContracts, gameVersion);
+        }
+        if (contractsOnly) return new DoctorReport(gamePath, gameVersion, checks) { GameContracts = gameContracts };
+
         checks.Add(Runtime(gameVersion));
         checks.Add(Graphics());
         checks.Add(Natives(gamePath));
         checks.Add(Project(options.ProjectPath, gamePath));
         checks.Add(Ports());
-        return new DoctorReport(gamePath, gameVersion, checks);
+        return new DoctorReport(gamePath, gameVersion, checks) { GameContracts = gameContracts };
     }
 
-    private static DoctorOptions Parse(IReadOnlyList<string> args)
+    private static (DoctorOptions Options, bool ContractsOnly, string? ContractReferencePath) Parse(IReadOnlyList<string> args)
     {
         DoctorOptions options = new();
+        bool contractsOnly = false;
+        string? contractReferencePath = null;
         for (int i = 0; i < args.Count; i++)
         {
             string arg = args[i];
@@ -161,11 +248,17 @@ public static class DoctorCommand
                 case "--game":
                     options = options with { GamePath = Value() };
                     break;
+                case "--contracts-reference":
+                    contractReferencePath = Value();
+                    break;
                 case "--project":
                     options = options with { ProjectPath = Value() };
                     break;
                 case "--json":
                     options = options with { Json = true };
+                    break;
+                case "--contracts-only":
+                    contractsOnly = true;
                     break;
                 case "--fix":
                     options = options with { Fix = true };
@@ -174,7 +267,100 @@ public static class DoctorCommand
                     throw new ArgumentException($"Unknown option '{arg}'.");
             }
         }
-        return options;
+        return (options, contractsOnly, contractReferencePath);
+    }
+
+    private static void AddGameContractChecks(List<DoctorCheck> checks, GameContractInspection inspection, string? gameVersion)
+    {
+        if (inspection.ContractCount == 0)
+        {
+            checks.Add(new DoctorCheck("Game contracts", DoctorStatus.Fail,
+                "Pharos did not discover any statically declared game member contracts.",
+                "Build Pharos with the supported Vintage Story assemblies and report this as a Pharos defect."));
+            return;
+        }
+
+        foreach (GameContractFinding finding in inspection.Findings.Where(finding => !finding.Found))
+        {
+            string expected = finding.Contract.Signatures.Count == 0
+                ? "no signature was available from the Pharos build reference"
+                : $"expected {string.Join(" | ", finding.Contract.Signatures)}; found {finding.ActualSignature ?? "no member"}";
+            checks.Add(new DoctorCheck(
+                $"Game contract: {finding.Contract.TypeName}.{finding.Contract.MemberName}",
+                finding.Contract.Required ? DoctorStatus.Fail : DoctorStatus.Warn,
+                $"{(finding.Contract.Required ? "Required" : "Optional")} {finding.Contract.Kind} {(finding.ActualSignature == null ? "is missing" : "signature changed")} in Vintage Story {gameVersion ?? "unknown"}; {expected}.",
+                finding.Contract.Required
+                    ? $"Affected Pharos drivers: {string.Join(", ", finding.Contract.Drivers)}."
+                    : $"Optional/fallback paths in Pharos drivers: {string.Join(", ", finding.Contract.Drivers)}."));
+        }
+
+        checks.Add(new DoctorCheck(
+            "Game contracts",
+            inspection.MissingCount == 0 && inspection.RequiredDynamicLookups == 0 ? DoctorStatus.Ok : DoctorStatus.Fail,
+            $"{inspection.PassedCount}/{inspection.RequiredCount} required reflected game contracts resolved for Vintage Story {gameVersion ?? "unknown"}; {inspection.OptionalMissingCount} optional lookups unavailable; {inspection.RequiredDynamicLookups} required lookups remain unverified in {inspection.Elapsed.TotalMilliseconds:0} ms."));
+        if (inspection.DynamicLookups > 0)
+        {
+            checks.Add(new DoctorCheck("Runtime-resolved game members",
+                inspection.RequiredDynamicLookups == 0 ? DoctorStatus.Warn : DoctorStatus.Fail,
+                $"{inspection.DynamicLookups} reflected lookups could not be tied to a concrete game member; {inspection.RequiredDynamicLookups} are required and were not checked against this install.",
+                inspection.RequiredDynamicLookups > 0
+                    ? "Resolve the listed required sites to a type and signature before treating this game version as compatible."
+                    : "Optional lookups remain unverified and do not block compatibility."));
+        }
+    }
+
+    private static object[] CoverageMatrix(GameContractInspection inspection, string? gameVersion)
+    {
+        Dictionary<string, List<GameContractFinding>> findingsByDriver = inspection.Findings
+            .SelectMany(finding => finding.Contract.Drivers.Select(driver => (driver, finding)))
+            .GroupBy(item => item.driver, StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => group.Select(item => item.finding).ToList(), StringComparer.Ordinal);
+        Dictionary<string, List<string>> unresolvedByDriver = inspection.DynamicLookupSites
+            .Select(site => (Index: site.LastIndexOf('|'), Site: site))
+            .Where(item => item.Index > 0)
+            .GroupBy(item => item.Site[..item.Index], StringComparer.Ordinal)
+            .ToDictionary(
+                group => group.Key,
+                group => group.Select(item => item.Site[(item.Index + 1)..]).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList(),
+                StringComparer.Ordinal);
+        string checkedVersion = gameVersion ?? "unknown";
+        Dictionary<string, GameContractSurfaceAvailability> runtimeSurfaces = GameContractAvailability.CoverageMatrix
+            .Where(surface => surface.GameVersion == checkedVersion)
+            .ToDictionary(surface => surface.Driver, StringComparer.Ordinal);
+
+        return findingsByDriver.Keys.Union(unresolvedByDriver.Keys, StringComparer.Ordinal)
+            .Union(runtimeSurfaces.Keys, StringComparer.Ordinal)
+            .Order(StringComparer.Ordinal)
+            .Select(driver =>
+            {
+                List<GameContractFinding> driverFindings = findingsByDriver.GetValueOrDefault(driver, []);
+                List<string> unresolved = unresolvedByDriver.GetValueOrDefault(driver, []);
+                runtimeSurfaces.TryGetValue(driver, out GameContractSurfaceAvailability? runtimeSurface);
+                string status = runtimeSurface?.Status == GameContractAvailabilityStatus.Unavailable
+                    || driverFindings.Any(finding => finding.Contract.Required && !finding.Found)
+                    ? "unavailable"
+                    : runtimeSurface?.Status == GameContractAvailabilityStatus.Unverified || unresolved.Count > 0
+                        ? "unverified"
+                        : "available";
+                string[] failures = driverFindings
+                    .Where(finding => finding.Contract.Required && !finding.Found)
+                    .Select(finding => $"{finding.Contract.TypeName}.{finding.Contract.MemberName}")
+                    .Concat(runtimeSurface?.Failures ?? [])
+                    .Concat(unresolved.Select(member => $"unresolved:{member}"))
+                    .Concat((runtimeSurface?.UnresolvedLookups ?? []).Select(member => $"unresolved:{member}"))
+                    .Distinct(StringComparer.Ordinal)
+                    .Order(StringComparer.Ordinal)
+                    .ToArray();
+                return (object)new
+                {
+                    surface = driver,
+                    gameVersion = checkedVersion,
+                    status,
+                    available = status == "available" ? true : status == "unavailable" ? false : (bool?)null,
+                    failures,
+                };
+            })
+            .ToArray();
     }
 
     private static void Print(DoctorReport report, IReadOnlyList<string> fixes, TextWriter stdout)

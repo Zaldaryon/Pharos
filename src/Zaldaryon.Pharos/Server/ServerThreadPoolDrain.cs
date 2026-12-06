@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Reflection;
 using System.Threading;
+using Zaldaryon.Pharos.Core;
 using Vintagestory.API.Common;
 using Vintagestory.Server;
 
@@ -18,14 +19,18 @@ internal sealed class ServerThreadPoolDrain(ServerMain server, ILogger? logger) 
     {
         try
         {
-            FieldInfo systemsField = typeof(ServerMain).GetField("Systems", BindingFlags.Instance | BindingFlags.NonPublic)
-                ?? throw new MissingFieldException(typeof(ServerMain).FullName, "Systems");
+            FieldInfo systemsField = GameMembers.RequireField(typeof(ServerMain), "Systems");
             ServerSystem[] systems = (ServerSystem[]?)systemsField.GetValue(server)
                 ?? throw new InvalidOperationException("ServerMain.Systems was null.");
             Array.Resize(ref systems, systems.Length + 1);
             systems[^1] = new ServerThreadPoolDrain(server, logger);
             systemsField.SetValue(server, systems);
             return true;
+        }
+        catch (GameContractException error)
+        {
+            logger?.Warning("Pharos thread pool drain could not attach to server system disposal: {0}", error.Message);
+            return false;
         }
         catch (Exception error)
         {

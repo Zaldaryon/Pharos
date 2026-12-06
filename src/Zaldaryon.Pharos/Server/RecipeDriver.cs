@@ -251,8 +251,8 @@ public sealed class RecipeDriver
             api.World.BlockAccessor.SetBlock(surface.BlockId, pos);
             BlockEntity be = api.World.BlockAccessor.GetBlockEntity(pos)
                 ?? throw new InvalidOperationException($"The knapping surface at {pos} has no block entity.");
-            be.GetType().GetField("BaseMaterial")!.SetValue(be, material);
-            be.GetType().GetMethod("CreateInitialWorkItem")!.Invoke(be, null);
+            GameMembers.Set(be, "BaseMaterial", material);
+            GameMembers.Call(be, "CreateInitialWorkItem");
             be.MarkDirty();
         });
     }
@@ -330,7 +330,7 @@ public sealed class RecipeDriver
             BlockEntity be = api.World.BlockAccessor.GetBlockEntity(pos)
                 ?? throw new InvalidOperationException($"The clay form at {pos} has no block entity.");
             var clay = new ItemStack(ProcessingDriver.CollectibleNamed(api.World, clayCode), 1);
-            be.GetType().GetMethod("PutClay")!.Invoke(be, [new DummySlot(clay)]);
+            GameMembers.Call(be, "PutClay", new DummySlot(clay));
             be.MarkDirty();
         });
     }
@@ -352,12 +352,19 @@ public sealed class RecipeDriver
             throw new InvalidOperationException($"The clay tool is in mode {toolMode}, which changes more than one voxel per packet. Use mode 0.");
         }
 
-        ItemStack? material = (ItemStack?)ProcessingDriver.Member(be, "BaseMaterial");
+        ItemStack? material = (ItemStack?)GameMembers.Get(be, "BaseMaterial");
         object registry = api.ModLoader.GetModSystem(RecipeRegistryType)
             ?? throw new InvalidOperationException($"The game's {RecipeRegistryType} is not loaded.");
         // The game lists the recipe for one item and the recipe for four under the same output code, so the size picks one.
-        List<object> candidates = ((IEnumerable)ProcessingDriver.Member(registry, "ClayFormingRecipes")!).Cast<object>()
-            .Where(r => OutputCodeOf(r) == outputCode && OutputQuantityOf(r) == outputQuantity && material is not null && IngredientOf(r).SatisfiesAsIngredient(material))
+        List<object> candidates = ((IEnumerable)GameMembers.Get(registry, "ClayFormingRecipes")!).Cast<object>()
+            .Where(r =>
+            {
+                JsonItemStack? output = (JsonItemStack?)GameMembers.Get(r, "Output");
+                return output?.ResolvedItemstack?.Collectible.Code.ToString() == outputCode
+                    && (output?.ResolvedItemstack?.StackSize ?? 0) == outputQuantity
+                    && material is not null
+                    && ((CraftingRecipeIngredient)GameMembers.Get(r, "Ingredient")!).SatisfiesAsIngredient(material);
+            })
             .ToList();
         if (candidates.Count != 1)
         {
@@ -367,8 +374,8 @@ public sealed class RecipeDriver
 
         object recipe = candidates[0];
 
-        be.OnReceivedClientPacket(player, SelectRecipePacket, SerializerUtil.Serialize((int)ProcessingDriver.Member(recipe, "RecipeId")!));
-        var required = (bool[,,])ProcessingDriver.Member(recipe, "Voxels")!;
+        be.OnReceivedClientPacket(player, SelectRecipePacket, SerializerUtil.Serialize((int)GameMembers.Get(recipe, "RecipeId")!));
+        var required = (bool[,,])GameMembers.Get(recipe, "Voxels")!;
 
         // Each packet changes the first voxel of the first layer that differs from the recipe. A packet that changes nothing stops the loop.
         const int MaxPackets = 16 * 16 * 16 * 2;
@@ -377,7 +384,7 @@ public sealed class RecipeDriver
             if (api.World.BlockAccessor.GetBlock(pos).Code.Path != ClayFormBlock) return;
 
             // A copy: the block entity changes its own array when a packet lands, so the comparison below needs the old state.
-            bool[,,] now = (bool[,,])Voxels3(be).Clone();
+            bool[,,] now = (bool[,,])((bool[,,])GameMembers.Get(be, "Voxels")!).Clone();
             int layer = -1;
             int x = -1;
             int z = -1;
@@ -401,7 +408,7 @@ public sealed class RecipeDriver
             if (layer < 0) break;
 
             bool wanted = required[x, layer, z];
-            if (wanted && AvailableVoxels(be) <= 0)
+            if (wanted && (int)GameMembers.Get(be, "AvailableVoxels")! <= 0)
             {
                 // ItemClay: when the form has no voxels left, one clay from the hand becomes 25 more.
                 if (hand.Itemstack is null || hand.Itemstack.StackSize <= 0 || hand.Itemstack.Collectible.GetType().Name != ClayItem)
@@ -411,16 +418,17 @@ public sealed class RecipeDriver
 
                 hand.TakeOut(1);
                 hand.MarkDirty();
-                SetAvailableVoxels(be, AvailableVoxels(be) + 25);
+                GameMembers.Set(be, "AvailableVoxels", (int)GameMembers.Get(be, "AvailableVoxels")! + 25);
             }
 
             be.OnReceivedClientPacket(player, UserOverPacket, UserOverData(x, layer, z, mouseMode: !wanted));
-            if (Voxels3(be)[x, layer, z] == now[x, layer, z] && api.World.BlockAccessor.GetBlock(pos).Code.Path == ClayFormBlock)
+            bool[,,] voxels = (bool[,,])GameMembers.Get(be, "Voxels")!;
+            if (voxels[x, layer, z] == now[x, layer, z] && api.World.BlockAccessor.GetBlock(pos).Code.Path == ClayFormBlock)
             {
                 throw new InvalidOperationException(
                     $"The clay form at {pos} did not change the voxel ({x}, {layer}, {z}) that {outputCode} needs " +
-                    $"(available voxels: {AvailableVoxels(be)}, held clay: {hand.Itemstack?.StackSize ?? 0}, " +
-                    $"voxel now: {Voxels3(be)[x, layer, z]}).");
+                    $"(available voxels: {(int)GameMembers.Get(be, "AvailableVoxels")!}, held clay: {hand.Itemstack?.StackSize ?? 0}, " +
+                    $"voxel now: {voxels[x, layer, z]}).");
             }
         }
 
@@ -429,12 +437,6 @@ public sealed class RecipeDriver
             throw new InvalidOperationException($"The clay form at {pos} did not finish {outputCode}.");
         }
     }
-
-    private static bool[,,] Voxels3(BlockEntity be) => (bool[,,])ProcessingDriver.Member(be, "Voxels")!;
-
-    private static int AvailableVoxels(BlockEntity be) => (int)ProcessingDriver.Member(be, "AvailableVoxels")!;
-
-    private static void SetAvailableVoxels(BlockEntity be, int value) => be.GetType().GetField("AvailableVoxels")!.SetValue(be, value);
 
     private void CompleteKnappingOnGameThread(IServerPlayer player, BlockPos pos, string outputCode)
     {
@@ -451,25 +453,31 @@ public sealed class RecipeDriver
             throw new InvalidOperationException("The player must hold an item to knap.");
         }
 
-        ItemStack? material = (ItemStack?)ProcessingDriver.Member(be, "BaseMaterial");
+        ItemStack? material = (ItemStack?)GameMembers.Get(be, "BaseMaterial");
         object registry = api.ModLoader.GetModSystem(RecipeRegistryType)
             ?? throw new InvalidOperationException($"The game's {RecipeRegistryType} is not loaded.");
-        object recipe = ((IEnumerable)ProcessingDriver.Member(registry, "KnappingRecipes")!).Cast<object>()
-            .FirstOrDefault(r => OutputCodeOf(r) == outputCode && material is not null && IngredientOf(r).SatisfiesAsIngredient(material))
+        object recipe = ((IEnumerable)GameMembers.Get(registry, "KnappingRecipes")!).Cast<object>()
+            .FirstOrDefault(r =>
+            {
+                JsonItemStack? output = (JsonItemStack?)GameMembers.Get(r, "Output");
+                return output?.ResolvedItemstack?.Collectible.Code.ToString() == outputCode
+                    && material is not null
+                    && ((CraftingRecipeIngredient)GameMembers.Get(r, "Ingredient")!).SatisfiesAsIngredient(material);
+            })
             ?? throw new InvalidOperationException($"No knapping recipe makes {outputCode} from {material?.Collectible.Code.ToString() ?? "nothing"}.");
 
         // The game's packets: select the recipe, then remove one voxel per packet (BEKnappingSurface.OnReceivedClientPacket).
-        be.OnReceivedClientPacket(player, SelectRecipePacket, SerializerUtil.Serialize((int)ProcessingDriver.Member(recipe, "RecipeId")!));
-        var required = (bool[,,])ProcessingDriver.Member(recipe, "Voxels")!;
+        be.OnReceivedClientPacket(player, SelectRecipePacket, SerializerUtil.Serialize((int)GameMembers.Get(recipe, "RecipeId")!));
+        var required = (bool[,,])GameMembers.Get(recipe, "Voxels")!;
 
         for (int x = 0; x < 16; x++)
         {
             for (int z = 0; z < 16; z++)
             {
                 if (!IsKnappingSurface(api, pos)) return;
-                if (!Voxels(be)[x, z] || required[x, 0, z]) continue;
+                if (!((bool[,])GameMembers.Get(be, "Voxels")!)[x, z] || required[x, 0, z]) continue;
                 be.OnReceivedClientPacket(player, UserOverPacket, UserOverData(x, 0, z));
-                if (Voxels(be)[x, z] && IsKnappingSurface(api, pos))
+                if (((bool[,])GameMembers.Get(be, "Voxels")!)[x, z] && IsKnappingSurface(api, pos))
                 {
                     throw new InvalidOperationException($"The knapping surface at {pos} did not take the voxel ({x}, {z}): the player is out of reach, or the block is claimed.");
                 }
@@ -477,7 +485,7 @@ public sealed class RecipeDriver
         }
 
         if (!IsKnappingSurface(api, pos)) return;
-        bool[,] left = Voxels(be);
+        bool[,] left = (bool[,])GameMembers.Get(be, "Voxels")!;
         for (int x = 0; x < 16; x++)
         {
             for (int z = 0; z < 16; z++)
@@ -494,17 +502,6 @@ public sealed class RecipeDriver
 
     private bool IsKnappingSurface(ICoreServerAPI api, BlockPos pos) =>
         api.World.BlockAccessor.GetBlock(pos).Code.Path == KnappingSurface;
-
-    private static bool[,] Voxels(BlockEntity be) => (bool[,])ProcessingDriver.Member(be, "Voxels")!;
-
-    private static string? OutputCodeOf(object recipe) =>
-        ((JsonItemStack?)ProcessingDriver.Member(recipe, "Output"))?.ResolvedItemstack?.Collectible.Code.ToString();
-
-    private static int OutputQuantityOf(object recipe) =>
-        ((JsonItemStack?)ProcessingDriver.Member(recipe, "Output"))?.ResolvedItemstack?.StackSize ?? 0;
-
-    private static CraftingRecipeIngredient IngredientOf(object recipe) =>
-        (CraftingRecipeIngredient)ProcessingDriver.Member(recipe, "Ingredient")!;
 
     // The same packet the game's clients send (BEKnappingSurface.SendUseOverPacket, BEClayForm.SendUseOverPacket): a voxel, the
     // mouse mode (true removes), and the face. The face is up, so the voxel is taken on its layer.
