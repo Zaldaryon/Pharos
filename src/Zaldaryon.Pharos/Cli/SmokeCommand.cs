@@ -23,6 +23,9 @@ public sealed record SmokeOptions
     /// <summary>How many frames to play.</summary>
     public int Frames { get; init; } = 600;
 
+    /// <summary>How many seeded client input events to add after the ordinary smoke play, or null to skip.</summary>
+    public int? MonkeyEvents { get; init; }
+
     /// <summary>Server console commands to run once the player has joined.</summary>
     public IReadOnlyList<string> Commands { get; init; } = [];
 
@@ -94,6 +97,7 @@ public static class SmokeCommand
           --pack <manifest>        A local restored pack manifest; print and gate on its conflict report
           --cache <dir>            Cache root for resolving a pack (default: $PHAROS_CACHE or the per-user Pharos cache)
           --frames <n>            Frames to play, the server ticking once per frame (default: 600)
+          --monkey <n>            Seeded client input events to run after the smoke play (maximum: 100000)
           --command <text>        A server console command to run after the join (repeatable)
           --strict                Fail on any warning logged while booting
           --save-reload           Save and reload the world after the play, and fail on a difference around the player
@@ -117,6 +121,7 @@ public static class SmokeCommand
         Examples:
           xvfb-run -a pharos smoke --mod bin/Release/mymod.zip
           xvfb-run -a pharos smoke --mod mymod.zip --strict --command "/time set day" --frames 1200
+          xvfb-run -a pharos smoke --mod mymod.zip --monkey 2000 --seed 42
         """;
 
     /// <summary>Parses the arguments after <c>smoke</c>. Returns null for help.</summary>
@@ -165,6 +170,11 @@ public static class SmokeCommand
                     break;
                 case "--frames":
                     options = options with { Frames = PositiveInt(Value(args, ref i, arg), arg) };
+                    break;
+                case "--monkey":
+                    int monkeyEvents = PositiveInt(Value(args, ref i, arg), arg);
+                    if (monkeyEvents > 100_000) throw new ArgumentException("--monkey supports at most 100000 events.");
+                    options = options with { MonkeyEvents = monkeyEvents };
                     break;
                 case "--timeout":
                     options = options with { TimeoutSeconds = PositiveInt(Value(args, ref i, arg), arg) };
@@ -256,7 +266,7 @@ public static class SmokeCommand
         Directory.CreateDirectory(artifacts);
         string log = Path.Combine(artifacts, "smoke.log");
 
-        stdout.WriteLine($"Smoke testing {string.Join(", ", options.Mods.Select(Path.GetFileName))} for {options.Frames} frames{(options.Strict ? ", strict" : "")}...");
+        stdout.WriteLine($"Smoke testing {string.Join(", ", options.Mods.Select(Path.GetFileName))} for {options.Frames} frames{(options.MonkeyEvents is { } count ? $" and {count} seeded input events" : string.Empty)}{(options.Strict ? ", strict" : "")}...");
         if (!options.Verbose) stdout.WriteLine($"The game's output goes to {log}");
 
         ScenarioExecutionResult? result = null;
@@ -490,6 +500,10 @@ public static class SmokeCommand
 
         protected override int SmokeFrames => options.Frames;
 
+        protected override int? SmokeMonkeyEvents => options.MonkeyEvents;
+
+        protected override int SmokeMonkeySeed => ParseMonkeySeed(options.Seed);
+
         protected override IReadOnlyList<string> SmokeCommands => options.Commands;
 
         protected override bool StrictBoot => options.Strict;
@@ -499,6 +513,16 @@ public static class SmokeCommand
         protected override IEnumerable<AllowBootDiagnosticAttribute> BootAllowances => [.. options.Allow.Select(p => new AllowBootDiagnosticAttribute(p))];
 
         protected override IEnumerable<string> AllowedLoggedErrors => options.AllowErrors;
+
+        private static int ParseMonkeySeed(string? seed)
+        {
+            if (string.IsNullOrEmpty(seed)) return 0;
+            if (int.TryParse(seed, NumberStyles.Integer, CultureInfo.InvariantCulture, out int value)) return value;
+
+            uint hash = 2166136261;
+            foreach (char character in seed) hash = (hash ^ character) * 16777619;
+            return unchecked((int)hash);
+        }
 
         protected override ServerWorldOptions WorldOptions
         {

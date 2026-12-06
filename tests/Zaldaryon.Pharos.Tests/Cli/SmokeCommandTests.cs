@@ -11,13 +11,14 @@ public class SmokeCommandTests
     {
         SmokeOptions options = SmokeCommand.Parse(
         [
-            "--mod", "a.zip", "--mod", "b", "--frames", "120", "--command", "/time set day", "--strict",
+            "--mod", "a.zip", "--mod", "b", "--frames", "120", "--monkey", "2000", "--command", "/time set day", "--strict",
             "--allow", "texture .* not found", "--allow-error", "known", "--timeout", "90", "--artifacts", "out",
             "--game", "/vs", "--seed", "7", "--world-type", "standard", "--play-style", "surviveandbuild", "-v",
         ])!;
 
         Assert.Equal(["a.zip", "b"], options.Mods);
         Assert.Equal(120, options.Frames);
+        Assert.Equal(2000, options.MonkeyEvents);
         Assert.Equal(["/time set day"], options.Commands);
         Assert.True(options.Strict);
         Assert.Equal(["texture .* not found"], options.Allow);
@@ -56,6 +57,8 @@ public class SmokeCommandTests
         Assert.False(options.Strict);
         Assert.Null(options.TimeoutSeconds);
         Assert.Empty(options.Commands);
+        Assert.Null(options.MonkeyEvents);
+        Assert.Contains("--monkey", SmokeCommand.HelpText, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -63,6 +66,9 @@ public class SmokeCommandTests
     [InlineData(new[] { "--mod" }, "needs a value")]
     [InlineData(new[] { "--mod", "a", "--frames", "0" }, "positive number")]
     [InlineData(new[] { "--mod", "a", "--frames", "many" }, "positive number")]
+    [InlineData(new[] { "--mod", "a", "--monkey", "0" }, "positive number")]
+    [InlineData(new[] { "--mod", "a", "--monkey", "many" }, "positive number")]
+    [InlineData(new[] { "--mod", "a", "--monkey", "100001" }, "at most 100000")]
     [InlineData(new[] { "--mod", "a", "--bogus" }, "Unknown option")]
     public void Parse_RefusesBadArguments(string[] args, string message)
     {

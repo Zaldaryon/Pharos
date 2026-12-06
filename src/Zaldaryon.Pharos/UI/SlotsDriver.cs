@@ -19,6 +19,8 @@ public sealed record SlotDiff(IReadOnlyList<SlotDiffEntry> Entries)
         e.BeforeQuantity != e.AfterQuantity || e.BeforeCode != e.AfterCode).ToList();
 }
 
+internal sealed record SlotInputTarget(int Index, string Dialog, string GridKey, int X, int Y);
+
 /// <summary>Drives inventory gestures through real mouse input.</summary>
 public sealed class SlotsDriver
 {
@@ -26,6 +28,34 @@ public sealed class SlotsDriver
     private static readonly FieldInfo? s_interactive = typeof(GuiComposer).GetField("interactiveElements", BindingFlags.Instance | BindingFlags.NonPublic);
 
     internal SlotsDriver(HeadlessClient client) => _client = client;
+
+    internal IReadOnlyList<SlotInputTarget> MonkeyTargets() => _client.RunOnClientThread(() =>
+    {
+        List<SlotInputTarget> targets = [];
+        int globalIndex = 0;
+        foreach (GuiDialog dialog in _client.Client.api.Gui.OpenedGuis)
+        {
+            foreach ((string gridKey, GuiComposer composer) in (IEnumerable<KeyValuePair<string, GuiComposer>>)dialog.Composers)
+            {
+                if (!composer.Enabled) continue;
+                Dictionary<string, GuiElement>? interactive = s_interactive?.GetValue(composer) as Dictionary<string, GuiElement>;
+                if (interactive == null) continue;
+                foreach ((string key, GuiElement element) in interactive)
+                {
+                    if (element is not GuiElementItemSlotGridBase grid || grid.SlotBounds == null) continue;
+                    for (int index = 0; index < grid.SlotBounds.Length; index++)
+                    {
+                        ElementBounds bounds = grid.SlotBounds[index];
+                        targets.Add(new SlotInputTarget(globalIndex++, dialog.GetType().Name, key,
+                            (int)(bounds.absX + bounds.InnerWidth / 2),
+                            (int)(bounds.absY + bounds.InnerHeight / 2)));
+                    }
+                }
+            }
+        }
+
+        return (IReadOnlyList<SlotInputTarget>)targets;
+    });
 
     /// <summary>Clicks a slot with the given button and modifiers through real mouse input.</summary>
     /// <remarks>Modifier keys are restored in a finally block even if the click fails.</remarks>
@@ -144,6 +174,7 @@ public sealed class SlotsDriver
         {
             foreach (var c in (IEnumerable<KeyValuePair<string, GuiComposer>>)dialog.Composers)
             {
+                if (!c.Value.Enabled) continue;
                 var interactive = s_interactive?.GetValue(c.Value) as Dictionary<string, GuiElement>;
                 if (interactive == null) continue;
                 foreach (var e in interactive.Values)
@@ -171,6 +202,7 @@ public sealed class SlotsDriver
         {
             foreach (var c in (IEnumerable<KeyValuePair<string, GuiComposer>>)dialog.Composers)
             {
+                if (!c.Value.Enabled) continue;
                 var interactive = s_interactive?.GetValue(c.Value) as Dictionary<string, GuiElement>;
                 if (interactive == null) continue;
                 foreach (var e in interactive.Values)

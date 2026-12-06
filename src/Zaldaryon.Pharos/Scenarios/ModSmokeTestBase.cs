@@ -4,6 +4,7 @@ using Vintagestory.API.MathTools;
 using Vintagestory.API.Server;
 using Zaldaryon.Pharos.Assertions;
 using Zaldaryon.Pharos.Bootstrap;
+using Zaldaryon.Pharos.Input;
 using Zaldaryon.Pharos.Player;
 using Zaldaryon.Pharos.Server;
 using Zaldaryon.Pharos.XUnit;
@@ -23,6 +24,12 @@ public abstract class ModSmokeTestBase : ClientServerScenarioBase
     /// <summary>How many frames the client plays, the server ticking once per frame. 600 by default, ten seconds of game time.</summary>
     protected virtual int SmokeFrames => 600;
 
+    /// <summary>How many seeded input events to run after the ordinary smoke path, or null to skip the input monkey.</summary>
+    protected virtual int? SmokeMonkeyEvents => null;
+
+    /// <summary>The seed for the optional smoke input monkey.</summary>
+    protected virtual int SmokeMonkeySeed => 0;
+
     /// <summary>Server console commands to run once the player has joined. Each must succeed.</summary>
     protected virtual IReadOnlyList<string> SmokeCommands => [];
 
@@ -39,7 +46,14 @@ public abstract class ModSmokeTestBase : ClientServerScenarioBase
     protected override Isolation Isolation => Isolation.Restart;
 
     /// <inheritdoc />
-    protected override HeadlessClientOptions ClientOptions => new() { BootMode = ClientBootMode.Engine, Width = 640, Height = 360 };
+    protected override HeadlessClientOptions ClientOptions => new()
+    {
+        BootMode = ClientBootMode.Engine,
+        // The monkey may open vanilla dialogs taller than the compact window used by ordinary
+        // smoke tests (for example, the waypoint editor). Match the Linux CI display size.
+        Width = SmokeMonkeyEvents is null ? 640 : 1280,
+        Height = SmokeMonkeyEvents is null ? 360 : 720,
+    };
 
     /// <summary>
     /// The smoke test: commands, then a walk, a turn, a jump and a look up and down, checking
@@ -80,6 +94,18 @@ public abstract class ModSmokeTestBase : ClientServerScenarioBase
         }
 
         AssertAlive("playing");
+
+        if (SmokeMonkeyEvents is { } monkeyEvents)
+        {
+            MonkeyReport report = await Client!.Monkey.RunAsync(new MonkeyOptions
+            {
+                Seed = SmokeMonkeySeed,
+                Events = monkeyEvents,
+                Invariants = [MonkeyInvariants.NoLoggedErrors(AllowedLoggedErrors)],
+            }).ConfigureAwait(false);
+            if (!report.Passed) throw new InvalidOperationException(report.ToString());
+            AssertAlive("running the input monkey");
+        }
 
         if (origin is { } joined)
         {

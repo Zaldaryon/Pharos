@@ -1065,3 +1065,173 @@ Zaldaryon.Pharos.Core.GameContractSurfaceAvailability.GameVersion.get -> string!
 Zaldaryon.Pharos.Core.GameContractSurfaceAvailability.Status.get -> Zaldaryon.Pharos.Core.GameContractAvailabilityStatus
 Zaldaryon.Pharos.Core.GameContractSurfaceAvailability.UnresolvedLookups.get -> System.Collections.Generic.IReadOnlyList<string!>!
 const Zaldaryon.Pharos.Cli.DoctorCommand.HelpText = "pharos doctor - check that this machine can run a Pharos suite\n\nUsage: pharos doctor [options]\n\nOptions:\n  --game <path>        The Vintage Story install; defaults to VINTAGE_STORY or a default\n  --contracts-reference <path>  Install matching the embedded 1.22.7 contract baseline\n  --project <path>     The test project or its folder; defaults to the current folder\n  --json               Write the report as JSON\n  --contracts-only    Check reflected game contracts and skip machine checks\n  --fix                Write the safe fixes: pharos-headless.sh and pharos.runsettings\n  -h, --help           Show this help\n\nExit codes: 0 no check failed, 1 a check failed, 2 doctor could not run.\n\nExamples:\n  pharos doctor\n  pharos doctor --json\n  pharos doctor --game /opt/vintagestory --contracts-only --json\n  pharos doctor --contracts-reference /opt/vs-1.22.7 --game /opt/vs-1.23.0 --contracts-only --json\n  pharos doctor --project tests/MyMod.Tests --fix" -> string!
+const Zaldaryon.Pharos.Input.MonkeyInputLog.CurrentVersion = 1 -> int
+override Zaldaryon.Pharos.Input.MonkeyEvent.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Input.MonkeyEvent.GetHashCode() -> int
+override Zaldaryon.Pharos.Input.MonkeyEvent.ToString() -> string!
+override Zaldaryon.Pharos.Input.MonkeyInputLog.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Input.MonkeyInputLog.GetHashCode() -> int
+override Zaldaryon.Pharos.Input.MonkeyInputLog.ToString() -> string!
+override Zaldaryon.Pharos.Input.MonkeyOptions.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Input.MonkeyOptions.GetHashCode() -> int
+override Zaldaryon.Pharos.Input.MonkeyOptions.ToString() -> string!
+override Zaldaryon.Pharos.Input.MonkeyReport.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Input.MonkeyReport.GetHashCode() -> int
+override Zaldaryon.Pharos.Input.MonkeyReport.ToString() -> string!
+override Zaldaryon.Pharos.Input.MonkeyViolation.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Input.MonkeyViolation.GetHashCode() -> int
+override Zaldaryon.Pharos.Input.MonkeyViolation.ToString() -> string!
+static Zaldaryon.Pharos.Input.MonkeyEvent.operator ==(Zaldaryon.Pharos.Input.MonkeyEvent? left, Zaldaryon.Pharos.Input.MonkeyEvent? right) -> bool
+static Zaldaryon.Pharos.Input.MonkeyEvent.operator !=(Zaldaryon.Pharos.Input.MonkeyEvent? left, Zaldaryon.Pharos.Input.MonkeyEvent? right) -> bool
+static Zaldaryon.Pharos.Input.MonkeyInputLog.operator ==(Zaldaryon.Pharos.Input.MonkeyInputLog? left, Zaldaryon.Pharos.Input.MonkeyInputLog? right) -> bool
+static Zaldaryon.Pharos.Input.MonkeyInputLog.operator !=(Zaldaryon.Pharos.Input.MonkeyInputLog? left, Zaldaryon.Pharos.Input.MonkeyInputLog? right) -> bool
+static Zaldaryon.Pharos.Input.MonkeyInvariants.AllDialogsOnScreen.get -> Zaldaryon.Pharos.Input.MonkeyInvariant!
+static Zaldaryon.Pharos.Input.MonkeyInvariants.ClientJoined.get -> Zaldaryon.Pharos.Input.MonkeyInvariant!
+static Zaldaryon.Pharos.Input.MonkeyInvariants.ItemsConserved.get -> Zaldaryon.Pharos.Input.MonkeyInvariant!
+static Zaldaryon.Pharos.Input.MonkeyInvariants.NoGlLeaks.get -> Zaldaryon.Pharos.Input.MonkeyInvariant!
+static Zaldaryon.Pharos.Input.MonkeyInvariants.NoLoggedErrors(string! modId) -> Zaldaryon.Pharos.Input.MonkeyInvariant!
+static Zaldaryon.Pharos.Input.MonkeyInvariants.NoLoggedErrors(System.Collections.Generic.IEnumerable<string!>! allowed) -> Zaldaryon.Pharos.Input.MonkeyInvariant!
+static Zaldaryon.Pharos.Input.MonkeyInvariants.NoNewErrors.get -> Zaldaryon.Pharos.Input.MonkeyInvariant!
+static Zaldaryon.Pharos.Input.MonkeyOptions.operator ==(Zaldaryon.Pharos.Input.MonkeyOptions? left, Zaldaryon.Pharos.Input.MonkeyOptions? right) -> bool
+static Zaldaryon.Pharos.Input.MonkeyOptions.operator !=(Zaldaryon.Pharos.Input.MonkeyOptions? left, Zaldaryon.Pharos.Input.MonkeyOptions? right) -> bool
+static Zaldaryon.Pharos.Input.MonkeyReport.operator ==(Zaldaryon.Pharos.Input.MonkeyReport? left, Zaldaryon.Pharos.Input.MonkeyReport? right) -> bool
+static Zaldaryon.Pharos.Input.MonkeyReport.operator !=(Zaldaryon.Pharos.Input.MonkeyReport? left, Zaldaryon.Pharos.Input.MonkeyReport? right) -> bool
+static Zaldaryon.Pharos.Input.MonkeyViolation.operator ==(Zaldaryon.Pharos.Input.MonkeyViolation? left, Zaldaryon.Pharos.Input.MonkeyViolation? right) -> bool
+static Zaldaryon.Pharos.Input.MonkeyViolation.operator !=(Zaldaryon.Pharos.Input.MonkeyViolation? left, Zaldaryon.Pharos.Input.MonkeyViolation? right) -> bool
+virtual Zaldaryon.Pharos.Scenarios.ModSmokeTestBase.SmokeMonkeyEvents.get -> int?
+virtual Zaldaryon.Pharos.Scenarios.ModSmokeTestBase.SmokeMonkeySeed.get -> int
+Zaldaryon.Pharos.Cli.SmokeOptions.MonkeyEvents.get -> int?
+Zaldaryon.Pharos.Cli.SmokeOptions.MonkeyEvents.init -> void
+Zaldaryon.Pharos.Core.HeadlessClient.Monkey.get -> Zaldaryon.Pharos.Input.ClientInputMonkey!
+Zaldaryon.Pharos.Input.ClientInputMonkey.RunAsync(Zaldaryon.Pharos.Input.MonkeyOptions! options, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Input.MonkeyReport!>!
+Zaldaryon.Pharos.Input.ClientInputMonkey.ShrinkAsync(string! path, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task!>! resetAsync, System.Func<Zaldaryon.Pharos.Input.MonkeyReport!, bool>? stillFails = null, Zaldaryon.Pharos.Input.MonkeyOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Input.MonkeyInputLog!>!
+Zaldaryon.Pharos.Input.MonkeyCheckContext
+Zaldaryon.Pharos.Input.MonkeyCheckContext.Client.get -> Zaldaryon.Pharos.Core.HeadlessClient!
+Zaldaryon.Pharos.Input.MonkeyCheckContext.Event.get -> Zaldaryon.Pharos.Input.MonkeyEvent!
+Zaldaryon.Pharos.Input.MonkeyCheckContext.GlResources.get -> Zaldaryon.Pharos.Memory.GlResourceReport?
+Zaldaryon.Pharos.Input.MonkeyCheckContext.InventoryAfter.get -> System.Collections.Generic.IReadOnlyDictionary<string!, int>!
+Zaldaryon.Pharos.Input.MonkeyCheckContext.InventoryBefore.get -> System.Collections.Generic.IReadOnlyDictionary<string!, int>!
+Zaldaryon.Pharos.Input.MonkeyCheckContext.NewErrors.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Reporting.LogEntry!>!
+Zaldaryon.Pharos.Input.MonkeyEvent
+Zaldaryon.Pharos.Input.MonkeyEvent.<Clone>$() -> Zaldaryon.Pharos.Input.MonkeyEvent!
+Zaldaryon.Pharos.Input.MonkeyEvent.Alt.get -> bool
+Zaldaryon.Pharos.Input.MonkeyEvent.Alt.init -> void
+Zaldaryon.Pharos.Input.MonkeyEvent.Button.get -> Zaldaryon.Pharos.Input.VirtualMouseButton
+Zaldaryon.Pharos.Input.MonkeyEvent.Button.init -> void
+Zaldaryon.Pharos.Input.MonkeyEvent.Code.get -> string?
+Zaldaryon.Pharos.Input.MonkeyEvent.Code.init -> void
+Zaldaryon.Pharos.Input.MonkeyEvent.Composer.get -> string?
+Zaldaryon.Pharos.Input.MonkeyEvent.Composer.init -> void
+Zaldaryon.Pharos.Input.MonkeyEvent.Ctrl.get -> bool
+Zaldaryon.Pharos.Input.MonkeyEvent.Ctrl.init -> void
+Zaldaryon.Pharos.Input.MonkeyEvent.Dialog.get -> string?
+Zaldaryon.Pharos.Input.MonkeyEvent.Dialog.init -> void
+Zaldaryon.Pharos.Input.MonkeyEvent.Dialogs.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.Input.MonkeyEvent.Dialogs.init -> void
+Zaldaryon.Pharos.Input.MonkeyEvent.ElementKey.get -> string?
+Zaldaryon.Pharos.Input.MonkeyEvent.ElementKey.init -> void
+Zaldaryon.Pharos.Input.MonkeyEvent.Equals(Zaldaryon.Pharos.Input.MonkeyEvent? other) -> bool
+Zaldaryon.Pharos.Input.MonkeyEvent.Frame.get -> long
+Zaldaryon.Pharos.Input.MonkeyEvent.Frame.init -> void
+Zaldaryon.Pharos.Input.MonkeyEvent.HoldFrames.get -> int
+Zaldaryon.Pharos.Input.MonkeyEvent.HoldFrames.init -> void
+Zaldaryon.Pharos.Input.MonkeyEventKind
+Zaldaryon.Pharos.Input.MonkeyEventKind.Frame = 0 -> Zaldaryon.Pharos.Input.MonkeyEventKind
+Zaldaryon.Pharos.Input.MonkeyEvent.Kind.get -> Zaldaryon.Pharos.Input.MonkeyEventKind
+Zaldaryon.Pharos.Input.MonkeyEventKind.GuiClick = 2 -> Zaldaryon.Pharos.Input.MonkeyEventKind
+Zaldaryon.Pharos.Input.MonkeyEventKind.Hotkey = 1 -> Zaldaryon.Pharos.Input.MonkeyEventKind
+Zaldaryon.Pharos.Input.MonkeyEvent.Kind.init -> void
+Zaldaryon.Pharos.Input.MonkeyEventKind.MouseMove = 6 -> Zaldaryon.Pharos.Input.MonkeyEventKind
+Zaldaryon.Pharos.Input.MonkeyEventKind.RecoverCloseDialogs = 7 -> Zaldaryon.Pharos.Input.MonkeyEventKind
+Zaldaryon.Pharos.Input.MonkeyEventKind.Scroll = 5 -> Zaldaryon.Pharos.Input.MonkeyEventKind
+Zaldaryon.Pharos.Input.MonkeyEventKind.SlotClick = 3 -> Zaldaryon.Pharos.Input.MonkeyEventKind
+Zaldaryon.Pharos.Input.MonkeyEventKind.TypeText = 4 -> Zaldaryon.Pharos.Input.MonkeyEventKind
+Zaldaryon.Pharos.Input.MonkeyEvent.MonkeyEvent() -> void
+Zaldaryon.Pharos.Input.MonkeyEvent.ScrollDelta.get -> int
+Zaldaryon.Pharos.Input.MonkeyEvent.ScrollDelta.init -> void
+Zaldaryon.Pharos.Input.MonkeyEvent.Shift.get -> bool
+Zaldaryon.Pharos.Input.MonkeyEvent.Shift.init -> void
+Zaldaryon.Pharos.Input.MonkeyEvent.SlotIndex.get -> int
+Zaldaryon.Pharos.Input.MonkeyEvent.SlotIndex.init -> void
+Zaldaryon.Pharos.Input.MonkeyEvent.Text.get -> string?
+Zaldaryon.Pharos.Input.MonkeyEvent.Text.init -> void
+Zaldaryon.Pharos.Input.MonkeyEvent.X.get -> int
+Zaldaryon.Pharos.Input.MonkeyEvent.X.init -> void
+Zaldaryon.Pharos.Input.MonkeyEvent.Y.get -> int
+Zaldaryon.Pharos.Input.MonkeyEvent.Y.init -> void
+Zaldaryon.Pharos.Input.MonkeyInput
+Zaldaryon.Pharos.Input.MonkeyInput.All = Zaldaryon.Pharos.Input.MonkeyInput.Hotkeys | Zaldaryon.Pharos.Input.MonkeyInput.GuiClicks | Zaldaryon.Pharos.Input.MonkeyInput.Slots | Zaldaryon.Pharos.Input.MonkeyInput.Typing | Zaldaryon.Pharos.Input.MonkeyInput.Scroll | Zaldaryon.Pharos.Input.MonkeyInput.MouseMove -> Zaldaryon.Pharos.Input.MonkeyInput
+Zaldaryon.Pharos.Input.MonkeyInput.GuiClicks = 2 -> Zaldaryon.Pharos.Input.MonkeyInput
+Zaldaryon.Pharos.Input.MonkeyInput.Hotkeys = 1 -> Zaldaryon.Pharos.Input.MonkeyInput
+Zaldaryon.Pharos.Input.MonkeyInputLog
+Zaldaryon.Pharos.Input.MonkeyInputLog.<Clone>$() -> Zaldaryon.Pharos.Input.MonkeyInputLog!
+Zaldaryon.Pharos.Input.MonkeyInputLog.Deconstruct(out int Version, out int Seed, out System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Input.MonkeyEvent!>! Events) -> void
+Zaldaryon.Pharos.Input.MonkeyInputLog.DialogSettleFrames.get -> int
+Zaldaryon.Pharos.Input.MonkeyInputLog.DialogSettleFrames.init -> void
+Zaldaryon.Pharos.Input.MonkeyInputLog.Equals(Zaldaryon.Pharos.Input.MonkeyInputLog? other) -> bool
+Zaldaryon.Pharos.Input.MonkeyInputLog.Events.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Input.MonkeyEvent!>!
+Zaldaryon.Pharos.Input.MonkeyInputLog.Events.init -> void
+Zaldaryon.Pharos.Input.MonkeyInputLog.MonkeyInputLog(int Version, int Seed, System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Input.MonkeyEvent!>! Events) -> void
+Zaldaryon.Pharos.Input.MonkeyInputLog.Seed.get -> int
+Zaldaryon.Pharos.Input.MonkeyInputLog.Seed.init -> void
+Zaldaryon.Pharos.Input.MonkeyInputLog.Version.get -> int
+Zaldaryon.Pharos.Input.MonkeyInputLog.Version.init -> void
+Zaldaryon.Pharos.Input.MonkeyInput.MouseMove = 32 -> Zaldaryon.Pharos.Input.MonkeyInput
+Zaldaryon.Pharos.Input.MonkeyInput.None = 0 -> Zaldaryon.Pharos.Input.MonkeyInput
+Zaldaryon.Pharos.Input.MonkeyInput.Scroll = 16 -> Zaldaryon.Pharos.Input.MonkeyInput
+Zaldaryon.Pharos.Input.MonkeyInput.Slots = 4 -> Zaldaryon.Pharos.Input.MonkeyInput
+Zaldaryon.Pharos.Input.MonkeyInput.Typing = 8 -> Zaldaryon.Pharos.Input.MonkeyInput
+Zaldaryon.Pharos.Input.MonkeyInvariant
+Zaldaryon.Pharos.Input.MonkeyInvariant.MonkeyInvariant(string! name, System.Func<Zaldaryon.Pharos.Input.MonkeyCheckContext!, string?>! check) -> void
+Zaldaryon.Pharos.Input.MonkeyInvariant.Name.get -> string!
+Zaldaryon.Pharos.Input.MonkeyInvariants
+Zaldaryon.Pharos.Input.MonkeyOptions
+Zaldaryon.Pharos.Input.MonkeyOptions.<Clone>$() -> Zaldaryon.Pharos.Input.MonkeyOptions!
+Zaldaryon.Pharos.Input.MonkeyOptions.Equals(Zaldaryon.Pharos.Input.MonkeyOptions? other) -> bool
+Zaldaryon.Pharos.Input.MonkeyOptions.DialogSettleFrames.get -> int
+Zaldaryon.Pharos.Input.MonkeyOptions.DialogSettleFrames.init -> void
+Zaldaryon.Pharos.Input.MonkeyOptions.Events.get -> int
+Zaldaryon.Pharos.Input.MonkeyOptions.Events.init -> void
+Zaldaryon.Pharos.Input.MonkeyOptions.ForbidHotkeys.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.Input.MonkeyOptions.ForbidHotkeys.init -> void
+Zaldaryon.Pharos.Input.MonkeyOptions.HotkeyFilter.get -> System.Func<Zaldaryon.Pharos.Input.HotkeyInfo!, bool>?
+Zaldaryon.Pharos.Input.MonkeyOptions.HotkeyFilter.init -> void
+Zaldaryon.Pharos.Input.MonkeyOptions.Invariants.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Input.MonkeyInvariant!>!
+Zaldaryon.Pharos.Input.MonkeyOptions.Invariants.init -> void
+Zaldaryon.Pharos.Input.MonkeyOptions.Kinds.get -> Zaldaryon.Pharos.Input.MonkeyInput
+Zaldaryon.Pharos.Input.MonkeyOptions.Kinds.init -> void
+Zaldaryon.Pharos.Input.MonkeyOptions.MonkeyOptions() -> void
+Zaldaryon.Pharos.Input.MonkeyOptions.RecoverAfterEvents.get -> int
+Zaldaryon.Pharos.Input.MonkeyOptions.RecoverAfterEvents.init -> void
+Zaldaryon.Pharos.Input.MonkeyOptions.Seed.get -> int
+Zaldaryon.Pharos.Input.MonkeyOptions.Seed.init -> void
+Zaldaryon.Pharos.Input.MonkeyReport
+Zaldaryon.Pharos.Input.MonkeyReport.<Clone>$() -> Zaldaryon.Pharos.Input.MonkeyReport!
+Zaldaryon.Pharos.Input.MonkeyReport.ArtifactPath.get -> string?
+Zaldaryon.Pharos.Input.MonkeyReport.ArtifactPath.init -> void
+Zaldaryon.Pharos.Input.MonkeyReport.Deconstruct(out Zaldaryon.Pharos.Input.MonkeyInputLog! Input, out System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Input.MonkeyViolation!>! Violations, out string? ArtifactPath) -> void
+Zaldaryon.Pharos.Input.MonkeyReport.Equals(Zaldaryon.Pharos.Input.MonkeyReport? other) -> bool
+Zaldaryon.Pharos.Input.MonkeyReport.EventCount.get -> int
+Zaldaryon.Pharos.Input.MonkeyReport.Input.get -> Zaldaryon.Pharos.Input.MonkeyInputLog!
+Zaldaryon.Pharos.Input.MonkeyReport.Input.init -> void
+Zaldaryon.Pharos.Input.MonkeyReport.MonkeyReport(Zaldaryon.Pharos.Input.MonkeyInputLog! Input, System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Input.MonkeyViolation!>! Violations, string? ArtifactPath) -> void
+Zaldaryon.Pharos.Input.MonkeyReport.Passed.get -> bool
+Zaldaryon.Pharos.Input.MonkeyReport.Violations.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Input.MonkeyViolation!>!
+Zaldaryon.Pharos.Input.MonkeyReport.Violations.init -> void
+Zaldaryon.Pharos.Input.MonkeyViolation
+Zaldaryon.Pharos.Input.MonkeyViolation.<Clone>$() -> Zaldaryon.Pharos.Input.MonkeyViolation!
+Zaldaryon.Pharos.Input.MonkeyViolation.Deconstruct(out long Frame, out string! Invariant, out string! Message, out Zaldaryon.Pharos.Input.MonkeyEvent? Event) -> void
+Zaldaryon.Pharos.Input.MonkeyViolation.Equals(Zaldaryon.Pharos.Input.MonkeyViolation? other) -> bool
+Zaldaryon.Pharos.Input.MonkeyViolation.Event.get -> Zaldaryon.Pharos.Input.MonkeyEvent?
+Zaldaryon.Pharos.Input.MonkeyViolation.Event.init -> void
+Zaldaryon.Pharos.Input.MonkeyViolation.Frame.get -> long
+Zaldaryon.Pharos.Input.MonkeyViolation.Frame.init -> void
+Zaldaryon.Pharos.Input.MonkeyViolation.Invariant.get -> string!
+Zaldaryon.Pharos.Input.MonkeyViolation.Invariant.init -> void
+Zaldaryon.Pharos.Input.MonkeyViolation.Message.get -> string!
+Zaldaryon.Pharos.Input.MonkeyViolation.Message.init -> void
+Zaldaryon.Pharos.Input.MonkeyViolation.MonkeyViolation(long Frame, string! Invariant, string! Message, Zaldaryon.Pharos.Input.MonkeyEvent? Event) -> void
+Zaldaryon.Pharos.Input.ClientInputMonkey
+Zaldaryon.Pharos.Input.ClientInputMonkey.ReplayAsync(string! path, Zaldaryon.Pharos.Input.MonkeyOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Input.MonkeyReport!>!
+Zaldaryon.Pharos.Input.ClientInputMonkey.ReplayAsync(Zaldaryon.Pharos.Input.MonkeyInputLog! log) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Input.MonkeyReport!>!
+Zaldaryon.Pharos.Input.ClientInputMonkey.ReplayInputAsync(Zaldaryon.Pharos.Input.MonkeyInputLog! log, Zaldaryon.Pharos.Input.MonkeyOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Input.MonkeyReport!>!

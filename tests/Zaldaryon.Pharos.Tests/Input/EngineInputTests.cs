@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Vintagestory.API.Client;
 using Vintagestory.API.MathTools;
 using Vintagestory.API.Server;
@@ -6,6 +7,7 @@ using Xunit;
 using Zaldaryon.Pharos.Bootstrap;
 using Zaldaryon.Pharos.Core;
 using Zaldaryon.Pharos.Input;
+using Zaldaryon.Pharos.Reporting;
 using Zaldaryon.Pharos.XUnit;
 
 namespace Zaldaryon.Pharos.Tests.Input;
@@ -290,6 +292,101 @@ public class EngineInputTests : ClientServerScenarioBase
 
         gamepad.Disconnect();
         Assert.False(Client.RunOnClientThread(() => GLFW.JoystickPresent(0)));
+    }
+
+    [ClientServerScenario]
+    public async Task SeededMonkey_ReplaysTheSameMouseAndScrollEvents()
+    {
+        MonkeyOptions options = new()
+        {
+            Seed = 42,
+            Events = 32,
+            Kinds = MonkeyInput.MouseMove | MonkeyInput.Scroll,
+            RecoverAfterEvents = 0,
+        };
+
+        MonkeyReport first = await Client!.Monkey.RunAsync(options);
+        MonkeyReport second = await Client.Monkey.RunAsync(options);
+
+        Assert.True(first.Passed, first.ToString());
+        Assert.True(second.Passed, second.ToString());
+        Assert.Equal(JsonSerializer.Serialize(first.Input.Events), JsonSerializer.Serialize(second.Input.Events));
+
+        MonkeyReport replay = await Client.Monkey.ReplayAsync(first.Input);
+
+        Assert.True(replay.Passed, replay.ToString());
+        Assert.Equal(JsonSerializer.Serialize(first.Input.Events), JsonSerializer.Serialize(replay.Input.Events));
+    }
+
+    [ClientServerScenario]
+    public async Task SeededMonkeyFailure_SavesAReplayableInputLog()
+    {
+        MonkeyOptions options = new()
+        {
+            Seed = 7,
+            Events = 1,
+            Kinds = MonkeyInput.MouseMove,
+            Invariants = [new MonkeyInvariant("forced-regression", _ => "forced test failure")],
+        };
+
+        MonkeyReport failed = await Client!.Monkey.RunAsync(options);
+        Assert.False(failed.Passed);
+        Assert.Contains("seed 7", failed.ToString(), StringComparison.Ordinal);
+        Assert.NotNull(failed.ArtifactPath);
+        string artifactPath = Assert.IsType<string>(failed.ArtifactPath);
+        Assert.True(File.Exists(artifactPath));
+
+        try
+        {
+            MonkeyReport replay = await Client.Monkey.ReplayAsync(artifactPath);
+            Assert.True(replay.Passed, replay.ToString());
+            Assert.Equal(JsonSerializer.Serialize(failed.Input.Events), JsonSerializer.Serialize(replay.Input.Events));
+        }
+        finally
+        {
+            File.Delete(artifactPath);
+        }
+    }
+
+    [ClientServerScenario]
+    public async Task SeededMonkeyFailure_CanBeShrunkAfterResettingTheScenario()
+    {
+        string directory = Path.Combine(Path.GetTempPath(), "pharos-monkey-shrink-" + Guid.NewGuid().ToString("N"));
+        string path = Path.Combine(directory, "failure.pharosinput");
+        MonkeyOptions options = new()
+        {
+            Seed = 9,
+            Events = 2,
+            Kinds = MonkeyInput.MouseMove,
+            Invariants = [new MonkeyInvariant("forced-regression", _ => "forced test failure")],
+        };
+        MonkeyInputLog log = new(MonkeyInputLog.CurrentVersion, options.Seed,
+        [
+            new MonkeyEvent { Frame = 0, Kind = MonkeyEventKind.MouseMove, X = 10, Y = 10 },
+            new MonkeyEvent { Frame = 1, Kind = MonkeyEventKind.MouseMove, X = 20, Y = 20 },
+        ]);
+        int resets = 0;
+        string? previousArtifactRoot = FailureArtifactWriter.RootOverride;
+        FailureArtifactWriter.RootOverride = Path.Combine(directory, "artifacts");
+
+        try
+        {
+            await ClientInputMonkey.WriteLogAsync(path, log, CancellationToken.None);
+            MonkeyInputLog minimized = await Client!.Monkey.ShrinkAsync(path, _ =>
+            {
+                resets++;
+                return Task.CompletedTask;
+            }, options: options);
+
+            Assert.Single(minimized.Events);
+            Assert.True(resets > 1, $"Expected a reset before the original replay and each candidate; observed {resets} reset(s).");
+            Assert.True(File.Exists(Path.ChangeExtension(Path.GetFullPath(path), ".minimized.pharosinput")));
+        }
+        finally
+        {
+            FailureArtifactWriter.RootOverride = previousArtifactRoot;
+            if (Directory.Exists(directory)) Directory.Delete(directory, recursive: true);
+        }
     }
 
     private static unsafe (float Axis, byte Button) ReadGamepadState(GamepadState state)

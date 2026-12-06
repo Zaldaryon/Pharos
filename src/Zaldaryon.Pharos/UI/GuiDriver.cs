@@ -168,6 +168,7 @@ public sealed class GuiDriver
         foreach (KeyValuePair<string, GuiComposer> entry in ((IEnumerable<KeyValuePair<string, GuiComposer>>)dialog.Composers).ToList())
         {
             (string composerName, GuiComposer composer) = (entry.Key, entry.Value);
+            if (!composer.Enabled) continue;
             Dictionary<string, GuiElement>? interactive = s_interactive?.GetValue(composer) as Dictionary<string, GuiElement>;
             Dictionary<string, GuiElement>? statics = s_static?.GetValue(composer) as Dictionary<string, GuiElement>;
             HashSet<ElementBounds> clips = [];
@@ -207,6 +208,7 @@ public sealed class GuiDriver
         List<ComposerBounds> composers = [];
         foreach (KeyValuePair<string, GuiComposer> entry in ((IEnumerable<KeyValuePair<string, GuiComposer>>)dialog.Composers).ToList())
         {
+            if (!entry.Value.Enabled) continue;
             ElementBounds bounds = entry.Value.Bounds;
             composers.Add(new ComposerBounds(entry.Key, bounds.absX, bounds.absY, bounds.OuterWidth, bounds.OuterHeight));
         }
