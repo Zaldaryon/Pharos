@@ -117,7 +117,7 @@ public sealed class ModSmokeTestLiveTests : IDisposable
         string artifacts = Path.Combine(_root, "cli");
 
         int clean = Zaldaryon.Pharos.Cli.SmokeCommand.Run(
-            ["--mod", "TestMods/pharostestmod", "--frames", "120", "--command", "/time set day", "--artifacts", artifacts], stdout, stderr);
+            ["--mod", "TestMods/pharostestmod", "--frames", "120", "--command", "/time set day", "--monkey", "16", "--seed", "42", "--artifacts", artifacts], stdout, stderr);
         Assert.True(clean == 0, stdout + Environment.NewLine + stderr);
         Assert.Contains("Smoke test passed.", stdout.ToString());
         Assert.True(File.Exists(Path.Combine(artifacts, "smoke.log")), "The game's output was not written to smoke.log");

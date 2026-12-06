@@ -582,6 +582,11 @@ public sealed class HeadlessClient : IDisposable
     /// </summary>
     public HotkeyDriver Hotkeys => _hotkeys ??= new HotkeyDriver(this);
 
+    /// <summary>Runs and replays seeded real input against this engine-mode client.</summary>
+    public ClientInputMonkey Monkey => _monkey ??= new ClientInputMonkey(this);
+
+    private ClientInputMonkey? _monkey;
+
     /// <summary>The game's F12 screenshot system, including mod hooks.</summary>
     public ScreenshotDriver Screenshots => _screenshots ??= new ScreenshotDriver(this);
     private ScreenshotDriver? _screenshots;

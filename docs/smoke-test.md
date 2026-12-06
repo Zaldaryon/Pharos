@@ -12,6 +12,16 @@ Both do the same thing:
 3. After each step, check that the client is still in the world, the connection is up and the
    server is still running.
 
+With `--monkey <n>`, the command also sends up to 100,000 seeded keyboard and mouse events after
+that play. The input log records the seed, event, frame and dialog-settle setting for replay; when an invariant fails,
+Pharos saves it as a `.pharosinput` file under the failure artifacts. `--seed` supplies both the
+world seed and the monkey seed when it is an integer; other seed strings are converted with a
+stable hash. If an input opens a dialog whose layout is temporarily off-screen during its opening
+animation, the monkey waits up to 60 client frames for it to settle before checking the layout
+invariant. `MonkeyOptions.DialogSettleFrames` configures this wait (0–600 frames; 0 disables it).
+Replay a saved file with `client.Monkey.ReplayAsync(path)`. To reduce a failure,
+use `client.Monkey.ShrinkAsync(path, resetAsync)` and reset the scenario before every candidate run.
+
 The run fails when:
 - either side crashes, or the client is disconnected;
 - a command fails;
@@ -67,6 +77,7 @@ used a custom cache root, pass it with `--cache` here too.
 | `--mod <path>` | A mod to load: a folder, a `.zip` or a `.dll`. Repeat it for several mods. Required. |
 | `--cache <dir>` | Cache root for resolving `--pack`; defaults to `$PHAROS_CACHE` or the per-user Pharos cache. |
 | `--frames <n>` | Frames to play, the server ticking once per frame. 600 by default, ten seconds of game time. |
+| `--monkey <n>` | Run this many seeded client input events after the ordinary smoke play. At most 100,000. |
 | `--command <text>` | A server console command to run after the join, as an admin. Repeatable. Each must succeed. |
 | `--strict` | Fail on any warning logged while booting. |
 | `--save-reload` | After the play, save the world, reload it, and fail when the area around the player differs. |
@@ -117,6 +128,7 @@ public class Smoke : ModSmokeTest
 
 `ModSmokeTest` is a `ClientServerScenarioBase` with one test, `ModBootsJoinsAndPlays`. Its options:
 - `SmokeFrames` (600) and `SmokeCommands` set how long it plays and what it runs.
+- Override `SmokeMonkeyEvents` and `SmokeMonkeySeed` to add a repeatable input run.
 - `AllowedLoggedErrors` lets known errors pass.
 - `[AllowBootDiagnostic]` allows known boot warnings.
 - `[PharosMods]` adds client-only mods.
