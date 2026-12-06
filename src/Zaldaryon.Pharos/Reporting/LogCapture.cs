@@ -63,7 +63,7 @@ public sealed class LogCapture
     public const int BootCapacity = 10_000;
 
     private readonly object _lock = new();
-    private readonly Queue<LogEntry> _entries = new();
+    private readonly Queue<(long Sequence, LogEntry Entry)> _entries = new();
     private readonly List<LogEntry> _boot = [];
     private readonly EnumAppSide _side;
     private bool _bootComplete;
@@ -77,7 +77,19 @@ public sealed class LogCapture
     /// <summary>Everything logged since boot or the last <see cref="Clear"/>, oldest first.</summary>
     public IReadOnlyList<LogEntry> Entries
     {
-        get { lock (_lock) return [.. _entries]; }
+        get { lock (_lock) return _entries.Select(item => item.Entry).ToArray(); }
+    }
+
+    internal long Sequence
+    {
+        get { lock (_lock) return _sequence; }
+    }
+
+    private long _sequence;
+
+    internal (long Sequence, IReadOnlyList<LogEntry> Entries) Since(long sequence)
+    {
+        lock (_lock) return (_sequence, _entries.Where(item => item.Sequence > sequence).Select(item => item.Entry).ToArray());
     }
 
     /// <summary>The errors and fatal errors among <see cref="Entries"/>.</summary>
@@ -147,8 +159,9 @@ public sealed class LogCapture
         LogEntry entry = new(_side, type, message);
         lock (_lock)
         {
+            long sequence = ++_sequence;
             if (_entries.Count == Capacity) _entries.Dequeue();
-            _entries.Enqueue(entry);
+            _entries.Enqueue((sequence, entry));
 
             if (!_bootComplete && entry.IsWarningOrWorse)
             {
