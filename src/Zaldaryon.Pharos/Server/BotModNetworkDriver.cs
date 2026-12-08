@@ -57,8 +57,10 @@ public sealed class BotModNetworkDriver
             // The payload is serialized now: changing the message after the call does not change what is sent or awaited.
             var prepared = Prepare(channel, message, messageType, udp);
             int tick = 0;
-            for (; !IsIdle(host); tick++)
+            for (; ; tick++)
             {
+                _player.RequireBotConnection().WaitUntilParsedIfDeterministic(host);
+                if (IsIdle(host)) break;
                 if (tick == maxTicks) throw Timeout<T>(channel, maxTicks);
                 ct.ThrowIfCancellationRequested();
                 host.Tick();

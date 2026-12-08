@@ -165,11 +165,12 @@ internal sealed class HeadlessPlayerConnection
     /// <summary>
     /// Takes every packet the server has sent this player so far.
     /// </summary>
-    public List<byte[]> DrainReceived()
+    public List<byte[]> DrainReceived(EmbeddedServerHost? host = null)
     {
         List<byte[]> packets = [];
         if (_frozen) return packets;
 
+        bool sentPingReply = false;
         while (_client.ReadMessage() is { } message)
         {
             byte[] data = new byte[message.messageLength];
@@ -177,9 +178,14 @@ internal sealed class HeadlessPlayerConnection
             packets.Add(data);
 
             // Answers the server's ping, as a real client does, so the server sees the player as responsive.
-            if (IsPing(data)) Send(new Packet_Client { Id = PingReplyId });
+            if (IsPing(data))
+            {
+                Send(new Packet_Client { Id = PingReplyId });
+                sentPingReply = true;
+            }
         }
 
+        if (sentPingReply && host is not null) WaitUntilParsedIfDeterministic(host);
         return packets;
     }
 

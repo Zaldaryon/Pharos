@@ -592,7 +592,7 @@ public sealed class ServerTestPlayer : IServerTestPlayer, IDisposable
     {
         if (_connection is null) return;
 
-        foreach (byte[] packet in _connection.DrainReceived())
+        foreach (byte[] packet in _connection.DrainReceived(_host))
         {
             Received.Add(packet);
         }
