@@ -244,6 +244,22 @@ public class SeededRandomUnitTests
     }
 
     [Fact]
+    public void TheCodeScan_SkipsInstanceAccessHooksForReachedTypes()
+    {
+        IReadOnlyList<RandomCode.InstanceRandomAccessSite> accesses = RandomCode.FactsOf(typeof(ReachedBlockEntityRandomFixture).Assembly).InstanceRandomAccesses;
+        string member = $"{typeof(ReachedBlockEntityRandomFixture).FullName}._random";
+
+        Assert.DoesNotContain(accesses, access => RandomCode.Member(access.Field) == member);
+    }
+
+    private sealed class ReachedBlockEntityRandomFixture : BlockEntity
+    {
+        private readonly Random _random = new(1);
+
+        public int Draw() => _random.Next();
+    }
+
+    [Fact]
     public void Hook_SeedsAnUnreachedInstanceRandomBeforeItsFirstDraw()
     {
         Assembly mod = typeof(UnseededRandomFieldFixture).Assembly;

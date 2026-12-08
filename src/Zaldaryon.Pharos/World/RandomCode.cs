@@ -199,8 +199,7 @@ internal static partial class RandomCode
         List<InstanceRandomAccessSite> instanceRandomAccesses = [];
         foreach (Type type in TypesOf(assembly))
         {
-            bool generated = type.Name.StartsWith('<') || type.IsDefined(typeof(CompilerGeneratedAttribute));
-            if (!generated && !typeof(Random).IsAssignableFrom(type) && !Reached(type))
+            if (IsUnreachableRandomOwner(type))
             {
                 foreach (FieldInfo field in SafeFields(type, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
                 {
@@ -287,7 +286,9 @@ internal static partial class RandomCode
 
             if (instruction.OpCode is var instanceAccess &&
                 (instanceAccess == OpCodes.Ldfld || instanceAccess == OpCodes.Ldflda || instanceAccess == OpCodes.Stfld) &&
-                ResolveField(method, instruction.Token) is { IsStatic: false } instanceField && IsRandomField(instanceField))
+                ResolveField(method, instruction.Token) is { IsStatic: false } instanceField &&
+                IsRandomField(instanceField) &&
+                IsUnreachableRandomOwner(instanceField.DeclaringType))
             {
                 instanceRandomAccesses.Add(new InstanceRandomAccessSite(method, instanceField));
             }
@@ -341,6 +342,13 @@ internal static partial class RandomCode
 
         if (initializes) initializers.Add(method);
     }
+
+    private static bool IsUnreachableRandomOwner(Type? type) =>
+        type != null &&
+        !type.Name.StartsWith('<') &&
+        !type.IsDefined(typeof(CompilerGeneratedAttribute)) &&
+        !typeof(Random).IsAssignableFrom(type) &&
+        !Reached(type);
 
     private static bool ReturnsRandomDirectly(IReadOnlyList<Il.Instruction> code, int createdAt)
     {
