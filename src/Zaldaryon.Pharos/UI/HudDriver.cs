@@ -170,15 +170,18 @@ public sealed class HudDriver
 
     /// <summary>Reads one registered HUD of the given type, including closed elements.</summary>
     /// <exception cref="InvalidOperationException">No such HUD is registered, or several match; use Elements for duplicates.</exception>
+    [TimeDomain(TimeDomain.Ticks)]
     public HudElementSnapshot Element<T>() where T : HudElement => _client.RunOnClientThread(() => Snapshot(Require<T>()));
 
     /// <summary>Reads all registered HUDs. Closed elements remain inspectable but are marked invisible.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public IReadOnlyList<HudElementSnapshot> Elements() => _client.RunOnClientThread(() =>
         _client.Client.api.Gui.LoadedGuis.OfType<HudElement>().Select(Snapshot).ToArray());
 
     /// <summary>Steps session-aware frames until the predicate holds, or throws after maxFrames steps.</summary>
     /// <remarks>A zero budget tests the current state without stepping. Cancellation wins even when the predicate holds.</remarks>
     /// <exception cref="TimeoutException">The predicate did not hold within the frame budget.</exception>
+    [TimeDomain(TimeDomain.Ticks)]
     public async Task WaitForAsync(System.Func<HudDriver, bool> predicate, int maxFrames, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(predicate);

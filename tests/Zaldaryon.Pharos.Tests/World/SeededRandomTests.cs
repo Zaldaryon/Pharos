@@ -1,4 +1,6 @@
 using System.Reflection;
+using PharosHookMod;
+using Vintagestory.API.Common;
 using Vintagestory.API.MathTools;
 using Vintagestory.API.Util;
 using Xunit;
@@ -207,6 +209,403 @@ public class SeededRandomUnitTests
     }
 
     [Fact]
+    public void TheCodeScan_DistinguishesLocalRandomCreationsFromFieldAssignments()
+    {
+        IReadOnlyList<RandomCode.RandomCreationSite> sites = RandomCode.FactsOf(typeof(Creators).Assembly).RandomCreations;
+        string creators = typeof(Creators).FullName!;
+
+        Assert.Contains(sites, site => site.Member == $"{creators}.NoSeed" && site.IsLocalValue && site.Clock == "no seed");
+        Assert.Contains(sites, site => site.Member == $"{creators}.FromTicks" && site.IsLocalValue && site.Clock.Contains("Environment.TickCount", StringComparison.Ordinal));
+        Assert.Contains(sites, site => site.Member == $"{creators}.FromGuid" && site.IsLocalValue && site.Clock.Contains("Guid.NewGuid", StringComparison.Ordinal));
+        Assert.Contains(sites, site => site.Member == $"{creators}.Lazy" && !site.IsLocalValue);
+        Assert.DoesNotContain(sites, site => site.Member == $"{creators}.Fixed");
+    }
+
+    [Fact]
+    public void TheCodeScan_MapsThreadStaticRandomFieldsToEveryAccessMethod()
+    {
+        IReadOnlyList<RandomCode.ThreadStaticAccessSite> accesses = RandomCode.FactsOf(typeof(NatFloat).Assembly).ThreadStaticAccesses;
+
+        Assert.Contains(accesses, access =>
+            RandomCode.Member(access.Method) == "Vintagestory.API.MathTools.NatFloat.nextFloat" &&
+            RandomCode.Member(access.Field) == "Vintagestory.API.MathTools.NatFloat.threadsafeRand");
+    }
+
+    [Fact]
+    public void TheCodeScan_MapsUnreachableInstanceRandomFieldsToEveryAccessMethod()
+    {
+        IReadOnlyList<RandomCode.InstanceRandomAccessSite> accesses = RandomCode.FactsOf(typeof(UnreachableRandomFieldFixture).Assembly).InstanceRandomAccesses;
+        string member = $"{typeof(UnreachableRandomFieldFixture).FullName}._random";
+        string[] methods = [.. accesses.Where(access => RandomCode.Member(access.Field) == member)
+            .Select(access => access.Method.Name).Distinct(StringComparer.Ordinal)];
+
+        Assert.Contains(nameof(UnreachableRandomFieldFixture.Draw), methods);
+        Assert.Contains(nameof(UnreachableRandomFieldFixture.Reset), methods);
+    }
+
+    [Fact]
+    public void Hook_SeedsAnUnreachedInstanceRandomBeforeItsFirstDraw()
+    {
+        Assembly mod = typeof(UnseededRandomFieldFixture).Assembly;
+        RandomSeeding.Hook([mod], [mod]);
+
+        (int Draw, int OtherObjectDraw, int ConstructorDraw, IReadOnlyList<SeededRandom> Seeded) Replay()
+        {
+            SideSeeding seeding = new("server", 342, new SeedingLog());
+            seeding.SetOwnerThread();
+            RandomSeeding.Activate(EnumAppSide.Server, seeding);
+            try
+            {
+                FieldInfo randomField = typeof(UnseededRandomFieldFixture).GetField("_random", BindingFlags.Instance | BindingFlags.NonPublic)!;
+                UnseededRandomFieldFixture target = new();
+                randomField.SetValue(target, new Random(1));
+                int draw = target.Draw();
+
+                UnseededRandomFieldFixture otherTarget = new();
+                randomField.SetValue(otherTarget, new Random(1));
+                int otherObjectDraw = UnseededRandomFieldFixture.DrawFrom(otherTarget);
+                int constructorDraw = new UnseededRandomConstructorDrawFixture().FirstDraw;
+                return (draw, otherObjectDraw, constructorDraw, seeding.Log.SeededList());
+            }
+            finally
+            {
+                RandomSeeding.Activate(EnumAppSide.Server, null);
+            }
+        }
+
+        (int Draw, int OtherObjectDraw, int ConstructorDraw, IReadOnlyList<SeededRandom> Seeded) first = Replay();
+        (int Draw, int OtherObjectDraw, int ConstructorDraw, IReadOnlyList<SeededRandom> Seeded) second = Replay();
+
+        Assert.Equal(first.Draw, second.Draw);
+        Assert.Equal(first.OtherObjectDraw, second.OtherObjectDraw);
+        Assert.Equal(first.ConstructorDraw, second.ConstructorDraw);
+        Assert.Contains(first.Seeded, seeded => seeded.Member == $"{typeof(UnseededRandomFieldFixture).FullName}._random");
+        Assert.Contains(first.Seeded, seeded => seeded.Member == $"{typeof(UnseededRandomConstructorDrawFixture).FullName}._random");
+    }
+
+    [Fact]
+    public void Hook_UsesTheClientSeedForClientRandomCreationWhenBothSidesAreActive()
+    {
+        Assembly mod = typeof(UnseededRandomFixture).Assembly;
+        RandomSeeding.Hook([mod], [mod]);
+        const int serverSeed = 41;
+        const int clientSeed = 99;
+        string clientMethod = RandomCode.Member(typeof(Vintagestory.Client.ClientRandomCreationFixture)
+            .GetMethod(nameof(Vintagestory.Client.ClientRandomCreationFixture.Draw))!);
+        string commonMethod = RandomCode.Member(typeof(Vintagestory.GameContent.CommonRandomCreationFixture)
+            .GetMethod(nameof(Vintagestory.GameContent.CommonRandomCreationFixture.Draw))!);
+        string staticCommonMethod = RandomCode.Member(typeof(Vintagestory.GameContent.StaticCommonRandomCreationFixture)
+            .GetMethod(nameof(Vintagestory.GameContent.StaticCommonRandomCreationFixture.Draw))!);
+
+        (int ActualClient, int ExpectedClient, int ActualCommon, int ExpectedCommon, int ActualStaticCommon, int ExpectedStaticCommon) Replay()
+        {
+            SideSeeding server = new("server", serverSeed, new SeedingLog());
+            SideSeeding client = new("client", clientSeed, new SeedingLog());
+            Vintagestory.GameContent.CommonRandomCreationFixture common = new();
+            client.SeedObject(common, "client-common-rng");
+            server.SetOwnerThread();
+            RandomSeeding.Activate(EnumAppSide.Server, server);
+            RandomSeeding.Activate(EnumAppSide.Client, client);
+            try
+            {
+                _ = UnseededRandomFixture.Draw();
+                int actualClient = 0;
+                int expectedClient = 0;
+                int actualCommon = 0;
+                int expectedCommon = 0;
+                int actualStaticCommon = 0;
+                int expectedStaticCommon = 0;
+                Exception? failure = null;
+                Thread worker = new(() =>
+                {
+                    try
+                    {
+                        SideSeeding expectedStream = new("client", clientSeed, new SeedingLog());
+                        string key = expectedStream.NextRandomStream(clientMethod);
+                        expectedClient = new Random(RandomStreams.Mix(clientSeed, key)).Next();
+                        key = expectedStream.NextRandomStream(commonMethod);
+                        expectedCommon = new Random(RandomStreams.Mix(clientSeed, key)).Next();
+                        actualClient = Vintagestory.Client.ClientRandomCreationFixture.Draw();
+                        actualCommon = common.Draw();
+                    }
+                    catch (Exception ex)
+                    {
+                        failure = ex;
+                    }
+                })
+                {
+                    Name = "Pharos client deterministic worker",
+                };
+                worker.Start();
+                worker.Join();
+
+                Thread clientOwner = new(() =>
+                {
+                    try
+                    {
+                        client.SetOwnerThread();
+                        Thread staticWorker = new(() =>
+                        {
+                            try
+                            {
+                                SideSeeding expectedStream = new("client", clientSeed, new SeedingLog());
+                                string key = expectedStream.NextRandomStream(staticCommonMethod);
+                                expectedStaticCommon = new Random(RandomStreams.Mix(clientSeed, key)).Next();
+                                actualStaticCommon = Vintagestory.GameContent.StaticCommonRandomCreationFixture.Draw();
+                            }
+                            catch (Exception ex)
+                            {
+                                failure = ex;
+                            }
+                        })
+                        {
+                            Name = "Pharos shared client deterministic worker",
+                        };
+                        staticWorker.Start();
+                        staticWorker.Join();
+                    }
+                    catch (Exception ex)
+                    {
+                        failure = ex;
+                    }
+                })
+                {
+                    Name = "Pharos client side owner",
+                };
+                clientOwner.Start();
+                clientOwner.Join();
+                if (failure != null) throw new InvalidOperationException("Client Random creation failed on its worker.", failure);
+                return (actualClient, expectedClient, actualCommon, expectedCommon, actualStaticCommon, expectedStaticCommon);
+            }
+            finally
+            {
+                RandomSeeding.Activate(EnumAppSide.Client, null);
+                RandomSeeding.Activate(EnumAppSide.Server, null);
+            }
+        }
+
+        (int ActualClient, int ExpectedClient, int ActualCommon, int ExpectedCommon, int ActualStaticCommon, int ExpectedStaticCommon) first = Replay();
+        (int ActualClient, int ExpectedClient, int ActualCommon, int ExpectedCommon, int ActualStaticCommon, int ExpectedStaticCommon) second = Replay();
+
+        Assert.Equal(first.ExpectedClient, first.ActualClient);
+        Assert.Equal(first.ExpectedCommon, first.ActualCommon);
+        Assert.Equal(first.ExpectedStaticCommon, first.ActualStaticCommon);
+        Assert.Equal(first.ActualClient, second.ActualClient);
+        Assert.Equal(first.ActualCommon, second.ActualCommon);
+        Assert.Equal(first.ActualStaticCommon, second.ActualStaticCommon);
+    }
+
+    [Fact]
+    public void Hook_BoxesValueTypeContextWhenReplacingLocalRandomCreation()
+    {
+        Assembly mod = typeof(UnseededRandomFixture).Assembly;
+        RandomSeeding.Hook([mod], [mod]);
+        const int seed = 342;
+        string member = RandomCode.Member(typeof(Vintagestory.GameContent.ValueTypeRandomCreationFixture)
+            .GetMethod(nameof(Vintagestory.GameContent.ValueTypeRandomCreationFixture.Draw))!);
+
+        (int Actual, int Expected) Replay()
+        {
+            SideSeeding active = new("server", seed, new SeedingLog());
+            active.SetOwnerThread();
+            RandomSeeding.Activate(EnumAppSide.Server, active);
+            try
+            {
+                SideSeeding expectedStream = new("server", seed, new SeedingLog());
+                string key = expectedStream.NextRandomStream(member);
+                int expected = new Random(RandomStreams.Mix(seed, key)).Next();
+                int actual = new Vintagestory.GameContent.ValueTypeRandomCreationFixture().Draw();
+                return (actual, expected);
+            }
+            finally
+            {
+                RandomSeeding.Activate(EnumAppSide.Server, null);
+            }
+        }
+
+        (int Actual, int Expected) first = Replay();
+        (int Actual, int Expected) second = Replay();
+
+        Assert.Equal(first.Expected, first.Actual);
+        Assert.Equal(first.Actual, second.Actual);
+    }
+
+    [Fact]
+    public void Hook_DoesNotPassUninitializedThisForRandomCreatedInAConstructor()
+    {
+        Assembly mod = typeof(UnseededRandomFixture).Assembly;
+        RandomSeeding.Hook([mod], [mod]);
+        const int seed = 342;
+        string member = RandomCode.Member(typeof(LocalRandomConstructorFixture).GetConstructor(Type.EmptyTypes)!);
+
+        (int Actual, int Expected) Replay()
+        {
+            SideSeeding active = new("server", seed, new SeedingLog());
+            active.SetOwnerThread();
+            RandomSeeding.Activate(EnumAppSide.Server, active);
+            try
+            {
+                SideSeeding expectedStream = new("server", seed, new SeedingLog());
+                string key = expectedStream.NextRandomStream(member);
+                int expected = new Random(RandomStreams.Mix(seed, key)).Next();
+                int actual = new LocalRandomConstructorFixture().FirstDraw;
+                return (actual, expected);
+            }
+            finally
+            {
+                RandomSeeding.Activate(EnumAppSide.Server, null);
+            }
+        }
+
+        (int Actual, int Expected) first = Replay();
+        (int Actual, int Expected) second = Replay();
+
+        Assert.Equal(first.Expected, first.Actual);
+        Assert.Equal(first.Actual, second.Actual);
+    }
+
+    [Fact]
+    public void Hook_ReportsSharedRandomCreationWhenWorkerHasNoSideContext()
+    {
+        Assembly mod = typeof(UnseededRandomFixture).Assembly;
+        RandomSeeding.Hook([mod], [mod]);
+        SideSeeding server = new("server", 41, new SeedingLog());
+        SideSeeding client = new("client", 99, new SeedingLog());
+        server.SetOwnerThread();
+        RandomSeeding.Activate(EnumAppSide.Server, server);
+        RandomSeeding.Activate(EnumAppSide.Client, client);
+        string member = RandomCode.Member(typeof(Vintagestory.GameContent.StaticCommonRandomCreationFixture)
+            .GetMethod(nameof(Vintagestory.GameContent.StaticCommonRandomCreationFixture.Draw))!);
+
+        try
+        {
+            Thread worker = new(() => _ = Vintagestory.GameContent.StaticCommonRandomCreationFixture.Draw())
+            {
+                Name = "Pharos side-less shared worker",
+            };
+            using (ExecutionContext.SuppressFlow()) worker.Start();
+            worker.Join();
+        }
+        finally
+        {
+            RandomSeeding.Activate(EnumAppSide.Client, null);
+            RandomSeeding.Activate(EnumAppSide.Server, null);
+        }
+
+        Assert.Contains(RandomSeeding.PatchFailures, failure =>
+            failure.Assembly == mod &&
+            failure.Member == member &&
+            failure.Reason == "a local Random was created without a server or client side context");
+    }
+
+    [Fact]
+    public void TheCodeScan_DoesNotReportRandomCreatedByAStaticInitializerLambda()
+    {
+        _ = RandomCode.StaticFields(typeof(StaticInitializerRandom).Assembly);
+        IReadOnlyList<UnseededRandom> unseeded = RandomCode.FactsOf(typeof(StaticInitializerRandom).Assembly).Unseeded;
+
+        Assert.DoesNotContain(unseeded, item => item.Member == $"{typeof(StaticInitializerRandom).FullName}..cctor");
+    }
+
+    [Fact]
+    public void TheCodeScan_ReportsRandomCreatedByAStaticInitializerLambdaThatEscapes()
+    {
+        _ = RandomCode.StaticFields(typeof(EscapingStaticInitializerRandom).Assembly);
+        IReadOnlyList<UnseededRandom> unseeded = RandomCode.FactsOf(typeof(EscapingStaticInitializerRandom).Assembly).Unseeded;
+
+        Assert.Contains(unseeded, item => item.Member == $"{typeof(EscapingStaticInitializerRandom).FullName}..cctor");
+    }
+
+    [Fact]
+    public void TheCodeScan_ReportsRandomCreatedByAStaticInitializerLambdaStoredInAHolder()
+    {
+        _ = RandomCode.StaticFields(typeof(HeldStaticInitializerRandom).Assembly);
+        IReadOnlyList<UnseededRandom> unseeded = RandomCode.FactsOf(typeof(HeldStaticInitializerRandom).Assembly).Unseeded;
+
+        Assert.Contains(unseeded, item => item.Member == $"{typeof(HeldStaticInitializerRandom).FullName}..cctor");
+    }
+
+    [Fact]
+    public void TheCodeScan_ReportsRandomCreatedByAStaticInitializerLambdaRetainedAfterImmediateUse()
+    {
+        _ = RandomCode.StaticFields(typeof(RetainedStaticInitializerRandom).Assembly);
+        IReadOnlyList<UnseededRandom> unseeded = RandomCode.FactsOf(typeof(RetainedStaticInitializerRandom).Assembly).Unseeded;
+
+        Assert.Contains(unseeded, item => item.Member == $"{typeof(RetainedStaticInitializerRandom).FullName}..cctor");
+    }
+
+    [Fact]
+    public void TheCodeScan_ReportsRandomCreatedByAStaticConstructorWithoutASeedableField()
+    {
+        IReadOnlyList<UnseededRandom> unseeded = RandomCode.FactsOf(typeof(StaticConstructorWithoutRandomField).Assembly).Unseeded;
+
+        Assert.Contains(unseeded, item => item.Member == $"{typeof(StaticConstructorWithoutRandomField).FullName}..cctor");
+    }
+
+    [Fact]
+    public void TheCodeScan_ReportsRandomDrawnByAStaticConstructorEvenWhenItHasASeedableField()
+    {
+        IReadOnlyList<UnseededRandom> unseeded = RandomCode.FactsOf(typeof(StaticConstructorWithRandomField).Assembly).Unseeded;
+
+        Assert.Contains(unseeded, item => item.Member == $"{typeof(StaticConstructorWithRandomField).FullName}..cctor");
+    }
+
+    [Fact]
+    public void TheCodeScan_ReportsEscapingLambdaBeforeASeparateSeededFactoryInTheSameInitializer()
+    {
+        IReadOnlyList<UnseededRandom> unseeded = RandomCode.FactsOf(typeof(EscapingBeforeSeededFactory).Assembly).Unseeded;
+
+        Assert.Contains(unseeded, item => item.Member == $"{typeof(EscapingBeforeSeededFactory).FullName}..cctor");
+    }
+
+    [Fact]
+    public void TheCodeScan_ReportsTransientRandomDrawInsideASeededStaticInitializerLambda()
+    {
+        IReadOnlyList<UnseededRandom> unseeded = RandomCode.FactsOf(typeof(TransientRandomInStaticFactory).Assembly).Unseeded;
+
+        Assert.Contains(unseeded, item => item.Member == $"{typeof(TransientRandomInStaticFactory).FullName}..cctor");
+    }
+
+    [Fact]
+    public void UnseededModSources_AreListedAndWrittenAsWarnings()
+    {
+        IsolationLog.Notes? previous = RandomSeeding.Notes;
+        IsolationLog.Notes notes = new();
+        RandomSeeding.Notes = notes;
+        try
+        {
+            Assembly mod = typeof(PharosHookModSystem).Assembly;
+            GameRandom random = new(new TestRandomSide(mod));
+            string member = $"{typeof(UnseededRandomFixture).FullName}.{nameof(UnseededRandomFixture.Draw)}";
+            Assert.Contains(random.Unseeded, source => source.Assembly == mod && source.Member == member);
+
+            string warning = $"Warning: mod 'PharosHookMod' has unseeded random source {member}";
+            Assert.Contains(warning, notes.Text);
+            _ = random.Unseeded;
+            Assert.Equal(1, notes.Text.Split(warning, StringSplitOptions.None).Length - 1);
+        }
+        finally
+        {
+            RandomSeeding.Notes = previous;
+        }
+    }
+
+    [Fact]
+    public void UnseededSourcesWithTheSameMemberAndReason_AreKeptForEachAssembly()
+    {
+        const string member = "Example.ModRandomFactory.Create";
+        const string reason = "creates a new Random with no seed inside the method";
+        UnseededRandom[] sources = GameRandom.DistinctUnseeded(
+        [
+            new(member, reason, typeof(PharosHookModSystem).Assembly),
+            new(member, reason, typeof(SeededRandomUnitTests).Assembly),
+        ]);
+
+        Assert.Equal(2, sources.Length);
+        Assert.Equal(2, sources.Select(source => source.Assembly).Distinct().Count());
+    }
+
+    [Fact]
     public void ABlockEntityInitializedTwice_IsSeededOnce()
     {
         SampleBlockEntity blockEntity = new() { Pos = new BlockPos(1, 2, 3) };
@@ -260,9 +659,106 @@ public class SeededRandomUnitTests
         public static Random? ThisThread;
     }
 
+    private sealed class UnreachableRandomFieldFixture
+    {
+        private Random _random = new();
+
+        public int Draw() => _random.Next();
+
+        public void Reset() => _random = new Random(1);
+    }
+
     private static class GenericHolder<T>
     {
         public static Random Rand = new();
+    }
+
+    private static class StaticInitializerRandom
+    {
+        public static Random Value = Create(static () => new Random());
+
+        private static Random Create(Func<Random> factory) => factory();
+    }
+
+    private static class EscapingStaticInitializerRandom
+    {
+        public static Random Value = new(1);
+        public static Func<Random> Factory = static () => new Random();
+    }
+
+    private static class HeldStaticInitializerRandom
+    {
+        public static Random Value = new(1);
+        public static RandomFactoryHolder Holder = new(static () => new Random());
+    }
+
+    private static class RetainedStaticInitializerRandom
+    {
+        private static Func<Random> s_factory = static () => new Random();
+        public static Random Value = Create(s_factory);
+        public static Func<Random> Later = s_factory;
+
+        private static Random Create(Func<Random> factory) => factory();
+    }
+
+    private static class StaticConstructorWithoutRandomField
+    {
+        public static int Value;
+
+        static StaticConstructorWithoutRandomField() => Value = new Random().Next();
+    }
+
+    private static class StaticConstructorWithRandomField
+    {
+        public static Random Seedable = new(1);
+        public static int Value;
+
+        static StaticConstructorWithRandomField() => Value = new Random().Next();
+    }
+
+    private static class EscapingBeforeSeededFactory
+    {
+        private static Func<Random>? s_later;
+        public static Random Value;
+
+        static EscapingBeforeSeededFactory()
+        {
+            StoreForLater(static () => new Random());
+            Value = Create(static () => new Random());
+        }
+
+        private static void StoreForLater(Func<Random> factory) => s_later = factory;
+
+        private static Random Create(Func<Random> factory) => factory();
+    }
+
+    private static class TransientRandomInStaticFactory
+    {
+        public static int Noise;
+        public static Random Value = Create(static () =>
+        {
+            Noise = new Random().Next();
+            return new Random();
+        });
+
+        private static Random Create(Func<Random> factory) => factory();
+    }
+
+    private sealed class RandomFactoryHolder(Func<Random> factory)
+    {
+        public Func<Random> Factory { get; } = factory;
+    }
+
+    private sealed class TestRandomSide(Assembly mod) : RandomSide
+    {
+        public override string Label => "Host";
+        public override string Key => "server";
+        public override EnumAppSide AppSide => EnumAppSide.Server;
+        public override bool HasOwnThread => false;
+        public override void Run(Action action) => action();
+        public override IEnumerable<Assembly> ModAssemblies() => [mod];
+        public override IEnumerable<Assembly> VanillaModAssemblies() => [];
+        public override void SeedObjects(SideSeeding seeding) { }
     }
 
     private sealed class OwnRandom : Random

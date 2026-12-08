@@ -31,6 +31,7 @@ public sealed class AdminDriver
     /// </summary>
     /// <param name="name">The name of the player.</param>
     /// <param name="reason">Why the player was let in.</param>
+    [TimeDomain(TimeDomain.None)]
     public void Whitelist(string name, string reason = "")
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
@@ -42,6 +43,7 @@ public sealed class AdminDriver
     /// Takes a player off the whitelist.
     /// </summary>
     /// <param name="name">The name of the player.</param>
+    [TimeDomain(TimeDomain.None)]
     public void Unwhitelist(string name)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
@@ -53,6 +55,7 @@ public sealed class AdminDriver
     /// Whether a player may join, whatever the whitelist says.
     /// </summary>
     /// <param name="name">The name of the player.</param>
+    [TimeDomain(TimeDomain.None)]
     public bool IsWhitelisted(string name)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
@@ -66,6 +69,7 @@ public sealed class AdminDriver
     /// <param name="name">The name of the player.</param>
     /// <param name="until">When the ban ends, or null when it does not end.</param>
     /// <param name="reason">Why the player was banned.</param>
+    [TimeDomain(TimeDomain.None)]
     public void Ban(string name, DateTime? until = null, string reason = "")
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
@@ -85,6 +89,7 @@ public sealed class AdminDriver
     /// Takes a ban off a player.
     /// </summary>
     /// <param name="name">The name of the player.</param>
+    [TimeDomain(TimeDomain.None)]
     public void Unban(string name)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
@@ -101,6 +106,7 @@ public sealed class AdminDriver
     /// The ban of a player, or null when the player is not banned.
     /// </summary>
     /// <param name="name">The name of the player.</param>
+    [TimeDomain(TimeDomain.None)]
     public BanInfo? BanOf(string name)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
@@ -127,6 +133,7 @@ public sealed class AdminDriver
     /// </summary>
     /// <param name="player">The player to kick.</param>
     /// <param name="reason">Why the player was kicked.</param>
+    [TimeDomain(TimeDomain.None)]
     public void Kick(ServerTestPlayer player, string reason = "")
     {
         ArgumentNullException.ThrowIfNull(player);
@@ -141,6 +148,7 @@ public sealed class AdminDriver
     /// <param name="maxTicks">The most ticks to wait for the answer.</param>
     /// <param name="ct">Cancels the wait.</param>
     /// <returns>What became of the join.</returns>
+    [TimeDomain(TimeDomain.Ticks)]
     public async Task<JoinOutcome> TryJoinAsync(string name, int maxTicks = 2000, CancellationToken ct = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);

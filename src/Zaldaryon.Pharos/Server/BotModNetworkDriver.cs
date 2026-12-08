@@ -19,6 +19,7 @@ public sealed class BotModNetworkDriver
 
     /// <summary>Queues one message without ticking. Use inside SameTick for a TCP race or tick the host yourself.</summary>
     /// <exception cref="InvalidOperationException">A SendAsync of this bot is still in progress.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Background)]
     public void QueueSend<T>(string channel, T message, string? messageType = null, bool? udp = null)
     {
         for (int state = Volatile.Read(ref _state); ; state = Volatile.Read(ref _state))
@@ -42,6 +43,7 @@ public sealed class BotModNetworkDriver
     /// The bot's earlier packets are handled or dropped first, so an identical earlier message cannot complete this send.
     /// One bot runs one SendAsync at a time and not during its own QueueSend; overlapping calls throw.
     /// </summary>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Background)]
     public async Task SendAsync<T>(string channel, T message, string? messageType = null, bool? udp = null,
         int maxTicks = 2000, CancellationToken ct = default)
     {
@@ -65,6 +67,7 @@ public sealed class BotModNetworkDriver
 
             using var log = host.ModNetwork.Record(channel);
             Submit(prepared);
+            _player.RequireBotConnection().WaitUntilParsedIfDeterministic(host);
             for (; tick < maxTicks; tick++)
             {
                 ct.ThrowIfCancellationRequested();

@@ -617,6 +617,11 @@ packets, so the player's hand-use control is clear when it returns. The bot does
 around a taller wall or other obstruction. A block placement needs a block in the active hotbar
 slot, and a container inventory must be opened before `MoveSlotAsync` can move items into it.
 
+For deterministic multiplayer inputs, `EmbeddedServerHost.SameTick` submits queued TCP bot packets
+before one server tick. For example, `QueuePlaceBlock` records the placement event on that controlled
+tick; the asynchronous `PlaceBlockAsync` waits for network delivery and may be handled on a later tick.
+`SameTick` rejects degraded links and UDP traffic, and its callback must stay synchronous.
+
 ### Engine-client entity interactions
 
 In a `ClientServerScenarioBase`, `Session.Entities` aims the rendering client at an entity and sends
@@ -1061,6 +1066,8 @@ What is seeded:
 - instance fields of objects Pharos does not reach, and fields set to a new generator after Pharos seeds them;
 - `[ThreadStatic]` fields, which are seeded only on the game threads;
 - anything a seeding failed on.
+
+When a scenario reads this list, each source from a loaded mod is also written once as a warning in that scenario's output.
 
 Pharos reads the code of the game and the mods once per process, when the first host boots. That takes about a second for the game. It patches, before the world ticks, the methods that initialize entities and block entities. Code it meets later, such as a mod loaded on a reconnect, is read at the next seeding.
 

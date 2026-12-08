@@ -74,6 +74,65 @@ public class SeededRandomServerTests : ServerScenarioBase
     }
 
     [ServerScenario]
+    public void Unseeded_DropsOnlyStaticInitializerFindingsWhoseFieldsWereReseeded()
+    {
+        IReadOnlyList<SeededRandom> seeded = Host!.Random.Seeded;
+        IReadOnlyList<UnseededRandom> reported = Host.Random.Unseeded;
+        IEnumerable<UnseededRandom> staticFindings = Host.Random.Assemblies()
+            .SelectMany(assembly => RandomCode.FactsOf(assembly).Unseeded)
+            .Where(source => source.Member.EndsWith("..cctor", StringComparison.Ordinal)
+                && source.Reason.StartsWith("sets ", StringComparison.Ordinal));
+
+        foreach (UnseededRandom source in staticFindings)
+        {
+            int end = source.Reason.IndexOf(" to a new ", "sets ".Length, StringComparison.Ordinal);
+            Assert.True(end > "sets ".Length, $"Could not find the assigned field in: {source}");
+            string field = source.Reason["sets ".Length..end];
+            bool wasReseeded = seeded.Any(item => item.Member == field);
+
+            if (wasReseeded) Assert.DoesNotContain(source, reported);
+            else Assert.Contains(source, reported);
+        }
+    }
+
+    [ServerScenario]
+    public void ThreadStaticRandomOnFreshWorker_UsesTheSeededStream()
+    {
+        MethodInfo nextFloat = typeof(NatFloat).GetMethods(AnyInstance | AnyStatic)
+            .Single(method => method.Name == "nextFloat" && method.GetParameters().Length == 0);
+
+        object? DrawOnWorker()
+        {
+            Host!.Random.Seed(1234);
+            object? result = null;
+            Exception? failure = null;
+            Thread worker = new(() =>
+            {
+                try
+                {
+                    object? target = nextFloat.IsStatic ? null : new NatFloat(3, 2.5f, EnumDistribution.UNIFORM);
+                    object?[] arguments = nextFloat.GetParameters().Select(DefaultArgument).ToArray();
+                    result = nextFloat.Invoke(target, arguments);
+                }
+                catch (Exception ex)
+                {
+                    failure = ex;
+                }
+            })
+            {
+                Name = "Pharos seeded random worker",
+            };
+            worker.Start();
+            worker.Join();
+            if (failure != null) throw new InvalidOperationException("NatFloat.nextFloat failed on the seeded worker.", failure);
+            return result;
+        }
+
+        Assert.Equal(DrawOnWorker(), DrawOnWorker());
+        Assert.Contains(Host!.Random.Seeded, seeded => seeded.Member == "Vintagestory.API.MathTools.NatFloat.threadsafeRand");
+    }
+
+    [ServerScenario]
     public async Task APlayerAndABlockEntity_MadeDuringTheTest_AreSeeded()
     {
         ServerTestPlayer player = await CreateTestPlayerAsync("seedy");
@@ -121,8 +180,17 @@ public class SeededRandomServerTests : ServerScenarioBase
     {
         IReadOnlyList<UnseededRandom> unseeded = Host!.Random.Unseeded;
 
-        Assert.Contains(unseeded, u => u.Member == "Vintagestory.API.Common.AiTaskBase.randTL" && u.Reason.Contains("[ThreadStatic]", StringComparison.Ordinal));
-        Assert.Contains(unseeded, u => u.Member.StartsWith("Vintagestory.GameContent.AuroraRenderer.", StringComparison.Ordinal) && u.Reason.Contains("with no seed", StringComparison.Ordinal));
+        Assert.DoesNotContain(unseeded, source => IsVanillaAssembly(source.Assembly));
+
+        AssertVanillaThreadStaticIsSeeded("Vintagestory.API.Common.AiTaskBase.randTL");
+        AssertVanillaThreadStaticIsSeeded("Vintagestory.API.Common.AiTaskBaseR.randThreadStatic");
+        AssertVanillaThreadStaticIsSeeded("Vintagestory.API.MathTools.NatFloat.threadsafeRand");
+        AssertVanillaRandomCreationIsSeeded("Vintagestory.API.Common.AiTaskBase.get_rand");
+        AssertVanillaRandomCreationIsSeeded("Vintagestory.API.Common.AiTaskBaseR.get_Rand");
+        AssertVanillaRandomCreationIsSeeded("Vintagestory.API.MathTools.NatFloat.nextFloat");
+        AssertVanillaRandomCreationIsSeeded("Vintagestory.GameContent.AuroraRenderer.InitQuads");
+        AssertVanillaRandomCreationIsSeeded("Vintagestory.ServerMods.TreeGeneratorsUtil.RunGenerator");
+        AssertVanillaRandomCreationIsSeeded("Vintagestory.ServerMods.WgenCommands.OnCmdTestnoise");
         Assert.DoesNotContain(unseeded, u => u.Member == "Vintagestory.API.Common.BlockDropItemStack.random");
         Assert.DoesNotContain(unseeded, u => u.Member == "Vintagestory.GameContent.BlockEntityFastForwardGrowth.rand");
         Assert.DoesNotContain(unseeded, u => u.Member == "Vintagestory.GameContent.BlockEntityOven.prng");
@@ -130,8 +198,44 @@ public class SeededRandomServerTests : ServerScenarioBase
 
     private static int[] Draw(Random random) => [.. Enumerable.Range(0, 8).Select(_ => random.Next())];
 
+    private static object? DefaultArgument(ParameterInfo parameter)
+    {
+        if (parameter.HasDefaultValue) return parameter.DefaultValue;
+        Type type = parameter.ParameterType;
+        if (type.IsEnum) return Enum.GetValues(type).GetValue(0);
+        if (type == typeof(float)) return 1f;
+        if (type == typeof(double)) return 1d;
+        if (type == typeof(int)) return 1;
+        if (type == typeof(long)) return 1L;
+        if (type == typeof(bool)) return false;
+        return type.IsValueType ? Activator.CreateInstance(type) : null;
+    }
+
+    private void AssertVanillaRandomCreationIsSeeded(string member)
+    {
+        UnseededRandom source = Host!.Random.Assemblies()
+            .SelectMany(assembly => RandomCode.FactsOf(assembly).Unseeded)
+            .First(source => source.Member == member);
+
+        Assert.True(RandomSeeding.RandomCreationWasSeeded(source), $"The local Random creation in {member} was not patched.");
+        Assert.DoesNotContain(source, Host.Random.Unseeded);
+    }
+
+    private void AssertVanillaThreadStaticIsSeeded(string member)
+    {
+        FieldInfo field = Host!.Random.Assemblies()
+            .SelectMany(assembly => RandomCode.StaticFields(assembly).PerThread)
+            .First(field => RandomCode.Member(field) == member);
+
+        Assert.True(RandomSeeding.ThreadStaticWasSeeded(field, Host.Random.Seeded), $"The thread-static Random {member} was not controlled on its accessing thread.");
+        Assert.DoesNotContain(Host.Random.Unseeded, source => source.Member == member);
+    }
+
     private static Type GameType(string name) =>
         AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType(name)).First(t => t != null)!;
+
+    private static bool IsVanillaAssembly(Assembly assembly) => assembly.GetName().Name is
+        "VintagestoryAPI" or "VintagestoryLib" or "VintagestoryServer" or "VSEssentials" or "VSCreativeMod" or "VSSurvivalMod";
 }
 
 /// <summary>A test that is not seeded keeps the game's own generators.</summary>

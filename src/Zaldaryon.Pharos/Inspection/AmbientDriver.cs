@@ -44,6 +44,7 @@ public sealed class AmbientDriver
     internal AmbientDriver(HeadlessClient client) => _client = client;
 
     /// <summary>Reads the current blended ambient state on the client thread.</summary>
+    [TimeDomain(TimeDomain.None)]
     public AmbientSnapshot Snapshot() => _client.RunOnClientThread(() =>
     {
         IAmbientManager ambient = _client.Client.api.Ambient;
@@ -79,6 +80,7 @@ public sealed class AmbientDriver
     /// <summary>
     /// Steps frames until the blended fog density stops changing, or throws after maxFrames.
     /// </summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public async Task<AmbientSnapshot> WaitForBlendAsync(int maxFrames, CancellationToken ct = default)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxFrames);

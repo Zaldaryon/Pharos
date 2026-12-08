@@ -32,6 +32,7 @@ public sealed class AmbientSoundDriver
     internal AmbientSoundDriver(HeadlessClient client) => _client = client;
 
     /// <summary>Reads the current ambient sounds near the player on the client thread.</summary>
+    [TimeDomain(TimeDomain.None)]
     public AmbientSoundsSnapshot Snapshot() => _client.RunOnClientThread(() =>
     {
         // SystemClientTickingBlocks is a ClientSystem, not ModSystem, so use reflection
@@ -75,6 +76,7 @@ public sealed class AmbientSoundDriver
     });
 
     /// <summary>Whether an ambient sound with the given asset location fragment is playing.</summary>
+    [TimeDomain(TimeDomain.None)]
     public bool IsPlaying(string locationFragment)
     {
         var snapshot = Snapshot();

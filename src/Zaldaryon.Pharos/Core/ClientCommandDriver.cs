@@ -108,6 +108,7 @@ public sealed class ClientCommandDriver
     /// <param name="ct">Cancels the wait.</param>
     /// <exception cref="ArgumentException">The command is empty or is a server command.</exception>
     /// <exception cref="InvalidOperationException">The client has no player: it has not joined a world.</exception>
+    [TimeDomain(TimeDomain.Ticks)]
     public async Task<ClientCommandResult> ExecuteAsync(string command, int maxFrames = 600, CancellationToken ct = default)
     {
         (string name, string args) = Parse(command);
@@ -144,6 +145,7 @@ public sealed class ClientCommandDriver
     /// <see cref="ExecuteAsync"/>.
     /// </summary>
     /// <exception cref="ClientCommandException">The command failed or does not exist.</exception>
+    [TimeDomain(TimeDomain.Ticks)]
     public async Task<ClientCommandResult> ExecuteSuccessAsync(string command, int maxFrames = 600, CancellationToken ct = default)
     {
         ClientCommandResult result = await ExecuteAsync(command, maxFrames, ct).ConfigureAwait(false);
@@ -151,6 +153,7 @@ public sealed class ClientCommandDriver
     }
 
     /// <summary>Whether the client has a command or alias called <paramref name="name"/>, given without the dot.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public bool Exists(string name)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
@@ -159,6 +162,7 @@ public sealed class ClientCommandDriver
     }
 
     /// <summary>The names of the client's commands and their aliases, without the dot.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public IReadOnlyList<string> Names() => _client.RunOnClientThread(() =>
         (IReadOnlyList<string>)(Game.api?.ChatCommands?.Select(c => c.Key).Distinct().Order(StringComparer.Ordinal).ToList() ?? []));
 
@@ -206,6 +210,7 @@ public sealed class ClientCommandDriver
             }
         }
 
+        [TimeDomain(TimeDomain.Ticks)]
         public void Start(ClientMain game, string name, string args)
         {
             if (game.player == null || game.api?.ChatCommands is not ChatCommandApi commands || game.eventManager == null)
@@ -242,6 +247,7 @@ public sealed class ClientCommandDriver
             });
         }
 
+        [TimeDomain(TimeDomain.Ticks)]
         public void Stop(ClientMain game)
         {
             if (_recorder == null || game.eventManager == null) return;

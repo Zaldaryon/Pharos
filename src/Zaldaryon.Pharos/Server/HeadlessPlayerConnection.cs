@@ -249,6 +249,17 @@ internal sealed class HeadlessPlayerConnection
     internal bool WaitUntilBatchReady(TimeSpan timeout) =>
         !_link.HasPendingClientPackets && SpinWait.SpinUntil(() => Socket.IsDrained(_network), timeout);
 
+    // Under a virtual clock with an undegraded link, wait for the engine's 10 ms parser thread to enqueue the packet
+    // before the caller ticks, so bot actions do not race wall-clock parser wakeups across replays.
+    internal void WaitUntilParsedIfDeterministic(EmbeddedServerHost host)
+    {
+        if (host.VirtualClock is not { IsActive: true } || !host.IsRunning) return;
+        if (!Degradation.IsPristine || _frozen || Socket.IsSevered || _link.HasPendingClientPackets) return;
+        SpinWait.SpinUntil(
+            () => Socket.IsDrained(_network) || !host.IsRunning || Socket.IsSevered || _frozen,
+            TimeSpan.FromSeconds(5 * Scenarios.ScenarioTimeouts.Scale));
+    }
+
     internal Func<Packet_Client, bool>? CapturePacket { get; set; }
 
     private void Send(Packet_Client packet)

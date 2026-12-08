@@ -20,6 +20,7 @@ public sealed class LandClaimDriver
     /// <param name="area">The area to claim, in block coordinates.</param>
     /// <returns>The claim as the server stores it.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="owner"/> or <paramref name="area"/> is null.</exception>
+    [TimeDomain(TimeDomain.None)]
     public LandClaim Add(ServerTestPlayer owner, Cuboidi area)
     {
         ArgumentNullException.ThrowIfNull(owner);
@@ -40,6 +41,7 @@ public sealed class LandClaimDriver
     /// <summary>Returns the claims that cover a block position.</summary>
     /// <param name="pos">The block position.</param>
     /// <exception cref="ArgumentNullException"><paramref name="pos"/> is null.</exception>
+    [TimeDomain(TimeDomain.None)]
     public LandClaim[] At(BlockPos pos)
     {
         ArgumentNullException.ThrowIfNull(pos);
@@ -50,6 +52,7 @@ public sealed class LandClaimDriver
     /// <param name="claim">The claim to remove.</param>
     /// <returns>True when the server had the claim and removed it.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="claim"/> is null.</exception>
+    [TimeDomain(TimeDomain.None)]
     public bool Remove(LandClaim claim)
     {
         ArgumentNullException.ThrowIfNull(claim);
@@ -76,6 +79,7 @@ public sealed class LandClaimDriver
 
         /// <summary>Removes every claim the server has and adds back the baseline claims.</summary>
         /// <returns>The number of baseline claims put back.</returns>
+        [TimeDomain(TimeDomain.None)]
         public int Restore() => _host.RunOnGameThread(() =>
         {
             ILandClaimAPI claims = ((ICoreServerAPI)_host.Server.Api).World.Claims;

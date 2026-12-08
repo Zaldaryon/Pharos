@@ -18,6 +18,8 @@ internal sealed class HeadlessTcpNetServer : DummyTcpNetServer
     private readonly object _readLock = new();
     private bool _parsing;
 
+    internal bool IsSevered => _severed;
+
     internal bool Owns(ConnectedClient client) => ReferenceEquals(client.Socket, _connection);
 
     internal bool IsDrained(DummyNetwork network)

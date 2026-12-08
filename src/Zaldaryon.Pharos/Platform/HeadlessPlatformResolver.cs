@@ -220,6 +220,7 @@ public static class HeadlessPlatformResolver
     private static void InstallGameHooks()
     {
         Inspection.ClientInspectionPatches.Install();
+        Items.HeldTraceRecorder.Install();
         Network.ModNetworkPatches.Install();
         Performance.MeasurementHooks.InstallServer();
         Server.ServerClockPatches.Install();

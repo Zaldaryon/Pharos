@@ -87,6 +87,7 @@ public sealed class CameraDriver
     public bool IsOverhead => Mode == (int)EnumCameraMode.Overhead;
 
     /// <summary>Reads the current camera state as a detached snapshot.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public CameraSnapshot Snapshot() => _client.RunOnClientThread(() =>
     {
         var camera = _client.Client.MainCamera;
@@ -119,6 +120,7 @@ public sealed class CameraDriver
     });
 
     /// <summary>Sets the camera mode.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public void SetMode(EnumCameraMode mode) => _client.RunOnClientThread(() =>
     {
         var camera = _client.Client.MainCamera;
@@ -138,12 +140,14 @@ public sealed class CameraDriver
     });
 
     /// <summary>Sets the FOV in degrees.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public void SetFov(int fov) => _client.RunOnClientThread(() =>
     {
         ClientSettings.FieldOfView = Math.Clamp(fov, 10, 150);
     });
 
     /// <summary>Rotates the camera by the specified pitch and yaw deltas in radians.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public void Rotate(float pitchDelta, float yawDelta) => _client.RunOnClientThread(() =>
     {
         var player = _client.Client.EntityPlayer;
@@ -155,6 +159,7 @@ public sealed class CameraDriver
     });
 
     /// <summary>Looks at a specific world position.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public void LookAt(double x, double y, double z) => _client.RunOnClientThread(() =>
     {
         var player = _client.Client.EntityPlayer;
@@ -174,6 +179,7 @@ public sealed class CameraDriver
     });
 
     /// <summary>Toggles between first and third person camera modes.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public void TogglePerspective() => _client.RunOnClientThread(() =>
     {
         var camera = _client.Client.MainCamera;
@@ -189,6 +195,7 @@ public sealed class CameraDriver
     });
 
     /// <summary>Sets the third-person camera distance.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public void SetThirdPersonDistance(float distance) => _client.RunOnClientThread(() =>
     {
         var camera = _client.Client.MainCamera;

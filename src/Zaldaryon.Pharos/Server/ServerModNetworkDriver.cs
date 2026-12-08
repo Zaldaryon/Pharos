@@ -42,6 +42,7 @@ public sealed class ServerModNetworkDriver
     }
 
     /// <summary>Starts an independent recording of one channel or all channels.</summary>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Background)]
     public ServerModMessageLog Record(string? channel = null, int capacity = HistoryCapacity)
     {
         if (channel != null) ArgumentException.ThrowIfNullOrWhiteSpace(channel);
@@ -57,6 +58,7 @@ public sealed class ServerModNetworkDriver
     }
 
     /// <summary>The newest server messages since Clear. Overflow is reported explicitly; scopes have their own capacity.</summary>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Background)]
     public IReadOnlyList<ServerModMessage> Messages() => Read(() =>
     {
         if (_historyOverflow) throw new InvalidOperationException("Server mod history overflowed. Clear it or use a recording scope.");
@@ -64,6 +66,7 @@ public sealed class ServerModNetworkDriver
     });
 
     /// <summary>Clears host history, not active scopes or the monotonic sequence.</summary>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Background)]
     public void Clear() => _host.RunOnGameThread(() =>
     {
         Flush();
@@ -73,6 +76,7 @@ public sealed class ServerModNetworkDriver
     });
 
     /// <summary>Registered server channels and their message ids.</summary>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Background)]
     public IReadOnlyList<ModChannelInfo> Channels() => Read(() => (IReadOnlyList<ModChannelInfo>)ChannelsCore()
         .Select(c => new ModChannelInfo(c.ChannelName, c is UdpNetworkChannel, true, ModChannels.Id(c),
             ModChannels.MessageTypes(c).ToDictionary(p => p.Value, p => p.Key.FullName ?? p.Key.Name))).ToArray());

@@ -294,6 +294,7 @@ public sealed class BlockOutcomeDriver
     /// <param name="tool">The tool to hold while rolling, when the player has it in the inventory.</param>
     /// <param name="rolls">How many rolls to make.</param>
     /// <exception cref="ArgumentOutOfRangeException">The number of rolls is not positive.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Random | TimeDomain.Background)]
     public DropDistribution Drops(BlockPos pos, IPlayer? player = null, ItemStack? tool = null, int rolls = 100)
     {
         ArgumentNullException.ThrowIfNull(pos);
@@ -339,6 +340,7 @@ public sealed class BlockOutcomeDriver
     /// <param name="pos">The block to break.</param>
     /// <param name="ct">Cancels the wait.</param>
     /// <returns>The item entities the block dropped.</returns>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Random | TimeDomain.Background)]
     public async Task<IReadOnlyList<EntityItem>> BreakAndCollectAsync(
         ServerTestPlayer player,
         BlockPos pos,
@@ -374,6 +376,7 @@ public sealed class BlockOutcomeDriver
     /// <param name="newBlockCode">The code of the block to put there.</param>
     /// <exception cref="ArgumentNullException"><paramref name="pos"/> or <paramref name="newBlockCode"/> is null.</exception>
     /// <exception cref="ArgumentException"><paramref name="newBlockCode"/> is blank or not registered in the world.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Random | TimeDomain.Background)]
     public void Exchange(BlockPos pos, string newBlockCode)
     {
         ArgumentNullException.ThrowIfNull(pos);
@@ -395,6 +398,7 @@ public sealed class BlockOutcomeDriver
     /// <param name="pos">The block to activate.</param>
     /// <param name="activationArgs">The activation data the block receives.</param>
     /// <exception cref="ArgumentNullException"><paramref name="pos"/> is null.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Random | TimeDomain.Background)]
     public void Activate(BlockPos pos, ITreeAttribute? activationArgs = null)
     {
         ArgumentNullException.ThrowIfNull(pos);
@@ -425,6 +429,7 @@ public sealed class BlockOutcomeDriver
     /// <exception cref="ArgumentNullException"><paramref name="pos"/> is null.</exception>
     /// <exception cref="ArgumentException"><paramref name="decorIndex"/> was supplied without a face.</exception>
     /// <exception cref="InvalidOperationException">The block's chunk is not loaded.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Random | TimeDomain.Background)]
     public bool BreakDecor(BlockPos pos, BlockFacing? side = null, int? decorIndex = null)
     {
         ArgumentNullException.ThrowIfNull(pos);
@@ -448,6 +453,7 @@ public sealed class BlockOutcomeDriver
     /// <param name="fallingBlockCode">The registered block that is falling.</param>
     /// <param name="blockEntityAttributes">Optional state carried by the falling block entity.</param>
     /// <returns>Whether the landing block accepts the falling block.</returns>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Random | TimeDomain.Background)]
     public bool CanAcceptFallOnto(BlockPos pos, string fallingBlockCode, TreeAttribute? blockEntityAttributes = null)
     {
         ArgumentNullException.ThrowIfNull(pos);
@@ -469,6 +475,7 @@ public sealed class BlockOutcomeDriver
     /// <param name="fallingBlockCode">The registered block that landed.</param>
     /// <param name="blockEntityAttributes">Optional state carried by the falling block entity.</param>
     /// <returns>The result returned by the landing block hook.</returns>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Random | TimeDomain.Background)]
     public bool OnFallOnto(BlockPos pos, string fallingBlockCode, TreeAttribute? blockEntityAttributes = null)
     {
         ArgumentNullException.ThrowIfNull(pos);
@@ -490,6 +497,7 @@ public sealed class BlockOutcomeDriver
     /// </summary>
     /// <param name="center">The middle of the region.</param>
     /// <param name="radius">How many blocks around the middle the region reaches.</param>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Random | TimeDomain.Background)]
     public ContactTrace TraceContacts(BlockPos center, int radius = 16)
     {
         ArgumentNullException.ThrowIfNull(center);
@@ -506,6 +514,7 @@ public sealed class BlockOutcomeDriver
     /// </summary>
     /// <param name="center">The middle of the region.</param>
     /// <param name="radius">How many blocks around the middle the region reaches.</param>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Random | TimeDomain.Background)]
     public NeighbourUpdateTrace TraceNeighbourUpdates(BlockPos center, int radius = 16)
     {
         ArgumentNullException.ThrowIfNull(center);

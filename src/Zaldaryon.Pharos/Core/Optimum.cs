@@ -319,21 +319,26 @@ public sealed class OptimumDriver
     public OptimumDiagnostics Diagnostics { get; }
 
     /// <inheritdoc cref="OptimumDiagnostics.Counter" />
+    [TimeDomain(TimeDomain.WallClockMeasurement, "Reads Optimum's process-wide diagnostic counters.")]
     public double Counter(string name) => Diagnostics.Counter(name);
 
     /// <inheritdoc cref="OptimumDiagnostics.Counters" />
     public IReadOnlyDictionary<string, double> Counters => Diagnostics.Counters;
 
     /// <inheritdoc cref="OptimumDiagnostics.Reset" />
+    [TimeDomain(TimeDomain.WallClockMeasurement, "Resets Optimum's process-wide counters to establish a measured baseline.")]
     public bool Reset() => Diagnostics.Reset();
 
     /// <inheritdoc cref="OptimumDiagnostics.Measure" />
+    [TimeDomain(TimeDomain.WallClockMeasurement, "Reads Optimum's counters over a measurement window.")]
     public OptimumWindow Measure() => Diagnostics.Measure();
 
     /// <inheritdoc cref="OptimumDiagnostics.Summary" />
+    [TimeDomain(TimeDomain.WallClockMeasurement, "Reads Optimum's process-wide diagnostic summaries.")]
     public string Summary() => Diagnostics.Summary();
 
     /// <summary>Runs <c>.optimum <paramref name="arguments"/></c> as the chat does, and returns its result.</summary>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.WallClockMeasurement, "Runs Optimum's command to read process-wide diagnostic counters across client frames.")]
     public Task<Core.ClientCommandResult> Command(string arguments = "", int maxFrames = 600, CancellationToken ct = default) =>
         _client.Commands.ExecuteAsync(string.IsNullOrWhiteSpace(arguments) ? ".optimum" : ".optimum " + arguments.Trim(), maxFrames, ct);
 

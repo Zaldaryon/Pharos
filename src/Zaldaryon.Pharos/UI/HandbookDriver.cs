@@ -94,6 +94,7 @@ public sealed class HandbookDriver
     /// </summary>
     /// <exception cref="InvalidOperationException">The client has no handbook.</exception>
     /// <exception cref="TimeoutException">The pages were not built in time.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.WallClockMeasurement, "Bounds handbook page loading with an elapsed wall-clock timeout while stepping client frames.")]
     public async Task WaitUntilLoadedAsync(TimeSpan? timeout = null, CancellationToken ct = default)
     {
         TimeSpan limit = timeout ?? TimeSpan.FromSeconds(60 * ScenarioTimeouts.Scale);
@@ -110,6 +111,7 @@ public sealed class HandbookDriver
     /// Does nothing when it is open.
     /// </summary>
     /// <exception cref="InvalidOperationException">The client has no handbook, or the hotkey did not open it.</exception>
+    [TimeDomain(TimeDomain.Ticks)]
     public async Task OpenAsync(CancellationToken ct = default)
     {
         await WaitUntilLoadedAsync(ct: ct).ConfigureAwait(false);
@@ -126,6 +128,7 @@ public sealed class HandbookDriver
     }
 
     /// <summary>Closes the handbook, as its close button does, and steps a frame. Does nothing when it is closed.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public async Task CloseAsync(CancellationToken ct = default)
     {
         if (!_client.RunOnClientThread(() => RequireDialog() is { } dialog && dialog.IsOpened() && dialog.TryClose())) return;
@@ -139,6 +142,7 @@ public sealed class HandbookDriver
     /// page, whichever category the handbook last showed.
     /// </summary>
     /// <exception cref="InvalidOperationException">The client has no handbook.</exception>
+    [TimeDomain(TimeDomain.Ticks)]
     public async Task<IReadOnlyList<HandbookPageInfo>> SearchAsync(string text, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(text);
@@ -182,6 +186,7 @@ public sealed class HandbookDriver
     /// </summary>
     /// <exception cref="KeyNotFoundException">No page has that code; the message lists close ones.</exception>
     /// <exception cref="InvalidOperationException">The client has no handbook, or the page did not show.</exception>
+    [TimeDomain(TimeDomain.Ticks)]
     public async Task OpenPageAsync(string code, CancellationToken ct = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(code);
@@ -219,6 +224,7 @@ public sealed class HandbookDriver
     /// Every page of the handbook, or those from <paramref name="domain"/>, once the pages are built.
     /// </summary>
     /// <exception cref="InvalidOperationException">The client has no handbook.</exception>
+    [TimeDomain(TimeDomain.Ticks)]
     public async Task<IReadOnlyList<HandbookPageInfo>> PagesAsync(string? domain = null, CancellationToken ct = default)
     {
         await WaitUntilLoadedAsync(ct: ct).ConfigureAwait(false);

@@ -164,6 +164,7 @@ public sealed class ProjectileDriver
     /// <summary>Records the projectiles that fly in a region, until the log is disposed.</summary>
     /// <param name="center">The middle of the region.</param>
     /// <param name="radius">How many blocks around the middle the region reaches.</param>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Random | TimeDomain.Background)]
     public ProjectileLog Track(BlockPos center, int radius = 32)
     {
         ArgumentNullException.ThrowIfNull(center);
@@ -191,6 +192,7 @@ public sealed class ProjectileDriver
     /// <param name="charge">How long the button is held, in seconds of game time.</param>
     /// <param name="ct">Cancels the wait.</param>
     /// <returns>The projectile that flew, or null when the weapon fired none.</returns>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Random | TimeDomain.Background)]
     public async Task<ProjectileRecord?> FireAsync(
         ServerTestPlayer shooter,
         int weaponSlot,
@@ -225,6 +227,7 @@ public sealed class ProjectileDriver
     /// <param name="maxTicks">The most ticks to wait.</param>
     /// <param name="ct">Cancels the wait.</param>
     /// <exception cref="TimeoutException">Thrown when the projectile hit nothing in time.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Random | TimeDomain.Background)]
     public async Task<ProjectileHit> WaitForImpactAsync(ProjectileRecord projectile, int maxTicks = 200, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(projectile);

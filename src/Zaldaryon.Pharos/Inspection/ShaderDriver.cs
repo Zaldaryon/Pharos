@@ -35,6 +35,7 @@ public sealed class ShaderDriver
     internal ShaderDriver(HeadlessClient client) => _client = client;
 
     /// <summary>Lists all registered shader programs with detailed information.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public IReadOnlyList<ShaderProgramInfo> Programs() => _client.RunOnClientThread(() =>
     {
         var programs = new List<ShaderProgramInfo>();
@@ -66,6 +67,7 @@ public sealed class ShaderDriver
     });
 
     /// <summary>Gets information about a specific shader program by name.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public ShaderProgramInfo? GetProgram(string name) => _client.RunOnClientThread(() =>
     {
         var type = typeof(ShaderPrograms);
@@ -127,6 +129,7 @@ public sealed class ShaderDriver
     });
 
     /// <summary>Lists all shader programs that failed to compile or load.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public IReadOnlyList<ShaderProgramInfo> FailedPrograms() => _client.RunOnClientThread(() =>
     {
         return Programs().Where(p => p.HasLoadError || !p.IsCompiled).ToList();
@@ -136,6 +139,7 @@ public sealed class ShaderDriver
     /// Gets a shader's uniform locations dictionary.
     /// Useful for checking if expected uniforms are present.
     /// </summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public IReadOnlyDictionary<string, int>? GetUniformLocations(string programName) => _client.RunOnClientThread(() =>
     {
         var type = typeof(ShaderPrograms);
@@ -152,6 +156,7 @@ public sealed class ShaderDriver
     /// <summary>
     /// Checks if a uniform exists in a shader program.
     /// </summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public bool HasUniform(string programName, string uniformName) => _client.RunOnClientThread(() =>
     {
         var uniforms = GetUniformLocations(programName);
@@ -165,6 +170,7 @@ public sealed class ShaderDriver
     /// Attempts to recompile a shader program. Returns compilation result.
     /// Note: This modifies shader state; use only for testing shader modifications.
     /// </summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public ShaderCompileResult TryRecompile(string programName) => _client.RunOnClientThread(() =>
     {
         var type = typeof(ShaderPrograms);
@@ -189,6 +195,7 @@ public sealed class ShaderDriver
     /// Gets the list of all registered shader names from the shader registry.
     /// Includes both vanilla and mod-registered shaders.
     /// </summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public IReadOnlyList<string> AllRegisteredShaders() => _client.RunOnClientThread(() =>
     {
         var result = new List<string>();
@@ -207,6 +214,7 @@ public sealed class ShaderDriver
     /// <summary>
     /// Gets the list of mod-registered shaders (not from vanilla EnumShaderProgram).
     /// </summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public IReadOnlyList<ModShaderInfo> ModShaders() => _client.RunOnClientThread(() =>
     {
         var result = new List<ModShaderInfo>();
@@ -264,6 +272,7 @@ public sealed class ShaderDriver
     /// <summary>
     /// Gets detailed information about a mod shader by name.
     /// </summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public ModShaderInfo? GetModShader(string name) => _client.RunOnClientThread(() =>
     {
         var registryType = typeof(ShaderRegistry);

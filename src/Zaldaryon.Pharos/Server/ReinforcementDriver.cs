@@ -26,6 +26,7 @@ public sealed class ReinforcementDriver
     /// <exception cref="ArgumentNullException"><paramref name="pos"/> or <paramref name="owner"/> is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="strength"/> is not positive.</exception>
     /// <exception cref="InvalidOperationException">The survival mod is not loaded.</exception>
+    [TimeDomain(TimeDomain.None)]
     public bool Reinforce(BlockPos pos, int strength, ServerTestPlayer owner)
     {
         ArgumentNullException.ThrowIfNull(pos);
@@ -44,6 +45,7 @@ public sealed class ReinforcementDriver
     /// <summary>Reads the reinforcement strength at a position, or null when the block is not reinforced.</summary>
     /// <param name="pos">The block position.</param>
     /// <exception cref="ArgumentNullException"><paramref name="pos"/> is null.</exception>
+    [TimeDomain(TimeDomain.None)]
     public int? Strength(BlockPos pos)
     {
         ArgumentNullException.ThrowIfNull(pos);
@@ -107,6 +109,7 @@ public sealed class ReinforcementDriver
         }
 
         /// <summary>Clears every reinforcement the driver placed since the world started.</summary>
+        [TimeDomain(TimeDomain.None)]
         public void Restore() => _driver._host.RunOnGameThread(() => _driver.RestorePlaced(_baseline));
 
         internal string Fingerprint => string.Join(";", _baseline.OrderBy(pos => pos.X).ThenBy(pos => pos.Y).ThenBy(pos => pos.Z).Select(pos => $"{pos.X},{pos.Y},{pos.Z}"));

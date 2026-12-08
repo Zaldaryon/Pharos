@@ -94,9 +94,11 @@ public sealed class GuiDriver
     public HudDriver Hud { get; }
 
     /// <summary>Reads and drives the text field <paramref name="key"/> in the open dialog <paramref name="nameOrType"/>.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public TextDriver Text(string nameOrType, string key) => new TextDriver(_client, nameOrType, key);
 
     /// <summary>A generic driver for the block-entity dialog at <paramref name="pos"/>, if open.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public BlockEntityDialogDriver BlockEntity(BlockPos pos) => new BlockEntityDialogDriver(_client, pos);
 
     /// <summary>Drives inventory slot gestures through real mouse input.</summary>
@@ -105,12 +107,14 @@ public sealed class GuiDriver
     private SlotsDriver? _slots;
 
     /// <summary>The dialogs currently open, HUD elements included.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public IReadOnlyList<GuiDialogInfo> OpenDialogs() => _client.RunOnClientThread(() =>
         _client.Client.api.Gui.OpenedGuis
             .Select(d => new GuiDialogInfo(d.GetType().Name, d.DebugName, d.ToggleKeyCombinationCode, d.Focused, d.Composers.Select(c => c.Key).ToList()))
             .ToList());
 
     /// <summary>Whether a dialog matching <paramref name="nameOrType"/> is open.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public bool IsOpen(string nameOrType) => _client.RunOnClientThread(() => Dialog(nameOrType) != null);
 
     /// <summary>
@@ -118,6 +122,7 @@ public sealed class GuiDriver
     /// composers, with bounds and text.
     /// </summary>
     /// <exception cref="InvalidOperationException">No such dialog is open.</exception>
+    [TimeDomain(TimeDomain.Ticks)]
     public IReadOnlyList<GuiElementInfo> Elements(string nameOrType) => _client.RunOnClientThread(() => ElementsOf(RequireDialog(nameOrType)));
 
     /// <summary>
@@ -132,6 +137,7 @@ public sealed class GuiDriver
     /// applied automatically by the game to those fonts.
     /// </remarks>
     /// <exception cref="InvalidOperationException">The dialog is not open, or the game changed the text-button internals this capture relies on.</exception>
+    [TimeDomain(TimeDomain.Ticks)]
     public DialogTextStyleSnapshot TextStyles(string nameOrType) => _client.RunOnClientThread(() =>
     {
         GuiDialog dialog = RequireDialog(nameOrType);
@@ -191,6 +197,7 @@ public sealed class GuiDriver
     /// since the window or the GUI scale changed: dialogs lay themselves out again in a frame.
     /// </summary>
     /// <exception cref="InvalidOperationException">No such dialog is open.</exception>
+    [TimeDomain(TimeDomain.Ticks)]
     public DialogLayout Layout(string nameOrType) =>
         _client.RunOnClientThread(() => LayoutOf(RequireDialog(nameOrType)));
 
@@ -219,6 +226,7 @@ public sealed class GuiDriver
     }
 
     /// <summary>Captures open dialogs, HUDs and their element trees in one client-thread read.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public GuiSnapshot Snapshot() => _client.RunOnClientThread(() =>
     {
         var dialogs = _client.Client.api.Gui.OpenedGuis.ToArray();
@@ -230,12 +238,15 @@ public sealed class GuiDriver
     });
 
     /// <summary>Captures the currently visible HUD's composers, text and element bounds.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public HudReadout HudReadout() => new(Snapshot().Layouts.Where(d => d.Dialog.StartsWith("Hud", StringComparison.Ordinal)).ToArray());
 
     /// <summary>How the open dialog of type <typeparamref name="TDialog"/> is laid out now. See <see cref="Layout(string)"/>.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public DialogLayout Layout<TDialog>() where TDialog : GuiDialog => Layout(typeof(TDialog).Name);
 
     /// <summary>The element with key <paramref name="elementKey"/> in the dialog, or null.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public GuiElementInfo? Find(string nameOrType, string elementKey) =>
         Elements(nameOrType).FirstOrDefault(e => e.Key == elementKey);
 
@@ -243,6 +254,7 @@ public sealed class GuiDriver
     /// Clicks the centre of an element with a real mouse click.
     /// </summary>
     /// <exception cref="InvalidOperationException">The dialog is not open or has no such element.</exception>
+    [TimeDomain(TimeDomain.Ticks)]
     public void Click(string nameOrType, string elementKey, VirtualMouseButton button = VirtualMouseButton.Left)
     {
         GuiElementInfo element = Find(nameOrType, elementKey)
@@ -254,6 +266,7 @@ public sealed class GuiDriver
     /// <summary>
     /// Clicks a text field to focus it and types <paramref name="text"/> into it.
     /// </summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public void TypeInto(string nameOrType, string elementKey, string text)
     {
         Click(nameOrType, elementKey);
@@ -265,6 +278,7 @@ public sealed class GuiDriver
     /// and Backspace deletes it, so the field's change handler sees the empty text.
     /// </summary>
     /// <exception cref="InvalidOperationException">The dialog is not open or has no such element.</exception>
+    [TimeDomain(TimeDomain.Ticks)]
     public void ClearInput(string nameOrType, string elementKey)
     {
         Click(nameOrType, elementKey);
@@ -286,6 +300,7 @@ public sealed class GuiDriver
     /// horizontal, with their labels and which are active.
     /// </summary>
     /// <exception cref="InvalidOperationException">The dialog is not open or has no such tab strip.</exception>
+    [TimeDomain(TimeDomain.Ticks)]
     public IReadOnlyList<GuiTabInfo> Tabs(string nameOrType, string tabsKey) =>
         _client.RunOnClientThread(() => GuiTabs.Read(RequireTabStrip(nameOrType, tabsKey)));
 
@@ -297,6 +312,7 @@ public sealed class GuiDriver
     /// The dialog is not open, has no such tab strip, or the tab is scrolled out of view.
     /// </exception>
     /// <exception cref="ArgumentOutOfRangeException">The strip has no tab <paramref name="index"/>.</exception>
+    [TimeDomain(TimeDomain.Ticks)]
     public void ClickTab(string nameOrType, string tabsKey, int index)
     {
         (int x, int y) = _client.RunOnClientThread(() => GuiTabs.ClickPoint(RequireTabStrip(nameOrType, tabsKey), index));
@@ -308,6 +324,7 @@ public sealed class GuiDriver
     /// <paramref name="tabsKey"/>. See <see cref="ClickTab(string, string, int)"/>.
     /// </summary>
     /// <exception cref="InvalidOperationException">The dialog is not open, or no tab has that label.</exception>
+    [TimeDomain(TimeDomain.Ticks)]
     public void ClickTab(string nameOrType, string tabsKey, string tabName)
     {
         IReadOnlyList<GuiTabInfo> tabs = Tabs(nameOrType, tabsKey);
@@ -335,6 +352,7 @@ public sealed class GuiDriver
     /// <param name="slotIndex">The index of the slot within the grid, in display order.</param>
     /// <param name="button">The mouse button; right-click takes or drops half a stack.</param>
     /// <exception cref="InvalidOperationException">The grid or the slot does not exist.</exception>
+    [TimeDomain(TimeDomain.Ticks)]
     public void ClickSlot(string nameOrType, string gridKey, int slotIndex, VirtualMouseButton button = VirtualMouseButton.Left)
     {
         (int x, int y) = _client.RunOnClientThread(() =>
@@ -374,6 +392,7 @@ public sealed class GuiDriver
 
     /// <summary>Closes the dialog the way its own close action does.</summary>
     /// <returns>Whether the dialog was open and closed.</returns>
+    [TimeDomain(TimeDomain.Ticks)]
     public bool Close(string nameOrType) => _client.RunOnClientThread(() => Dialog(nameOrType)?.TryClose() == true);
 
     // Client thread.

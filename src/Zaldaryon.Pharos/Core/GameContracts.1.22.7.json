@@ -5884,6 +5884,34 @@
     },
     {
       "assemblyName": "VintagestoryLib",
+      "typeName": "Vintagestory.Server.PhysicsManager",
+      "kind": "Field",
+      "memberName": "attrUpdateAccum",
+      "signatures": [
+        "private instance System.Single attrUpdateAccum"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.LockstepBackground..cctor"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryLib",
+      "typeName": "Vintagestory.Server.PhysicsManager",
+      "kind": "Field",
+      "memberName": "physicsTickAccum",
+      "signatures": [
+        "private instance System.Single physicsTickAccum"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.LockstepBackground..cctor"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryLib",
       "typeName": "Vintagestory.Server.PlayerDataManager",
       "kind": "Method",
       "memberName": "BanPlayer",
@@ -6490,6 +6518,20 @@
       ],
       "drivers": [
         "Zaldaryon.Pharos.Server.ServerProfileHooks.Install"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryLib",
+      "typeName": "Vintagestory.Server.ServerSystemEntitySimulation",
+      "kind": "Field",
+      "memberName": "physicsManager",
+      "signatures": [
+        "internal instance Vintagestory.Server.PhysicsManager physicsManager"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.LockstepBackground..cctor"
       ],
       "required": true,
       "exactOverload": false

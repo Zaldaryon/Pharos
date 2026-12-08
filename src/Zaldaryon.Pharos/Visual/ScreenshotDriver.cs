@@ -17,6 +17,7 @@ public sealed class ScreenshotDriver
     internal ScreenshotDriver(HeadlessClient client) => _client = client;
 
     /// <summary>Runs the game's <c>screenshot</c> hotkey and returns its saved image file.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public async Task<string> TakeAsync(bool scale = false, int maxFrames = 120, CancellationToken ct = default)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxFrames);

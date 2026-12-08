@@ -67,6 +67,7 @@ public sealed class CalendarDriver
     public EnumSeason Season => Read(c => c.GetSeason(_host.Server.DefaultSpawnPosition.AsBlockPos));
 
     /// <summary>The season at <paramref name="pos"/>, which depends on its latitude.</summary>
+    [TimeDomain(TimeDomain.Calendar)]
     public EnumSeason GetSeason(BlockPos pos)
     {
         ArgumentNullException.ThrowIfNull(pos);
@@ -90,6 +91,7 @@ public sealed class CalendarDriver
     /// <c>/time set</c> does. A time within the current second counts as now.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">The hour is outside the day.</exception>
+    [TimeDomain(TimeDomain.Calendar)]
     public void SetTime(float hourOfDay) => Change(calendar =>
     {
         if (!(hourOfDay >= 0) || hourOfDay >= calendar.HoursPerDay)
@@ -106,6 +108,7 @@ public sealed class CalendarDriver
     /// keeping the time of day. The date can be earlier than now.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">The date does not exist in this world's calendar.</exception>
+    [TimeDomain(TimeDomain.Calendar)]
     public void SetDate(int year, int month, int day) => Change(calendar =>
     {
         ArgumentOutOfRangeException.ThrowIfNegative(year);
@@ -122,6 +125,7 @@ public sealed class CalendarDriver
     /// update.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="gameTime"/> is negative.</exception>
+    [TimeDomain(TimeDomain.Calendar)]
     public void Advance(TimeSpan gameTime)
     {
         if (gameTime < TimeSpan.Zero) throw new ArgumentOutOfRangeException(nameof(gameTime), gameTime, "Time only moves forward.");
@@ -133,6 +137,7 @@ public sealed class CalendarDriver
     /// <c>/time stop</c> does in effect: hunger and health regeneration stop with it. Weather keeps
     /// changing; see <see cref="WeatherDriver.StopChanges"/>.
     /// </summary>
+    [TimeDomain(TimeDomain.Calendar)]
     public void Freeze() => Change(calendar =>
     {
         Set(calendar, (long)Internals.Timespan(calendar).TotalSeconds);
@@ -144,6 +149,7 @@ public sealed class CalendarDriver
     });
 
     /// <summary>Lets time pass again after <see cref="Freeze"/>.</summary>
+    [TimeDomain(TimeDomain.Calendar)]
     public void Unfreeze() => Change(calendar =>
     {
         if (_frozenMultiplier is { } multiplier && calendar.CalendarSpeedMul == 0)
@@ -245,12 +251,15 @@ public sealed class CalendarDriver
     /// <summary>The game's fields, read and written where they are.</summary>
     internal static class Internals
     {
+        [TimeDomain(TimeDomain.Calendar)]
         [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "timespan")]
         public static extern ref TimeSpan Timespan(GameCalendar calendar);
 
+        [TimeDomain(TimeDomain.Calendar)]
         [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "totalSecondsStart")]
         public static extern ref long TotalSecondsStart(GameCalendar calendar);
 
+        [TimeDomain(TimeDomain.Calendar)]
         [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "watchIngameTime")]
         public static extern ref Stopwatch Watch(GameCalendar calendar);
 
@@ -259,6 +268,7 @@ public sealed class CalendarDriver
         /// tick, without changing it: where it would be if it ticked now. A calendar following a
         /// <see cref="VirtualClock"/> counts the simulated time instead.
         /// </summary>
+        [TimeDomain(TimeDomain.Calendar | TimeDomain.Dt)]
         public static double ProjectedSeconds(GameCalendar calendar)
         {
             Stopwatch watch = Watch(calendar);

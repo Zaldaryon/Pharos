@@ -33,6 +33,7 @@ public sealed class ServerProfileDriver
     /// The last tick may not be measured when the server spends it suspended, as during an autosave:
     /// <see cref="ServerProfile.Ticks"/> is the number of ticks that ran.
     /// </remarks>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.WallClockMeasurement, "Measures elapsed CPU time while driving server ticks.")]
     public async Task<ServerProfile> MeasureAsync(int ticks, CancellationToken ct = default)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(ticks);
@@ -61,6 +62,7 @@ public sealed class ServerProfileDriver
 
     /// <summary>Measures <paramref name="ticks"/> ticks on the calling thread.</summary>
     /// <param name="ticks">How many ticks to run and measure; at least one.</param>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.WallClockMeasurement, "Measures elapsed CPU time while driving server ticks.")]
     public ServerProfile Measure(int ticks)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(ticks);

@@ -23,6 +23,7 @@ public sealed class ItemDriver
     /// player, so the first online player is used when none is given.
     /// </param>
     /// <exception cref="InvalidOperationException">No player is online to measure the mining against.</exception>
+    [TimeDomain(TimeDomain.None)]
     public float MiningTime(ItemStack stack, BlockPos position, IPlayer? player = null)
     {
         ArgumentNullException.ThrowIfNull(stack);
@@ -48,6 +49,7 @@ public sealed class ItemDriver
     /// The player the mining is measured against. The first online player is used when none is given.
     /// </param>
     /// <exception cref="InvalidOperationException">No player is online to measure the mining against.</exception>
+    [TimeDomain(TimeDomain.None)]
     public float MiningSpeed(ItemStack stack, BlockPos position, IPlayer? player = null)
     {
         ArgumentNullException.ThrowIfNull(stack);
@@ -65,6 +67,7 @@ public sealed class ItemDriver
     /// <param name="stack">The stack that would do the mining.</param>
     /// <param name="position">The block that would be mined.</param>
     /// <param name="player">The player the mining is measured against.</param>
+    [TimeDomain(TimeDomain.None)]
     public bool CanMine(ItemStack stack, BlockPos position, IPlayer? player = null)
     {
         ArgumentNullException.ThrowIfNull(stack);
@@ -85,6 +88,7 @@ public sealed class ItemDriver
 
     /// <summary>The transition states of a stack: how fresh it is, and how far it has transitioned.</summary>
     /// <param name="slot">The slot the stack sits in.</param>
+    [TimeDomain(TimeDomain.None)]
     public IReadOnlyList<TransitionState> Transitions(Vintagestory.API.Common.ItemSlot slot)
     {
         ArgumentNullException.ThrowIfNull(slot);
@@ -98,11 +102,13 @@ public sealed class ItemDriver
     /// <summary>The state of one kind of transition, or null when the stack does not have it.</summary>
     /// <param name="slot">The slot the stack sits in.</param>
     /// <param name="type">The kind of transition, such as <see cref="EnumTransitionType.Perish"/>.</param>
+    [TimeDomain(TimeDomain.None)]
     public TransitionState? Transition(Vintagestory.API.Common.ItemSlot slot, EnumTransitionType type) =>
         Transitions(slot).FirstOrDefault(state => state.Props?.Type == type);
 
     /// <summary>The temperature of a stack, in the game's units.</summary>
     /// <param name="slot">The slot the stack sits in.</param>
+    [TimeDomain(TimeDomain.None)]
     public float Temperature(Vintagestory.API.Common.ItemSlot slot)
     {
         ArgumentNullException.ThrowIfNull(slot);
@@ -116,6 +122,7 @@ public sealed class ItemDriver
     /// <summary>Sets the temperature of a stack, the way the game cools and heats an item.</summary>
     /// <param name="slot">The slot the stack sits in.</param>
     /// <param name="temperature">The temperature to set.</param>
+    [TimeDomain(TimeDomain.None)]
     public void SetTemperature(Vintagestory.API.Common.ItemSlot slot, float temperature)
     {
         ArgumentNullException.ThrowIfNull(slot);
@@ -129,6 +136,7 @@ public sealed class ItemDriver
     /// <summary>The rate multiplier of a transition, the way the game applies it.</summary>
     /// <param name="slot">The slot the stack sits in.</param>
     /// <param name="type">The kind of transition, such as <see cref="EnumTransitionType.Perish"/>.</param>
+    [TimeDomain(TimeDomain.None)]
     public float TransitionRate(Vintagestory.API.Common.ItemSlot slot, EnumTransitionType type)
     {
         ArgumentNullException.ThrowIfNull(slot);
@@ -142,6 +150,7 @@ public sealed class ItemDriver
     /// <summary>The container's part of the rate multiplier of a transition.</summary>
     /// <param name="slot">The slot the stack sits in.</param>
     /// <param name="type">The kind of transition, such as <see cref="EnumTransitionType.Perish"/>.</param>
+    [TimeDomain(TimeDomain.None)]
     public float ContainerTransitionRate(Vintagestory.API.Common.ItemSlot slot, EnumTransitionType type)
     {
         ArgumentNullException.ThrowIfNull(slot);
@@ -159,6 +168,7 @@ public sealed class ItemDriver
     /// <param name="span">How much game time to pass.</param>
     /// <param name="ticks">How many server ticks to run after the time passed.</param>
     /// <param name="ct">Cancels the wait.</param>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar)]
     public async Task AgeAsync(TimeSpan span, int ticks = 2, CancellationToken ct = default)
     {
         if (span < TimeSpan.Zero) throw new ArgumentOutOfRangeException(nameof(span), "The game time cannot run backwards.");
@@ -175,6 +185,7 @@ public sealed class ItemDriver
 
     /// <summary>The tier of a tool, the way the game reads it.</summary>
     /// <param name="stack">The stack to read.</param>
+    [TimeDomain(TimeDomain.None)]
     public int ToolTier(ItemStack stack)
     {
         ArgumentNullException.ThrowIfNull(stack);
@@ -183,6 +194,7 @@ public sealed class ItemDriver
 
     /// <summary>How much durability a stack has left, zero when it has none.</summary>
     /// <param name="stack">The stack to read.</param>
+    [TimeDomain(TimeDomain.None)]
     public int RemainingDurability(ItemStack stack)
     {
         ArgumentNullException.ThrowIfNull(stack);
@@ -191,6 +203,7 @@ public sealed class ItemDriver
 
     /// <summary>How much durability a stack has when it is new.</summary>
     /// <param name="stack">The stack to read.</param>
+    [TimeDomain(TimeDomain.None)]
     public int MaxDurability(ItemStack stack)
     {
         ArgumentNullException.ThrowIfNull(stack);
@@ -201,6 +214,7 @@ public sealed class ItemDriver
     /// <param name="slot">The hotbar slot, counted from zero.</param>
     /// <param name="player">The player whose slot is read. The first online player is used when none is given.</param>
     /// <exception cref="InvalidOperationException">No player is online, or the slot is empty.</exception>
+    [TimeDomain(TimeDomain.None)]
     public int Durability(int slot, IPlayer? player = null)
     {
         IPlayer forPlayer = player ?? RequirePlayer();
@@ -221,6 +235,7 @@ public sealed class ItemDriver
     /// <param name="mode">The mode to set.</param>
     /// <param name="player">The player whose slot is changed. The first online player is used when none is given.</param>
     /// <exception cref="InvalidOperationException">No player is online, or the slot is empty.</exception>
+    [TimeDomain(TimeDomain.None)]
     public void SetToolMode(int slot, int mode, IPlayer? player = null)
     {
         IPlayer forPlayer = player ?? RequirePlayer();

@@ -68,6 +68,7 @@ public sealed class PipelineDriver
     internal PipelineDriver(HeadlessClient client) => _client = client;
 
     /// <summary>Lists all available framebuffer slots and their current state.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public IReadOnlyList<FramebufferInfo> Framebuffers() => _client.RunOnClientThread(() =>
     {
         var result = new List<FramebufferInfo>();
@@ -98,6 +99,7 @@ public sealed class PipelineDriver
     });
 
     /// <summary>Gets information about a specific framebuffer.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public FramebufferInfo? GetFramebuffer(EnumFrameBuffer buffer) => _client.RunOnClientThread(() =>
     {
         var platform = _client.Platform;
@@ -124,6 +126,7 @@ public sealed class PipelineDriver
     /// Captures pixel data from a framebuffer.
     /// Must be called at an appropriate point in the render loop when the framebuffer has content.
     /// </summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public FramebufferCapture? Capture(EnumFrameBuffer buffer, bool withAlpha = false) => _client.RunOnClientThread(() =>
     {
         var platform = _client.Platform;
@@ -167,6 +170,7 @@ public sealed class PipelineDriver
     /// <summary>
     /// Captures the current screen (primary framebuffer or backbuffer).
     /// </summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public FramebufferCapture CaptureScreen(bool withAlpha = false) => _client.RunOnClientThread(() =>
     {
         var platform = _client.Platform;
@@ -183,6 +187,7 @@ public sealed class PipelineDriver
     });
 
     /// <summary>Lists the active render stages in order.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public IReadOnlyList<RenderStageInfo> RenderStages() => _client.RunOnClientThread(() =>
     {
         var result = new List<RenderStageInfo>();

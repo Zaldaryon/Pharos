@@ -59,6 +59,7 @@ public sealed class SlotsDriver
 
     /// <summary>Clicks a slot with the given button and modifiers through real mouse input.</summary>
     /// <remarks>Modifier keys are restored in a finally block even if the click fails.</remarks>
+    [TimeDomain(TimeDomain.Ticks)]
     public async Task<SlotDiff> ClickAsync(int slotIndex, VirtualMouseButton button = VirtualMouseButton.Left,
         bool shift = false, bool ctrl = false, bool alt = false, int maxFrames = 60)
     {
@@ -87,6 +88,7 @@ public sealed class SlotsDriver
     }
 
     /// <summary>Scrolls the wheel on a slot, moving items one at a time.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public async Task<SlotDiff> WheelAsync(int slotIndex, int steps, int maxFrames = 60)
     {
         var before = CaptureAll();
@@ -102,6 +104,7 @@ public sealed class SlotsDriver
     }
 
     /// <summary>Double-clicks a slot to collect matching stacks.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public async Task<SlotDiff> DoubleClickAsync(int slotIndex, int maxFrames = 60)
     {
         var before = CaptureAll();
@@ -118,6 +121,7 @@ public sealed class SlotsDriver
     }
 
     /// <summary>Presses a number key to swap a slot with a hotbar slot.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public async Task<SlotDiff> HotbarSwapAsync(int slotIndex, int hotbarIndex, int maxFrames = 60)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(hotbarIndex);
@@ -142,6 +146,7 @@ public sealed class SlotsDriver
     }
 
     /// <summary>Drops one or all items from a slot (Q or Ctrl+Q).</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public async Task<SlotDiff> DropAsync(int slotIndex, bool all = false, int maxFrames = 60)
     {
         var before = CaptureAll();
@@ -159,6 +164,7 @@ public sealed class SlotsDriver
     }
 
     /// <summary>Captures the player's hotbar inventory slot at the given index.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public (string? Code, int Quantity) Backpack(int index) => _client.RunOnClientThread(() =>
     {
         var inv = _client.Client.player?.InventoryManager?.GetHotbarInventory();
