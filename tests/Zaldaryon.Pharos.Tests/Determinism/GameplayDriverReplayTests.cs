@@ -118,10 +118,12 @@ public sealed class GameplayDriverReplayTests
             host.Calendar.Freeze();
             host.Calendar.SetTime(8f);
             host.Calendar.SetDate(2024, 1, 2);
-            // Re-seed after wall-clock join and background warmup so World.Rand and every stream start lockstep identically.
-            host.Random.Seed(Seed, typeof(GameplayDriverReplayTests).Assembly);
             using LockstepBackground background = host.UseLockstepBackground(BackgroundSystems.All);
             AssertBackgroundCoverage(host, background);
+            // Drain any pre-lockstep queued random ticks or background handoffs while background threads are paused,
+            // then re-seed so World.Rand and every stream start the recorded replay from an identical state.
+            host.Ticks(2);
+            host.Random.Seed(Seed, typeof(GameplayDriverReplayTests).Assembly);
 
             BlockPos origin = host.RunOnGameThread(() => host.Server.DefaultSpawnPosition.AsBlockPos);
             Cuboidi region = new(origin.X - 8, origin.Y - 2, origin.Z - 8, origin.X + 8, origin.Y + 8, origin.Z + 8);
