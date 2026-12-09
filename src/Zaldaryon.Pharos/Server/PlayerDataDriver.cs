@@ -17,6 +17,7 @@ public sealed class PlayerDataDriver
     /// The data of a player, created when the player has none yet.
     /// </summary>
     /// <param name="uid">The player's uid.</param>
+    [TimeDomain(TimeDomain.None)]
     public IServerPlayerData Of(string uid)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(uid);
@@ -28,6 +29,7 @@ public sealed class PlayerDataDriver
     /// The data of a player, created when the player has none yet.
     /// </summary>
     /// <param name="player">The player.</param>
+    [TimeDomain(TimeDomain.None)]
     public IServerPlayerData Of(ServerTestPlayer player)
     {
         ArgumentNullException.ThrowIfNull(player);

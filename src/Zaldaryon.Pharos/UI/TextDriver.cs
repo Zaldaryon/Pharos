@@ -101,6 +101,7 @@ public sealed class TextDriver
     }
 
     /// <summary>Sets the caret to a specific position (code units without line breaks).</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public void SetCaret(int position) => _client.RunOnClientThread(() =>
     {
         var element = Element();
@@ -111,6 +112,7 @@ public sealed class TextDriver
     });
 
     /// <summary>Sets the caret to a specific line and column position.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public void SetCaret(int line, int column) => _client.RunOnClientThread(() =>
     {
         var element = Element();
@@ -121,6 +123,7 @@ public sealed class TextDriver
     });
 
     /// <summary>Moves the caret by <paramref name="n"/> positions.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public void MoveCaret(int n) => _client.RunOnClientThread(() =>
     {
         var element = Element();
@@ -132,6 +135,7 @@ public sealed class TextDriver
     });
 
     /// <summary>Selects all text in the field using keyboard shortcut.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public void SelectAll()
     {
         // Ctrl+A is the standard select-all shortcut
@@ -143,6 +147,7 @@ public sealed class TextDriver
     /// <summary>
     /// Creates a selection from <paramref name="start"/> to <paramref name="end"/> positions.
     /// </summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public void Select(int start, int end) => _client.RunOnClientThread(() =>
     {
         var element = Element();
@@ -160,6 +165,7 @@ public sealed class TextDriver
     });
 
     /// <summary>Clears any active selection.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public void ClearSelection() => _client.RunOnClientThread(() =>
     {
         var element = Element();
@@ -170,6 +176,7 @@ public sealed class TextDriver
     });
 
     /// <summary>Copies the current selection to clipboard.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public void Copy()
     {
         _client.Input.InjectKey(GlKeys.ControlLeft, pressed: true);
@@ -178,6 +185,7 @@ public sealed class TextDriver
     }
 
     /// <summary>Cuts the current selection to clipboard.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public void Cut()
     {
         _client.Input.InjectKey(GlKeys.ControlLeft, pressed: true);
@@ -186,6 +194,7 @@ public sealed class TextDriver
     }
 
     /// <summary>Pastes from clipboard at the current caret position.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public void Paste()
     {
         _client.Input.InjectKey(GlKeys.ControlLeft, pressed: true);
@@ -194,6 +203,7 @@ public sealed class TextDriver
     }
 
     /// <summary>Deletes <paramref name="n"/> characters before the caret (backspace).</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public void Backspace(int n = 1)
     {
         for (int i = 0; i < n; i++)
@@ -203,6 +213,7 @@ public sealed class TextDriver
     }
 
     /// <summary>Deletes <paramref name="n"/> characters after the caret (delete key).</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public void Delete(int n = 1)
     {
         for (int i = 0; i < n; i++)
@@ -212,18 +223,21 @@ public sealed class TextDriver
     }
 
     /// <summary>Moves caret to start of text.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public void Home()
     {
         _client.Input.PressKey(GlKeys.Home);
     }
 
     /// <summary>Moves caret to end of text.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public void End()
     {
         _client.Input.PressKey(GlKeys.End);
     }
 
     /// <summary>Types text into the field using the game's text input system.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public void Type(string text)
     {
         _client.Input.TypeText(text);
@@ -233,6 +247,7 @@ public sealed class TextDriver
     /// Commits text using IME-style composition (distinct from TypeText for international input).
     /// Currently uses the same path as TypeText; distinct IME events may be added in the future.
     /// </summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public void ImeCommit(string text)
     {
         _client.Input.TypeText(text, TextInputMode.ImeCommit);

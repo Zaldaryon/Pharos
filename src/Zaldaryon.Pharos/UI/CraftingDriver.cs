@@ -54,6 +54,7 @@ public sealed class CraftingDriver
     /// Opens the survival inventory with its hotkey and waits until it is open. Does nothing when it is open.
     /// </summary>
     /// <exception cref="InvalidOperationException">The player is not in survival or guest mode, or the hotkey did not open the inventory.</exception>
+    [TimeDomain(TimeDomain.Ticks)]
     public async Task OpenAsync(CancellationToken ct = default)
     {
         if (IsOpen) return;
@@ -82,6 +83,7 @@ public sealed class CraftingDriver
     /// <param name="itemCode">The item to put in, such as <c>game:stick</c>. The hotbar must hold it.</param>
     /// <exception cref="ArgumentOutOfRangeException">The row or column is outside the 3 by 3 grid.</exception>
     /// <exception cref="InvalidOperationException">The hotbar holds no such item, the cursor is not empty, or the cell did not take it.</exception>
+    [TimeDomain(TimeDomain.Ticks)]
     public async Task PlaceAsync(int row, int column, string itemCode, CancellationToken ct = default)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(row);
@@ -141,6 +143,7 @@ public sealed class CraftingDriver
     /// </summary>
     /// <returns>The code and quantity of the output.</returns>
     /// <exception cref="InvalidOperationException">The grid makes no output, the cursor is not empty, or the hotbar has no empty slot.</exception>
+    [TimeDomain(TimeDomain.Ticks)]
     public async Task<(string Code, int Quantity)> TakeOutputAsync(CancellationToken ct = default)
     {
         await OpenAsync(ct).ConfigureAwait(false);
@@ -168,6 +171,7 @@ public sealed class CraftingDriver
     }
 
     /// <summary>Closes the survival inventory, as its close button does, and steps a frame. The grid's items go back to the player.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public async Task CloseAsync(CancellationToken ct = default)
     {
         if (!IsOpen) return;
@@ -177,6 +181,7 @@ public sealed class CraftingDriver
     }
 
     /// <summary>The code of the item in a grid cell on the client, or null when the cell is empty.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public string? GridCell(int row, int column) => _client.RunOnClientThread(() =>
         _client.Client.player.InventoryManager.GetOwnInventory(GridKey)?[row * GridSize + column]?.Itemstack?.Collectible.Code.ToString());
 

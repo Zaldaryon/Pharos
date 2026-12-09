@@ -142,30 +142,78 @@ public sealed class GameRandom
         get
         {
             List<UnseededRandom> unseeded = [];
-            foreach (Assembly assembly in Assemblies())
+            Assembly[] mods = [.. _side.ModAssemblies().Where(RandomSeeding.Scanned).Distinct()];
+            IReadOnlyList<SeededRandom> seededStatics = StaticRandomSeeding.Log?.SeededList() ?? [];
+            SideSeeding? active;
+            lock (_lock) active = _seeding;
+            IReadOnlyList<SeededRandom> seededSide = active?.Log.SeededList() ?? [];
+            foreach (Assembly assembly in Assemblies(mods))
             {
                 RandomCode.StaticFieldSet fields = RandomCode.StaticFields(assembly);
                 unseeded.AddRange(fields.Unseedable);
-                unseeded.AddRange(fields.PerThread.Select(f => new UnseededRandom(RandomCode.Member(f), _side.HasOwnThread
-                    ? "a [ThreadStatic] field: seeded on the server's and the client's game threads only"
-                    : "a [ThreadStatic] field, not seeded: a fixture-mode client runs on the test's own thread", assembly)));
-                unseeded.AddRange(RandomCode.FactsOf(assembly).Unseeded);
+                unseeded.AddRange(fields.PerThread
+                    .Where(threadField => active == null || !RandomSeeding.ThreadStaticWasSeeded(threadField, seededSide))
+                    .Select(f => new UnseededRandom(RandomCode.Member(f), _side.HasOwnThread
+                        ? "a [ThreadStatic] field: seeded on threads that access it during the scenario"
+                        : "a [ThreadStatic] field, not seeded: a fixture-mode client runs on the test's own thread", assembly)));
+                unseeded.AddRange(RandomCode.FactsOf(assembly).Unseeded.Where(source =>
+                    !StaticFieldWasReseeded(source, seededStatics) &&
+                    !(active != null && RandomSeeding.RandomCreationWasSeeded(source)) &&
+                    !(active != null && RandomSeeding.InstanceFieldWasSeeded(source))));
             }
 
             unseeded.AddRange(RandomSeeding.PatchFailures);
             unseeded.AddRange(StaticRandomSeeding.Log?.FailedList() ?? []);
             lock (_lock) unseeded.AddRange(_seeding?.Log.FailedList() ?? []);
-            return [.. unseeded.DistinctBy(u => (u.Member, u.Reason)).OrderBy(u => u.Member, StringComparer.Ordinal)];
+            UnseededRandom[] result = DistinctUnseeded(unseeded);
+            HashSet<Assembly> modSet = [.. mods];
+            foreach (UnseededRandom source in result.Where(source => modSet.Contains(source.Assembly)))
+            {
+                string modName = source.Assembly.GetName().Name ?? source.Assembly.FullName ?? "unknown";
+                (Assembly Assembly, string Member, string Reason) key = (source.Assembly, source.Member, source.Reason);
+                RandomSeeding.Notes?.AddLineOnce(key, $"Warning: mod '{modName}' has unseeded random source {source.Member}: {source.Reason}");
+            }
+
+            return result;
         }
     }
 
+    /// <summary>
+    /// A conservative code scan cannot prove that an indirect static initializer stores its
+    /// generator in a field that Pharos can reseed. Once the live seeding log names that exact
+    /// field, however, the finding is controlled for this host and should not remain unseeded.
+    /// The original code finding stays available from <see cref="RandomCode.FactsOf"/>.
+    /// </summary>
+    private static bool StaticFieldWasReseeded(UnseededRandom source, IReadOnlyList<SeededRandom> seeded)
+    {
+        if (!source.Member.EndsWith("..cctor", StringComparison.Ordinal) ||
+            !source.Reason.StartsWith("sets ", StringComparison.Ordinal)) return false;
+
+        const string assignment = " to a new ";
+        int start = "sets ".Length;
+        int end = source.Reason.IndexOf(assignment, start, StringComparison.Ordinal);
+        if (end <= start) return false;
+
+        string field = source.Reason[start..end];
+        return seeded.Any(item => string.Equals(item.Member, field, StringComparison.Ordinal));
+    }
+
     /// <summary>The assemblies this side seeds the statics of: the game's, its mods' and the test assembly.</summary>
-    internal IReadOnlyList<Assembly> Assemblies()
+    internal IReadOnlyList<Assembly> Assemblies(IEnumerable<Assembly>? modAssemblies = null)
     {
         Assembly[] extra;
         lock (_lock) extra = [.. _extra];
-        return [.. RandomSeeding.CoreAssemblies().Concat(_side.ModAssemblies().Where(RandomSeeding.Scanned)).Concat(extra).Distinct()];
+        return [.. RandomSeeding.CoreAssemblies().Concat(modAssemblies ?? _side.ModAssemblies().Where(RandomSeeding.Scanned)).Concat(extra).Distinct()];
     }
+
+    private IReadOnlyList<Assembly> VanillaAssemblies() =>
+        [.. RandomSeeding.CoreGameAssemblies().Concat(_side.VanillaModAssemblies()).Distinct()];
+
+    internal static UnseededRandom[] DistinctUnseeded(IEnumerable<UnseededRandom> sources) =>
+        [.. sources.DistinctBy(source => (source.Assembly, source.Member, source.Reason))
+            .OrderBy(source => source.Member, StringComparer.Ordinal)
+            .ThenBy(source => source.Assembly.FullName, StringComparer.Ordinal)
+            .ThenBy(source => source.Reason, StringComparer.Ordinal)];
 
     /// <summary>
     /// When the host boots, before the world ticks: patches the game's and the mods' entity and
@@ -175,7 +223,7 @@ public sealed class GameRandom
     {
         try
         {
-            RandomSeeding.Hook(Assemblies());
+            RandomSeeding.Hook(Assemblies(), VanillaAssemblies());
         }
         catch (Exception)
         {
@@ -188,18 +236,19 @@ public sealed class GameRandom
     {
         RestoreSide();
         IReadOnlyList<Assembly> assemblies = Assemblies();
-        RandomSeeding.Hook(assemblies);
+        RandomSeeding.Hook(assemblies, VanillaAssemblies());
 
         SideSeeding seeding = new(_side.Key, seed, new SeedingLog());
         try
         {
             _side.Run(() =>
             {
+                seeding.SetOwnerThread();
                 _side.SeedObjects(seeding);
                 if (!_side.HasOwnThread) return;
                 foreach (FieldInfo field in assemblies.SelectMany(a => RandomCode.StaticFields(a).PerThread))
                 {
-                    RandomFields.Seed(field, null, RandomStreams.PerThread("static:" + RandomCode.Member(field)), seed, seeding.Log, fillNull: true);
+                    seeding.SeedThreadStatic(field);
                 }
             });
         }
@@ -298,6 +347,9 @@ internal abstract class RandomSide
 
     public abstract IEnumerable<Assembly> ModAssemblies();
 
+    /// <summary>Assemblies of built-in game mods whose local random generators Pharos can replace.</summary>
+    public abstract IEnumerable<Assembly> VanillaModAssemblies();
+
     /// <summary>Seeds the side's long-lived objects, entities and block entities; runs on its thread.</summary>
     public abstract void SeedObjects(SideSeeding seeding);
 
@@ -306,6 +358,22 @@ internal abstract class RandomSide
         try
         {
             return api?.ModLoader?.Systems?.Select(s => s.GetType().Assembly).Distinct().ToList() ?? [];
+        }
+        catch (Exception)
+        {
+            return [];
+        }
+    }
+
+    protected static IEnumerable<Assembly> VanillaSystemsOf(ICoreAPI? api)
+    {
+        try
+        {
+            return api?.ModLoader?.Systems?
+                .Where(system => system.Mod?.Info?.ModID is "game" or "creative" or "survival")
+                .Select(system => system.GetType().Assembly)
+                .Distinct()
+                .ToList() ?? [];
         }
         catch (Exception)
         {
@@ -324,7 +392,7 @@ internal abstract class RandomSide
         HashSet<object> visited = new(ReferenceEqualityComparer.Instance);
         void Seed(object? target, string key)
         {
-            if (target != null && visited.Add(target)) RandomFields.SeedObject(target, key, seeding.SeedValue, seeding.Log);
+            if (target != null && visited.Add(target)) seeding.SeedObject(target, key);
         }
 
         string side = seeding.Side;
@@ -379,6 +447,8 @@ internal sealed class ServerRandomSide(EmbeddedServerHost host) : RandomSide
 
     public override IEnumerable<Assembly> ModAssemblies() => SystemsOf(host.Server.Api);
 
+    public override IEnumerable<Assembly> VanillaModAssemblies() => VanillaSystemsOf(host.Server.Api);
+
     public override void SeedObjects(SideSeeding seeding)
     {
         ServerMain server = host.Server;
@@ -426,6 +496,8 @@ internal sealed class ClientRandomSide(HeadlessClient client) : RandomSide
     public override void Run(Action action) => client.RunOnClientThread(action);
 
     public override IEnumerable<Assembly> ModAssemblies() => SystemsOf(client.Client.api);
+
+    public override IEnumerable<Assembly> VanillaModAssemblies() => VanillaSystemsOf(client.Client.api);
 
     public override void SeedObjects(SideSeeding seeding)
     {

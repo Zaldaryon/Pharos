@@ -21,6 +21,7 @@ public sealed class RoleDriver
     /// <exception cref="ArgumentNullException"><paramref name="player"/> is null.</exception>
     /// <exception cref="ArgumentException"><paramref name="roleCode"/> is not a role the server defines.</exception>
     /// <exception cref="InvalidOperationException">The player has not joined, or the server did not apply the role.</exception>
+    [TimeDomain(TimeDomain.Ticks)]
     public string Assign(ServerTestPlayer player, string roleCode)
     {
         ArgumentNullException.ThrowIfNull(player);

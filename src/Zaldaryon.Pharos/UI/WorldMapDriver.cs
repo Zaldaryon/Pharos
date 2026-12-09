@@ -101,6 +101,7 @@ public sealed class WorldMapDriver
     /// Opens the full world map with its hotkey and waits until it is open. Does nothing when it is open.
     /// </summary>
     /// <exception cref="InvalidOperationException">The client has no map, or the hotkey did not open it.</exception>
+    [TimeDomain(TimeDomain.Ticks)]
     public async Task OpenAsync(CancellationToken ct = default)
     {
         RequireAvailable();
@@ -119,6 +120,7 @@ public sealed class WorldMapDriver
     /// Closes the full world map as its close button does, and steps a frame. The game turns it
     /// back into the minimap when the minimap is on. Does nothing when it is not open.
     /// </summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public async Task CloseAsync(CancellationToken ct = default)
     {
         bool closing = _client.RunOnClientThread(() =>
@@ -142,6 +144,7 @@ public sealed class WorldMapDriver
     /// <exception cref="InvalidOperationException">
     /// The client has no map, the full map is open, or the hotkey did not change the minimap.
     /// </exception>
+    [TimeDomain(TimeDomain.Ticks)]
     public async Task SetMinimapAsync(bool shown, CancellationToken ct = default)
     {
         RequireAvailable();
@@ -162,6 +165,7 @@ public sealed class WorldMapDriver
     /// size until the client leaves the world: put 1200 by 800 back after a test.
     /// </summary>
     /// <exception cref="InvalidOperationException">The client has no map, the full map is open, or the command failed.</exception>
+    [TimeDomain(TimeDomain.Ticks)]
     public async Task SetSizeAsync(int width, int height, CancellationToken ct = default)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
@@ -180,6 +184,7 @@ public sealed class WorldMapDriver
 
     /// <summary>The map's layers, in the order the game draws them.</summary>
     /// <exception cref="InvalidOperationException">The client has no map.</exception>
+    [TimeDomain(TimeDomain.Ticks)]
     public IReadOnlyList<MapLayerInfo> Layers() => _client.RunOnClientThread(() =>
     {
         object manager = RequireManager();
@@ -199,6 +204,7 @@ public sealed class WorldMapDriver
     /// </summary>
     /// <exception cref="InvalidOperationException">The world map is not open, or the click did not toggle the group.</exception>
     /// <exception cref="ArgumentException">The map has no such group.</exception>
+    [TimeDomain(TimeDomain.Ticks)]
     public async Task SetLayerGroupActiveAsync(string groupCode, bool active, CancellationToken ct = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(groupCode);
@@ -235,6 +241,7 @@ public sealed class WorldMapDriver
     /// </remarks>
     /// <exception cref="InvalidOperationException">The client has no map.</exception>
     /// <exception cref="NotSupportedException">Pharos does not read the markers of that layer, such as a mod's.</exception>
+    [TimeDomain(TimeDomain.Ticks)]
     public IReadOnlyList<MapMarkerInfo> Markers(string layerCode)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(layerCode);
@@ -305,6 +312,7 @@ public sealed class WorldMapDriver
     /// <summary>
     /// Adds a waypoint at the given block position.
     /// </summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public Task<WaypointInfo> AddWaypointAsync(BlockPos position, string title, string icon = "circle", string? color = null, bool pinned = false, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(position);
@@ -320,6 +328,7 @@ public sealed class WorldMapDriver
     /// <returns>The waypoint as the client received it.</returns>
     /// <exception cref="ArgumentException">The icon or the colour is not one the dialog offers; the message lists them.</exception>
     /// <exception cref="InvalidOperationException">The client has no map, or the waypoint never arrived.</exception>
+    [TimeDomain(TimeDomain.Ticks)]
     public async Task<WaypointInfo> AddWaypointAsync(Vec3d position, string title, string icon = "circle", string? color = null, bool pinned = false, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(position);
@@ -392,6 +401,7 @@ public sealed class WorldMapDriver
     /// </summary>
     /// <exception cref="KeyNotFoundException">The player owns no waypoint with that title.</exception>
     /// <exception cref="InvalidOperationException">The client has no map, or the waypoint was not removed.</exception>
+    [TimeDomain(TimeDomain.Ticks)]
     public async Task RemoveWaypointAsync(string title, CancellationToken ct = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(title);

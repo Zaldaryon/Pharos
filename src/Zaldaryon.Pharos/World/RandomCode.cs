@@ -194,10 +194,12 @@ internal static partial class RandomCode
     {
         List<UnseededRandom> unseeded = [];
         List<MethodBase> initializers = [];
+        List<RandomCreationSite> randomCreations = [];
+        List<ThreadStaticAccessSite> threadStaticAccesses = [];
+        List<InstanceRandomAccessSite> instanceRandomAccesses = [];
         foreach (Type type in TypesOf(assembly))
         {
-            bool generated = type.Name.StartsWith('<') || type.IsDefined(typeof(CompilerGeneratedAttribute));
-            if (!generated && !typeof(Random).IsAssignableFrom(type) && !Reached(type))
+            if (IsUnreachableRandomOwner(type))
             {
                 foreach (FieldInfo field in SafeFields(type, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
                 {
@@ -207,11 +209,16 @@ internal static partial class RandomCode
 
             foreach (MethodBase method in SafeMethods(type))
             {
-                ReadMethod(assembly, method, unseeded, initializers);
+                ReadMethod(assembly, method, unseeded, initializers, randomCreations, threadStaticAccesses, instanceRandomAccesses);
             }
         }
 
-        return new Facts(unseeded.DistinctBy(u => (u.Member, u.Reason)).ToList(), initializers);
+        return new Facts(
+            unseeded.DistinctBy(u => (u.Member, u.Reason)).ToList(),
+            initializers,
+            randomCreations,
+            threadStaticAccesses,
+            instanceRandomAccesses);
     }
 
     private static FieldInfo[] SafeFields(Type type, BindingFlags flags)
@@ -239,8 +246,11 @@ internal static partial class RandomCode
         }
     }
 
-    private static void ReadMethod(Assembly assembly, MethodBase method, List<UnseededRandom> unseeded, List<MethodBase> initializers)
+    private static void ReadMethod(Assembly assembly, MethodBase method, List<UnseededRandom> unseeded, List<MethodBase> initializers,
+        List<RandomCreationSite> randomCreations, List<ThreadStaticAccessSite> threadStaticAccesses,
+        List<InstanceRandomAccessSite> instanceRandomAccesses)
     {
+        bool staticInitializer = IsSeedableStaticInitializer(method);
         byte[]? il;
         try
         {
@@ -264,9 +274,25 @@ internal static partial class RandomCode
         }
 
         bool initializes = false;
+        int randomOrdinal = 0;
         for (int i = 0; i < code.Count; i++)
         {
             Il.Instruction instruction = code[i];
+            if (instruction.OpCode is var access && (access == OpCodes.Ldsfld || access == OpCodes.Ldsflda || access == OpCodes.Stsfld) &&
+                ResolveField(method, instruction.Token) is { } threadField && threadField.IsDefined(typeof(ThreadStaticAttribute)) && IsRandomField(threadField))
+            {
+                threadStaticAccesses.Add(new ThreadStaticAccessSite(method, threadField));
+            }
+
+            if (instruction.OpCode is var instanceAccess &&
+                (instanceAccess == OpCodes.Ldfld || instanceAccess == OpCodes.Ldflda || instanceAccess == OpCodes.Stfld) &&
+                ResolveField(method, instruction.Token) is { IsStatic: false } instanceField &&
+                IsRandomField(instanceField) &&
+                IsUnreachableRandomOwner(instanceField.DeclaringType))
+            {
+                instanceRandomAccesses.Add(new InstanceRandomAccessSite(method, instanceField));
+            }
+
             if (instruction.OpCode == OpCodes.Callvirt && (i == 0 || code[i - 1].OpCode != OpCodes.Constrained)
                 && ResolveMethod(method, instruction.Token) is MethodInfo called && SeededAfter(called) != null)
             {
@@ -276,6 +302,7 @@ internal static partial class RandomCode
             if (instruction.OpCode != OpCodes.Newobj || ResolveMethod(method, instruction.Token) is not ConstructorInfo ctor
                 || ctor.DeclaringType is not { } created || !typeof(Random).IsAssignableFrom(created)) continue;
 
+            int creationOrdinal = randomOrdinal++;
             string? clock = ctor.GetParameters().Length == 0 ? "no seed" : ClockBefore(method, code, i);
             if (clock == null) continue;
 
@@ -284,12 +311,15 @@ internal static partial class RandomCode
             Il.Instruction? after = next < code.Count ? code[next] : null;
             string seeded = clock == "no seed" ? "with no seed" : $"seeded from {clock}";
 
-            // A static's initializer runs before Pharos seeds it; a store anywhere else, such as a
-            // lazy x ??= new Random(), can make a new generator after.
+            // A static Random field's initializer runs before Pharos seeds it. Other stores, such as
+            // a lazy x ??= new Random(), can replace a seeded generator later.
+            bool returnedSeedableFactoryValue = staticInitializer && ReturnsRandomDirectly(code, i);
+            bool fieldStore = after.HasValue && (after.Value.OpCode == OpCodes.Stsfld || after.Value.OpCode == OpCodes.Stfld);
+            randomCreations.Add(new RandomCreationSite(method, creationOrdinal, ctor, Member(method), clock, !fieldStore));
             if (after?.OpCode == OpCodes.Stsfld)
             {
-                if (method.IsConstructor && method.IsStatic) continue;
                 FieldInfo? field = ResolveField(method, after.Value.Token);
+                if (field != null && IsRandomField(field) && (method.IsConstructor && method.IsStatic || returnedSeedableFactoryValue)) continue;
                 unseeded.Add(new UnseededRandom(Member(method), $"sets {(field != null ? Member(field) : "a static field")} to a new {created.Name} {seeded}, which a seeding made before does not cover", assembly));
                 continue;
             }
@@ -305,11 +335,26 @@ internal static partial class RandomCode
 
             // The factory of a ThreadLocal<Random> field, which Pharos replaces.
             if (after?.OpCode == OpCodes.Ret && IsFactory(method)) continue;
+            if (returnedSeedableFactoryValue) continue;
 
             unseeded.Add(new UnseededRandom(Member(method), $"creates a new {created.Name} {seeded} inside the method", assembly));
         }
 
         if (initializes) initializers.Add(method);
+    }
+
+    private static bool IsUnreachableRandomOwner(Type? type) =>
+        type != null &&
+        !type.Name.StartsWith('<') &&
+        !type.IsDefined(typeof(CompilerGeneratedAttribute)) &&
+        !typeof(Random).IsAssignableFrom(type) &&
+        !Reached(type);
+
+    private static bool ReturnsRandomDirectly(IReadOnlyList<Il.Instruction> code, int createdAt)
+    {
+        int next = createdAt + 1;
+        while (next < code.Count && code[next].OpCode == OpCodes.Nop) next++;
+        return next < code.Count && code[next].OpCode == OpCodes.Ret;
     }
 
     private static bool IsFactory(MethodBase method)
@@ -319,6 +364,240 @@ internal static partial class RandomCode
         while (owner is { DeclaringType: not null } && owner.Name.StartsWith('<')) owner = owner.DeclaringType;
         return owner != null && SafeFields(owner, BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)
             .Any(f => IsRandomField(f) && f.FieldType == typeof(ThreadLocal<Random>));
+    }
+
+    private static bool IsSeedableStaticInitializer(MethodBase method)
+    {
+        if (method.IsConstructor && method.IsStatic) return false;
+        if (Generated(method.Name) != ".cctor") return false;
+
+        Type? owner = method.DeclaringType;
+        while (owner is { DeclaringType: not null } && (owner.Name.StartsWith('<') || owner.IsDefined(typeof(CompilerGeneratedAttribute))))
+        {
+            owner = owner.DeclaringType;
+        }
+
+        if (owner?.TypeInitializer is not { } initializer) return false;
+
+        byte[]? il;
+        try
+        {
+            il = initializer.GetMethodBody()?.GetILAsByteArray();
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+
+        if (il == null) return false;
+
+        IReadOnlyList<Il.Instruction> code;
+        try
+        {
+            code = Il.Read(il);
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+
+        bool foundDelegateUse = false;
+        bool everyDelegateUseIsSeeded = true;
+        for (int i = 0; i < code.Count; i++)
+        {
+            if (code[i].OpCode != OpCodes.Ldftn || ResolveMethod(initializer, code[i].Token) is not MethodBase target || !target.Equals(method)) continue;
+
+            foundDelegateUse = true;
+            bool delegateConstructed = false;
+            bool invokesRandomFactory = false;
+            bool storedRandomField = false;
+            bool factoryEscapes = false;
+            bool delegateLoadedAgain = false;
+            bool randomResultPending = false;
+            bool reachedEnd = false;
+            HashSet<FieldInfo> cachedDelegates = [];
+            for (int next = i + 1; next < code.Count; next++)
+            {
+                Il.Instruction instruction = code[next];
+                if (instruction.OpCode == OpCodes.Ret)
+                {
+                    reachedEnd = true;
+                    break;
+                }
+
+                if (instruction.OpCode.FlowControl is FlowControl.Branch or FlowControl.Cond_Branch) break;
+
+                if (!delegateConstructed)
+                {
+                    if (instruction.OpCode == OpCodes.Nop) continue;
+                    if (instruction.OpCode == OpCodes.Newobj && ResolveMethod(initializer, instruction.Token) is ConstructorInfo delegateConstructor
+                        && delegateConstructor.DeclaringType == typeof(Func<Random>))
+                    {
+                        delegateConstructed = true;
+                        continue;
+                    }
+
+                    break;
+                }
+
+                if (!invokesRandomFactory)
+                {
+                    if (instruction.OpCode == OpCodes.Dup) continue;
+                    if (instruction.OpCode == OpCodes.Stsfld)
+                    {
+                        FieldInfo? field = ResolveField(initializer, instruction.Token);
+                        if (field != null && typeof(Delegate).IsAssignableFrom(field.FieldType)
+                            && (field.Name.StartsWith('<') || field.DeclaringType?.IsDefined(typeof(CompilerGeneratedAttribute)) == true))
+                        {
+                            cachedDelegates.Add(field);
+                            continue;
+                        }
+
+                        factoryEscapes = field != null && CanRetainRandomFactory(field.FieldType);
+                        break;
+                    }
+
+                    if ((instruction.OpCode == OpCodes.Call || instruction.OpCode == OpCodes.Callvirt)
+                        && ResolveMethod(initializer, instruction.Token) is MethodBase called
+                        && IsImmediateRandomFactory(called))
+                    {
+                        invokesRandomFactory = true;
+                        continue;
+                    }
+
+                    break;
+                }
+
+                if (!storedRandomField)
+                {
+                    if (instruction.OpCode == OpCodes.Dup || instruction.OpCode == OpCodes.Nop) continue;
+                    if (instruction.OpCode == OpCodes.Stsfld && ResolveField(initializer, instruction.Token) is { } field && IsRandomField(field))
+                    {
+                        storedRandomField = true;
+                        continue;
+                    }
+
+                    break;
+                }
+
+                if (instruction.OpCode == OpCodes.Ldsfld && ResolveField(initializer, instruction.Token) is { } cached && cachedDelegates.Contains(cached))
+                {
+                    delegateLoadedAgain = true;
+                    continue;
+                }
+
+                if (delegateLoadedAgain || randomResultPending)
+                {
+                    if (instruction.OpCode == OpCodes.Nop || instruction.OpCode == OpCodes.Dup) continue;
+                    if ((instruction.OpCode == OpCodes.Call || instruction.OpCode == OpCodes.Callvirt)
+                        && ResolveMethod(initializer, instruction.Token) is MethodBase called)
+                    {
+                        if (delegateLoadedAgain && IsImmediateRandomFactory(called))
+                        {
+                            delegateLoadedAgain = false;
+                            randomResultPending = true;
+                            continue;
+                        }
+
+                        factoryEscapes = delegateLoadedAgain;
+                        break;
+                    }
+
+                    if (instruction.OpCode == OpCodes.Stsfld && ResolveField(initializer, instruction.Token) is { } storedField)
+                    {
+                        if (randomResultPending && IsRandomField(storedField))
+                        {
+                            randomResultPending = false;
+                            continue;
+                        }
+
+                        factoryEscapes = delegateLoadedAgain && CanRetainRandomFactory(storedField.FieldType);
+                        break;
+                    }
+
+                    factoryEscapes = delegateLoadedAgain || randomResultPending;
+                    break;
+                }
+            }
+
+            if (!reachedEnd || !invokesRandomFactory || !storedRandomField || factoryEscapes || delegateLoadedAgain || randomResultPending)
+            {
+                everyDelegateUseIsSeeded = false;
+            }
+        }
+
+        return foundDelegateUse && everyDelegateUseIsSeeded;
+    }
+
+    private static bool CanRetainRandomFactory(Type type, HashSet<Type>? visited = null, int depth = 0)
+    {
+        if (typeof(Delegate).IsAssignableFrom(type) || type.IsAssignableFrom(typeof(Func<Random>))) return true;
+        if (typeof(Random).IsAssignableFrom(type) || type == typeof(string) || type.IsPrimitive || type.IsEnum || type.IsPointer) return false;
+        if (type.IsInterface || type.IsAbstract || !type.IsSealed || type == typeof(object)) return true;
+        if (depth >= 8) return true;
+        if (type.IsArray) return CanRetainRandomFactory(type.GetElementType()!, visited, depth + 1);
+
+        visited ??= [];
+        if (!visited.Add(type)) return false;
+
+        if (type.IsGenericType && type.GetGenericArguments().Any(argument => CanRetainRandomFactory(argument, visited, depth + 1))) return true;
+        for (Type? current = type; current != null && current != typeof(object); current = current.BaseType)
+        {
+            foreach (FieldInfo field in SafeFields(current, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
+            {
+                if (CanRetainRandomFactory(field.FieldType, visited, depth + 1)) return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool IsImmediateRandomFactory(MethodBase method)
+    {
+        if (method is not MethodInfo { ReturnType: var returnType } || !typeof(Random).IsAssignableFrom(returnType)) return false;
+        ParameterInfo[] parameters = method.GetParameters();
+        if (parameters.Length != 1 || parameters[0].ParameterType != typeof(Func<Random>)) return false;
+
+        byte[]? il;
+        try
+        {
+            il = method.GetMethodBody()?.GetILAsByteArray();
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+
+        if (il == null) return false;
+
+        IReadOnlyList<Il.Instruction> code;
+        try
+        {
+            code = Il.Read(il);
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+
+        bool invokesFactory = false;
+        foreach (Il.Instruction instruction in code)
+        {
+            if (instruction.OpCode == OpCodes.Nop || instruction.OpCode == OpCodes.Ldarg_0
+                || instruction.OpCode == OpCodes.Ldarg_1 || instruction.OpCode == OpCodes.Ret) continue;
+            if (instruction.OpCode == OpCodes.Callvirt
+                && ResolveMethod(method, instruction.Token) is MethodInfo { Name: "Invoke", ReturnType: var factoryReturnType } called
+                && called.DeclaringType == typeof(Func<Random>)
+                && typeof(Random).IsAssignableFrom(factoryReturnType))
+            {
+                invokesFactory = true;
+                continue;
+            }
+
+            return false;
+        }
+
+        return invokesFactory;
     }
 
     // The clock the constructor's seed comes from, looking back over the instructions that build it.
@@ -382,7 +661,19 @@ internal static partial class RandomCode
     /// <summary>What an assembly's code does.</summary>
     /// <param name="Unseeded">The fields Pharos does not reach and the generators made inside methods.</param>
     /// <param name="Initializers">The methods that initialize block entities or entities, which Pharos patches.</param>
-    internal sealed record Facts(IReadOnlyList<UnseededRandom> Unseeded, IReadOnlyList<MethodBase> Initializers);
+    /// <param name="RandomCreations">Unseeded Random constructor call sites that a seeded host can replace.</param>
+    internal sealed record Facts(IReadOnlyList<UnseededRandom> Unseeded, IReadOnlyList<MethodBase> Initializers,
+        IReadOnlyList<RandomCreationSite> RandomCreations, IReadOnlyList<ThreadStaticAccessSite> ThreadStaticAccesses,
+        IReadOnlyList<InstanceRandomAccessSite> InstanceRandomAccesses);
+
+    /// <summary>A Random constructor call whose seed comes from a nondeterministic source.</summary>
+    internal sealed record RandomCreationSite(MethodBase Method, int Ordinal, ConstructorInfo Constructor, string Member, string Clock, bool IsLocalValue);
+
+    /// <summary>A read or write of a thread-static random field that needs seeding on the accessing thread.</summary>
+    internal sealed record ThreadStaticAccessSite(MethodBase Method, FieldInfo Field);
+
+    /// <summary>A read or write of an instance random field that needs seeding on the accessing object.</summary>
+    internal sealed record InstanceRandomAccessSite(MethodBase Method, FieldInfo Field);
 
     /// <summary>A minimal IL reader: opcodes and their metadata tokens.</summary>
     internal static class Il

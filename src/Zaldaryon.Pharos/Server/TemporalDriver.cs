@@ -271,6 +271,7 @@ public sealed class TemporalDriver
     /// How stable a place is, the way the game says it.
     /// </summary>
     /// <param name="pos">The place to read.</param>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar | TimeDomain.Random | TimeDomain.Background)]
     public float StabilityAt(BlockPos pos)
     {
         ArgumentNullException.ThrowIfNull(pos);
@@ -313,6 +314,7 @@ public sealed class TemporalDriver
     /// </summary>
     /// <param name="strength">The strength of the storm.</param>
     /// <param name="ct">Cancels the wait.</param>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar | TimeDomain.Random | TimeDomain.Background)]
     public Task StartStormAsync(TemporalStormStrength strength = TemporalStormStrength.Heavy, CancellationToken ct = default)
     {
         int level = (int)strength;
@@ -345,6 +347,7 @@ public sealed class TemporalDriver
     /// Ends the storm of the world now.
     /// </summary>
     /// <param name="ct">Cancels the wait.</param>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar | TimeDomain.Random | TimeDomain.Background)]
     public Task EndStormAsync(CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
@@ -399,6 +402,7 @@ public sealed class TemporalDriver
     /// <param name="pos">Where the rift opens.</param>
     /// <param name="hours">How long the rift stays open.</param>
     /// <returns>The rift that was opened.</returns>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar | TimeDomain.Random | TimeDomain.Background)]
     public TemporalRift SpawnRift(BlockPos pos, double hours = 1)
     {
         ArgumentNullException.ThrowIfNull(pos);
@@ -435,6 +439,7 @@ public sealed class TemporalDriver
     }
 
     /// <summary>Closes every rift that is open now.</summary>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar | TimeDomain.Random | TimeDomain.Background)]
     public void ClearRifts()
     {
         _host.RunOnGameThread(() =>
@@ -451,6 +456,7 @@ public sealed class TemporalDriver
     /// Reads what a rift ward does.
     /// </summary>
     /// <param name="pos">The rift ward.</param>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar | TimeDomain.Random | TimeDomain.Background)]
     public TemporalWard Ward(BlockPos pos)
     {
         ArgumentNullException.ThrowIfNull(pos);
@@ -468,6 +474,7 @@ public sealed class TemporalDriver
     /// </summary>
     /// <param name="pos">The rift ward.</param>
     /// <param name="on">Whether the ward holds the rifts back.</param>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar | TimeDomain.Random | TimeDomain.Background)]
     public bool SetWard(BlockPos pos, bool on)
     {
         ArgumentNullException.ThrowIfNull(pos);
@@ -508,6 +515,7 @@ public sealed class TemporalDriver
     /// <param name="target">The block to hold it on, or the player's own place.</param>
     /// <param name="ct">Cancels the wait.</param>
     /// <returns>The result of the held use.</returns>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar | TimeDomain.Random | TimeDomain.Background)]
     public async Task<BotResult> UseGearAsync(
         ServerTestPlayer player,
         int slot = 0,

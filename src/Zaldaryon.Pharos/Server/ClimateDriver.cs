@@ -30,6 +30,7 @@ public sealed class ClimateDriver
     /// <summary>Reads the climate the server uses at a position now.</summary>
     /// <param name="pos">The block position.</param>
     /// <exception cref="ArgumentNullException"><paramref name="pos"/> is null.</exception>
+    [TimeDomain(TimeDomain.Calendar | TimeDomain.Dt)]
     public ClimateReading At(BlockPos pos)
     {
         ArgumentNullException.ThrowIfNull(pos);
@@ -55,6 +56,7 @@ public sealed class ClimateDriver
     /// <param name="rainfall">The rainfall to set, from 0 to 1, or null to keep the game's value.</param>
     /// <exception cref="ArgumentNullException"><paramref name="region"/> is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="rainfall"/> is outside 0 to 1.</exception>
+    [TimeDomain(TimeDomain.Calendar | TimeDomain.Dt)]
     public ClimateOverride Override(Cuboidi region, float? temperature = null, float? rainfall = null)
     {
         ArgumentNullException.ThrowIfNull(region);
@@ -100,6 +102,7 @@ public sealed class ClimateDriver
         }
 
         /// <summary>Ends every override the driver started since the world started.</summary>
+        [TimeDomain(TimeDomain.Calendar | TimeDomain.Dt)]
         public void Restore()
         {
             ClimatePatches.ClimateOverrideRule[] rules;

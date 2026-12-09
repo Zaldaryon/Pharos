@@ -19,6 +19,7 @@ public sealed class RegionSnapshotDriver
     /// increase X, rows increase Z and layers increase Y. Both solid and fluid layers are included.
     /// </summary>
     /// <remarks>Requires loaded chunks in the main dimension. At most 65,536 cells, like Scene.</remarks>
+    [TimeDomain(TimeDomain.None)]
     public string Region(BlockPos min, BlockPos max)
     {
         ArgumentNullException.ThrowIfNull(min);

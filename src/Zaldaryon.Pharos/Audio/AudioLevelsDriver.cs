@@ -34,6 +34,7 @@ public sealed record AudioLevelsSnapshot(
 public sealed class AudioLevelsDriver
 {
     /// <summary>Reads the current audio level settings.</summary>
+    [TimeDomain(TimeDomain.None)]
     public static AudioLevelsSnapshot Snapshot() => new(
         ClientSettings.MasterSoundLevel,
         ClientSettings.SoundLevel,

@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Vintagestory.API.Common;
 using Vintagestory.API.Server;
+using Vintagestory.Common;
 using Zaldaryon.Pharos.XUnit;
 
 namespace Zaldaryon.Pharos.Server;
@@ -22,6 +23,7 @@ public sealed class GroupDriver
     /// <exception cref="ArgumentException"><paramref name="name"/> is empty.</exception>
     /// <exception cref="ArgumentNullException"><paramref name="owner"/> or <paramref name="members"/> is null.</exception>
     /// <exception cref="InvalidOperationException">A group with that name already exists, or a player has not joined.</exception>
+    [TimeDomain(TimeDomain.Calendar)]
     public PlayerGroup Create(string name, ServerTestPlayer owner, params ServerTestPlayer[] members)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
@@ -36,12 +38,15 @@ public sealed class GroupDriver
             }
 
             int uid = groups.PlayerGroupsById.Keys.DefaultIfEmpty(0).Max() + 1;
+            GameCalendar calendar = (GameCalendar)_host.Server.Calendar;
+            string createdDate = FormattableString.Invariant(
+                $"{calendar.Year:0000}-{calendar.DayOfYear / calendar.DaysPerMonth + 1:00}-{calendar.DayOfMonth:00}");
             PlayerGroup group = new()
             {
                 Uid = uid,
                 Name = name,
                 OwnerUID = owner.PlayerUID,
-                CreatedDate = DateTime.UtcNow.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
+                CreatedDate = createdDate,
                 Md5Identifier = Convert.ToHexString(MD5.HashData(Encoding.UTF8.GetBytes(name))),
                 JoinPolicy = "",
                 OnlinePlayers = [],
@@ -58,6 +63,7 @@ public sealed class GroupDriver
     /// <param name="player">The joined test player.</param>
     /// <param name="group">The group.</param>
     /// <exception cref="ArgumentNullException"><paramref name="player"/> or <paramref name="group"/> is null.</exception>
+    [TimeDomain(TimeDomain.None)]
     public EnumPlayerGroupMemberShip Membership(ServerTestPlayer player, PlayerGroup group)
     {
         ArgumentNullException.ThrowIfNull(player);
@@ -70,6 +76,7 @@ public sealed class GroupDriver
 
     /// <summary>Finds a group by name.</summary>
     /// <param name="name">The group name.</param>
+    [TimeDomain(TimeDomain.None)]
     public PlayerGroup? Find(string name) => _host.RunOnGameThread(() => Groups.GetPlayerGroupByName(name));
 
     /// <summary>Records the groups the driver has created so far, to be removed by <see cref="Baseline.Restore"/>.</summary>
@@ -102,6 +109,7 @@ public sealed class GroupDriver
         internal Baseline(GroupDriver driver) => _driver = driver;
 
         /// <summary>Removes every group the driver created since the world started.</summary>
+        [TimeDomain(TimeDomain.None)]
         public void Restore() => _driver._host.RunOnGameThread(_driver.RemoveCreated);
     }
 }

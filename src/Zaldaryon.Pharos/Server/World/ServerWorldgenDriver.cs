@@ -33,6 +33,7 @@ public sealed class ServerWorldgenDriver
     /// <returns>Whether the block placed itself.</returns>
     /// <exception cref="ArgumentException"><paramref name="blockCode"/> is blank or not registered.</exception>
     /// <exception cref="ArgumentNullException"><paramref name="pos"/> or <paramref name="onBlockFace"/> is null.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Random | TimeDomain.Background)]
     public bool TryPlaceBlockForWorldGen(
         string blockCode,
         BlockPos pos,
@@ -76,6 +77,7 @@ public sealed class ServerWorldgenDriver
     /// <exception cref="ArgumentException"><paramref name="blockCode"/> is blank or not registered.</exception>
     /// <exception cref="ArgumentNullException"><paramref name="pos"/> or <paramref name="onBlockFace"/> is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A depth is negative, or the maximum is less than the minimum.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Random | TimeDomain.Background)]
     public bool TryPlaceBlockForWorldGenUnderwater(
         string blockCode,
         BlockPos pos,
@@ -124,6 +126,7 @@ public sealed class ServerWorldgenDriver
     /// <exception cref="ArgumentOutOfRangeException">The area leaves the world, covers more than 64 columns, or <paramref name="maxTicks"/> is not positive.</exception>
     /// <exception cref="InvalidOperationException">The area is already loaded, or another worldgen measurement is open.</exception>
     /// <exception cref="TimeoutException">The area did not finish generating within <paramref name="maxTicks"/>.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Random | TimeDomain.Background | TimeDomain.WallClockMeasurement, "Returns Stopwatch-based timings for world-generation work while driving server ticks.")]
     public async Task<WorldgenProfile> MeasureAsync(int chunkX1, int chunkZ1, int chunkX2, int chunkZ2,
         int maxTicks = DefaultMaxTicks, CancellationToken ct = default)
     {
@@ -158,6 +161,7 @@ public sealed class ServerWorldgenDriver
     /// <exception cref="ArgumentOutOfRangeException">The area leaves the world, covers more than 64 columns, or <paramref name="maxTicks"/> is not positive.</exception>
     /// <exception cref="InvalidOperationException">The area is already loaded, or another worldgen measurement is open.</exception>
     /// <exception cref="TimeoutException">The area did not finish generating within <paramref name="maxTicks"/>.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Random | TimeDomain.Background | TimeDomain.WallClockMeasurement, "Returns Stopwatch-based timings for world-generation work while driving server ticks.")]
     public WorldgenProfile Measure(int chunkX1, int chunkZ1, int chunkX2, int chunkZ2,
         int maxTicks = DefaultMaxTicks)
     {

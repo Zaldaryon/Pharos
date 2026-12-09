@@ -17,6 +17,7 @@ public sealed class WorldConfigDriver(EmbeddedServerHost host)
     /// <param name="key">The world config key, such as <c>temporalStorms</c>.</param>
     /// <param name="value">The textual value accepted by the world's config type.</param>
     /// <exception cref="ArgumentException">The key is unknown or the value does not match its declared type.</exception>
+    [TimeDomain(TimeDomain.None)]
     public void Set(string key, string value)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(key);
@@ -82,6 +83,7 @@ public sealed class ServerConfigDriver(EmbeddedServerHost host)
 {
     /// <summary>Applies a change and tells the server to save <c>serverconfig.json</c>.</summary>
     /// <param name="change">The changes to apply to the live config object.</param>
+    [TimeDomain(TimeDomain.None)]
     public void Set(Action<ServerConfig> change)
     {
         ArgumentNullException.ThrowIfNull(change);
@@ -101,6 +103,7 @@ public sealed class ModConfigDriver(EmbeddedServerHost host)
     /// <summary>Writes a JSON config beneath <c>ModConfig</c>. A mod must reload it to apply live changes.</summary>
     /// <param name="fileName">A filename or relative path within <c>ModConfig</c>.</param>
     /// <param name="value">The object serialized as JSON.</param>
+    [TimeDomain(TimeDomain.None)]
     public void Write<T>(string fileName, T value)
     {
         string relative = SafePath(fileName);

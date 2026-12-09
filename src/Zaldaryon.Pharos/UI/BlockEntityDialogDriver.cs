@@ -61,6 +61,7 @@ public class BlockEntityDialogDriver
     });
 
     /// <summary>Clicks a slot in the dialog's inventory through real mouse input.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public async Task ClickSlotAsync(int slotIndex, VirtualMouseButton button = VirtualMouseButton.Left,
         bool shift = false, bool ctrl = false, bool alt = false, int maxFrames = 60)
     {
@@ -93,10 +94,12 @@ public class BlockEntityDialogDriver
     }
 
     /// <summary>Shift-clicks a slot to move its contents to the player's inventory.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public Task ShiftClickAsync(int slotIndex, int maxFrames = 60) =>
         ClickSlotAsync(slotIndex, VirtualMouseButton.Left, shift: true, maxFrames: maxFrames);
 
     /// <summary>Closes the dialog.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public void Close() => _client.RunOnClientThread(() => FindDialog()?.TryClose());
 
     /// <summary>Finds the open dialog for this position.</summary>
@@ -170,6 +173,7 @@ public sealed class BarrelDialogDriver : BlockEntityDialogDriver
     });
 
     /// <summary>Clicks the seal button if it exists.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public async Task SealAsync(int maxFrames = 60)
     {
         Client.RunOnClientThread(() =>

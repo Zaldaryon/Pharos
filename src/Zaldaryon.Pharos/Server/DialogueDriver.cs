@@ -28,6 +28,7 @@ public sealed class DialogueDriver
     /// <param name="npc">The one who talks back.</param>
     /// <param name="ct">Cancels the wait.</param>
     /// <returns>What the conversation says.</returns>
+    [TimeDomain(TimeDomain.None)]
     public Task<DialogueLines> StartAsync(ServerTestPlayer player, Entity npc, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(player);
@@ -43,6 +44,7 @@ public sealed class DialogueDriver
     /// <param name="answerId">The id of the answer, as the conversation numbers them.</param>
     /// <param name="ct">Cancels the wait.</param>
     /// <returns>What the conversation says next.</returns>
+    [TimeDomain(TimeDomain.None)]
     public Task<DialogueLines> ChooseAsync(int answerId, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();

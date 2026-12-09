@@ -30,6 +30,7 @@ public sealed class EntityDriver
     internal EntityDriver(HeadlessClient client) => _client = client;
 
     /// <summary>Active animations on the client player's entity.</summary>
+    [TimeDomain(TimeDomain.None)]
     public IReadOnlyList<AnimationSnapshot> Animations() => _client.RunOnClientThread(() =>
     {
         var result = new List<AnimationSnapshot>();
@@ -54,6 +55,7 @@ public sealed class EntityDriver
     });
 
     /// <summary>Shape elements of the specified entity.</summary>
+    [TimeDomain(TimeDomain.None)]
     public EntityShapeSnapshot Shape(long entityId) => _client.RunOnClientThread(() =>
     {
         var entity = _client.Client.api.World.GetEntityById(entityId);
@@ -103,6 +105,7 @@ public sealed class EntityDriver
     });
 
     /// <summary>Shape elements of the client player's entity.</summary>
+    [TimeDomain(TimeDomain.None)]
     public EntityShapeSnapshot Shape() => _client.RunOnClientThread(() =>
     {
         var playerId = _client.Client.EntityPlayer?.EntityId ?? 0;
@@ -146,6 +149,7 @@ public sealed class EntityDriver
     });
 
     /// <summary>Gets animations for a specific entity by ID.</summary>
+    [TimeDomain(TimeDomain.None)]
     public IReadOnlyList<AnimationSnapshot> Animations(long entityId) => _client.RunOnClientThread(() =>
     {
         var result = new List<AnimationSnapshot>();

@@ -169,6 +169,7 @@ internal static class IsolationLog
     {
         private string? _prepared, _summary, _after;
         private readonly List<string> _lines = [];
+        private readonly HashSet<object> _lineKeys = [];
 
         public void SetPrepared(string line, string summary)
         {
@@ -182,6 +183,15 @@ internal static class IsolationLog
         public void AddLine(string line)
         {
             lock (_lines) _lines.Add(line);
+        }
+
+        /// <summary>Adds a diagnostic line once per key.</summary>
+        public void AddLineOnce(object key, string line)
+        {
+            lock (_lines)
+            {
+                if (_lineKeys.Add(key)) _lines.Add(line);
+            }
         }
 
         private string[] Lines

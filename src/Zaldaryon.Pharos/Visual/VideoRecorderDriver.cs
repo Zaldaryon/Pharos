@@ -22,6 +22,7 @@ public sealed class VideoRecorderDriver
     /// Records the requested number of rendered frames through the vanilla <c>vrec</c> system.
     /// Pharos substitutes an in-memory <see cref="IAviWriter"/> for this call only.
     /// </summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public async Task<VideoRecordingResult> RecordAsync(int frames, CancellationToken ct = default)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(frames);
@@ -142,6 +143,7 @@ public sealed class VideoRecorderDriver
         private int _width;
         private int _height;
 
+        [TimeDomain(TimeDomain.Ticks)]
         public void Open(string filename, int width, int height)
         {
             if (_opened) throw new InvalidOperationException("The stub AVI writer is already open.");
@@ -150,6 +152,7 @@ public sealed class VideoRecorderDriver
             _height = height;
         }
 
+        [TimeDomain(TimeDomain.Ticks)]
         public void AddFrame()
         {
             if (!_opened || _closed) throw new InvalidOperationException("The stub AVI writer is not open.");
@@ -162,6 +165,7 @@ public sealed class VideoRecorderDriver
             _bytes += frame.RawRgba.LongLength;
         }
 
+        [TimeDomain(TimeDomain.Ticks)]
         public void Close() => _closed = true;
 
         public VideoRecordingResult Result => new(_width, _height, _frames.ToArray());

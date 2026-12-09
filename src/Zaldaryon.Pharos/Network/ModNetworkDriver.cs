@@ -42,16 +42,20 @@ public sealed class ModNetworkDriver
     }
 
     /// <summary>Every recorded message, oldest first, on <paramref name="channel"/> or all channels.</summary>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Background)]
     public IReadOnlyList<ModMessage> Messages(string? channel = null) =>
         Log().Snapshot().Where(m => channel == null || m.Channel == channel).ToList();
 
     /// <summary>The sequence number of the newest message, to pass as <c>since</c>.</summary>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Background)]
     public long Mark() => Log().Mark();
 
     /// <summary>Forgets the recorded messages.</summary>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Background)]
     public void Clear() => Log().Clear();
 
     /// <summary>The channels the client registered, with their message types.</summary>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Background)]
     public IReadOnlyList<ModChannelInfo> Channels() => _client.RunOnClientThread(() =>
         ModChannels.All(Api()).Select(c => new ModChannelInfo(
             ModChannels.Name(c), c is UdpNetworkChannel, c.Connected, c.Connected ? ModChannels.Id(c) : 0,
@@ -60,14 +64,17 @@ public sealed class ModNetworkDriver
     /// <summary>The messages of type <typeparamref name="T"/> the client sent on <paramref name="channel"/>, decoded.</summary>
     /// <exception cref="ArgumentException">The channel does not exist, or has no message type matching <typeparamref name="T"/>.</exception>
     /// <remarks>Messages that do not decode as <typeparamref name="T"/>, such as malformed ones a test delivered, are left out.</remarks>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Background)]
     public IReadOnlyList<T> Sent<T>(string channel, string? messageType = null) => Decoded<T>(Of<T>(channel, ModMessageDirection.Sent, messageType));
 
     /// <summary>The messages of type <typeparamref name="T"/> the client's handlers got on <paramref name="channel"/>, decoded.</summary>
     /// <exception cref="ArgumentException">The channel does not exist, or has no message type matching <typeparamref name="T"/>.</exception>
     /// <remarks>Messages that do not decode as <typeparamref name="T"/>, such as malformed ones a test delivered, are left out.</remarks>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Background)]
     public IReadOnlyList<T> Received<T>(string channel, string? messageType = null) => Decoded<T>(Of<T>(channel, ModMessageDirection.Received, messageType));
 
     /// <summary>The recorded messages of type <typeparamref name="T"/> on <paramref name="channel"/> in one direction, with their details.</summary>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Background)]
     public IReadOnlyList<ModMessage> Of<T>(string channel, ModMessageDirection direction, string? messageType = null)
     {
         int id = _client.RunOnClientThread(() => MessageId(Channel(channel), typeof(T), messageType));
@@ -103,6 +110,7 @@ public sealed class ModNetworkDriver
     /// <paramref name="message"/>'s data decoded as <typeparamref name="T"/>. A message whose every
     /// field is a default has no data and decodes to a new <typeparamref name="T"/>.
     /// </summary>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Background)]
     public static T Decode<T>(ModMessage message)
     {
         ArgumentNullException.ThrowIfNull(message);
@@ -118,6 +126,7 @@ public sealed class ModNetworkDriver
     /// <returns>The message as recorded, with <see cref="ModMessage.Injected"/> set; pass its sequence as <c>since</c> to a wait.</returns>
     /// <exception cref="ArgumentException">The channel does not exist, or has no message type matching <typeparamref name="T"/>.</exception>
     /// <exception cref="InvalidOperationException">The client set no handler for that message type.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Background)]
     public async Task<ModMessage> DeliverAsync<T>(string channel, T message, string? messageType = null, CancellationToken ct = default)
     {
         byte[] data;
@@ -132,6 +141,7 @@ public sealed class ModNetworkDriver
     }
 
     /// <summary>Hands raw protobuf <paramref name="data"/> for <paramref name="messageId"/> to <paramref name="channel"/>'s handler. See <see cref="DeliverAsync{T}"/>.</summary>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Background)]
     public async Task<ModMessage> DeliverAsync(string channel, int messageId, byte[] data, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(data);
@@ -168,6 +178,7 @@ public sealed class ModNetworkDriver
     /// and returns it decoded.
     /// </summary>
     /// <exception cref="TimeoutException">None came within <paramref name="maxFrames"/> frames.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Background)]
     public Task<T> WaitForSentAsync<T>(string channel, System.Func<T, bool>? predicate = null, long? since = null, int maxFrames = 600, string? messageType = null, CancellationToken ct = default) =>
         WaitAsync(channel, ModMessageDirection.Sent, predicate, since, maxFrames, messageType, ct);
 
@@ -177,6 +188,7 @@ public sealed class ModNetworkDriver
     /// <paramref name="since"/> (by default, now), and returns it decoded.
     /// </summary>
     /// <exception cref="TimeoutException">None came within <paramref name="maxFrames"/> frames.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Background)]
     public Task<T> WaitForReceivedAsync<T>(string channel, System.Func<T, bool>? predicate = null, long? since = null, int maxFrames = 600, string? messageType = null, CancellationToken ct = default) =>
         WaitAsync(channel, ModMessageDirection.Received, predicate, since, maxFrames, messageType, ct);
 

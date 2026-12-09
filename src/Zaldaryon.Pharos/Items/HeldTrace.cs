@@ -64,6 +64,7 @@ public sealed class HeldTraceScope(HeldTrace trace) : IDisposable
 public sealed class HeldDriver
 {
     /// <summary>Records the held-item hooks, until the scope is disposed.</summary>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar)]
     public HeldTraceScope Trace() => HeldTraceScope.Start();
 }
 
@@ -145,6 +146,7 @@ public sealed class HeldTrace
 public static class HeldTraceRecorder
 {
     private static readonly ConcurrentDictionary<HeldTrace, byte> s_traces = new();
+    private static readonly object s_installLock = new();
     private static long s_sequence;
     private static bool s_installed;
 
@@ -173,24 +175,27 @@ public static class HeldTraceRecorder
         foreach (HeldTrace trace in s_traces.Keys) trace.Record(call);
     }
 
-    private static void Install()
+    internal static void Install()
     {
-        if (s_installed) return;
-        s_installed = true;
+        lock (s_installLock)
+        {
+            if (s_installed) return;
+            s_installed = true;
 
-        Harmony harmony = new("zaldaryon.pharos.held-trace");
-        harmony.Patch(
-            AccessTools.Method(typeof(CollectibleObject), nameof(CollectibleObject.OnHeldUseStart)),
-            prefix: new HarmonyMethod(typeof(HeldTraceRecorder), nameof(BeforeUseStart)));
-        harmony.Patch(
-            AccessTools.Method(typeof(CollectibleObject), nameof(CollectibleObject.OnHeldUseStep)),
-            postfix: new HarmonyMethod(typeof(HeldTraceRecorder), nameof(AfterUseStep)));
-        harmony.Patch(
-            AccessTools.Method(typeof(CollectibleObject), nameof(CollectibleObject.OnHeldUseStop)),
-            prefix: new HarmonyMethod(typeof(HeldTraceRecorder), nameof(BeforeUseStop)));
-        harmony.Patch(
-            AccessTools.Method(typeof(CollectibleObject), nameof(CollectibleObject.OnHeldUseCancel)),
-            postfix: new HarmonyMethod(typeof(HeldTraceRecorder), nameof(AfterUseCancel)));
+            Harmony harmony = new("zaldaryon.pharos.held-trace");
+            harmony.Patch(
+                AccessTools.Method(typeof(CollectibleObject), nameof(CollectibleObject.OnHeldUseStart)),
+                prefix: new HarmonyMethod(typeof(HeldTraceRecorder), nameof(BeforeUseStart)));
+            harmony.Patch(
+                AccessTools.Method(typeof(CollectibleObject), nameof(CollectibleObject.OnHeldUseStep)),
+                postfix: new HarmonyMethod(typeof(HeldTraceRecorder), nameof(AfterUseStep)));
+            harmony.Patch(
+                AccessTools.Method(typeof(CollectibleObject), nameof(CollectibleObject.OnHeldUseStop)),
+                prefix: new HarmonyMethod(typeof(HeldTraceRecorder), nameof(BeforeUseStop)));
+            harmony.Patch(
+                AccessTools.Method(typeof(CollectibleObject), nameof(CollectibleObject.OnHeldUseCancel)),
+                postfix: new HarmonyMethod(typeof(HeldTraceRecorder), nameof(AfterUseCancel)));
+        }
     }
 
     private static void BeforeUseStart(ItemSlot slot, EntityAgent byEntity, BlockSelection blockSel, EntitySelection entitySel, EnumHandInteract useType, bool firstEvent, ref EnumHandHandling handling)

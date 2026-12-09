@@ -119,6 +119,7 @@ public sealed class HotkeyDriver
         ?? throw new InvalidOperationException("The client has no hotkey manager yet.");
 
     /// <summary>The hotkey registered as <paramref name="code"/>, or null.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public HotkeyInfo? Get(string code)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(code);
@@ -127,9 +128,11 @@ public sealed class HotkeyDriver
 
     /// <summary>The hotkey registered as <paramref name="code"/>.</summary>
     /// <exception cref="KeyNotFoundException">No hotkey has that code.</exception>
+    [TimeDomain(TimeDomain.Ticks)]
     public HotkeyInfo Require(string code) => Get(code) ?? throw NotFound(code);
 
     /// <summary>Every registered hotkey, in the order the game tries them.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public IReadOnlyList<HotkeyInfo> All() => _client.RunOnClientThread(() =>
         (IReadOnlyList<HotkeyInfo>)Manager.HotKeys.ValuesOrdered.Select(Info).ToList());
 
@@ -142,6 +145,7 @@ public sealed class HotkeyDriver
     /// fires on Ctrl, Shift or Alt with its key when no exact binding takes it, and a mouse binding
     /// with no modifiers matches any.
     /// </remarks>
+    [TimeDomain(TimeDomain.Ticks)]
     public IReadOnlyList<HotkeyConflict> Conflicts() =>
         All().GroupBy(h => h.Current)
             .Where(g => g.Count() > 1)
@@ -149,6 +153,7 @@ public sealed class HotkeyDriver
             .ToList();
 
     /// <summary>The hotkeys bound to the same combination as <paramref name="code"/>, itself included, or none.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public HotkeyConflict? ConflictWith(string code)
     {
         HotkeyInfo hotkey = Require(code);
@@ -164,6 +169,7 @@ public sealed class HotkeyDriver
     /// The client has not joined a world, or the game is not taking hotkeys, as while the controls
     /// menu captures a key.
     /// </exception>
+    [TimeDomain(TimeDomain.Ticks)]
     public async Task<HotkeyTriggerResult> TriggerAsync(string code, CancellationToken ct = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(code);
@@ -198,6 +204,7 @@ public sealed class HotkeyDriver
     /// when a hotkey did: keys pressed one by one are not traced further.
     /// </returns>
     /// <exception cref="KeyNotFoundException">No hotkey has that code.</exception>
+    [TimeDomain(TimeDomain.Ticks)]
     public async Task<HotkeyTriggerResult> PressAsync(string code, int holdFrames = 1, CancellationToken ct = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(code);
@@ -280,6 +287,7 @@ public sealed class HotkeyDriver
     /// ctrl-click, the mouse buttons or the tool mode key, which this does not.
     /// </remarks>
     /// <exception cref="KeyNotFoundException">No hotkey has that code.</exception>
+    [TimeDomain(TimeDomain.Ticks)]
     public IDisposable Rebind(string code, HotkeyBinding binding)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(code);
@@ -403,6 +411,7 @@ public sealed class HotkeyDriver
 
         public string? Fired { get; private set; }
 
+        [TimeDomain(TimeDomain.Ticks)]
         public void Dispose()
         {
             if (s_listeners?.GetValue(_manager) is Delegate current)
@@ -416,6 +425,7 @@ public sealed class HotkeyDriver
     {
         private bool _disposed;
 
+        [TimeDomain(TimeDomain.Ticks)]
         public void Dispose()
         {
             if (_disposed) return;

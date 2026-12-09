@@ -1,5 +1,7 @@
 #nullable enable
 Zaldaryon.Pharos.Analyzers.DiagnosticIds
+Zaldaryon.Pharos.Analyzers.DriverDeterminismAnalyzer
+Zaldaryon.Pharos.Analyzers.DriverDeterminismAnalyzer.DriverDeterminismAnalyzer() -> void
 Zaldaryon.Pharos.Analyzers.GameStateThreadAnalyzer
 Zaldaryon.Pharos.Analyzers.GameStateThreadAnalyzer.GameStateThreadAnalyzer() -> void
 Zaldaryon.Pharos.Analyzers.GameStateThreadCodeFixProvider
@@ -19,11 +21,17 @@ Zaldaryon.Pharos.Analyzers.UnawaitedScenarioStepCodeFixProvider.UnawaitedScenari
 Zaldaryon.Pharos.Analyzers.WallClockWaitAnalyzer
 Zaldaryon.Pharos.Analyzers.WallClockWaitAnalyzer.WallClockWaitAnalyzer() -> void
 const Zaldaryon.Pharos.Analyzers.DiagnosticIds.GameStateAccessedOutsideGameThread = "PHAROS001" -> string!
+const Zaldaryon.Pharos.Analyzers.DiagnosticIds.NondeterministicDriverSource = "PHAROS006" -> string!
+const Zaldaryon.Pharos.Analyzers.DiagnosticIds.DriverMethodMissingTimeDomain = "PHAROS007" -> string!
+const Zaldaryon.Pharos.Analyzers.DiagnosticIds.InvalidDriverTimeDomain = "PHAROS008" -> string!
+const Zaldaryon.Pharos.Analyzers.DiagnosticIds.DriverTicksNotDeclared = "PHAROS009" -> string!
 const Zaldaryon.Pharos.Analyzers.DiagnosticIds.RequireOptimumOnPlainFact = "PHAROS005" -> string!
 const Zaldaryon.Pharos.Analyzers.DiagnosticIds.ScenarioAttributeWithoutBaseClass = "PHAROS004" -> string!
 const Zaldaryon.Pharos.Analyzers.DiagnosticIds.UnawaitedScenarioStep = "PHAROS002" -> string!
 const Zaldaryon.Pharos.Analyzers.DiagnosticIds.WallClockWaitInScenario = "PHAROS003" -> string!
 override Zaldaryon.Pharos.Analyzers.GameStateThreadAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override Zaldaryon.Pharos.Analyzers.DriverDeterminismAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override Zaldaryon.Pharos.Analyzers.DriverDeterminismAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
 override Zaldaryon.Pharos.Analyzers.GameStateThreadAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
 override Zaldaryon.Pharos.Analyzers.GameStateThreadCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
 override Zaldaryon.Pharos.Analyzers.GameStateThreadCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider!
@@ -46,6 +54,10 @@ override Zaldaryon.Pharos.Analyzers.UnawaitedScenarioStepCodeFixProvider.Registe
 override Zaldaryon.Pharos.Analyzers.WallClockWaitAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
 override Zaldaryon.Pharos.Analyzers.WallClockWaitAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
 static readonly Zaldaryon.Pharos.Analyzers.GameStateThreadAnalyzer.Rule -> Microsoft.CodeAnalysis.DiagnosticDescriptor!
+static readonly Zaldaryon.Pharos.Analyzers.DriverDeterminismAnalyzer.Rule -> Microsoft.CodeAnalysis.DiagnosticDescriptor!
+static readonly Zaldaryon.Pharos.Analyzers.DriverDeterminismAnalyzer.MissingTimeDomainRule -> Microsoft.CodeAnalysis.DiagnosticDescriptor!
+static readonly Zaldaryon.Pharos.Analyzers.DriverDeterminismAnalyzer.InvalidTimeDomainRule -> Microsoft.CodeAnalysis.DiagnosticDescriptor!
+static readonly Zaldaryon.Pharos.Analyzers.DriverDeterminismAnalyzer.UndeclaredTicksRule -> Microsoft.CodeAnalysis.DiagnosticDescriptor!
 static readonly Zaldaryon.Pharos.Analyzers.RequireOptimumOnPlainFactAnalyzer.Rule -> Microsoft.CodeAnalysis.DiagnosticDescriptor!
 static readonly Zaldaryon.Pharos.Analyzers.ScenarioBaseInheritanceAnalyzer.Rule -> Microsoft.CodeAnalysis.DiagnosticDescriptor!
 static readonly Zaldaryon.Pharos.Analyzers.UnawaitedScenarioStepAnalyzer.Rule -> Microsoft.CodeAnalysis.DiagnosticDescriptor!

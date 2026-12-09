@@ -14,17 +14,21 @@ public sealed class GroupDriverTests : ServerScenarioBase
     [ServerScenario]
     public async Task Create_MakesTheGroupWithItsOwnerAndMembers()
     {
+        EmbeddedServerHost server = Server;
+        server.Calendar.Freeze();
+        server.Calendar.SetDate(2024, 1, 2);
         ServerTestPlayer owner = await CreateTestPlayerAsync("GroupOwner");
         ServerTestPlayer member = await CreateTestPlayerAsync("GroupMember");
         ServerTestPlayer outsider = await CreateTestPlayerAsync("GroupOutsider");
 
-        PlayerGroup group = Host!.Groups.Create("traders", owner, member);
+        PlayerGroup group = server.Groups.Create("traders", owner, member);
 
-        Assert.Same(group, Host.Groups.Find("traders"));
+        Assert.Same(group, server.Groups.Find("traders"));
         Assert.Equal(owner.PlayerUID, group.OwnerUID);
-        Assert.Equal(EnumPlayerGroupMemberShip.Owner, Host.Groups.Membership(owner, group));
-        Assert.Equal(EnumPlayerGroupMemberShip.Member, Host.Groups.Membership(member, group));
-        Assert.Equal(EnumPlayerGroupMemberShip.None, Host.Groups.Membership(outsider, group));
+        Assert.Equal("2024-01-02", group.CreatedDate);
+        Assert.Equal(EnumPlayerGroupMemberShip.Owner, server.Groups.Membership(owner, group));
+        Assert.Equal(EnumPlayerGroupMemberShip.Member, server.Groups.Membership(member, group));
+        Assert.Equal(EnumPlayerGroupMemberShip.None, server.Groups.Membership(outsider, group));
     }
 
     [ServerScenario]

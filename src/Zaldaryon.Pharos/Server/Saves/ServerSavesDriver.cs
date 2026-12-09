@@ -19,12 +19,14 @@ public sealed class ServerSavesDriver
     /// <summary>Runs one save and returns the profile.</summary>
     /// <param name="ct">Cancels before the save starts; a save that started runs to the end.</param>
     /// <exception cref="InvalidOperationException">Another save measurement is open, or the game's save path changed.</exception>
+    [TimeDomain(TimeDomain.WallClockMeasurement, "Measures total and per-category save duration using Stopwatch.")]
     public Task<SaveProfile> MeasureAsync(CancellationToken ct = default) =>
         Task.Run(() => Measure(ct), ct);
 
     /// <summary>Runs one save on the calling thread and returns the profile.</summary>
     /// <param name="ct">Cancels before the save starts; a save that started runs to the end.</param>
     /// <exception cref="InvalidOperationException">Another save measurement is open, or the game's save path changed.</exception>
+    [TimeDomain(TimeDomain.WallClockMeasurement, "Measures total and per-category save duration using Stopwatch.")]
     public SaveProfile Measure(CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();

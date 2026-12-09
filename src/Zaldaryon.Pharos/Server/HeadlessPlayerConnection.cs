@@ -165,11 +165,12 @@ internal sealed class HeadlessPlayerConnection
     /// <summary>
     /// Takes every packet the server has sent this player so far.
     /// </summary>
-    public List<byte[]> DrainReceived()
+    public List<byte[]> DrainReceived(EmbeddedServerHost? host = null)
     {
         List<byte[]> packets = [];
         if (_frozen) return packets;
 
+        bool sentPingReply = false;
         while (_client.ReadMessage() is { } message)
         {
             byte[] data = new byte[message.messageLength];
@@ -177,9 +178,14 @@ internal sealed class HeadlessPlayerConnection
             packets.Add(data);
 
             // Answers the server's ping, as a real client does, so the server sees the player as responsive.
-            if (IsPing(data)) Send(new Packet_Client { Id = PingReplyId });
+            if (IsPing(data))
+            {
+                Send(new Packet_Client { Id = PingReplyId });
+                sentPingReply = true;
+            }
         }
 
+        if (sentPingReply && host is not null) WaitUntilParsedIfDeterministic(host);
         return packets;
     }
 
@@ -248,6 +254,17 @@ internal sealed class HeadlessPlayerConnection
     // Packets the link still holds do: they wait for the server clock.
     internal bool WaitUntilBatchReady(TimeSpan timeout) =>
         !_link.HasPendingClientPackets && SpinWait.SpinUntil(() => Socket.IsDrained(_network), timeout);
+
+    // Under a virtual clock with an undegraded link, wait for the engine's 10 ms parser thread to enqueue the packet
+    // before the caller ticks, so bot actions do not race wall-clock parser wakeups across replays.
+    internal void WaitUntilParsedIfDeterministic(EmbeddedServerHost host)
+    {
+        if (host.VirtualClock is not { IsActive: true } || !host.IsRunning) return;
+        if (!Degradation.IsPristine || _frozen || Socket.IsSevered || _link.HasPendingClientPackets) return;
+        SpinWait.SpinUntil(
+            () => Socket.IsDrained(_network) || !host.IsRunning || Socket.IsSevered || _frozen,
+            TimeSpan.FromSeconds(5 * Scenarios.ScenarioTimeouts.Scale));
+    }
 
     internal Func<Packet_Client, bool>? CapturePacket { get; set; }
 

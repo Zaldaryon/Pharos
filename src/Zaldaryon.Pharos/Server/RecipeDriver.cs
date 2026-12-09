@@ -72,6 +72,7 @@ public sealed class RecipeDriver
     /// <exception cref="ArgumentNullException"><paramref name="player"/> or <paramref name="grid"/> is null.</exception>
     /// <exception cref="InvalidOperationException">The player is not connected, or the grid is larger than 3 by 3.</exception>
     /// <exception cref="ArgumentException">A cell names an item or block the game does not have.</exception>
+    [TimeDomain(TimeDomain.None)]
     public GridMatch Match(ServerTestPlayer player, string?[,] grid)
     {
         ArgumentNullException.ThrowIfNull(player);
@@ -90,6 +91,7 @@ public sealed class RecipeDriver
     /// <exception cref="ArgumentNullException"><paramref name="grid"/> is null.</exception>
     /// <exception cref="InvalidOperationException">The grid is larger than 3 by 3, or the call runs on the server's game thread.</exception>
     /// <exception cref="ArgumentException">A cell names an item or block the game does not have.</exception>
+    [TimeDomain(TimeDomain.None)]
     public Task<GridMatch> MatchAsync(string?[,] grid, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(grid);
@@ -103,6 +105,7 @@ public sealed class RecipeDriver
     /// <param name="ct">Cancels the wait for the match, not the join, which other calls share.</param>
     /// <exception cref="ArgumentNullException"><paramref name="grid"/> is null.</exception>
     /// <exception cref="InvalidOperationException">The grid is larger than 3 by 3, or the call runs on the server's game thread.</exception>
+    [TimeDomain(TimeDomain.None)]
     public async Task<GridMatch> MatchAsync(ItemStack?[,] grid, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(grid);
@@ -182,6 +185,7 @@ public sealed class RecipeDriver
     /// <param name="grid">The grid, indexed [row, column]. A null cell is empty. The grid may be smaller than 3 by 3.</param>
     /// <exception cref="ArgumentNullException"><paramref name="player"/> or <paramref name="grid"/> is null.</exception>
     /// <exception cref="InvalidOperationException">The player is not connected, or the grid is larger than 3 by 3.</exception>
+    [TimeDomain(TimeDomain.None)]
     public GridMatch Match(ServerTestPlayer player, ItemStack?[,] grid)
     {
         ArgumentNullException.ThrowIfNull(player);
@@ -237,6 +241,7 @@ public sealed class RecipeDriver
     /// <param name="pos">Where the surface goes. The block there is replaced.</param>
     /// <param name="materialCode">The item code of the base material, such as <c>game:flint</c>.</param>
     /// <exception cref="InvalidOperationException">Called on the game thread, or the game has no knapping surface.</exception>
+    [TimeDomain(TimeDomain.None)]
     public void PlaceKnappingSurface(BlockPos pos, string materialCode)
     {
         ArgumentNullException.ThrowIfNull(pos);
@@ -282,6 +287,7 @@ public sealed class RecipeDriver
     /// The player is not connected or cannot work, the block is neither a knapping surface nor a clay form, no recipe makes
     /// <paramref name="outputCode"/> from the block's material, or the block cannot finish the recipe.
     /// </exception>
+    [TimeDomain(TimeDomain.None)]
     public Task CompleteVoxelRecipeAsync(ServerTestPlayer player, BlockPos pos, string outputCode, int outputQuantity = 1)
     {
         ArgumentNullException.ThrowIfNull(player);
@@ -316,6 +322,7 @@ public sealed class RecipeDriver
     /// <param name="pos">Where the form goes. The block there is replaced.</param>
     /// <param name="clayCode">The item code of the clay, such as <c>game:clay-blue</c>.</param>
     /// <exception cref="InvalidOperationException">Called on the game thread, or the game has no clay form.</exception>
+    [TimeDomain(TimeDomain.None)]
     public void PlaceClayForm(BlockPos pos, string clayCode)
     {
         ArgumentNullException.ThrowIfNull(pos);
@@ -526,6 +533,7 @@ public sealed class RecipeDriver
     /// </summary>
     /// <param name="domain">The mod or game domain, such as <c>game</c> or <c>mymod</c>.</param>
     /// <exception cref="ArgumentNullException"><paramref name="domain"/> is null.</exception>
+    [TimeDomain(TimeDomain.None)]
     public IReadOnlyList<UnresolvedRecipe> Unresolved(string domain)
     {
         ArgumentNullException.ThrowIfNull(domain);
