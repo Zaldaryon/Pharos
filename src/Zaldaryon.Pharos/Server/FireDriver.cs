@@ -33,6 +33,7 @@ public sealed class FireDriver
     /// Called on the game thread, the server is not running, the game's fire behaviour is missing, or the block at
     /// <paramref name="pos"/> is not replaceable. The game's spread applies the same check, with the same threshold.
     /// </exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar)]
     public void Ignite(BlockPos pos, BlockFacing? fuelSide = null)
     {
         ArgumentNullException.ThrowIfNull(pos);
@@ -61,6 +62,7 @@ public sealed class FireDriver
     /// <summary>Reads the block at a position and whether a fire there is burning.</summary>
     /// <param name="pos">The block position.</param>
     /// <exception cref="ArgumentNullException"><paramref name="pos"/> is null.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar)]
     public FireState State(BlockPos pos)
     {
         ArgumentNullException.ThrowIfNull(pos);
@@ -87,6 +89,7 @@ public sealed class FireDriver
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="ticks"/> is negative.</exception>
     /// <exception cref="InvalidOperationException">Called on the server's game thread.</exception>
     /// <exception cref="OperationCanceledException"><paramref name="ct"/> was cancelled.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar)]
     public Task SpreadAsync(int ticks, CancellationToken ct = default)
     {
         if (ticks < 0) throw new ArgumentOutOfRangeException(nameof(ticks), ticks, "Tick count must be non-negative.");

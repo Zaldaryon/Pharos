@@ -29,6 +29,7 @@ public sealed class SkyDriver
     internal SkyDriver(HeadlessClient client) => _client = client;
 
     /// <summary>Reads the current sky render state on the client thread.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public SkySnapshot Snapshot() => _client.RunOnClientThread(() =>
     {
         var cal = _client.Client.Calendar;

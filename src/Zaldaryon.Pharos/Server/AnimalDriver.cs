@@ -67,6 +67,7 @@ public sealed class AnimalDriver
     /// The state of an animal: its breeding and its growth.
     /// </summary>
     /// <param name="entity">The animal.</param>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar | TimeDomain.Random | TimeDomain.Background)]
     public AnimalState Of(Entity entity)
     {
         ArgumentNullException.ThrowIfNull(entity);
@@ -79,6 +80,7 @@ public sealed class AnimalDriver
     /// </summary>
     /// <param name="entity">The animal to feed.</param>
     /// <param name="portions">How many portions to give it.</param>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar | TimeDomain.Random | TimeDomain.Background)]
     public void Feed(Entity entity, float portions)
     {
         ArgumentNullException.ThrowIfNull(entity);
@@ -108,6 +110,7 @@ public sealed class AnimalDriver
     /// <param name="maxDays">The most days the pregnancy may take.</param>
     /// <param name="ct">Cancels the wait.</param>
     /// <returns>The offspring, which is empty when the animals did not breed.</returns>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar | TimeDomain.Random | TimeDomain.Background)]
     public async Task<Entity[]> BreedAsync(Entity male, Entity female, double maxDays = 10, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(male);
@@ -168,6 +171,7 @@ public sealed class AnimalDriver
     /// <param name="maxDays">The most days the growth may take.</param>
     /// <param name="ct">Cancels the wait.</param>
     /// <returns>The adult, which is null when the animal did not grow.</returns>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar | TimeDomain.Random | TimeDomain.Background)]
     public async Task<Entity?> GrowAsync(Entity calf, double maxDays = 30, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(calf);
@@ -202,6 +206,7 @@ public sealed class AnimalDriver
     /// Reads what a hen box holds.
     /// </summary>
     /// <param name="pos">The hen box.</param>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar | TimeDomain.Random | TimeDomain.Background)]
     public HenBoxState HenBox(BlockPos pos)
     {
         ArgumentNullException.ThrowIfNull(pos);

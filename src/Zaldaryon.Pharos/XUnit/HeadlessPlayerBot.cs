@@ -625,9 +625,11 @@ public sealed partial class HeadlessPlayerBot
 
     private void Send(Packet_Client packet)
     {
-        _owner.RequireBotHost().RequireOutsideBatch();
+        EmbeddedServerHost host = _owner.RequireBotHost();
+        host.RequireOutsideBatch();
         HeadlessPlayerConnection connection = _owner.RequireBotConnection();
         _owner.RunBotOnGameThread(() => connection.SendClientPacket(packet));
+        connection.WaitUntilParsedIfDeterministic(host);
     }
 
     private EntityControls CurrentControls()

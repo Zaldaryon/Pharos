@@ -121,6 +121,7 @@ public sealed class GearDriver(ServerTestPlayer player)
     /// <param name="quantity">How many items to put in the slot.</param>
     /// <param name="ct">Cancels the wait.</param>
     /// <returns>Whether the slot took the item.</returns>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar)]
     public async Task<bool> EquipAsync(string slotCode, string code, int quantity = 1, CancellationToken ct = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(slotCode);

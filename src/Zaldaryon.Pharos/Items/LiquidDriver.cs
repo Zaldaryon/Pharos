@@ -20,6 +20,7 @@ public sealed class LiquidDriver
 
     /// <summary>What a container stack holds, read the way the game reads it.</summary>
     /// <param name="stack">The stack of the container.</param>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar)]
     public LiquidContents In(ItemStack stack)
     {
         ArgumentNullException.ThrowIfNull(stack);
@@ -36,6 +37,7 @@ public sealed class LiquidDriver
 
     /// <summary>What the container at a position holds.</summary>
     /// <param name="position">Where the container stands.</param>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar)]
     public LiquidContents In(BlockPos position)
     {
         ArgumentNullException.ThrowIfNull(position);
@@ -58,6 +60,7 @@ public sealed class LiquidDriver
     /// <param name="to">The container to pour into.</param>
     /// <param name="litres">How many litres to pour.</param>
     /// <returns>How many litres moved.</returns>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar)]
     public float Pour(ItemStack from, ItemStack to, float litres)
     {
         ArgumentNullException.ThrowIfNull(from);
@@ -89,6 +92,7 @@ public sealed class LiquidDriver
     /// <param name="to">Where the container to pour into stands.</param>
     /// <param name="litres">How many litres to pour.</param>
     /// <returns>How many litres moved.</returns>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar)]
     public float Pour(ItemStack from, BlockPos to, float litres)
     {
         ArgumentNullException.ThrowIfNull(from);

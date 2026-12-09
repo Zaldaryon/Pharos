@@ -11,6 +11,7 @@ public sealed class ClientHeldDriver(HeadlessClient client)
     public const float FrameTime = 1f / 60f;
 
     /// <summary>Records the held-item hooks, until the scope is disposed.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public HeldTraceScope Trace() => HeldTraceScope.Start();
 
     /// <summary>
@@ -21,6 +22,7 @@ public sealed class ClientHeldDriver(HeadlessClient client)
     /// <param name="maxFrames">The most frames the hold may take.</param>
     /// <param name="ct">Cancels the hold.</param>
     /// <returns>Whether the hold ran for the whole duration.</returns>
+    [TimeDomain(TimeDomain.Ticks)]
     public Task<bool> UseAsync(TimeSpan duration, int maxFrames = 600, CancellationToken ct = default) =>
         HoldAsync(PlayerAction.Use, duration, maxFrames, ct);
 
@@ -31,6 +33,7 @@ public sealed class ClientHeldDriver(HeadlessClient client)
     /// <param name="maxFrames">The most frames the hold may take.</param>
     /// <param name="ct">Cancels the hold.</param>
     /// <returns>Whether the hold ran for the whole duration.</returns>
+    [TimeDomain(TimeDomain.Ticks)]
     public Task<bool> AttackAsync(TimeSpan duration, int maxFrames = 600, CancellationToken ct = default) =>
         HoldAsync(PlayerAction.Attack, duration, maxFrames, ct);
 

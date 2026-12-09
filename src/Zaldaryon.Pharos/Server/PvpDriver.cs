@@ -30,6 +30,7 @@ public sealed class PvpDriver
         }
 
         /// <summary>Puts the baseline setting back.</summary>
+        [TimeDomain(TimeDomain.None)]
         public void Restore() => _pvp.Enabled = _enabled;
 
         internal string Fingerprint => _enabled ? "enabled" : "disabled";

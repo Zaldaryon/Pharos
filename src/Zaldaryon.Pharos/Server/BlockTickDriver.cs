@@ -25,6 +25,7 @@ public sealed class BlockTickDriver
     /// <param name="pos">The block to tick.</param>
     /// <param name="seed">The seed of the random the block sees.</param>
     /// <returns>Whether the block wanted the tick and was ticked.</returns>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Random | TimeDomain.Background)]
     public bool Tick(BlockPos pos, int seed = 0)
     {
         ArgumentNullException.ThrowIfNull(pos);
@@ -50,6 +51,7 @@ public sealed class BlockTickDriver
     /// <param name="seed">The seed of the random the blocks see.</param>
     /// <param name="ct">Cancels the wait.</param>
     /// <returns>How many blocks changed.</returns>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Random | TimeDomain.Background)]
     public async Task<int> TickRegionAsync(
         BlockPos min,
         BlockPos max,
@@ -86,6 +88,7 @@ public sealed class BlockTickDriver
     /// <summary>
     /// Stops the background random ticks, so the blocks of a test stay where they are.
     /// </summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public void Pause()
     {
         _host.RunOnGameThread(() =>
@@ -99,6 +102,7 @@ public sealed class BlockTickDriver
     /// <summary>
     /// Lets the background random ticks run again.
     /// </summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public void Resume()
     {
         _host.RunOnGameThread(() =>

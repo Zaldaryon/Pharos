@@ -41,6 +41,7 @@ public sealed class MusicDriver
     internal MusicDriver(HeadlessClient client) => _client = client;
 
     /// <summary>Reads the current music engine state on the client thread.</summary>
+    [TimeDomain(TimeDomain.None)]
     public MusicSnapshot Snapshot() => _client.RunOnClientThread(() =>
     {
         // SystemMusicEngine is a ClientSystem, not ModSystem, so use reflection
@@ -94,6 +95,7 @@ public sealed class MusicDriver
     public string? CurrentTrackName => Snapshot().CurrentTrackName;
 
     /// <summary>Stops the current track with a fade out.</summary>
+    [TimeDomain(TimeDomain.None)]
     public void Stop() => _client.RunOnClientThread(() =>
     {
         var systems = _client.Client.GetType()

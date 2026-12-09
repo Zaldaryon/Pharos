@@ -51,6 +51,7 @@ public sealed class TradeDriver
     /// </summary>
     /// <param name="trader">The trader.</param>
     /// <param name="player">The player who trades with the trader, when there is one.</param>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar)]
     public TraderView Of(Entity trader, ServerTestPlayer? player = null)
     {
         ArgumentNullException.ThrowIfNull(trader);
@@ -87,6 +88,7 @@ public sealed class TradeDriver
     /// <param name="sell">The codes the player sells.</param>
     /// <param name="ct">Cancels the wait.</param>
     /// <returns>What the trade did.</returns>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar)]
     public Task<TradeResult> TradeAsync(
         ServerTestPlayer player,
         Entity trader,
@@ -107,6 +109,7 @@ public sealed class TradeDriver
     /// </summary>
     /// <param name="trader">The trader.</param>
     /// <param name="ct">Cancels the wait.</param>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar)]
     public async Task RestockAsync(Entity trader, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(trader);

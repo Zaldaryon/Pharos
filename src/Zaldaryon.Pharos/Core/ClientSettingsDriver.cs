@@ -34,10 +34,12 @@ public sealed class ClientSettingsDriver
     }
 
     /// <summary>The value of the setting <paramref name="key"/>, or null when the game has no such setting.</summary>
+    [TimeDomain(TimeDomain.None)]
     public object? Get(string key) => _client.RunOnClientThread(() => Read(key));
 
     /// <summary>Changes the setting <paramref name="key"/>.</summary>
     /// <exception cref="ArgumentException">The value cannot be converted to the setting's type.</exception>
+    [TimeDomain(TimeDomain.None)]
     public void Set(string key, object value)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(key);
@@ -46,6 +48,7 @@ public sealed class ClientSettingsDriver
     }
 
     /// <summary>Changes a setting and advances the client or loopback frames needed for its effects to run.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public async Task SetAsync(string key, object value, CancellationToken ct = default)
     {
         // Drain any setting update queued during scenario setup before issuing this one. In a
@@ -59,6 +62,7 @@ public sealed class ClientSettingsDriver
     /// Uses one of the game's three color presets until the returned handle is disposed. The
     /// preset IDs are 1, 2, and 3; the game does not expose semantic names for them.
     /// </summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public async Task<IAsyncDisposable> UseColorPresetAsync(int presetId, CancellationToken ct = default)
     {
         if (presetId is < 1 or > 3) throw new ArgumentOutOfRangeException(nameof(presetId), "The game supports color preset IDs 1, 2, and 3.");
@@ -89,6 +93,7 @@ public sealed class ClientSettingsDriver
     /// values back. Dispose handles in reverse application order; an out-of-order restore throws
     /// and leaves the handle active so it can be disposed after the more recent handles.
     /// </summary>
+    [TimeDomain(TimeDomain.None)]
     public IDisposable Apply(ClientSettingsProfile profile)
     {
         ArgumentNullException.ThrowIfNull(profile);
@@ -260,6 +265,7 @@ public sealed class ClientSettingsDriver
         public Dictionary<string, object?> Previous { get; } = previous;
         public Dictionary<string, Type> Added { get; } = added;
 
+        [TimeDomain(TimeDomain.None)]
         public void Dispose()
         {
             if (driver._client.IsDisposed || Interlocked.Exchange(ref _disposing, 1) != 0) return;
@@ -280,6 +286,7 @@ public sealed class ClientSettingsDriver
         private bool _disposed;
         private bool _settingRestored;
 
+        [TimeDomain(TimeDomain.Ticks)]
         public async ValueTask DisposeAsync()
         {
             if (_disposed) return;

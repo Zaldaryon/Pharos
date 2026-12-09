@@ -87,6 +87,7 @@ public sealed class CommandDriver
     /// The name of a command, such as <c>mycmd</c>, or the id of a mod, such as <c>mymod</c>.
     /// </param>
     /// <exception cref="ArgumentException">Neither a command nor a mod goes by that name.</exception>
+    [TimeDomain(TimeDomain.None)]
     public IReadOnlyDictionary<string, CommandNode> Tree(string rootOrModId)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(rootOrModId);
@@ -94,6 +95,7 @@ public sealed class CommandDriver
     }
 
     /// <summary>One command's tree, by name.</summary>
+    [TimeDomain(TimeDomain.None)]
     public CommandNode? Node(string name)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
@@ -108,6 +110,7 @@ public sealed class CommandDriver
     /// <param name="command">The command line, with or without its leading slash.</param>
     /// <param name="caller">Who runs it: the console, a player, an entity or a position.</param>
     /// <param name="ct">Cancels the wait.</param>
+    [TimeDomain(TimeDomain.Ticks)]
     public Task<CommandResult> ExecuteAsync(string command, Caller? caller = null, CancellationToken ct = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(command);
@@ -123,6 +126,7 @@ public sealed class CommandDriver
     /// <param name="caller">Who runs it: the console, a player, an entity or a position.</param>
     /// <param name="maxTicks">How many ticks a parser may take to look its value up.</param>
     /// <param name="ct">Cancels the wait.</param>
+    [TimeDomain(TimeDomain.Ticks)]
     public Task<ParsedCommand> ParseAsync(string command, Caller? caller = null, int maxTicks = 600, CancellationToken ct = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(command);
@@ -140,6 +144,7 @@ public sealed class CommandDriver
     }
 
     /// <summary>The caller the game gives a command typed into the server console: an admin with every privilege.</summary>
+    [TimeDomain(TimeDomain.None)]
     public static Caller ConsoleCaller() => new()
     {
         Type = EnumCallerType.Console,
@@ -149,6 +154,7 @@ public sealed class CommandDriver
     };
 
     /// <summary>A caller that runs a command as a player.</summary>
+    [TimeDomain(TimeDomain.None)]
     public static Caller PlayerCaller(IServerPlayer player)
     {
         ArgumentNullException.ThrowIfNull(player);
@@ -160,6 +166,7 @@ public sealed class CommandDriver
     }
 
     /// <summary>A caller that runs a command as an entity.</summary>
+    [TimeDomain(TimeDomain.None)]
     public static Caller EntityCaller(Entity entity)
     {
         ArgumentNullException.ThrowIfNull(entity);
@@ -171,6 +178,7 @@ public sealed class CommandDriver
     }
 
     /// <summary>A caller that runs a command at a position.</summary>
+    [TimeDomain(TimeDomain.None)]
     public static Caller PositionCaller(Vec3d position) => new()
     {
         Type = EnumCallerType.Block,
@@ -351,6 +359,7 @@ public sealed class CommandDriver
         bool hasPrivilege,
         List<(ICommandArgumentParser Parser, TaskCompletionSource<AsyncParseResults> Pending)> pending)
     {
+        [TimeDomain(TimeDomain.None)]
         public static ParseOutcome Failed(IReadOnlyList<string> path, string error) =>
             new(path, null, [], [error], false, []);
 
@@ -358,6 +367,7 @@ public sealed class CommandDriver
         public bool HasPending => pending.Any(entry => !entry.Pending.Task.IsCompleted);
 
         /// <summary>The parsed command, with the values the deferred parsers found.</summary>
+        [TimeDomain(TimeDomain.None)]
         public ParsedCommand Complete()
         {
             List<ParsedCommandArgument> values = [.. arguments];

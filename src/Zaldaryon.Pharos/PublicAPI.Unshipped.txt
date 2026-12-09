@@ -1,4 +1,17 @@
 #nullable enable
+Zaldaryon.Pharos.TimeDomain
+Zaldaryon.Pharos.TimeDomainAttribute
+Zaldaryon.Pharos.TimeDomainAttribute.Domain.get -> Zaldaryon.Pharos.TimeDomain
+Zaldaryon.Pharos.TimeDomainAttribute.TimeDomainAttribute(Zaldaryon.Pharos.TimeDomain domain) -> void
+Zaldaryon.Pharos.TimeDomainAttribute.Rationale.get -> string?
+Zaldaryon.Pharos.TimeDomainAttribute.TimeDomainAttribute(Zaldaryon.Pharos.TimeDomain domain, string! rationale) -> void
+Zaldaryon.Pharos.TimeDomain.Background = 16 -> Zaldaryon.Pharos.TimeDomain
+Zaldaryon.Pharos.TimeDomain.Calendar = 2 -> Zaldaryon.Pharos.TimeDomain
+Zaldaryon.Pharos.TimeDomain.Dt = 4 -> Zaldaryon.Pharos.TimeDomain
+Zaldaryon.Pharos.TimeDomain.None = 0 -> Zaldaryon.Pharos.TimeDomain
+Zaldaryon.Pharos.TimeDomain.Random = 8 -> Zaldaryon.Pharos.TimeDomain
+Zaldaryon.Pharos.TimeDomain.Ticks = 1 -> Zaldaryon.Pharos.TimeDomain
+Zaldaryon.Pharos.TimeDomain.WallClockMeasurement = 32 -> Zaldaryon.Pharos.TimeDomain
 Zaldaryon.Pharos.Server.BlockOutcomeDriver.Activate(Vintagestory.API.MathTools.BlockPos! pos, Vintagestory.API.Datastructures.ITreeAttribute? activationArgs = null) -> void
 Zaldaryon.Pharos.Server.BlockOutcomeDriver.BreakDecor(Vintagestory.API.MathTools.BlockPos! pos, Vintagestory.API.MathTools.BlockFacing? side = null, int? decorIndex = null) -> bool
 Zaldaryon.Pharos.Server.BlockOutcomeDriver.CanAcceptFallOnto(Vintagestory.API.MathTools.BlockPos! pos, string! fallingBlockCode, Vintagestory.API.Datastructures.TreeAttribute? blockEntityAttributes = null) -> bool
@@ -1235,3 +1248,4 @@ Zaldaryon.Pharos.Input.ClientInputMonkey
 Zaldaryon.Pharos.Input.ClientInputMonkey.ReplayAsync(string! path, Zaldaryon.Pharos.Input.MonkeyOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Input.MonkeyReport!>!
 Zaldaryon.Pharos.Input.ClientInputMonkey.ReplayAsync(Zaldaryon.Pharos.Input.MonkeyInputLog! log) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Input.MonkeyReport!>!
 Zaldaryon.Pharos.Input.ClientInputMonkey.ReplayInputAsync(Zaldaryon.Pharos.Input.MonkeyInputLog! log, Zaldaryon.Pharos.Input.MonkeyOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Input.MonkeyReport!>!
+Zaldaryon.Pharos.XUnit.HeadlessPlayerBot.QueuePlaceBlock(Vintagestory.API.MathTools.BlockPos! position, Vintagestory.API.MathTools.BlockFacing? face = null) -> void

@@ -54,6 +54,7 @@ public sealed class LanguageDriver : IDisposable
     public IReadOnlyList<MissingTranslation> MissingKeysIncludingFallbacks => _sink.Snapshot();
 
     /// <summary>The <see cref="MissingKeys"/> of one domain, such as your mod's id.</summary>
+    [TimeDomain(TimeDomain.None)]
     public IReadOnlyList<MissingTranslation> MissingKeysOf(string domain, bool includeFallbacks = false)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(domain);
@@ -61,6 +62,7 @@ public sealed class LanguageDriver : IDisposable
     }
 
     /// <summary>Forgets the lookups and layout checks recorded so far.</summary>
+    [TimeDomain(TimeDomain.None)]
     public void Reset()
     {
         _sink.Clear();
@@ -78,6 +80,7 @@ public sealed class LanguageDriver : IDisposable
     /// </summary>
     /// <param name="language">A language code the game has, such as "de", "pt-br", or "pseudo-long".</param>
     /// <exception cref="ArgumentException">The game has no such language.</exception>
+    [TimeDomain(TimeDomain.None)]
     public IDisposable Use(string language)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(language);
@@ -107,6 +110,7 @@ public sealed class LanguageDriver : IDisposable
     /// <see cref="Assertions.PharosAssert.RightToLeftRendered(Core.HeadlessClient, string, bool)"/>.
     /// </summary>
     /// <param name="domain">Optional domain or dialog filter, or null to include all recorded checks.</param>
+    [TimeDomain(TimeDomain.None)]
     public LanguageLayoutReport LayoutReport(string? domain = null)
     {
         lock (_layoutLock)
@@ -191,6 +195,7 @@ public sealed class LanguageDriver : IDisposable
         if (Active != null) GameLang.ChangeLanguage(Active);
     }
 
+    [TimeDomain(TimeDomain.None)]
     public void Dispose() => TranslationCapture.Close(_sink);
 
     // Puts back the language shown before its Use. Disposed out of order, it leaves the language a
@@ -199,8 +204,10 @@ public sealed class LanguageDriver : IDisposable
     {
         private bool _done;
 
+        [TimeDomain(TimeDomain.None)]
         public void Forget() => _done = true;
 
+        [TimeDomain(TimeDomain.None)]
         public void Dispose()
         {
             if (_done) return;

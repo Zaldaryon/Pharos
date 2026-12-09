@@ -60,6 +60,7 @@ public sealed class ClientWeatherDriver
     /// <exception cref="ObjectDisposedException">The client has been disposed.</exception>
     /// <exception cref="InvalidOperationException">The client or its weather is not ready, or weather inputs are not finite.</exception>
     /// <exception cref="NotSupportedException">The installed game does not provide the required weather contract.</exception>
+    [TimeDomain(TimeDomain.Ticks)]
     public WeatherSnapshot Snapshot()
     {
         ObjectDisposedException.ThrowIf(_client.IsDisposed, _client);
@@ -161,6 +162,7 @@ public sealed class ClientWeatherDriver
 
     /// <summary>Resets the weather particle spawn counters to zero.</summary>
     /// <remarks>Call this at the start of a measurement interval to get accurate spawn counts.</remarks>
+    [TimeDomain(TimeDomain.Ticks)]
     public void ResetParticleCounters() => ParticleAttributionHooks.ResetCounters();
 
     internal static T RequiredField<T>(object source, string name)

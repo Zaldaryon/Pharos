@@ -38,6 +38,7 @@ public sealed class FarmingDriver
     /// <param name="farmlandCode">The farmland block code, such as <c>game:farmland-moist-medium</c>.</param>
     /// <exception cref="ArgumentNullException"><paramref name="pos"/> is null.</exception>
     /// <exception cref="ArgumentException"><paramref name="farmlandCode"/> is empty or names no block.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar)]
     public void PlaceField(BlockPos pos, string farmlandCode)
     {
         ArgumentNullException.ThrowIfNull(pos);
@@ -57,6 +58,7 @@ public sealed class FarmingDriver
     /// <param name="pos">The farmland block position.</param>
     /// <exception cref="ArgumentNullException"><paramref name="pos"/> is null.</exception>
     /// <exception cref="InvalidOperationException">The block at the position is not farmland.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar)]
     public FarmlandReading Farmland(BlockPos pos)
     {
         ArgumentNullException.ThrowIfNull(pos);
@@ -92,6 +94,7 @@ public sealed class FarmingDriver
     /// <param name="seedCode">The seed item code, such as <c>game:seeds-carrot</c>.</param>
     /// <returns>True when the farmland now has a crop.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="player"/> or <paramref name="pos"/> is null.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar)]
     public async Task<bool> PlantAsync(ServerTestPlayer player, BlockPos pos, string seedCode)
     {
         ArgumentNullException.ThrowIfNull(player);
@@ -114,6 +117,7 @@ public sealed class FarmingDriver
     /// <param name="ct">Cancellation token.</param>
     /// <returns>The crop stage after growing, and the game hours played.</returns>
     /// <exception cref="InvalidOperationException">There is no crop at the position.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar)]
     public async Task<(int Stage, double HoursPlayed)> GrowAsync(BlockPos pos, int stages, double maxHours = 2000, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(pos);
@@ -141,6 +145,7 @@ public sealed class FarmingDriver
     /// <param name="pos">The farmland block position.</param>
     /// <param name="fertilizerCode">The fertilizer item code, such as <c>game:compost</c>.</param>
     /// <returns>True when the field took the fertilizer.</returns>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar)]
     public bool Fertilize(ServerTestPlayer player, BlockPos pos, string fertilizerCode)
     {
         ArgumentNullException.ThrowIfNull(player);
@@ -163,6 +168,7 @@ public sealed class FarmingDriver
     /// <param name="fields">The farmland block positions.</param>
     /// <param name="span">The game time to play.</param>
     /// <param name="ct">Cancellation token.</param>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar)]
     public async Task PlayAsync(IEnumerable<BlockPos> fields, TimeSpan span, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(fields);

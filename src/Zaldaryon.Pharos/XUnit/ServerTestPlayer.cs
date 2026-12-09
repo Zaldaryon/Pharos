@@ -431,6 +431,7 @@ public sealed class ServerTestPlayer : IServerTestPlayer, IDisposable
             ?? throw new InvalidOperationException("Only a joined player can chat.");
 
         OnGameThread(() => connection.Chat(message));
+        connection.WaitUntilParsedIfDeterministic(_host!);
         _host!.Ticks(ticks);
         return Task.CompletedTask;
     }
@@ -450,6 +451,7 @@ public sealed class ServerTestPlayer : IServerTestPlayer, IDisposable
 
         int groupId = group.Uid;
         OnGameThread(() => connection.Chat(message, groupId));
+        connection.WaitUntilParsedIfDeterministic(_host!);
         _host!.Ticks(ticks);
         return Task.CompletedTask;
     }
@@ -590,7 +592,7 @@ public sealed class ServerTestPlayer : IServerTestPlayer, IDisposable
     {
         if (_connection is null) return;
 
-        foreach (byte[] packet in _connection.DrainReceived())
+        foreach (byte[] packet in _connection.DrainReceived(_host))
         {
             Received.Add(packet);
         }

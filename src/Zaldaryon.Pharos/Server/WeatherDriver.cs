@@ -54,6 +54,7 @@ public sealed class WeatherDriver
     public bool ChangesStopped => _host.RunOnGameThread(() => !(bool)Member.Get(System(), "autoChangePatterns")!);
 
     /// <summary>The cloud pattern of the region <paramref name="pos"/> is in.</summary>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar | TimeDomain.Random | TimeDomain.Background)]
     public string PatternAt(BlockPos pos)
     {
         ArgumentNullException.ThrowIfNull(pos);
@@ -65,6 +66,7 @@ public sealed class WeatherDriver
     }
 
     /// <summary>The wind speed the game reads at <paramref name="pos"/>, from 0 (still) up.</summary>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar | TimeDomain.Random | TimeDomain.Background)]
     public double WindSpeedAt(Vec3d pos)
     {
         ArgumentNullException.ThrowIfNull(pos);
@@ -76,6 +78,7 @@ public sealed class WeatherDriver
     /// every loaded region, at once.
     /// </summary>
     /// <exception cref="ArgumentException">No pattern has that code.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar | TimeDomain.Random | TimeDomain.Background)]
     public void SetPattern(string code, BlockPos? at = null) => _host.RunOnGameThread(() =>
     {
         object system = System();
@@ -91,6 +94,7 @@ public sealed class WeatherDriver
     /// every loaded region, at once.
     /// </summary>
     /// <exception cref="ArgumentException">No wind pattern has that code.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar | TimeDomain.Random | TimeDomain.Background)]
     public void SetWind(string code, BlockPos? at = null) => _host.RunOnGameThread(() =>
     {
         object system = System();
@@ -107,6 +111,7 @@ public sealed class WeatherDriver
     /// calendar with null, as <c>/weather setprecip</c> does.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">The level is outside -1 to 1.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar | TimeDomain.Random | TimeDomain.Background)]
     public void SetPrecipitation(float? level)
     {
         if (level is { } value && !(value >= -1 && value <= 1)) throw new ArgumentOutOfRangeException(nameof(level), level, "Precipitation goes from -1 to 1.");
@@ -123,6 +128,7 @@ public sealed class WeatherDriver
     /// Stops patterns, winds and weather events from changing on their own, as
     /// <c>/weather acp</c> does, and finishes any change under way.
     /// </summary>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar | TimeDomain.Random | TimeDomain.Background)]
     public void StopChanges() => _host.RunOnGameThread(() =>
     {
         object system = System();
@@ -137,6 +143,7 @@ public sealed class WeatherDriver
     });
 
     /// <summary>Lets the weather change on its own again.</summary>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar | TimeDomain.Random | TimeDomain.Background)]
     public void ResumeChanges() => _host.RunOnGameThread(() => Member.Set(System(), "autoChangePatterns", true));
 
     /// <summary>The weather as it is now, for a world snapshot, or null without a weather system. Runs on the game thread.</summary>
@@ -332,6 +339,7 @@ public sealed class WeatherDriver
     {
         private const BindingFlags Flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
 
+        [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar | TimeDomain.Random | TimeDomain.Background)]
         public static object? Get(object target, string name)
         {
             Type type = target.GetType();
@@ -340,6 +348,7 @@ public sealed class WeatherDriver
             throw Missing(type, name);
         }
 
+        [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar | TimeDomain.Random | TimeDomain.Background)]
         public static void Set(object target, string name, object? value)
         {
             Type type = target.GetType();
@@ -348,6 +357,7 @@ public sealed class WeatherDriver
             else throw Missing(type, name);
         }
 
+        [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar | TimeDomain.Random | TimeDomain.Background)]
         public static object? Call(object target, string name, params object?[] args)
         {
             Type type = target.GetType();

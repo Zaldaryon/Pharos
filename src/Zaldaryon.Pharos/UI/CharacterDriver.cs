@@ -59,6 +59,7 @@ public sealed class CharacterDriver
     /// Opens the character dialog with its hotkey and waits until it is open. Does nothing when it is open.
     /// </summary>
     /// <exception cref="InvalidOperationException">The hotkey did not open the dialog.</exception>
+    [TimeDomain(TimeDomain.Ticks)]
     public async Task OpenAsync(CancellationToken ct = default)
     {
         if (IsOpen) return;
@@ -73,6 +74,7 @@ public sealed class CharacterDriver
     }
 
     /// <summary>Closes the character dialog, as its close button does, and steps a frame. Does nothing when it is closed.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public async Task CloseAsync(CancellationToken ct = default)
     {
         if (!_client.RunOnClientThread(() => Dialog() is { } dialog && dialog.IsOpened() && dialog.TryClose())) return;
@@ -89,6 +91,7 @@ public sealed class CharacterDriver
 
     /// <summary>Clicks the tab labelled <paramref name="name"/> (ignoring case) and waits until the dialog shows it.</summary>
     /// <exception cref="InvalidOperationException">The dialog is not open, has no such tab, or did not switch.</exception>
+    [TimeDomain(TimeDomain.Ticks)]
     public Task SwitchTabAsync(string name, CancellationToken ct = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
@@ -101,6 +104,7 @@ public sealed class CharacterDriver
     /// <summary>Clicks tab <paramref name="index"/> and waits until the dialog shows it.</summary>
     /// <exception cref="InvalidOperationException">The dialog is not open, or did not switch.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The dialog has no such tab.</exception>
+    [TimeDomain(TimeDomain.Ticks)]
     public async Task SwitchTabAsync(int index, CancellationToken ct = default)
     {
         string dialog = DialogName();
@@ -118,6 +122,7 @@ public sealed class CharacterDriver
     /// survival game, as the panel shows them, such as <c>100%</c>. Empty when nothing shows the panel.
     /// </summary>
     /// <exception cref="InvalidOperationException">The dialog is not open.</exception>
+    [TimeDomain(TimeDomain.Ticks)]
     public IReadOnlyDictionary<string, string> Stats() => _client.RunOnClientThread(() =>
     {
         GuiDialog dialog = RequireOpen();
@@ -139,6 +144,7 @@ public sealed class CharacterDriver
 
     /// <summary>The value of the stat <paramref name="code"/>. See <see cref="Stats"/>.</summary>
     /// <exception cref="KeyNotFoundException">The panel shows no such stat; the message lists those it shows.</exception>
+    [TimeDomain(TimeDomain.Ticks)]
     public string Stat(string code)
     {
         IReadOnlyDictionary<string, string> stats = Stats();
@@ -151,6 +157,7 @@ public sealed class CharacterDriver
     /// What the client's character inventory holds in the slot for <paramref name="dressType"/>,
     /// a copy, or null when it is empty.
     /// </summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public ItemStack? Gear(EnumCharacterDressType dressType) => _client.RunOnClientThread(() =>
         CharacterInventory()?[(int)dressType]?.Itemstack?.Clone());
 
@@ -168,6 +175,7 @@ public sealed class CharacterDriver
     /// The dialog is not open on its first tab, the player is not in survival or guest mode, the
     /// hotbar slot is empty, or the gear slot refused the stack.
     /// </exception>
+    [TimeDomain(TimeDomain.Ticks)]
     public async Task EquipAsync(int hotbarSlot, EnumCharacterDressType dressType, CancellationToken ct = default)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(hotbarSlot);

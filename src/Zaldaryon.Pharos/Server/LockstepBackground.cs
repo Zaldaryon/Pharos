@@ -6,8 +6,10 @@ using System.Reflection;
 using System.Runtime.ExceptionServices;
 using HarmonyLib;
 using Vintagestory.API.Common;
+using Vintagestory.Common;
 using Vintagestory.Server;
 using Zaldaryon.Pharos.World;
+using Zaldaryon.Pharos.XUnit.Execution;
 
 namespace Zaldaryon.Pharos.Server;
 
@@ -50,6 +52,9 @@ public sealed class LockstepBackground : IDisposable
     private static readonly Type? s_loadSaveType = AccessTools.TypeByName("Vintagestory.Server.ServerSystemLoadAndSaveGame");
     private static readonly Type? s_unloadChunksType = AccessTools.TypeByName("Vintagestory.Server.ServerSystemUnloadChunks");
     private static readonly Type? s_pathfindingType = AccessTools.TypeByName("Vintagestory.Essentials.PathfindingAsync");
+    private static readonly FieldInfo? s_entitySimPhysicsManager = AccessTools.Field(typeof(ServerSystemEntitySimulation), "physicsManager");
+    private static readonly FieldInfo? s_physicsTickAccum = AccessTools.Field(typeof(PhysicsManager), "physicsTickAccum");
+    private static readonly FieldInfo? s_physicsAttrUpdateAccum = AccessTools.Field(typeof(PhysicsManager), "attrUpdateAccum");
 
     private readonly EmbeddedServerHost _host;
     private readonly ServerMain _server;
@@ -161,11 +166,43 @@ public sealed class LockstepBackground : IDisposable
         try
         {
             TakeOver(systems);
+            AlignTickPhase(serverSystems);
         }
         catch
         {
             ReleaseCore();
             throw;
+        }
+    }
+
+    private void AlignTickPhase(ServerSystem[] serverSystems)
+    {
+        // Rebase server systems, tick listeners and physics sub-step accumulators to the virtual clock's
+        // starting timestamp so wall-clock boot/wait jitter cannot phase-shift deterministic replays.
+        long now = _host.ServerNowMs;
+        foreach (ServerSystem system in serverSystems)
+        {
+            system.millisecondsSinceStart = now;
+        }
+
+        if (_server.EventManager is { } events)
+        {
+            foreach (GameTickListener listener in ListenerWatermark.Internals.LiveEntityListeners(events))
+            {
+                if (listener != null) listener.LastUpdateMilliseconds = now;
+            }
+
+            foreach (GameTickListenerBlock listener in ListenerWatermark.Internals.LiveBlockListeners(events))
+            {
+                if (listener != null) listener.LastUpdateMilliseconds = now;
+            }
+        }
+
+        ServerSystemEntitySimulation? entitySim = serverSystems.OfType<ServerSystemEntitySimulation>().FirstOrDefault();
+        if (entitySim != null && s_entitySimPhysicsManager?.GetValue(entitySim) is PhysicsManager physics)
+        {
+            s_physicsTickAccum?.SetValue(physics, 0f);
+            s_physicsAttrUpdateAccum?.SetValue(physics, 0f);
         }
     }
 

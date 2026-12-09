@@ -24,6 +24,7 @@ public sealed class ServerEntityDriver
     /// <param name="entity">The entity that receives the notification.</param>
     /// <param name="key">The notification key.</param>
     /// <param name="data">The notification payload.</param>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Random | TimeDomain.Background)]
     public void Notify(Entity entity, string key, object data)
     {
         ArgumentNullException.ThrowIfNull(entity);
@@ -35,6 +36,7 @@ public sealed class ServerEntityDriver
 
     /// <summary>Ignites an entity on the server game thread.</summary>
     /// <param name="entity">The entity to ignite.</param>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Random | TimeDomain.Background)]
     public void Ignite(Entity entity)
     {
         ArgumentNullException.ThrowIfNull(entity);
@@ -49,6 +51,7 @@ public sealed class ServerEntityDriver
     /// <param name="feetInLiquid">Whether the bottom of the entity's collision box is in liquid.</param>
     /// <param name="swimming">Whether at least two-thirds of the entity's collision box is submerged.</param>
     /// <exception cref="ArgumentException"><paramref name="swimming"/> is true while <paramref name="feetInLiquid"/> is false.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Random | TimeDomain.Background)]
     public void InLiquid(Entity entity, bool feetInLiquid, bool swimming)
     {
         ArgumentNullException.ThrowIfNull(entity);
@@ -71,6 +74,7 @@ public sealed class ServerEntityDriver
     /// <param name="entityCode">The entity code, such as <c>game:chicken-hen</c>.</param>
     /// <param name="pos">The spawn position.</param>
     /// <param name="configure">An optional action applied after creation and before spawning.</param>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Random | TimeDomain.Background)]
     public Task<Entity> SpawnAsync(string entityCode, BlockPos pos, Action<Entity>? configure = null)
     {
         ArgumentNullException.ThrowIfNull(pos);
@@ -83,6 +87,7 @@ public sealed class ServerEntityDriver
     /// <param name="configure">An optional action applied after creation and before spawning.</param>
     /// <exception cref="ArgumentException"><paramref name="entityCode"/> is empty or whitespace.</exception>
     /// <exception cref="InvalidOperationException">The entity code is unknown or the server API is unavailable.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Random | TimeDomain.Background)]
     public Task<Entity> SpawnAsync(string entityCode, Vec3d pos, Action<Entity>? configure = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(entityCode);
@@ -113,6 +118,7 @@ public sealed class ServerEntityDriver
     /// Only task ticks after this method returns are isolated.
     /// </remarks>
     /// <exception cref="InvalidOperationException">The entity has no task AI behavior or the task is missing or ambiguous.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Random | TimeDomain.Background)]
     public Task<Entity> SpawnAndKeepOnlyTaskAsync(string entityCode, string taskCode, Vec3d pos, Action<Entity>? configure = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(entityCode);
@@ -165,6 +171,7 @@ public sealed class ServerEntityDriver
     /// </remarks>
     /// <exception cref="ArgumentException">The entity code is empty, the task configuration is null, or it has no registered task code.</exception>
     /// <exception cref="InvalidOperationException">The entity type has no task AI behavior or its task AI configuration is invalid.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Random | TimeDomain.Background)]
     public Task<Entity> SpawnWithOnlyTaskAsync(string entityCode, JsonObject taskConfiguration, Vec3d pos, Action<Entity>? configure = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(entityCode);
@@ -242,6 +249,7 @@ public sealed class ServerEntityDriver
     /// <param name="ct">Cancellation token.</param>
     /// <exception cref="InvalidOperationException">The entity had already died before recording began.</exception>
     /// <exception cref="TimeoutException">The entity did not die within the tick limit.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Random | TimeDomain.Background)]
     public async Task<EntityDied> WaitForDeathAsync(Entity entity, int maxTicks = 300, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(entity);
@@ -264,6 +272,7 @@ public sealed class ServerEntityDriver
     /// <param name="maxTicks">Maximum server ticks to wait.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <exception cref="TimeoutException">The entity did not despawn within the tick limit.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Random | TimeDomain.Background)]
     public async Task<EntityDespawned> WaitForDespawnAsync(Entity entity, int maxTicks = 300, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(entity);
@@ -282,6 +291,7 @@ public sealed class ServerEntityDriver
     /// <param name="ct">Cancellation token.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="radius"/> is negative or not finite.</exception>
     /// <exception cref="TimeoutException">The entity did not reach the target within the tick limit.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Random | TimeDomain.Background)]
     public async Task WaitUntilAtAsync(Entity entity, Vec3d pos, double radius, int maxTicks = 300, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(entity);
@@ -299,6 +309,7 @@ public sealed class ServerEntityDriver
 
     /// <summary>Returns the identifiers of AI tasks active on the entity's task AI behavior.</summary>
     /// <exception cref="InvalidOperationException">The entity has no task AI behavior or its installed game API differs.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Random | TimeDomain.Background)]
     public IReadOnlyList<string> ActiveTasks(Entity entity)
     {
         ArgumentNullException.ThrowIfNull(entity);
@@ -322,6 +333,7 @@ public sealed class ServerEntityDriver
     /// <param name="entity">The entity whose task manager owns the task.</param>
     /// <param name="code">The task identifier configured on the entity.</param>
     /// <exception cref="InvalidOperationException">The entity has no task AI behavior, the task is missing or ambiguous, or a readiness or execution callback refuses it.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Random | TimeDomain.Background)]
     public void StartTask(Entity entity, string code)
     {
         ArgumentNullException.ThrowIfNull(entity);
@@ -369,6 +381,7 @@ public sealed class ServerEntityDriver
     /// <param name="entity">The entity whose task manager owns the task.</param>
     /// <param name="code">The task identifier configured on the entity.</param>
     /// <exception cref="InvalidOperationException">The entity has no task AI behavior or the task is not configured.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Random | TimeDomain.Background)]
     public void StopTask(Entity entity, string code)
     {
         ArgumentNullException.ThrowIfNull(entity);
@@ -404,6 +417,7 @@ public sealed class ServerEntityDriver
     /// <returns>The game's waypoints, or a result with a reason when no route was found.</returns>
     /// <exception cref="InvalidOperationException">The entity type or game's pathfinding system is unavailable.</exception>
     /// <exception cref="TimeoutException">The game's pathfinding worker did not finish within the tick limit.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Random | TimeDomain.Background)]
     public async Task<PathfindResult> PathfindAsync(Vec3d from, Vec3d to, string entityCode, int maxTicks = 600, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(from);
@@ -456,6 +470,7 @@ public sealed class ServerEntityDriver
     /// <param name="entityCode">The entity type code.</param>
     /// <param name="pos">The position to inspect.</param>
     /// <exception cref="InvalidOperationException">The entity type has no runtime spawn conditions.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Random | TimeDomain.Background)]
     public SpawnCheck CanSpawnAt(string entityCode, BlockPos pos)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(entityCode);

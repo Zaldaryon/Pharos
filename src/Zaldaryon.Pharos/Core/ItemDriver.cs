@@ -86,6 +86,7 @@ public sealed class ItemDriver
     /// When an item and a block share the code, name the one you mean with <paramref name="type"/>.
     /// </summary>
     /// <exception cref="ArgumentException">The game has no such item or block, or both.</exception>
+    [TimeDomain(TimeDomain.None)]
     public ItemStack Stack(string code, int quantity = 1, EnumItemClass? type = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(code);
@@ -119,6 +120,7 @@ public sealed class ItemDriver
     /// Some collectibles read the extended debug info setting themselves, whatever
     /// <paramref name="extendedInfo"/> says.
     /// </remarks>
+    [TimeDomain(TimeDomain.None)]
     public ItemTooltip Tooltip(ItemStack stack, bool extendedInfo = false)
     {
         ArgumentNullException.ThrowIfNull(stack);
@@ -137,6 +139,7 @@ public sealed class ItemDriver
     /// client by one frame. The stack is not changed.
     /// </summary>
     /// <exception cref="InvalidOperationException">The client did not render its GUI pass that frame, or the stack has no GUI model.</exception>
+    [TimeDomain(TimeDomain.None)]
     public FramebufferSnapshot RenderIcon(ItemStack stack, int size = 64)
     {
         ArgumentNullException.ThrowIfNull(stack);
@@ -154,6 +157,7 @@ public sealed class ItemDriver
     /// 256 are rendered per frame, fewer at large sizes.
     /// </summary>
     /// <exception cref="InvalidOperationException">Some have no GUI model; the message names them.</exception>
+    [TimeDomain(TimeDomain.None)]
     public IReadOnlyDictionary<IconKey, FramebufferSnapshot> RenderIcons(string domain, int size = 64, bool creativeOnly = true)
     {
         Dictionary<IconKey, FramebufferSnapshot> icons = [];
@@ -166,6 +170,7 @@ public sealed class ItemDriver
     /// <c>block/&lt;path&gt;.png</c> or <c>item/&lt;path&gt;.png</c> under
     /// <paramref name="directory"/>, named as the game's export names them. Returns how many it wrote.
     /// </summary>
+    [TimeDomain(TimeDomain.None)]
     public int SaveIcons(string domain, string directory, int size = 64, bool creativeOnly = true)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(directory);
@@ -405,6 +410,7 @@ public sealed class ItemDriver
 
         public int RenderRange => 0;
 
+        [TimeDomain(TimeDomain.None)]
         public void OnRenderFrame(float deltaTime, EnumRenderStage stage)
         {
             // Ran means the pass came; an error while rendering is reported on its own.
@@ -413,6 +419,7 @@ public sealed class ItemDriver
             render();
         }
 
+        [TimeDomain(TimeDomain.None)]
         public void Dispose()
         {
         }

@@ -57,6 +57,7 @@ public sealed class WorldPhysicsDriver
     /// <summary>Reads the block, sun and combined light at a position on the game thread.</summary>
     /// <param name="pos">The block position.</param>
     /// <exception cref="ArgumentNullException"><paramref name="pos"/> is null.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Dt | TimeDomain.Background)]
     public LightReading Light(BlockPos pos)
     {
         ArgumentNullException.ThrowIfNull(pos);
@@ -78,6 +79,7 @@ public sealed class WorldPhysicsDriver
     /// <param name="ct">Cancellation token.</param>
     /// <exception cref="InvalidOperationException">Called on the server's game thread, or the server is not running.</exception>
     /// <exception cref="TimeoutException">The lighting queue still had work when the time was up.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Dt | TimeDomain.Background)]
     public Task WaitForRelightAsync(TimeSpan? timeout = null, CancellationToken ct = default)
     {
         if (_host.IsOnGameThread) throw new InvalidOperationException("WaitForRelightAsync waits for other threads and cannot run on the server's game thread.");
@@ -89,6 +91,7 @@ public sealed class WorldPhysicsDriver
     /// <param name="maxTicks">The most ticks to run.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <exception cref="TimeoutException">Falling blocks were still alive after <paramref name="maxTicks"/>.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Dt | TimeDomain.Background)]
     public async Task WaitForFallingBlocksAsync(int maxTicks = 600, CancellationToken ct = default)
     {
         bool settled = await _host.TickUntilAsync(() => FallingBlocksAlive() == 0, maxTicks, ct).ConfigureAwait(false);
@@ -102,6 +105,7 @@ public sealed class WorldPhysicsDriver
     /// <param name="ct">Cancellation token.</param>
     /// <exception cref="ArgumentNullException"><paramref name="min"/> or <paramref name="max"/> is null.</exception>
     /// <exception cref="TimeoutException">Liquid spread was still pending after <paramref name="maxTicks"/>.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Dt | TimeDomain.Background)]
     public async Task WaitForLiquidsSettledAsync(BlockPos min, BlockPos max, int maxTicks = 600, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(min);
@@ -117,6 +121,7 @@ public sealed class WorldPhysicsDriver
     /// <param name="pos">The block position inside or next to the room.</param>
     /// <exception cref="ArgumentNullException"><paramref name="pos"/> is null.</exception>
     /// <exception cref="InvalidOperationException">The game's room registry is not loaded, or it found no room.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Dt | TimeDomain.Background)]
     public RoomReading Room(BlockPos pos)
     {
         ArgumentNullException.ThrowIfNull(pos);
@@ -147,6 +152,7 @@ public sealed class WorldPhysicsDriver
     /// <param name="timeout">How long to wait for the thread to stop; 10 seconds by default, scaled by <c>PHAROS_TIMEOUT_SCALE</c>.</param>
     /// <exception cref="InvalidOperationException">Called on the server's game thread, or the lighting thread is not running.</exception>
     /// <exception cref="TimeoutException">The thread did not stop within <paramref name="timeout"/>.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Dt | TimeDomain.Background)]
     public IDisposable PauseLighting(TimeSpan? timeout = null)
     {
         if (_host.IsOnGameThread) throw new InvalidOperationException("PauseLighting waits for the lighting thread and cannot run on the server's game thread.");
@@ -168,6 +174,7 @@ public sealed class WorldPhysicsDriver
     /// <param name="max">The opposite corner, inclusive.</param>
     /// <exception cref="ArgumentNullException"><paramref name="min"/> or <paramref name="max"/> is null.</exception>
     /// <exception cref="InvalidOperationException">A player stands in one of the columns, or the game's unloading system is missing.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Dt | TimeDomain.Background)]
     public Task UnloadChunksAsync(BlockPos min, BlockPos max)
     {
         ArgumentNullException.ThrowIfNull(min);
@@ -189,6 +196,7 @@ public sealed class WorldPhysicsDriver
     /// <param name="max">The opposite corner, inclusive.</param>
     /// <param name="ct">Cancels the wait.</param>
     /// <exception cref="TimeoutException">The chunks did not load in time.</exception>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Dt | TimeDomain.Background)]
     public async Task ReloadChunksAsync(BlockPos min, BlockPos max, CancellationToken ct = default)
     {
         await _host.EnsureChunksLoadedAsync(min, max, ct: ct);
@@ -226,6 +234,7 @@ public sealed class WorldPhysicsDriver
     /// <param name="ignitedByPlayerUid">The player who set it off, when one did.</param>
     /// <param name="ct">Cancels the wait.</param>
     /// <returns>What the explosion did.</returns>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Dt | TimeDomain.Background)]
     public async Task<ExplosionReport> ExplodeAsync(
         BlockPos pos,
         EnumBlastType blastType = EnumBlastType.RockBlast,

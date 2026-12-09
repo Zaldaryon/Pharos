@@ -20,6 +20,7 @@ public sealed class SnowDriver
     /// The snow level on a block, the way the block itself says it.
     /// </summary>
     /// <param name="pos">The block to read.</param>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar)]
     public float LevelAt(BlockPos pos)
     {
         ArgumentNullException.ThrowIfNull(pos);
@@ -44,6 +45,7 @@ public sealed class SnowDriver
     /// Whether a block takes snow at all.
     /// </summary>
     /// <param name="pos">The block to read.</param>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar)]
     public bool AllowsSnow(BlockPos pos)
     {
         ArgumentNullException.ThrowIfNull(pos);
@@ -59,6 +61,7 @@ public sealed class SnowDriver
     /// <param name="pos">The block position.</param>
     /// <param name="snowLevel">The snow level requested by the weather system.</param>
     /// <returns>The snow-covered block, or null if this block has no covered variant.</returns>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar)]
     public Block? SnowCoveredVariantAt(BlockPos pos, float snowLevel)
     {
         ArgumentNullException.ThrowIfNull(pos);
@@ -77,6 +80,7 @@ public sealed class SnowDriver
     /// <param name="pos">The block position.</param>
     /// <param name="snowBlockCode">The registered block used to represent snow.</param>
     /// <param name="snowLevel">The new snow level.</param>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar)]
     public void PerformSnowLevelUpdate(BlockPos pos, string snowBlockCode, float snowLevel)
     {
         ArgumentNullException.ThrowIfNull(pos);
@@ -103,6 +107,7 @@ public sealed class SnowDriver
     /// <param name="maxTicks">The most ticks to wait.</param>
     /// <param name="ct">Cancels the wait.</param>
     /// <returns>Whether the world's weather system was there to do the work.</returns>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar)]
     public async Task<bool> UpdateAsync(
         BlockPos min,
         BlockPos max,
@@ -171,6 +176,7 @@ public sealed class SnowDriver
     {
         private const BindingFlags Flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
 
+        [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar)]
         public static object? Get(object target, string name)
         {
             Type type = target.GetType();
@@ -179,6 +185,7 @@ public sealed class SnowDriver
             throw new MissingMemberException(type.FullName, name);
         }
 
+        [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar)]
         public static object? Call(object target, string name, params object?[] args)
         {
             Type type = target.GetType();

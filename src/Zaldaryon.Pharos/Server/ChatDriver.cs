@@ -94,6 +94,7 @@ public sealed class ChatLog : IDisposable
 public sealed class ChatDriver(EmbeddedServerHost host)
 {
     /// <summary>Records what the chat handlers do with the messages, until the record is disposed.</summary>
+    [TimeDomain(TimeDomain.None)]
     public ChatLog Record()
     {
         ServerEventManager events = host.ModEventManager;

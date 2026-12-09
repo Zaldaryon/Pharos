@@ -38,6 +38,7 @@ public sealed class CameraPathDriver
     /// <c>.cam save</c> command. JSON uses version 1 with a <c>points</c> array containing
     /// x, y, z, pitch, yaw and roll fields.
     /// </summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public CameraPath Load(string path)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
@@ -57,6 +58,7 @@ public sealed class CameraPathDriver
     }
 
     /// <summary>Writes a camera path in Pharos's versioned JSON format.</summary>
+    [TimeDomain(TimeDomain.Ticks)]
     public void Save(string path, IEnumerable<CameraPathPoint> points)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);

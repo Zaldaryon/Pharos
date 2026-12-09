@@ -1,6 +1,7 @@
 {
   "Zaldaryon.Pharos.Tests.XUnit.ModSmokeTestLiveTests": 1315.0,
   "Zaldaryon.Pharos.Tests.Network.LiveReconnectTests": 950.0,
+  "Zaldaryon.Pharos.Tests.Determinism.GameplayDriverReplayTests": 490.0,
   "Zaldaryon.Pharos.Tests.Engine.EngineClientJoinTests": 395.0,
   "Zaldaryon.Pharos.Tests.Network.LoopbackLinkTests": 340.0,
   "Zaldaryon.Pharos.Tests.World.LiveBlockInteractionTests": 340.0,
@@ -99,6 +100,7 @@
   "Zaldaryon.Pharos.Tests.Server.LiveTemporalTests": 45.0,
   "Zaldaryon.Pharos.Tests.Server.LiveTradeTests": 45.0,
   "Zaldaryon.Pharos.Tests.Server.ServerEntityDriverTests": 45.0,
+  "Zaldaryon.Pharos.Tests.Server.UnseededModWarningsTests": 45.0,
   "Zaldaryon.Pharos.Tests.Server.VoxelRecipeTests": 45.0,
   "Zaldaryon.Pharos.Tests.ClientTestPlayerTests": 40.0,
   "Zaldaryon.Pharos.Tests.Scenarios.IndirectDrawScenarioTests": 40.0,

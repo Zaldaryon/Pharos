@@ -133,6 +133,7 @@ public sealed class InventoryDriver
     /// <summary>The inventory of the block entity at a position.</summary>
     /// <param name="position">Where the container stands.</param>
     /// <exception cref="InvalidOperationException">The block there has no inventory.</exception>
+    [TimeDomain(TimeDomain.None)]
     public ContainerInventory At(BlockPos position)
     {
         ArgumentNullException.ThrowIfNull(position);
@@ -153,6 +154,7 @@ public sealed class InventoryDriver
     /// </summary>
     /// <param name="slot">The slot the bag sits in.</param>
     /// <exception cref="InvalidOperationException">The item in the slot is not a bag.</exception>
+    [TimeDomain(TimeDomain.None)]
     public Zaldaryon.Pharos.Items.BagContents Bag(Vintagestory.API.Common.ItemSlot slot)
     {
         ArgumentNullException.ThrowIfNull(slot);
@@ -184,6 +186,7 @@ public sealed class InventoryDriver
 
     /// <summary>Whether the block at a position has an inventory.</summary>
     /// <param name="position">Where the container stands.</param>
+    [TimeDomain(TimeDomain.None)]
     public bool HasInventory(BlockPos position) => _host.RunOnGameThread(() =>
         _host.Api.World.BlockAccessor.GetBlockEntity(position) is IBlockEntityContainer);
 
@@ -193,6 +196,7 @@ public sealed class InventoryDriver
     /// </summary>
     /// <param name="center">The middle of the region.</param>
     /// <param name="radius">How many blocks around the middle the region reaches.</param>
+    [TimeDomain(TimeDomain.None)]
     public ItemTotals Totals(BlockPos center, int radius = 8)
     {
         ArgumentNullException.ThrowIfNull(center);
@@ -208,6 +212,7 @@ public sealed class InventoryDriver
     /// <param name="ticks">How many server ticks to run.</param>
     /// <param name="radius">How many blocks around the middle the region reaches.</param>
     /// <param name="ct">Cancels the wait.</param>
+    [TimeDomain(TimeDomain.Ticks)]
     public async Task<ItemFlowReport> RunFlowAsync(BlockPos center, int ticks, int radius = 8, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(center);
@@ -227,6 +232,7 @@ public sealed class InventoryDriver
 
     /// <summary>The items a ground storage holds, the same way any container is read.</summary>
     /// <param name="position">Where the ground storage stands.</param>
+    [TimeDomain(TimeDomain.None)]
     public ContainerInventory GroundStorage(BlockPos position) => At(position);
 
     /// <summary>The item a code names, or null when the server has no such item.</summary>

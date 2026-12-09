@@ -702,6 +702,7 @@ public sealed class ProcessingDriver
 
     /// <summary>A firepit at a position.</summary>
     /// <param name="pos">The firepit's position.</param>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar | TimeDomain.Random | TimeDomain.Background)]
     public FirepitFacade Firepit(BlockPos pos)
     {
         ArgumentNullException.ThrowIfNull(pos);
@@ -710,6 +711,7 @@ public sealed class ProcessingDriver
 
     /// <summary>A quern at a position.</summary>
     /// <param name="pos">The quern's position.</param>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar | TimeDomain.Random | TimeDomain.Background)]
     public QuernFacade Quern(BlockPos pos)
     {
         ArgumentNullException.ThrowIfNull(pos);
@@ -718,6 +720,7 @@ public sealed class ProcessingDriver
 
     /// <summary>A clay oven at a position.</summary>
     /// <param name="pos">The oven's position.</param>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar | TimeDomain.Random | TimeDomain.Background)]
     public OvenFacade Oven(BlockPos pos)
     {
         ArgumentNullException.ThrowIfNull(pos);
@@ -726,6 +729,7 @@ public sealed class ProcessingDriver
 
     /// <summary>A barrel at a position.</summary>
     /// <param name="pos">The barrel's position.</param>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar | TimeDomain.Random | TimeDomain.Background)]
     public BarrelFacade Barrel(BlockPos pos)
     {
         ArgumentNullException.ThrowIfNull(pos);

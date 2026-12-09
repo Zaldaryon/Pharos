@@ -26,6 +26,7 @@ public sealed class ClipboardDriver
     }
 
     /// <summary>Sets the clipboard text.</summary>
+    [TimeDomain(TimeDomain.None)]
     public void Set(string text)
     {
         text ??= string.Empty;
@@ -59,6 +60,7 @@ public sealed class ClipboardDriver
     }
 
     /// <summary>Gets the clipboard text.</summary>
+    [TimeDomain(TimeDomain.None)]
     public string Get()
     {
         if (_client != null && !_client.IsDisposed)
@@ -85,6 +87,7 @@ public sealed class ClipboardDriver
     }
 
     /// <summary>Clears the clipboard.</summary>
+    [TimeDomain(TimeDomain.None)]
     public void Clear() => Set(string.Empty);
 
     /// <summary>Whether the clipboard contains any text.</summary>
