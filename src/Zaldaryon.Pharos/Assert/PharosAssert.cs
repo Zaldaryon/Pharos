@@ -23,7 +23,7 @@ namespace Zaldaryon.Pharos.Assertions;
 /// Static assertion methods for validating indirect draw batching efficiency
 /// and fallback mode behavior in Pharos test scenarios.
 /// </summary>
-public static class PharosAssert
+public static partial class PharosAssert
 {
     /// <summary>
     /// Asserts that a particle capture stayed within its per-frame spawn and peak-alive budgets.
