@@ -16,7 +16,7 @@ public sealed class MetallurgyDriverTests : ServerScenarioBase
     {
         ServerTestPlayer player = await CreateTestPlayerAsync(PlayerNames.Next());
         BlockPos pos = PlaceBlock(player, "game:anvil-iron");
-        AnvilFacade anvil = Host!.Metallurgy.Anvil(pos);
+        AnvilFacade anvil = Server.Metallurgy.Anvil(pos);
         Hold(player, 0, "game:ingot-copper", 1, hot: true);
         Hold(player, 1, "game:hammer-iron", 1);
 
@@ -42,7 +42,7 @@ public sealed class MetallurgyDriverTests : ServerScenarioBase
     {
         ServerTestPlayer player = await CreateTestPlayerAsync(PlayerNames.Next());
         BlockPos pos = PlaceBlock(player, "game:anvil-iron");
-        AnvilFacade anvil = Host!.Metallurgy.Anvil(pos);
+        AnvilFacade anvil = Server.Metallurgy.Anvil(pos);
         Hold(player, 0, "game:ingot-copper", 2, hot: true);
         Hold(player, 1, "game:hammer-iron", 1);
 
@@ -60,7 +60,7 @@ public sealed class MetallurgyDriverTests : ServerScenarioBase
     {
         ServerTestPlayer player = await CreateTestPlayerAsync(PlayerNames.Next());
         BlockPos pos = PlaceBlock(player, "game:anvil-iron");
-        AnvilFacade anvil = Host!.Metallurgy.Anvil(pos);
+        AnvilFacade anvil = Server.Metallurgy.Anvil(pos);
         Hold(player, 0, "game:ingot-copper", 1, hot: true);
 
         await anvil.PutWorkItemAsync(player);
@@ -71,7 +71,7 @@ public sealed class MetallurgyDriverTests : ServerScenarioBase
     [ServerScenario]
     public void SmithingRecipes_AreAllSolvableFromTheirOwnIngredients()
     {
-        SmithingSolvabilityReport report = PharosAssert.SmithingRecipesSolvable(Host!, "game", seed: 309);
+        SmithingSolvabilityReport report = PharosAssert.SmithingRecipesSolvable(Server, "game", seed: 309);
 
         Assert.NotEmpty(report.Recipes);
         Assert.Empty(report.Unreachable);
@@ -85,7 +85,7 @@ public sealed class MetallurgyDriverTests : ServerScenarioBase
     {
         ServerTestPlayer player = await CreateTestPlayerAsync(PlayerNames.Next());
         BlockPos pos = PlaceBlock(player, "game:bloomerybase-north");
-        BloomeryFacade bloomery = Host!.Metallurgy.Bloomery(pos);
+        BloomeryFacade bloomery = Server.Metallurgy.Bloomery(pos);
         bloomery.Put("game:nugget-hematite", 20).Put("game:charcoal", 4);
 
         // Without a chimney the bloomery does not light.
@@ -106,7 +106,7 @@ public sealed class MetallurgyDriverTests : ServerScenarioBase
     {
         ServerTestPlayer player = await CreateTestPlayerAsync(PlayerNames.Next());
         BlockPos firepitPos = PlaceBlock(player, "game:firepit-extinct");
-        CrucibleFacade crucible = Host!.Metallurgy.Crucible(firepitPos);
+        CrucibleFacade crucible = Server.Metallurgy.Crucible(firepitPos);
         crucible.Firepit.Fill(FirepitSlot.Input, "game:crucible-blue-fired").Fill(FirepitSlot.Fuel, "game:charcoal", 8);
         crucible.Put("game:nugget-nativecopper", 20);
 
@@ -125,11 +125,11 @@ public sealed class MetallurgyDriverTests : ServerScenarioBase
         Clear(player, 0);
         await player.Bot.SelectSlotAsync(0);
         crucible.TakeOutput(player);
-        PourResult poured = await Host.Metallurgy.PourAsync(player, moldPos);
+        PourResult poured = await Server.Metallurgy.PourAsync(player, moldPos);
         Assert.Equal(100, poured.UnitsPoured);
         Assert.True(poured.Mold.Sides[0].IsFull);
 
-        MoldFacade mold = Host.Metallurgy.Mold(moldPos);
+        MoldFacade mold = Server.Metallurgy.Mold(moldPos);
         mold.Cool(TimeSpan.FromHours(6));
         Assert.True(mold.State.Sides[0].IsHardened);
 
@@ -143,7 +143,7 @@ public sealed class MetallurgyDriverTests : ServerScenarioBase
     {
         ServerTestPlayer player = await CreateTestPlayerAsync(PlayerNames.Next());
         BlockPos pos = PlaceBlock(player, "game:firepit-extinct");
-        CrucibleFacade crucible = Host!.Metallurgy.Crucible(pos);
+        CrucibleFacade crucible = Server.Metallurgy.Crucible(pos);
         crucible.Firepit.Fill(FirepitSlot.Input, "game:crucible-blue-fired");
         crucible.Put("game:nugget-nativecopper", 18).Put("game:nugget-cassiterite", 2);
 
@@ -159,7 +159,7 @@ public sealed class MetallurgyDriverTests : ServerScenarioBase
     {
         ServerTestPlayer player = await CreateTestPlayerAsync(PlayerNames.Next());
         BlockPos pos = PlaceBlock(player, "game:forge");
-        ForgeFacade forge = Host!.Metallurgy.Forge(pos);
+        ForgeFacade forge = Server.Metallurgy.Forge(pos);
         forge.AddFuel("game:charcoal", 4).PutWorkItem("game:ingot-copper").Ignite();
         Assert.True(forge.State.Burning);
 
@@ -176,32 +176,26 @@ public sealed class MetallurgyDriverTests : ServerScenarioBase
         return pos;
     }
 
-    private void SetBlock(BlockPos pos, string blockCode) => Host!.RunOnGameThread(() =>
-    {
-        Block block = Api!.World.GetBlock(new AssetLocation(blockCode))
-            ?? throw new InvalidOperationException($"The game has no block named {blockCode}.");
-        Api.World.BlockAccessor.SetBlock(block.BlockId, pos);
-    });
-
     /// <summary>Puts a stack straight into a hotbar slot; a hot stack is at three quarters of its melting point, as out of a forge.</summary>
-    private void Hold(ServerTestPlayer player, int slot, string code, int quantity, bool hot = false) => Host!.RunOnGameThread(() =>
+    private void Hold(ServerTestPlayer player, int slot, string code, int quantity, bool hot = false) => Server.RunOnGameThread(() =>
     {
         var location = new AssetLocation(code);
-        CollectibleObject collectible = (CollectibleObject?)Api!.World.GetItem(location) ?? Api.World.GetBlock(location);
+        CollectibleObject collectible = (CollectibleObject?)Api!.World.GetItem(location) ?? Api.World.GetBlock(location)
+            ?? throw new InvalidOperationException($"The game has no item or block named {code}.");
         var stack = new ItemStack(collectible, quantity);
         if (hot)
         {
             float melting = collectible.GetMeltingPoint(Api.World, null, new DummySlot(stack));
             collectible.SetTemperature(Api.World, stack, melting * 0.75f, false);
         }
-        ItemSlot target = player.Player!.InventoryManager.GetHotbarInventory()[slot];
+        ItemSlot target = player.Player!.InventoryManager.GetHotbarInventory()![slot]!;
         target.Itemstack = stack;
         target.MarkDirty();
     });
 
-    private void Clear(ServerTestPlayer player, int slot) => Host!.RunOnGameThread(() =>
+    private void Clear(ServerTestPlayer player, int slot) => Server.RunOnGameThread(() =>
     {
-        ItemSlot target = player.Player!.InventoryManager.GetHotbarInventory()[slot];
+        ItemSlot target = player.Player!.InventoryManager.GetHotbarInventory()![slot]!;
         target.Itemstack = null;
         target.MarkDirty();
     });
