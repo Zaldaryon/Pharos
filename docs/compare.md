@@ -154,3 +154,14 @@ directly. For significance, use `pharos compare`.
 
 `--no-build` skips both builds when a lane has already built the tree, and the JSON report records
 the exit code so a job can publish a summary and still fail.
+
+## Comparing feature variants inside one run
+
+To compare `[Variants]` rows recorded inside one run without rebuilding twice, pass `--variants` (and optionally `--baseline-variant <name>`):
+
+```text
+pharos compare tests/MyMod.Tests --variants --budgets pharos.compare.json --md variants.md
+pharos compare pharos-run/pharos-run.json --variants --baseline-variant old
+```
+
+See [Feature Variants and In-Run Comparison](variants.md) for `[Variants]`, `Scenario.CompareAsync`, and behavioural diffs.

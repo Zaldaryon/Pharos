@@ -1807,3 +1807,380 @@ static Zaldaryon.Pharos.Server.WorldgenArea.operator ==(Zaldaryon.Pharos.Server.
 static Zaldaryon.Pharos.Server.WorldgenSubchunkHash.operator !=(Zaldaryon.Pharos.Server.WorldgenSubchunkHash? left, Zaldaryon.Pharos.Server.WorldgenSubchunkHash? right) -> bool
 static Zaldaryon.Pharos.Server.WorldgenSubchunkHash.operator ==(Zaldaryon.Pharos.Server.WorldgenSubchunkHash? left, Zaldaryon.Pharos.Server.WorldgenSubchunkHash? right) -> bool
 ~override Zaldaryon.Pharos.Server.WorldgenArea.Equals(object obj) -> bool
+Zaldaryon.Pharos.Variants.ChannelPacketDelta
+Zaldaryon.Pharos.Variants.ChannelPacketDelta.<Clone>$() -> Zaldaryon.Pharos.Variants.ChannelPacketDelta!
+Zaldaryon.Pharos.Variants.ChannelPacketDelta.ByteDelta.get -> long
+Zaldaryon.Pharos.Variants.ChannelPacketDelta.BytesA.get -> long
+Zaldaryon.Pharos.Variants.ChannelPacketDelta.BytesA.init -> void
+Zaldaryon.Pharos.Variants.ChannelPacketDelta.BytesB.get -> long
+Zaldaryon.Pharos.Variants.ChannelPacketDelta.BytesB.init -> void
+Zaldaryon.Pharos.Variants.ChannelPacketDelta.Channel.get -> string!
+Zaldaryon.Pharos.Variants.ChannelPacketDelta.Channel.init -> void
+Zaldaryon.Pharos.Variants.ChannelPacketDelta.ChannelPacketDelta(string! Channel, int PacketsA, int PacketsB, long BytesA, long BytesB) -> void
+Zaldaryon.Pharos.Variants.ChannelPacketDelta.Deconstruct(out string! Channel, out int PacketsA, out int PacketsB, out long BytesA, out long BytesB) -> void
+Zaldaryon.Pharos.Variants.ChannelPacketDelta.Equals(Zaldaryon.Pharos.Variants.ChannelPacketDelta? other) -> bool
+Zaldaryon.Pharos.Variants.ChannelPacketDelta.PacketDelta.get -> int
+Zaldaryon.Pharos.Variants.ChannelPacketDelta.PacketsA.get -> int
+Zaldaryon.Pharos.Variants.ChannelPacketDelta.PacketsA.init -> void
+Zaldaryon.Pharos.Variants.ChannelPacketDelta.PacketsB.get -> int
+Zaldaryon.Pharos.Variants.ChannelPacketDelta.PacketsB.init -> void
+Zaldaryon.Pharos.Variants.ConfigVariant<T>
+Zaldaryon.Pharos.Variants.ConfigVariant<T>.ApplyAsync(Zaldaryon.Pharos.Variants.VariantContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Variants.ConfigVariant<T>.ConfigVariant(string! fileName, System.Action<T!>! configure, Vintagestory.API.Common.EnumAppSide side = Vintagestory.API.Common.EnumAppSide.Universal, System.Func<Zaldaryon.Pharos.Variants.VariantContext!, T!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>? onReloadAsync = null) -> void
+Zaldaryon.Pharos.Variants.ConfigVariant<T>.FileName.get -> string!
+Zaldaryon.Pharos.Variants.ConfigVariant<T>.RevertAsync(Zaldaryon.Pharos.Variants.VariantContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Variants.ConfigVariant<T>.Side.get -> Vintagestory.API.Common.EnumAppSide
+Zaldaryon.Pharos.Variants.DelegateVariant
+Zaldaryon.Pharos.Variants.DelegateVariant.ApplyAsync(Zaldaryon.Pharos.Variants.VariantContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Variants.DelegateVariant.BootKey.get -> string?
+Zaldaryon.Pharos.Variants.DelegateVariant.DelegateVariant(System.Func<Zaldaryon.Pharos.Variants.VariantContext!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! apply, System.Func<Zaldaryon.Pharos.Variants.VariantContext!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>? revert = null, string? bootKey = null) -> void
+Zaldaryon.Pharos.Variants.DelegateVariant.RevertAsync(Zaldaryon.Pharos.Variants.VariantContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Variants.EntityCountDelta
+Zaldaryon.Pharos.Variants.EntityCountDelta.<Clone>$() -> Zaldaryon.Pharos.Variants.EntityCountDelta!
+Zaldaryon.Pharos.Variants.EntityCountDelta.CountA.get -> int
+Zaldaryon.Pharos.Variants.EntityCountDelta.CountA.init -> void
+Zaldaryon.Pharos.Variants.EntityCountDelta.CountB.get -> int
+Zaldaryon.Pharos.Variants.EntityCountDelta.CountB.init -> void
+Zaldaryon.Pharos.Variants.EntityCountDelta.Deconstruct(out string! EntityCode, out int CountA, out int CountB) -> void
+Zaldaryon.Pharos.Variants.EntityCountDelta.Delta.get -> int
+Zaldaryon.Pharos.Variants.EntityCountDelta.EntityCode.get -> string!
+Zaldaryon.Pharos.Variants.EntityCountDelta.EntityCode.init -> void
+Zaldaryon.Pharos.Variants.EntityCountDelta.EntityCountDelta(string! EntityCode, int CountA, int CountB) -> void
+Zaldaryon.Pharos.Variants.EntityCountDelta.Equals(Zaldaryon.Pharos.Variants.EntityCountDelta? other) -> bool
+Zaldaryon.Pharos.Variants.EntityDiff
+Zaldaryon.Pharos.Variants.EntityDiff.Deltas.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Variants.EntityCountDelta!>!
+Zaldaryon.Pharos.Variants.EntityDiff.IsEmpty.get -> bool
+Zaldaryon.Pharos.Variants.EntityDiff.OnlyInA.get -> System.Collections.Generic.IReadOnlyDictionary<string!, int>!
+Zaldaryon.Pharos.Variants.EntityDiff.OnlyInB.get -> System.Collections.Generic.IReadOnlyDictionary<string!, int>!
+Zaldaryon.Pharos.Variants.EntityDiff.Summary(string! labelA = "a", string! labelB = "b") -> string!
+Zaldaryon.Pharos.Variants.EventCountDelta
+Zaldaryon.Pharos.Variants.EventCountDelta.<Clone>$() -> Zaldaryon.Pharos.Variants.EventCountDelta!
+Zaldaryon.Pharos.Variants.EventCountDelta.CountA.get -> int
+Zaldaryon.Pharos.Variants.EventCountDelta.CountA.init -> void
+Zaldaryon.Pharos.Variants.EventCountDelta.CountB.get -> int
+Zaldaryon.Pharos.Variants.EventCountDelta.CountB.init -> void
+Zaldaryon.Pharos.Variants.EventCountDelta.Deconstruct(out string! EventName, out int CountA, out int CountB) -> void
+Zaldaryon.Pharos.Variants.EventCountDelta.Delta.get -> int
+Zaldaryon.Pharos.Variants.EventCountDelta.Equals(Zaldaryon.Pharos.Variants.EventCountDelta? other) -> bool
+Zaldaryon.Pharos.Variants.EventCountDelta.EventCountDelta(string! EventName, int CountA, int CountB) -> void
+Zaldaryon.Pharos.Variants.EventCountDelta.EventName.get -> string!
+Zaldaryon.Pharos.Variants.EventCountDelta.EventName.init -> void
+Zaldaryon.Pharos.Variants.EventDiff
+Zaldaryon.Pharos.Variants.EventDiff.CountDeltas.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Variants.EventCountDelta!>!
+Zaldaryon.Pharos.Variants.EventDiff.Equals(Zaldaryon.Pharos.Variants.EventDiff? other) -> bool
+Zaldaryon.Pharos.Variants.EventDiff.Except(params string![]! eventNamesOrPatterns) -> Zaldaryon.Pharos.Variants.EventDiff!
+Zaldaryon.Pharos.Variants.EventDiff.FirstDifferingEvent.get -> Zaldaryon.Pharos.Variants.EventDiffEntry?
+Zaldaryon.Pharos.Variants.EventDiff.IsEmpty.get -> bool
+Zaldaryon.Pharos.Variants.EventDiff.OnlyInA.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.Variants.EventDiff.OnlyInB.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.Variants.EventDiff.Summary(string! labelA = "a", string! labelB = "b") -> string!
+Zaldaryon.Pharos.Variants.EventDiffEntry
+Zaldaryon.Pharos.Variants.EventDiffEntry.<Clone>$() -> Zaldaryon.Pharos.Variants.EventDiffEntry!
+Zaldaryon.Pharos.Variants.EventDiffEntry.Deconstruct(out int Index, out Zaldaryon.Pharos.Variants.RecordedEventSummary? EventA, out Zaldaryon.Pharos.Variants.RecordedEventSummary? EventB) -> void
+Zaldaryon.Pharos.Variants.EventDiffEntry.Equals(Zaldaryon.Pharos.Variants.EventDiffEntry? other) -> bool
+Zaldaryon.Pharos.Variants.EventDiffEntry.EventA.get -> Zaldaryon.Pharos.Variants.RecordedEventSummary?
+Zaldaryon.Pharos.Variants.EventDiffEntry.EventA.init -> void
+Zaldaryon.Pharos.Variants.EventDiffEntry.EventB.get -> Zaldaryon.Pharos.Variants.RecordedEventSummary?
+Zaldaryon.Pharos.Variants.EventDiffEntry.EventB.init -> void
+Zaldaryon.Pharos.Variants.EventDiffEntry.EventDiffEntry(int Index, Zaldaryon.Pharos.Variants.RecordedEventSummary? EventA, Zaldaryon.Pharos.Variants.RecordedEventSummary? EventB) -> void
+Zaldaryon.Pharos.Variants.EventDiffEntry.Index.get -> int
+Zaldaryon.Pharos.Variants.EventDiffEntry.Index.init -> void
+Zaldaryon.Pharos.Variants.FrameDiff
+Zaldaryon.Pharos.Variants.FrameDiff.<Clone>$() -> Zaldaryon.Pharos.Variants.FrameDiff!
+Zaldaryon.Pharos.Variants.FrameDiff.Deconstruct(out bool IsSimilar, out float MeanDiff, out float MaxDiff, out int DifferingPixels, out int TotalPixels, out float Tolerance) -> void
+Zaldaryon.Pharos.Variants.FrameDiff.DifferingPixels.get -> int
+Zaldaryon.Pharos.Variants.FrameDiff.DifferingPixels.init -> void
+Zaldaryon.Pharos.Variants.FrameDiff.Equals(Zaldaryon.Pharos.Variants.FrameDiff? other) -> bool
+Zaldaryon.Pharos.Variants.FrameDiff.FrameDiff(bool IsSimilar, float MeanDiff, float MaxDiff, int DifferingPixels, int TotalPixels, float Tolerance) -> void
+Zaldaryon.Pharos.Variants.FrameDiff.Identical.get -> bool
+Zaldaryon.Pharos.Variants.FrameDiff.IsSimilar.get -> bool
+Zaldaryon.Pharos.Variants.FrameDiff.IsSimilar.init -> void
+Zaldaryon.Pharos.Variants.FrameDiff.MaxDiff.get -> float
+Zaldaryon.Pharos.Variants.FrameDiff.MaxDiff.init -> void
+Zaldaryon.Pharos.Variants.FrameDiff.MeanDiff.get -> float
+Zaldaryon.Pharos.Variants.FrameDiff.MeanDiff.init -> void
+Zaldaryon.Pharos.Variants.FrameDiff.Summary() -> string!
+Zaldaryon.Pharos.Variants.FrameDiff.Tolerance.get -> float
+Zaldaryon.Pharos.Variants.FrameDiff.Tolerance.init -> void
+Zaldaryon.Pharos.Variants.FrameDiff.TotalPixels.get -> int
+Zaldaryon.Pharos.Variants.FrameDiff.TotalPixels.init -> void
+Zaldaryon.Pharos.Variants.IVariant
+Zaldaryon.Pharos.Variants.IVariant.ApplyAsync(Zaldaryon.Pharos.Variants.VariantContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Variants.IVariant.BootKey.get -> string?
+Zaldaryon.Pharos.Variants.IVariant.ConfigureBoot(Zaldaryon.Pharos.Variants.VariantBootContext! context) -> void
+Zaldaryon.Pharos.Variants.IVariant.RevertAsync(Zaldaryon.Pharos.Variants.VariantContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Variants.IVariantAttribute
+Zaldaryon.Pharos.Variants.IVariantAttribute.InlineNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.Variants.IVariantAttribute.Interleave.get -> bool
+Zaldaryon.Pharos.Variants.IVariantAttribute.Repeat.get -> int
+Zaldaryon.Pharos.Variants.IVariantAttribute.VariantSetType.get -> System.Type?
+Zaldaryon.Pharos.Variants.MetricBudget
+Zaldaryon.Pharos.Variants.MetricBudget.Equals(Zaldaryon.Pharos.Variants.MetricBudget other) -> bool
+Zaldaryon.Pharos.Variants.MetricBudget.IsExceeded(double baseline, double candidate, Zaldaryon.Pharos.Metrics.MetricDirection direction) -> bool
+Zaldaryon.Pharos.Variants.MetricBudget.IsPercent.get -> bool
+Zaldaryon.Pharos.Variants.MetricBudget.MetricBudget() -> void
+Zaldaryon.Pharos.Variants.MetricBudget.Value.get -> double
+Zaldaryon.Pharos.Variants.MetricBudgetExtensions
+Zaldaryon.Pharos.Variants.ModPresenceVariant
+Zaldaryon.Pharos.Variants.ModPresenceVariant.ApplyAsync(Zaldaryon.Pharos.Variants.VariantContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Variants.ModPresenceVariant.BootKey.get -> string?
+Zaldaryon.Pharos.Variants.ModPresenceVariant.ConfigureBoot(Zaldaryon.Pharos.Variants.VariantBootContext! context) -> void
+Zaldaryon.Pharos.Variants.ModPresenceVariant.ModIdOrPath.get -> string!
+Zaldaryon.Pharos.Variants.ModPresenceVariant.ModPresenceVariant(string! modIdOrPath, bool present = true, Vintagestory.API.Common.EnumAppSide side = Vintagestory.API.Common.EnumAppSide.Universal) -> void
+Zaldaryon.Pharos.Variants.ModPresenceVariant.Present.get -> bool
+Zaldaryon.Pharos.Variants.ModPresenceVariant.RevertAsync(Zaldaryon.Pharos.Variants.VariantContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Variants.ModPresenceVariant.Side.get -> Vintagestory.API.Common.EnumAppSide
+Zaldaryon.Pharos.Variants.ModSystemVariant
+Zaldaryon.Pharos.Variants.ModSystemVariant.ApplyAsync(Zaldaryon.Pharos.Variants.VariantContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Variants.ModSystemVariant.BootKey.get -> string?
+Zaldaryon.Pharos.Variants.ModSystemVariant.ConfigureBoot(Zaldaryon.Pharos.Variants.VariantBootContext! context) -> void
+Zaldaryon.Pharos.Variants.ModSystemVariant.Enabled.get -> bool
+Zaldaryon.Pharos.Variants.ModSystemVariant.ModSystemVariant(string! systemTypeOrName, bool enabled = false, Vintagestory.API.Common.EnumAppSide side = Vintagestory.API.Common.EnumAppSide.Universal, bool requiresReboot = true) -> void
+Zaldaryon.Pharos.Variants.ModSystemVariant.RequiresReboot.get -> bool
+Zaldaryon.Pharos.Variants.ModSystemVariant.RevertAsync(Zaldaryon.Pharos.Variants.VariantContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Variants.ModSystemVariant.Side.get -> Vintagestory.API.Common.EnumAppSide
+Zaldaryon.Pharos.Variants.ModSystemVariant.SystemTypeOrName.get -> string!
+Zaldaryon.Pharos.Variants.NetworkDiff
+Zaldaryon.Pharos.Variants.NetworkDiff.ChannelsOnlyInA.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.Variants.NetworkDiff.ChannelsOnlyInB.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.Variants.NetworkDiff.Deltas.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Variants.ChannelPacketDelta!>!
+Zaldaryon.Pharos.Variants.NetworkDiff.IsEmpty.get -> bool
+Zaldaryon.Pharos.Variants.NetworkDiff.Summary(string! labelA = "a", string! labelB = "b") -> string!
+Zaldaryon.Pharos.Variants.NoOpVariant
+Zaldaryon.Pharos.Variants.NoOpVariant.ApplyAsync(Zaldaryon.Pharos.Variants.VariantContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Variants.NoOpVariant.RevertAsync(Zaldaryon.Pharos.Variants.VariantContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Variants.RecordedEventSummary
+Zaldaryon.Pharos.Variants.RecordedEventSummary.<Clone>$() -> Zaldaryon.Pharos.Variants.RecordedEventSummary!
+Zaldaryon.Pharos.Variants.RecordedEventSummary.Deconstruct(out string! Name, out long RelativeStep, out string? Detail) -> void
+Zaldaryon.Pharos.Variants.RecordedEventSummary.Detail.get -> string?
+Zaldaryon.Pharos.Variants.RecordedEventSummary.Detail.init -> void
+Zaldaryon.Pharos.Variants.RecordedEventSummary.Equals(Zaldaryon.Pharos.Variants.RecordedEventSummary? other) -> bool
+Zaldaryon.Pharos.Variants.RecordedEventSummary.Name.get -> string!
+Zaldaryon.Pharos.Variants.RecordedEventSummary.Name.init -> void
+Zaldaryon.Pharos.Variants.RecordedEventSummary.RecordedEventSummary(string! Name, long RelativeStep = 0, string? Detail = null) -> void
+Zaldaryon.Pharos.Variants.RecordedEventSummary.RelativeStep.get -> long
+Zaldaryon.Pharos.Variants.RecordedEventSummary.RelativeStep.init -> void
+Zaldaryon.Pharos.Variants.VariantBootContext
+Zaldaryon.Pharos.Variants.VariantBootContext.DisableModSystem(string! systemTypeOrName, Vintagestory.API.Common.EnumAppSide side = Vintagestory.API.Common.EnumAppSide.Universal) -> void
+Zaldaryon.Pharos.Variants.VariantBootContext.ExcludeMod(string! modIdOrName, Vintagestory.API.Common.EnumAppSide side = Vintagestory.API.Common.EnumAppSide.Universal) -> void
+Zaldaryon.Pharos.Variants.VariantBootContext.IncludeMod(string! modPath, Vintagestory.API.Common.EnumAppSide side = Vintagestory.API.Common.EnumAppSide.Universal) -> void
+Zaldaryon.Pharos.Variants.VariantBootContext.SetModConfigFile(string! fileName, string! json, Vintagestory.API.Common.EnumAppSide side = Vintagestory.API.Common.EnumAppSide.Universal) -> void
+Zaldaryon.Pharos.Variants.VariantBootContext.SetWorldConfig(string! key, object? value) -> void
+Zaldaryon.Pharos.Variants.VariantBootContext.VariantBootContext(string! variantName) -> void
+Zaldaryon.Pharos.Variants.VariantBootContext.VariantName.get -> string!
+Zaldaryon.Pharos.Variants.VariantCompareOptions
+Zaldaryon.Pharos.Variants.VariantCompareOptions.<Clone>$() -> Zaldaryon.Pharos.Variants.VariantCompareOptions!
+Zaldaryon.Pharos.Variants.VariantCompareOptions.Alpha.get -> double
+Zaldaryon.Pharos.Variants.VariantCompareOptions.Alpha.init -> void
+Zaldaryon.Pharos.Variants.VariantCompareOptions.BootstrapSamples.get -> int
+Zaldaryon.Pharos.Variants.VariantCompareOptions.BootstrapSamples.init -> void
+Zaldaryon.Pharos.Variants.VariantCompareOptions.CaptureEntities.get -> bool
+Zaldaryon.Pharos.Variants.VariantCompareOptions.CaptureEntities.init -> void
+Zaldaryon.Pharos.Variants.VariantCompareOptions.CaptureEvents.get -> bool
+Zaldaryon.Pharos.Variants.VariantCompareOptions.CaptureEvents.init -> void
+Zaldaryon.Pharos.Variants.VariantCompareOptions.CaptureFrameAsync.get -> System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<Zaldaryon.Pharos.Core.FramebufferSnapshot?>!>?
+Zaldaryon.Pharos.Variants.VariantCompareOptions.CaptureFrameAsync.init -> void
+Zaldaryon.Pharos.Variants.VariantCompareOptions.CaptureNetwork.get -> bool
+Zaldaryon.Pharos.Variants.VariantCompareOptions.CaptureNetwork.init -> void
+Zaldaryon.Pharos.Variants.VariantCompareOptions.CaptureStateHash.get -> bool
+Zaldaryon.Pharos.Variants.VariantCompareOptions.CaptureStateHash.init -> void
+Zaldaryon.Pharos.Variants.VariantCompareOptions.Client.get -> Zaldaryon.Pharos.Core.HeadlessClient?
+Zaldaryon.Pharos.Variants.VariantCompareOptions.Client.init -> void
+Zaldaryon.Pharos.Variants.VariantCompareOptions.CollectMetrics.get -> Zaldaryon.Pharos.Metrics.Metric
+Zaldaryon.Pharos.Variants.VariantCompareOptions.CollectMetrics.init -> void
+Zaldaryon.Pharos.Variants.VariantCompareOptions.Equals(Zaldaryon.Pharos.Variants.VariantCompareOptions? other) -> bool
+Zaldaryon.Pharos.Variants.VariantCompareOptions.FrameTolerance.get -> float
+Zaldaryon.Pharos.Variants.VariantCompareOptions.FrameTolerance.init -> void
+Zaldaryon.Pharos.Variants.VariantCompareOptions.Interleave.get -> bool
+Zaldaryon.Pharos.Variants.VariantCompareOptions.Interleave.init -> void
+Zaldaryon.Pharos.Variants.VariantCompareOptions.LabelA.get -> string!
+Zaldaryon.Pharos.Variants.VariantCompareOptions.LabelA.init -> void
+Zaldaryon.Pharos.Variants.VariantCompareOptions.LabelB.get -> string!
+Zaldaryon.Pharos.Variants.VariantCompareOptions.LabelB.init -> void
+Zaldaryon.Pharos.Variants.VariantCompareOptions.MinEffect.get -> double
+Zaldaryon.Pharos.Variants.VariantCompareOptions.MinEffect.init -> void
+Zaldaryon.Pharos.Variants.VariantCompareOptions.RollbackAsync.get -> System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task!>?
+Zaldaryon.Pharos.Variants.VariantCompareOptions.RollbackAsync.init -> void
+Zaldaryon.Pharos.Variants.VariantCompareOptions.Seed.get -> int
+Zaldaryon.Pharos.Variants.VariantCompareOptions.Seed.init -> void
+Zaldaryon.Pharos.Variants.VariantCompareOptions.Server.get -> Zaldaryon.Pharos.Server.EmbeddedServerHost?
+Zaldaryon.Pharos.Variants.VariantCompareOptions.Server.init -> void
+Zaldaryon.Pharos.Variants.VariantCompareOptions.StateHashParts.get -> Zaldaryon.Pharos.Server.StateHashParts?
+Zaldaryon.Pharos.Variants.VariantCompareOptions.StateHashParts.init -> void
+Zaldaryon.Pharos.Variants.VariantCompareOptions.StateHashRegion.get -> Vintagestory.API.MathTools.Cuboidi?
+Zaldaryon.Pharos.Variants.VariantCompareOptions.StateHashRegion.init -> void
+Zaldaryon.Pharos.Variants.VariantCompareOptions.VariantCompareOptions() -> void
+Zaldaryon.Pharos.Variants.VariantComparison
+Zaldaryon.Pharos.Variants.VariantComparisonResult
+Zaldaryon.Pharos.Variants.VariantComparisonResult.AddedMetrics.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Variants.VariantMetricVerdict!>!
+Zaldaryon.Pharos.Variants.VariantComparisonResult.Entities.get -> Zaldaryon.Pharos.Variants.EntityDiff!
+Zaldaryon.Pharos.Variants.VariantComparisonResult.Events.get -> Zaldaryon.Pharos.Variants.EventDiff!
+Zaldaryon.Pharos.Variants.VariantComparisonResult.FirstDifferingTick.get -> Zaldaryon.Pharos.Server.StateHashDivergence?
+Zaldaryon.Pharos.Variants.VariantComparisonResult.Frame.get -> Zaldaryon.Pharos.Variants.FrameDiff?
+Zaldaryon.Pharos.Variants.VariantComparisonResult.HasBehaviouralDiff.get -> bool
+Zaldaryon.Pharos.Variants.VariantComparisonResult.ImprovedMetrics.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Variants.VariantMetricVerdict!>!
+Zaldaryon.Pharos.Variants.VariantComparisonResult.LabelA.get -> string!
+Zaldaryon.Pharos.Variants.VariantComparisonResult.LabelB.get -> string!
+Zaldaryon.Pharos.Variants.VariantComparisonResult.Metric(string! nameOrPattern) -> Zaldaryon.Pharos.Variants.VariantMetricVerdict!
+Zaldaryon.Pharos.Variants.VariantComparisonResult.Metrics.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Variants.VariantMetricVerdict!>!
+Zaldaryon.Pharos.Variants.VariantComparisonResult.MetricsMatching(string! nameOrPattern) -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Variants.VariantMetricVerdict!>!
+Zaldaryon.Pharos.Variants.VariantComparisonResult.Network.get -> Zaldaryon.Pharos.Variants.NetworkDiff!
+Zaldaryon.Pharos.Variants.VariantComparisonResult.RegressedMetrics.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Variants.VariantMetricVerdict!>!
+Zaldaryon.Pharos.Variants.VariantComparisonResult.RemovedMetrics.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Variants.VariantMetricVerdict!>!
+Zaldaryon.Pharos.Variants.VariantComparisonResult.Repeats.get -> int
+Zaldaryon.Pharos.Variants.VariantComparisonResult.ToMarkdown() -> string!
+Zaldaryon.Pharos.Variants.VariantComparisonResult.TryGetMetric(string! nameOrPattern, out Zaldaryon.Pharos.Variants.VariantMetricVerdict? verdict) -> bool
+Zaldaryon.Pharos.Variants.VariantContext
+Zaldaryon.Pharos.Variants.VariantContext.Client.get -> Zaldaryon.Pharos.Core.HeadlessClient?
+Zaldaryon.Pharos.Variants.VariantContext.ClientDataPath.get -> string?
+Zaldaryon.Pharos.Variants.VariantContext.Name.get -> string!
+Zaldaryon.Pharos.Variants.VariantContext.Server.get -> Zaldaryon.Pharos.Server.EmbeddedServerHost?
+Zaldaryon.Pharos.Variants.VariantContext.ServerDataPath.get -> string?
+Zaldaryon.Pharos.Variants.VariantContext.Session.get -> Zaldaryon.Pharos.Server.ClientServerLoopbackSession?
+Zaldaryon.Pharos.Variants.VariantContext.VariantContext(string! name, Zaldaryon.Pharos.Server.EmbeddedServerHost? server = null, Zaldaryon.Pharos.Core.HeadlessClient? client = null, Zaldaryon.Pharos.Server.ClientServerLoopbackSession? session = null, string? serverDataPath = null, string? clientDataPath = null) -> void
+Zaldaryon.Pharos.Variants.VariantEntry
+Zaldaryon.Pharos.Variants.VariantEntry.<Clone>$() -> Zaldaryon.Pharos.Variants.VariantEntry!
+Zaldaryon.Pharos.Variants.VariantEntry.Deconstruct(out string! Name, out Zaldaryon.Pharos.Variants.IVariant! Variant) -> void
+Zaldaryon.Pharos.Variants.VariantEntry.Equals(Zaldaryon.Pharos.Variants.VariantEntry? other) -> bool
+Zaldaryon.Pharos.Variants.VariantEntry.Name.get -> string!
+Zaldaryon.Pharos.Variants.VariantEntry.Name.init -> void
+Zaldaryon.Pharos.Variants.VariantEntry.Variant.get -> Zaldaryon.Pharos.Variants.IVariant!
+Zaldaryon.Pharos.Variants.VariantEntry.Variant.init -> void
+Zaldaryon.Pharos.Variants.VariantEntry.VariantEntry(string! Name, Zaldaryon.Pharos.Variants.IVariant! Variant) -> void
+Zaldaryon.Pharos.Variants.VariantMetricVerdict
+Zaldaryon.Pharos.Variants.VariantMetricVerdict.<Clone>$() -> Zaldaryon.Pharos.Variants.VariantMetricVerdict!
+Zaldaryon.Pharos.Variants.VariantMetricVerdict.Baseline.get -> double?
+Zaldaryon.Pharos.Variants.VariantMetricVerdict.Baseline.init -> void
+Zaldaryon.Pharos.Variants.VariantMetricVerdict.BaselineSamples.get -> int
+Zaldaryon.Pharos.Variants.VariantMetricVerdict.BaselineSamples.init -> void
+Zaldaryon.Pharos.Variants.VariantMetricVerdict.Candidate.get -> double?
+Zaldaryon.Pharos.Variants.VariantMetricVerdict.Candidate.init -> void
+Zaldaryon.Pharos.Variants.VariantMetricVerdict.CandidateSamples.get -> int
+Zaldaryon.Pharos.Variants.VariantMetricVerdict.CandidateSamples.init -> void
+Zaldaryon.Pharos.Variants.VariantMetricVerdict.Clock.get -> Zaldaryon.Pharos.Metrics.MetricClock
+Zaldaryon.Pharos.Variants.VariantMetricVerdict.Clock.init -> void
+Zaldaryon.Pharos.Variants.VariantMetricVerdict.ConfidenceHigh.get -> double?
+Zaldaryon.Pharos.Variants.VariantMetricVerdict.ConfidenceHigh.init -> void
+Zaldaryon.Pharos.Variants.VariantMetricVerdict.ConfidenceLow.get -> double?
+Zaldaryon.Pharos.Variants.VariantMetricVerdict.ConfidenceLow.init -> void
+Zaldaryon.Pharos.Variants.VariantMetricVerdict.Deconstruct(out string! Name, out Zaldaryon.Pharos.Metrics.MetricUnit Unit, out Zaldaryon.Pharos.Metrics.MetricClock Clock, out Zaldaryon.Pharos.Metrics.MetricDirection Direction, out double? Baseline, out double? Candidate, out double? Delta, out double? Ratio, out Zaldaryon.Pharos.Variants.VariantVerdict Verdict, out double? PValue, out double? ConfidenceLow, out double? ConfidenceHigh, out int BaselineSamples, out int CandidateSamples) -> void
+Zaldaryon.Pharos.Variants.VariantMetricVerdict.Delta.get -> double?
+Zaldaryon.Pharos.Variants.VariantMetricVerdict.Delta.init -> void
+Zaldaryon.Pharos.Variants.VariantMetricVerdict.Direction.get -> Zaldaryon.Pharos.Metrics.MetricDirection
+Zaldaryon.Pharos.Variants.VariantMetricVerdict.Direction.init -> void
+Zaldaryon.Pharos.Variants.VariantMetricVerdict.Equals(Zaldaryon.Pharos.Variants.VariantMetricVerdict? other) -> bool
+Zaldaryon.Pharos.Variants.VariantMetricVerdict.Name.get -> string!
+Zaldaryon.Pharos.Variants.VariantMetricVerdict.Name.init -> void
+Zaldaryon.Pharos.Variants.VariantMetricVerdict.NotRegressed(Zaldaryon.Pharos.Variants.MetricBudget budget) -> bool
+Zaldaryon.Pharos.Variants.VariantMetricVerdict.PValue.get -> double?
+Zaldaryon.Pharos.Variants.VariantMetricVerdict.PValue.init -> void
+Zaldaryon.Pharos.Variants.VariantMetricVerdict.Ratio.get -> double?
+Zaldaryon.Pharos.Variants.VariantMetricVerdict.Ratio.init -> void
+Zaldaryon.Pharos.Variants.VariantMetricVerdict.Unit.get -> Zaldaryon.Pharos.Metrics.MetricUnit
+Zaldaryon.Pharos.Variants.VariantMetricVerdict.Unit.init -> void
+Zaldaryon.Pharos.Variants.VariantMetricVerdict.VariantMetricVerdict(string! Name, Zaldaryon.Pharos.Metrics.MetricUnit Unit, Zaldaryon.Pharos.Metrics.MetricClock Clock, Zaldaryon.Pharos.Metrics.MetricDirection Direction, double? Baseline, double? Candidate, double? Delta, double? Ratio, Zaldaryon.Pharos.Variants.VariantVerdict Verdict, double? PValue, double? ConfidenceLow, double? ConfidenceHigh, int BaselineSamples, int CandidateSamples) -> void
+Zaldaryon.Pharos.Variants.VariantMetricVerdict.Verdict.get -> Zaldaryon.Pharos.Variants.VariantVerdict
+Zaldaryon.Pharos.Variants.VariantMetricVerdict.Verdict.init -> void
+Zaldaryon.Pharos.Variants.VariantSchedule
+Zaldaryon.Pharos.Variants.VariantSet
+Zaldaryon.Pharos.Variants.VariantSet.Add(string! name, Zaldaryon.Pharos.Variants.IVariant! variant) -> void
+Zaldaryon.Pharos.Variants.VariantSet.Entries.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Variants.VariantEntry!>!
+Zaldaryon.Pharos.Variants.VariantSet.Resolve(string! name) -> Zaldaryon.Pharos.Variants.IVariant!
+Zaldaryon.Pharos.Variants.VariantSet.VariantSet() -> void
+Zaldaryon.Pharos.Variants.VariantVerdict
+Zaldaryon.Pharos.Variants.VariantVerdict.Added = 5 -> Zaldaryon.Pharos.Variants.VariantVerdict
+Zaldaryon.Pharos.Variants.VariantVerdict.Changed = 2 -> Zaldaryon.Pharos.Variants.VariantVerdict
+Zaldaryon.Pharos.Variants.VariantVerdict.Improved = 0 -> Zaldaryon.Pharos.Variants.VariantVerdict
+Zaldaryon.Pharos.Variants.VariantVerdict.Inconclusive = 4 -> Zaldaryon.Pharos.Variants.VariantVerdict
+Zaldaryon.Pharos.Variants.VariantVerdict.Regressed = 1 -> Zaldaryon.Pharos.Variants.VariantVerdict
+Zaldaryon.Pharos.Variants.VariantVerdict.Removed = 6 -> Zaldaryon.Pharos.Variants.VariantVerdict
+Zaldaryon.Pharos.Variants.VariantVerdict.Unchanged = 3 -> Zaldaryon.Pharos.Variants.VariantVerdict
+Zaldaryon.Pharos.Variants.WorldConfigVariant
+Zaldaryon.Pharos.Variants.WorldConfigVariant.ApplyAsync(Zaldaryon.Pharos.Variants.VariantContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Variants.WorldConfigVariant.BootKey.get -> string?
+Zaldaryon.Pharos.Variants.WorldConfigVariant.ConfigureBoot(Zaldaryon.Pharos.Variants.VariantBootContext! context) -> void
+Zaldaryon.Pharos.Variants.WorldConfigVariant.Key.get -> string!
+Zaldaryon.Pharos.Variants.WorldConfigVariant.RevertAsync(Zaldaryon.Pharos.Variants.VariantContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Variants.WorldConfigVariant.Value.get -> object?
+Zaldaryon.Pharos.Variants.WorldConfigVariant.WorldConfigVariant(string! key, object? value) -> void
+Zaldaryon.Pharos.XUnit.ClientScenarioBase.Scenario.get -> Zaldaryon.Pharos.XUnit.ScenarioContext!
+Zaldaryon.Pharos.XUnit.ClientServerScenarioBase.Scenario.get -> Zaldaryon.Pharos.XUnit.ScenarioContext!
+Zaldaryon.Pharos.XUnit.ScenarioContext.CompareAsync(System.Action! a, System.Action! b, int repeat = 5, Zaldaryon.Pharos.Variants.VariantCompareOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Variants.VariantComparisonResult!>!
+Zaldaryon.Pharos.XUnit.ScenarioContext.CompareAsync(System.Func<System.Threading.Tasks.Task!>! a, System.Func<System.Threading.Tasks.Task!>! b, int repeat = 5, Zaldaryon.Pharos.Variants.VariantCompareOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Variants.VariantComparisonResult!>!
+Zaldaryon.Pharos.XUnit.ScenarioContext.CompareAsync(Zaldaryon.Pharos.Variants.IVariant! variantA, Zaldaryon.Pharos.Variants.IVariant! variantB, System.Func<System.Threading.Tasks.Task!>! body, int repeat = 5, Zaldaryon.Pharos.Variants.VariantCompareOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Variants.VariantComparisonResult!>!
+Zaldaryon.Pharos.XUnit.ServerScenarioBase.Scenario.get -> Zaldaryon.Pharos.XUnit.ScenarioContext!
+override Zaldaryon.Pharos.Variants.ChannelPacketDelta.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Variants.ChannelPacketDelta.GetHashCode() -> int
+override Zaldaryon.Pharos.Variants.ChannelPacketDelta.ToString() -> string!
+override Zaldaryon.Pharos.Variants.EntityCountDelta.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Variants.EntityCountDelta.GetHashCode() -> int
+override Zaldaryon.Pharos.Variants.EntityCountDelta.ToString() -> string!
+override Zaldaryon.Pharos.Variants.EventCountDelta.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Variants.EventCountDelta.GetHashCode() -> int
+override Zaldaryon.Pharos.Variants.EventCountDelta.ToString() -> string!
+override Zaldaryon.Pharos.Variants.EventDiff.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Variants.EventDiff.GetHashCode() -> int
+override Zaldaryon.Pharos.Variants.EventDiff.ToString() -> string!
+override Zaldaryon.Pharos.Variants.EventDiffEntry.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Variants.EventDiffEntry.GetHashCode() -> int
+override Zaldaryon.Pharos.Variants.EventDiffEntry.ToString() -> string!
+override Zaldaryon.Pharos.Variants.FrameDiff.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Variants.FrameDiff.GetHashCode() -> int
+override Zaldaryon.Pharos.Variants.FrameDiff.ToString() -> string!
+override Zaldaryon.Pharos.Variants.MetricBudget.GetHashCode() -> int
+override Zaldaryon.Pharos.Variants.MetricBudget.ToString() -> string!
+override Zaldaryon.Pharos.Variants.RecordedEventSummary.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Variants.RecordedEventSummary.GetHashCode() -> int
+override Zaldaryon.Pharos.Variants.RecordedEventSummary.ToString() -> string!
+override Zaldaryon.Pharos.Variants.VariantCompareOptions.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Variants.VariantCompareOptions.GetHashCode() -> int
+override Zaldaryon.Pharos.Variants.VariantCompareOptions.ToString() -> string!
+override Zaldaryon.Pharos.Variants.VariantEntry.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Variants.VariantEntry.GetHashCode() -> int
+override Zaldaryon.Pharos.Variants.VariantEntry.ToString() -> string!
+override Zaldaryon.Pharos.Variants.VariantMetricVerdict.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Variants.VariantMetricVerdict.GetHashCode() -> int
+override Zaldaryon.Pharos.Variants.VariantMetricVerdict.ToString() -> string!
+static Zaldaryon.Pharos.Variants.ChannelPacketDelta.operator !=(Zaldaryon.Pharos.Variants.ChannelPacketDelta? left, Zaldaryon.Pharos.Variants.ChannelPacketDelta? right) -> bool
+static Zaldaryon.Pharos.Variants.ChannelPacketDelta.operator ==(Zaldaryon.Pharos.Variants.ChannelPacketDelta? left, Zaldaryon.Pharos.Variants.ChannelPacketDelta? right) -> bool
+static Zaldaryon.Pharos.Variants.EntityCountDelta.operator !=(Zaldaryon.Pharos.Variants.EntityCountDelta? left, Zaldaryon.Pharos.Variants.EntityCountDelta? right) -> bool
+static Zaldaryon.Pharos.Variants.EntityCountDelta.operator ==(Zaldaryon.Pharos.Variants.EntityCountDelta? left, Zaldaryon.Pharos.Variants.EntityCountDelta? right) -> bool
+static Zaldaryon.Pharos.Variants.EntityDiff.Compute(System.Collections.Generic.IReadOnlyDictionary<string!, int>! countsA, System.Collections.Generic.IReadOnlyDictionary<string!, int>! countsB) -> Zaldaryon.Pharos.Variants.EntityDiff!
+static Zaldaryon.Pharos.Variants.EntityDiff.None.get -> Zaldaryon.Pharos.Variants.EntityDiff!
+static Zaldaryon.Pharos.Variants.EventCountDelta.operator !=(Zaldaryon.Pharos.Variants.EventCountDelta? left, Zaldaryon.Pharos.Variants.EventCountDelta? right) -> bool
+static Zaldaryon.Pharos.Variants.EventCountDelta.operator ==(Zaldaryon.Pharos.Variants.EventCountDelta? left, Zaldaryon.Pharos.Variants.EventCountDelta? right) -> bool
+static Zaldaryon.Pharos.Variants.EventDiff.Compute(System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Variants.RecordedEventSummary!>! eventsA, System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Variants.RecordedEventSummary!>! eventsB) -> Zaldaryon.Pharos.Variants.EventDiff!
+static Zaldaryon.Pharos.Variants.EventDiff.None.get -> Zaldaryon.Pharos.Variants.EventDiff!
+static Zaldaryon.Pharos.Variants.EventDiffEntry.operator !=(Zaldaryon.Pharos.Variants.EventDiffEntry? left, Zaldaryon.Pharos.Variants.EventDiffEntry? right) -> bool
+static Zaldaryon.Pharos.Variants.EventDiffEntry.operator ==(Zaldaryon.Pharos.Variants.EventDiffEntry? left, Zaldaryon.Pharos.Variants.EventDiffEntry? right) -> bool
+static Zaldaryon.Pharos.Variants.FrameDiff.From(Zaldaryon.Pharos.Core.FramebufferSnapshot! frameA, Zaldaryon.Pharos.Core.FramebufferSnapshot! frameB, float tolerance = 0.01) -> Zaldaryon.Pharos.Variants.FrameDiff!
+static Zaldaryon.Pharos.Variants.FrameDiff.operator !=(Zaldaryon.Pharos.Variants.FrameDiff? left, Zaldaryon.Pharos.Variants.FrameDiff? right) -> bool
+static Zaldaryon.Pharos.Variants.FrameDiff.operator ==(Zaldaryon.Pharos.Variants.FrameDiff? left, Zaldaryon.Pharos.Variants.FrameDiff? right) -> bool
+static Zaldaryon.Pharos.Variants.MetricBudget.Absolute(double amount) -> Zaldaryon.Pharos.Variants.MetricBudget
+static Zaldaryon.Pharos.Variants.MetricBudget.Percent(double percent) -> Zaldaryon.Pharos.Variants.MetricBudget
+static Zaldaryon.Pharos.Variants.MetricBudget.Zero.get -> Zaldaryon.Pharos.Variants.MetricBudget
+static Zaldaryon.Pharos.Variants.MetricBudget.operator !=(Zaldaryon.Pharos.Variants.MetricBudget left, Zaldaryon.Pharos.Variants.MetricBudget right) -> bool
+static Zaldaryon.Pharos.Variants.MetricBudget.operator ==(Zaldaryon.Pharos.Variants.MetricBudget left, Zaldaryon.Pharos.Variants.MetricBudget right) -> bool
+static Zaldaryon.Pharos.Variants.MetricBudgetExtensions.Percent(this double percent) -> Zaldaryon.Pharos.Variants.MetricBudget
+static Zaldaryon.Pharos.Variants.MetricBudgetExtensions.Percent(this int percent) -> Zaldaryon.Pharos.Variants.MetricBudget
+static Zaldaryon.Pharos.Variants.ModPresenceVariant.Absent(string! modIdOrName, Vintagestory.API.Common.EnumAppSide side = Vintagestory.API.Common.EnumAppSide.Universal) -> Zaldaryon.Pharos.Variants.ModPresenceVariant!
+static Zaldaryon.Pharos.Variants.ModPresenceVariant.PresentMod(string! modIdOrPath, Vintagestory.API.Common.EnumAppSide side = Vintagestory.API.Common.EnumAppSide.Universal) -> Zaldaryon.Pharos.Variants.ModPresenceVariant!
+static Zaldaryon.Pharos.Variants.ModSystemVariant.Disable<TSystem>(Vintagestory.API.Common.EnumAppSide side = Vintagestory.API.Common.EnumAppSide.Universal, bool requiresReboot = true) -> Zaldaryon.Pharos.Variants.ModSystemVariant!
+static Zaldaryon.Pharos.Variants.ModSystemVariant.Enable<TSystem>(Vintagestory.API.Common.EnumAppSide side = Vintagestory.API.Common.EnumAppSide.Universal) -> Zaldaryon.Pharos.Variants.ModSystemVariant!
+static Zaldaryon.Pharos.Variants.NetworkDiff.Compute(System.Collections.Generic.IReadOnlyDictionary<string!, (int Packets, long Bytes)>! channelsA, System.Collections.Generic.IReadOnlyDictionary<string!, (int Packets, long Bytes)>! channelsB) -> Zaldaryon.Pharos.Variants.NetworkDiff!
+static Zaldaryon.Pharos.Variants.NetworkDiff.None.get -> Zaldaryon.Pharos.Variants.NetworkDiff!
+static Zaldaryon.Pharos.Variants.NoOpVariant.Instance.get -> Zaldaryon.Pharos.Variants.NoOpVariant!
+static Zaldaryon.Pharos.Variants.RecordedEventSummary.From(Zaldaryon.Pharos.Events.GameEventRecord! record, long baseStep = 0) -> Zaldaryon.Pharos.Variants.RecordedEventSummary!
+static Zaldaryon.Pharos.Variants.RecordedEventSummary.operator !=(Zaldaryon.Pharos.Variants.RecordedEventSummary? left, Zaldaryon.Pharos.Variants.RecordedEventSummary? right) -> bool
+static Zaldaryon.Pharos.Variants.RecordedEventSummary.operator ==(Zaldaryon.Pharos.Variants.RecordedEventSummary? left, Zaldaryon.Pharos.Variants.RecordedEventSummary? right) -> bool
+static Zaldaryon.Pharos.Variants.VariantCompareOptions.operator !=(Zaldaryon.Pharos.Variants.VariantCompareOptions? left, Zaldaryon.Pharos.Variants.VariantCompareOptions? right) -> bool
+static Zaldaryon.Pharos.Variants.VariantCompareOptions.operator ==(Zaldaryon.Pharos.Variants.VariantCompareOptions? left, Zaldaryon.Pharos.Variants.VariantCompareOptions? right) -> bool
+static Zaldaryon.Pharos.Variants.VariantComparison.CompareAsync(System.Action! a, System.Action! b, int repeat = 5, Zaldaryon.Pharos.Variants.VariantCompareOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Variants.VariantComparisonResult!>!
+static Zaldaryon.Pharos.Variants.VariantComparison.CompareAsync(System.Func<System.Threading.Tasks.Task!>! a, System.Func<System.Threading.Tasks.Task!>! b, int repeat = 5, Zaldaryon.Pharos.Variants.VariantCompareOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Variants.VariantComparisonResult!>!
+static Zaldaryon.Pharos.Variants.VariantComparison.CompareAsync(Zaldaryon.Pharos.Variants.IVariant! variantA, Zaldaryon.Pharos.Variants.IVariant! variantB, System.Func<System.Threading.Tasks.Task!>! body, int repeat = 5, Zaldaryon.Pharos.Variants.VariantCompareOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Variants.VariantComparisonResult!>!
+static Zaldaryon.Pharos.Variants.VariantEntry.operator !=(Zaldaryon.Pharos.Variants.VariantEntry? left, Zaldaryon.Pharos.Variants.VariantEntry? right) -> bool
+static Zaldaryon.Pharos.Variants.VariantEntry.operator ==(Zaldaryon.Pharos.Variants.VariantEntry? left, Zaldaryon.Pharos.Variants.VariantEntry? right) -> bool
+static Zaldaryon.Pharos.Variants.VariantMetricVerdict.operator !=(Zaldaryon.Pharos.Variants.VariantMetricVerdict? left, Zaldaryon.Pharos.Variants.VariantMetricVerdict? right) -> bool
+static Zaldaryon.Pharos.Variants.VariantMetricVerdict.operator ==(Zaldaryon.Pharos.Variants.VariantMetricVerdict? left, Zaldaryon.Pharos.Variants.VariantMetricVerdict? right) -> bool
+static Zaldaryon.Pharos.Variants.VariantSchedule.Build(System.Collections.Generic.IReadOnlyList<string!>! variants, int repeat = 1, bool interleave = true) -> System.Collections.Generic.IReadOnlyList<(string! Variant, int RepeatIndex)>!
+~override Zaldaryon.Pharos.Variants.MetricBudget.Equals(object obj) -> bool

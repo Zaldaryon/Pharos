@@ -20,7 +20,7 @@ internal sealed class ScenarioMetricsSession
 {
     private readonly ScenarioTestInfo _test;
     private readonly Metric _automatic;
-    private readonly MetricsCollector _collector = new();
+    private readonly MetricsCollector _collector;
     private readonly IDisposable _scope;
     private readonly IDisposable _bridge;
     private readonly DateTimeOffset _started = DateTimeOffset.UtcNow;
@@ -51,6 +51,10 @@ internal sealed class ScenarioMetricsSession
         _automatic = automatic;
         _client = client;
         _server = server;
+        IReadOnlyDictionary<string, string>? defaultTags = test.Configuration != null && test.Configuration.TryGetValue("variant", out string? variantName) && !string.IsNullOrWhiteSpace(variantName)
+            ? Tags(("variant", variantName))
+            : null;
+        _collector = new MetricsCollector(defaultTags);
         _scope = Metrics.BeginScope(_collector);
         try
         {

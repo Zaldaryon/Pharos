@@ -91,3 +91,12 @@ const Zaldaryon.Pharos.MSTest.ClientServerScenarioAttribute.DefaultTimeoutMs = 1
 const Zaldaryon.Pharos.MSTest.ServerScenarioAttribute.DefaultTimeoutMs = 120000 -> int
 override Zaldaryon.Pharos.MSTest.LiveAttribute.TestCategories.get -> System.Collections.Generic.IList<string!>!
 override Zaldaryon.Pharos.MSTest.ScenarioTestAttribute.ExecuteAsync(Microsoft.VisualStudio.TestTools.UnitTesting.ITestMethod! testMethod) -> System.Threading.Tasks.Task<Microsoft.VisualStudio.TestTools.UnitTesting.TestResult![]!>!
+Zaldaryon.Pharos.MSTest.VariantsAttribute
+Zaldaryon.Pharos.MSTest.VariantsAttribute.InlineNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.MSTest.VariantsAttribute.Interleave.get -> bool
+Zaldaryon.Pharos.MSTest.VariantsAttribute.Interleave.set -> void
+Zaldaryon.Pharos.MSTest.VariantsAttribute.Repeat.get -> int
+Zaldaryon.Pharos.MSTest.VariantsAttribute.Repeat.set -> void
+Zaldaryon.Pharos.MSTest.VariantsAttribute.VariantSetType.get -> System.Type?
+Zaldaryon.Pharos.MSTest.VariantsAttribute.VariantsAttribute(System.Type! variantSetType) -> void
+Zaldaryon.Pharos.MSTest.VariantsAttribute.VariantsAttribute(params string![]! names) -> void

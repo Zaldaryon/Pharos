@@ -52,6 +52,11 @@ public abstract class ClientScenarioBase : IScenarioLifecycle, IAsyncDisposable
     private IDisposable? _gate;
     private PooledClient? _pooled;
     private ScenarioContext? _environmentContext;
+    private Variants.ResolvedVariant? _activeVariant;
+
+    /// <summary>The active scenario context, providing cleanup hooks and <see cref="ScenarioContext.CompareAsync(Func{Task}, Func{Task}, int, Variants.VariantCompareOptions?, CancellationToken)"/>.</summary>
+    protected ScenarioContext Scenario => _environmentContext
+        ?? throw new InvalidOperationException("Scenario context is available once the scenario body begins.");
 
     private HeadlessClient? _client;
 
@@ -176,8 +181,23 @@ public abstract class ClientScenarioBase : IScenarioLifecycle, IAsyncDisposable
         try
         {
             HeadlessClientOptions options = ClientOptions;
+            _activeVariant = Variants.VariantResolver.ResolveActive(ScenarioTestInfo.Current);
             IReadOnlyList<string> mods = ScenarioAttributes.ClientMods(GetType());
-            ClientPoolKey key = new(options.BootMode, options.Width, options.Height, options.CharacterClass, string.Join("|", mods));
+            if (_activeVariant != null)
+            {
+                mods = _activeVariant.BootContext.FilterMods(mods, Vintagestory.API.Common.EnumAppSide.Client);
+                if (ScenarioTestInfo.Current is { } test)
+                {
+                    Dictionary<string, string> cfg = test.Configuration != null
+                        ? new Dictionary<string, string>(test.Configuration, StringComparer.Ordinal)
+                        : new Dictionary<string, string>(StringComparer.Ordinal);
+                    foreach ((string k, string v) in _activeVariant.ConfigurationEntries()) cfg[k] = v;
+                    test.Configuration = cfg;
+                    ScenarioAttemptState.Current?.SetConfiguration(cfg);
+                }
+            }
+            string modsKey = string.Join("|", mods) + (_activeVariant?.PoolKey is { } vk ? "|" + vk : "");
+            ClientPoolKey key = new(options.BootMode, options.Width, options.Height, options.CharacterClass, modsKey);
 
             _pooled = EffectiveIsolation == Isolation.Restart
                 ? null
@@ -186,6 +206,9 @@ public abstract class ClientScenarioBase : IScenarioLifecycle, IAsyncDisposable
             if (_pooled == null)
             {
                 ScenarioHostPool.Clear();
+                using IDisposable modSystemScope = _activeVariant != null
+                    ? Variants.ModSystemVariantHooks.Activate(_activeVariant.BootContext.DisabledModSystems)
+                    : Variants.ModSystemVariantHooks.Activate([]);
                 _pooled = PooledClient.Boot(options, mods, key);
 
                 // An engine-mode client here never joins a server, so its mods never start: its
@@ -313,11 +336,21 @@ public abstract class ClientScenarioBase : IScenarioLifecycle, IAsyncDisposable
         _gate = null;
     }
 
-    Task IScenarioLifecycle.ApplyEnvironmentsAsync(CancellationToken cancellationToken)
+    Task IScenarioLifecycle.ApplyEnvironmentsAsync(CancellationToken cancellationToken) =>
+        ApplyEnvironmentsInternalAsync(cancellationToken);
+
+    private async Task ApplyEnvironmentsInternalAsync(CancellationToken cancellationToken)
     {
         ScenarioTestInfo test = ScenarioTestInfo.Current ?? throw new InvalidOperationException("Scenario test information is not available.");
         _environmentContext = new ScenarioContext(server: null, Client, session: null);
-        return ScenarioEnvironments.ApplyAsync(test.TestClass, test.Method, _environmentContext, cancellationToken);
+        await ScenarioEnvironments.ApplyAsync(test.TestClass, test.Method, _environmentContext, cancellationToken).ConfigureAwait(false);
+
+        if (_activeVariant is { } resolved)
+        {
+            Variants.VariantContext variantContext = new(resolved.Name, server: null, Client, session: null, serverDataPath: null, clientDataPath: Client.DataPath);
+            await resolved.Variant.ApplyAsync(variantContext, cancellationToken).ConfigureAwait(false);
+            _environmentContext.OnCleanup(ct => resolved.Variant.RevertAsync(variantContext, ct));
+        }
     }
 
     Task IScenarioLifecycle.CleanupEnvironmentsAsync(CancellationToken cancellationToken) => CleanupEnvironmentsAsync(cancellationToken);

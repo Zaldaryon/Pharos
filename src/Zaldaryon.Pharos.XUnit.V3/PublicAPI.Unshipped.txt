@@ -19,3 +19,14 @@ override Zaldaryon.Pharos.XUnit.V3.Execution.ScenarioTestRunnerV3.DisposeTestCla
 override Zaldaryon.Pharos.XUnit.V3.Execution.ScenarioTestRunnerV3.RunTest(Xunit.v3.XunitTestRunnerContext! ctxt) -> System.Threading.Tasks.ValueTask<System.TimeSpan>
 override Zaldaryon.Pharos.XUnit.V3.LanguagesAttribute.GetData(System.Reflection.MethodInfo! testMethod, Xunit.Sdk.DisposalTracker! disposalTracker) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyCollection<Xunit.ITheoryDataRow!>!>
 override Zaldaryon.Pharos.XUnit.V3.LanguagesAttribute.SupportsDiscoveryEnumeration() -> bool
+Zaldaryon.Pharos.XUnit.V3.VariantsAttribute
+Zaldaryon.Pharos.XUnit.V3.VariantsAttribute.InlineNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.XUnit.V3.VariantsAttribute.Interleave.get -> bool
+Zaldaryon.Pharos.XUnit.V3.VariantsAttribute.Interleave.set -> void
+Zaldaryon.Pharos.XUnit.V3.VariantsAttribute.Repeat.get -> int
+Zaldaryon.Pharos.XUnit.V3.VariantsAttribute.Repeat.set -> void
+Zaldaryon.Pharos.XUnit.V3.VariantsAttribute.VariantSetType.get -> System.Type?
+Zaldaryon.Pharos.XUnit.V3.VariantsAttribute.VariantsAttribute(System.Type! variantSetType) -> void
+Zaldaryon.Pharos.XUnit.V3.VariantsAttribute.VariantsAttribute(params string![]! names) -> void
+override Zaldaryon.Pharos.XUnit.V3.VariantsAttribute.GetData(System.Reflection.MethodInfo! testMethod, Xunit.Sdk.DisposalTracker! disposalTracker) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyCollection<Xunit.ITheoryDataRow!>!>
+override Zaldaryon.Pharos.XUnit.V3.VariantsAttribute.SupportsDiscoveryEnumeration() -> bool

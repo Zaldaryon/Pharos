@@ -14,3 +14,14 @@ Zaldaryon.Pharos.XUnit.ClientSettingsPairwiseAttribute.SpaceType.get -> System.T
 override Zaldaryon.Pharos.XUnit.AllLanguagesAttribute.GetData(System.Reflection.MethodInfo! testMethod) -> System.Collections.Generic.IEnumerable<object![]!>!
 override Zaldaryon.Pharos.XUnit.ClientSettingsPairwiseAttribute.GetData(System.Reflection.MethodInfo! testMethod) -> System.Collections.Generic.IEnumerable<object![]!>!
 override Zaldaryon.Pharos.XUnit.LanguagesAttribute.GetData(System.Reflection.MethodInfo! testMethod) -> System.Collections.Generic.IEnumerable<object![]!>!
+Zaldaryon.Pharos.XUnit.VariantsAttribute
+Zaldaryon.Pharos.XUnit.VariantsAttribute.InlineNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.XUnit.VariantsAttribute.Interleave.get -> bool
+Zaldaryon.Pharos.XUnit.VariantsAttribute.Interleave.set -> void
+Zaldaryon.Pharos.XUnit.VariantsAttribute.Repeat.get -> int
+Zaldaryon.Pharos.XUnit.VariantsAttribute.Repeat.set -> void
+Zaldaryon.Pharos.XUnit.VariantsAttribute.VariantSetType.get -> System.Type?
+Zaldaryon.Pharos.XUnit.VariantsAttribute.VariantsAttribute(System.Type! variantSetType) -> void
+Zaldaryon.Pharos.XUnit.VariantsAttribute.VariantsAttribute(params string![]! names) -> void
+override Zaldaryon.Pharos.XUnit.VariantsAttribute.GetData(System.Reflection.MethodInfo! testMethod) -> System.Collections.Generic.IEnumerable<object![]!>!
+override Zaldaryon.Pharos.XUnit.Execution.ScenarioTheoryDiscoverer.Discover(Xunit.Abstractions.ITestFrameworkDiscoveryOptions! discoveryOptions, Xunit.Abstractions.ITestMethod! testMethod, Xunit.Abstractions.IAttributeInfo! theoryAttribute) -> System.Collections.Generic.IEnumerable<Xunit.Sdk.IXunitTestCase!>!

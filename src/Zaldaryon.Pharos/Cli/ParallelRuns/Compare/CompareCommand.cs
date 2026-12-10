@@ -14,6 +14,12 @@ internal sealed record CompareOptions
     /// <summary>What to compare against: a git ref, a run manifest, a mod build or <c>id@version</c>.</summary>
     public required string BaselineSpec { get; init; }
 
+    /// <summary>When true, compares feature variants recorded inside one run instead of two separate baselines.</summary>
+    public bool Variants { get; init; }
+
+    /// <summary>Optional baseline variant name for <see cref="Variants"/> mode (defaults to the first variant).</summary>
+    public string? BaselineVariant { get; init; }
+
     /// <summary>How many runs each side gets, interleaved.</summary>
     public int Repeat { get; init; } = 5;
 
@@ -83,6 +89,12 @@ internal sealed record CompareOptions
                 case "--baseline" or "-b":
                     baseline = Value();
                     break;
+                case "--variants":
+                    options = options with { Variants = true };
+                    break;
+                case "--baseline-variant":
+                    options = options with { BaselineVariant = Value() };
+                    break;
                 case "--repeat":
                     options = options with { Repeat = Positive(arg, Value()) };
                     break;
@@ -151,8 +163,14 @@ internal sealed record CompareOptions
             }
         }
 
-        if (target == null) throw new ArgumentException("Name the test assembly or project to compare.");
-        if (baseline == null) throw new ArgumentException("Name a baseline with --baseline <git ref | run.json | mod zip | id@version>.");
+        if (target == null) throw new ArgumentException("Name the test assembly, project, or pharos-run.json to compare.");
+        if (options.Variants)
+        {
+            if (baseline != null) throw new ArgumentException("--baseline cannot be combined with --variants; use --baseline-variant <name> instead.");
+            return options with { Target = target, BaselineSpec = "" };
+        }
+
+        if (baseline == null) throw new ArgumentException("Name a baseline with --baseline <git ref | run.json | mod zip | id@version>, or pass --variants.");
         return options with { Target = target, BaselineSpec = baseline };
     }
 
@@ -367,6 +385,7 @@ internal static class CompareCommand
         pharos compare - compare the same tests against a baseline
 
         Usage: pharos compare <test project|assembly> --baseline <spec> [options]
+               pharos compare <test project|assembly|pharos-run.json> --variants [options]
 
           --baseline <spec>       What to compare against:
                                     a git ref          built in a temporary worktree (origin/main)
@@ -374,6 +393,8 @@ internal static class CompareCommand
                                     a folder           one holding pharos-run.json, or a mod build
                                     a mod zip/folder/dll  staged instead of the declared build
                                     <id>@<version>     a released zip from the local mod cache
+          --variants              Compare [Variants] rows inside a single run or run manifest
+          --baseline-variant <n>  Baseline variant name for --variants (default: first variant)
           --repeat <n>            Runs per side, interleaved (default: 5)
           --filter <expr>         A dotnet test filter
           -p, --parallel <n>      Workers per run (default: 1)
@@ -457,6 +478,12 @@ internal static class CompareCommand
             return ExitError;
         }
 
+        CompareAnalysisOptions analysis = new(options.Alpha, options.MinEffect, options.BootstrapSamples, options.Seed, budgets);
+        if (options.Variants)
+        {
+            return await CompareVariantsAsync(options, analysis, stdout, stderr).ConfigureAwait(false);
+        }
+
         string root = Environment.CurrentDirectory;
         BaselineEnvironment environment = new(root, DataRoot(), GitRefExists);
         BaselinePlan plan;
@@ -470,7 +497,6 @@ internal static class CompareCommand
             return ExitError;
         }
 
-        CompareAnalysisOptions analysis = new(options.Alpha, options.MinEffect, options.BootstrapSamples, options.Seed, budgets);
         string results = Path.GetFullPath(options.ResultsDirectory);
         Directory.CreateDirectory(results);
 
@@ -481,6 +507,70 @@ internal static class CompareCommand
             BaselineKind.GitRef => await CompareInterleavedAsync(options, analysis, plan, worktree!, stdout, stderr).ConfigureAwait(false),
             _ => await CompareAgainstModBuildAsync(options, analysis, plan, stdout, stderr).ConfigureAwait(false),
         };
+    }
+
+    private static async Task<int> CompareVariantsAsync(CompareOptions options, CompareAnalysisOptions analysis,
+        TextWriter stdout, TextWriter stderr)
+    {
+        ScenarioRunManifest manifest;
+        string? existingManifest = ResolveExistingManifest(options.Target);
+        if (existingManifest != null)
+        {
+            manifest = ScenarioRunManifestWriter.Load(existingManifest);
+        }
+        else
+        {
+            string results = Path.GetFullPath(options.ResultsDirectory);
+            Directory.CreateDirectory(results);
+            HashSet<string> built = new(StringComparer.Ordinal);
+            int exit = await RunSideAsync(options, "variants", 1, options.Target, Environment.CurrentDirectory,
+                new Dictionary<string, string>(), built, stdout, stderr).ConfigureAwait(false);
+            if (exit == RunCommand.ExitError) return ExitError;
+            manifest = LoadManifest(options, "variants", 1);
+        }
+
+        VariantSuiteComparison suite;
+        try
+        {
+            suite = VariantCompareModel.Build(manifest, analysis, options.BaselineVariant);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException)
+        {
+            stderr.WriteLine($"Error: {ex.Message}");
+            return ExitError;
+        }
+
+        int exitCode = suite.OverBudget.Count > 0 ? ExitOverBudget : ExitOk;
+        stdout.WriteLine();
+        VariantCompareModel.WriteConsole(suite, analysis, stdout);
+        if (options.MarkdownPath is { } markdown)
+        {
+            File.WriteAllText(markdown, VariantCompareModel.Markdown(suite));
+            stdout.WriteLine($"Markdown: {Path.GetFullPath(markdown)}");
+        }
+        if (options.JsonPath is { } json)
+        {
+            File.WriteAllText(json, VariantCompareModel.Json(suite, analysis, exitCode));
+            stdout.WriteLine($"JSON: {Path.GetFullPath(json)}");
+        }
+
+        return exitCode;
+    }
+
+    private static string? ResolveExistingManifest(string target)
+    {
+        if (File.Exists(target) && target.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
+        {
+            return target;
+        }
+
+        if (Directory.Exists(target))
+        {
+            string candidate = Path.Combine(target, "pharos-run.json");
+            if (File.Exists(candidate)) return candidate;
+        }
+
+        return null;
     }
 
     // A previous run: only the candidate runs, so nothing is interleaved.

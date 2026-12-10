@@ -3350,6 +3350,20 @@
     },
     {
       "assemblyName": "VintagestoryAPI",
+      "typeName": "Vintagestory.API.Common.ModSystem",
+      "kind": "Method",
+      "memberName": "ShouldLoad",
+      "signatures": [
+        "public instance System.Boolean ShouldLoad(Vintagestory.API.Common.EnumAppSide)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Variants.ModSystemVariantHooks.EnsurePatched"
+      ],
+      "required": true,
+      "exactOverload": true
+    },
+    {
+      "assemblyName": "VintagestoryAPI",
       "typeName": "Vintagestory.API.Client.GuiElementHorizontalTabs",
       "kind": "Field",
       "memberName": "tabWidths",

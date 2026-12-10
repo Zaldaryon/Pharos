@@ -239,6 +239,7 @@ public static class ReportCommand
         }
 
         AppendHtmlSandboxEvents(html, results, tests);
+        AppendHtmlVariants(html, manifest);
 
         html.AppendLine("<h2>Failures</h2>");
         List<TrxResult> failed = results.Where(result => result.Failed)
@@ -294,6 +295,55 @@ public static class ReportCommand
 
         html.AppendLine("</body></html>");
         return html.ToString();
+    }
+
+    private static void AppendHtmlVariants(StringBuilder html, ScenarioRunManifest? manifest)
+    {
+        if (manifest == null) return;
+        var groups = VariantGroups(manifest);
+        if (groups.Count == 0) return;
+
+        html.AppendLine("<h2>Variants</h2>");
+        foreach (var group in groups)
+        {
+            html.Append("<h3><code>").Append(Html(group.Key)).AppendLine("</code></h3>");
+            html.AppendLine("<table><thead><tr><th>Variant</th><th>Runs</th><th>Passed</th><th>Failed</th><th>Metrics</th></tr></thead><tbody>");
+            foreach (var variant in group.Variants)
+            {
+                string css = variant.Failed > 0 ? "failed" : "passed";
+                html.Append("<tr><td><code>").Append(Html(variant.Name)).Append("</code></td><td>")
+                    .Append(variant.Runs).Append("</td><td class=\"passed\">").Append(variant.Passed)
+                    .Append("</td><td class=\"").Append(css).Append("\">").Append(variant.Failed)
+                    .Append("</td><td>").Append(variant.MetricCount).AppendLine("</td></tr>");
+            }
+            html.AppendLine("</tbody></table>");
+        }
+    }
+
+    private static IReadOnlyList<(string Key, IReadOnlyList<(string Name, int Runs, int Passed, int Failed, int MetricCount)> Variants)> VariantGroups(ScenarioRunManifest manifest)
+    {
+        var variantTests = manifest.Tests
+            .Where(t => t.Configuration != null && t.Configuration.TryGetValue("variant", out string? v) && !string.IsNullOrWhiteSpace(v))
+            .ToList();
+        if (variantTests.Count == 0) return [];
+
+        return variantTests
+            .GroupBy(t => t.FullyQualifiedName, StringComparer.Ordinal)
+            .OrderBy(g => g.Key, StringComparer.Ordinal)
+            .Select(testGroup => (
+                testGroup.Key,
+                (IReadOnlyList<(string Name, int Runs, int Passed, int Failed, int MetricCount)>)testGroup
+                    .GroupBy(t => t.Configuration!["variant"], StringComparer.Ordinal)
+                    .Select(vg =>
+                    {
+                        int runs = vg.Sum(t => t.VariantSamples?.Count ?? 1);
+                        int passed = vg.Count(t => t.FinalOutcome is "Passed");
+                        int failed = vg.Count(t => t.FinalOutcome is not ("Passed" or "Skipped" or "NotExecuted"));
+                        int metrics = vg.SelectMany(t => t.Metrics?.Keys ?? []).Distinct(StringComparer.Ordinal).Count();
+                        return (vg.Key, runs, passed, failed, metrics);
+                    })
+                    .ToList()))
+            .ToList();
     }
 
     private static void AppendHtmlTable(StringBuilder html, IEnumerable<TrxResult> results,
@@ -459,6 +509,29 @@ public static class ReportCommand
         }
 
         List<TrxResult> slow = results.OrderByDescending(result => result.Duration).Take(10).ToList();
+        if (manifest != null)
+        {
+            var variantGroups = VariantGroups(manifest);
+            if (variantGroups.Count > 0)
+            {
+                markdown.AppendLine();
+                markdown.AppendLine("### Variants");
+                foreach (var group in variantGroups)
+                {
+                    markdown.AppendLine();
+                    markdown.AppendLine($"#### `{Cell(group.Key)}`");
+                    markdown.AppendLine();
+                    markdown.AppendLine("| Variant | Runs | Passed | Failed | Metrics |");
+                    markdown.AppendLine("| --- | --- | --- | --- | --- |");
+                    foreach (var v in group.Variants)
+                    {
+                        markdown.Append("| `").Append(Cell(v.Name)).Append("` | ").Append(v.Runs)
+                            .Append(" | ").Append(v.Passed).Append(" | ").Append(v.Failed)
+                            .Append(" | ").Append(v.MetricCount).AppendLine(" |");
+                    }
+                }
+            }
+        }
         markdown.AppendLine();
         markdown.AppendLine("### Slowest");
         markdown.AppendLine();

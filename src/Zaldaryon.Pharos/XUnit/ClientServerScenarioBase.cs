@@ -64,6 +64,11 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
     private HeadlessClient? _client;
     private ClientServerLoopbackSession? _session;
     private ScenarioContext? _environmentContext;
+    private Variants.ResolvedVariant? _activeVariant;
+
+    /// <summary>The active scenario context, providing cleanup hooks and <see cref="ScenarioContext.CompareAsync(Func{Task}, Func{Task}, int, Variants.VariantCompareOptions?, CancellationToken)"/>.</summary>
+    protected ScenarioContext Scenario => _environmentContext
+        ?? throw new InvalidOperationException("Scenario context is available once the scenario body begins.");
     private IDisposable? _classSettings;
     private bool _disposed;
     private IDisposable? _gate;
@@ -549,6 +554,7 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
         try
         {
             bool rollback = EffectiveIsolation == Isolation.Rollback && WaitForPlayerJoinOnInit;
+            _activeVariant = Variants.VariantResolver.ResolveActive(ScenarioTestInfo.Current);
             _configuration = ScenarioAttributes.Configuration(GetType());
             _bootWorld = _configuration.ApplyWorldValues(WorldPresetCache.Resolve(WorldOptions));
             _files = ScenarioAttributes.DataFiles(GetType(), _configuration, EnumAppSide.Server, EnumAppSide.Client);
@@ -567,7 +573,12 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
 
             ScenarioHostPool.Clear();
             long bootStart = System.Diagnostics.Stopwatch.GetTimestamp();
-            await StartAsync().ConfigureAwait(false);
+            using (IDisposable modSystemScope = _activeVariant != null
+                ? Variants.ModSystemVariantHooks.Activate(_activeVariant.BootContext.DisabledModSystems)
+                : Variants.ModSystemVariantHooks.Activate([]))
+            {
+                await StartAsync().ConfigureAwait(false);
+            }
             AddSandboxAllowedRoots();
 
             // Checked before the pair is snapshotted or pooled: a pair that fails it is torn down.
@@ -665,11 +676,21 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
         }
     }
 
-    Task IScenarioLifecycle.ApplyEnvironmentsAsync(CancellationToken cancellationToken)
+    Task IScenarioLifecycle.ApplyEnvironmentsAsync(CancellationToken cancellationToken) =>
+        ApplyEnvironmentsInternalAsync(cancellationToken);
+
+    private async Task ApplyEnvironmentsInternalAsync(CancellationToken cancellationToken)
     {
         ScenarioTestInfo test = ScenarioTestInfo.Current ?? throw new InvalidOperationException("Scenario test information is not available.");
         _environmentContext = new ScenarioContext(_serverHost, _client, _session);
-        return ScenarioEnvironments.ApplyAsync(test.TestClass, test.Method, _environmentContext, cancellationToken);
+        await ScenarioEnvironments.ApplyAsync(test.TestClass, test.Method, _environmentContext, cancellationToken).ConfigureAwait(false);
+
+        if (_activeVariant is { } resolved)
+        {
+            Variants.VariantContext variantContext = new(resolved.Name, _serverHost, _client, _session, _serverHost?.DataPath, _client?.DataPath);
+            await resolved.Variant.ApplyAsync(variantContext, cancellationToken).ConfigureAwait(false);
+            _environmentContext.OnCleanup(ct => resolved.Variant.RevertAsync(variantContext, ct));
+        }
     }
 
     Task IScenarioLifecycle.CleanupEnvironmentsAsync(CancellationToken cancellationToken) => CleanupEnvironmentsAsync(cancellationToken);
@@ -837,7 +858,7 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
             client.Width,
             client.Height,
             _files.Key,
-            _configuration.Key);
+            _activeVariant?.PoolKey is { } variantKey ? _configuration.Key + "|" + variantKey : _configuration.Key);
     }
 
     private IReadOnlyList<string> StagedClientModPaths => ScenarioAttributes.HasExplicitClientMods(GetType())

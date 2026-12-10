@@ -97,6 +97,14 @@ internal static class ScenarioAttributes
             }
         }
 
+        if (Variants.VariantResolver.ResolveActive(ScenarioTestInfo.Current) is { } variant)
+        {
+            foreach ((string key, JToken value) in variant.BootContext.WorldConfig)
+            {
+                world[key] = value.DeepClone();
+            }
+        }
+
         return new ScenarioConfiguration(world, server, modFiles);
     }
 
@@ -104,6 +112,19 @@ internal static class ScenarioAttributes
     public static void RecordConfiguration(ScenarioConfiguration configuration, ServerWorldOptions world, DataFileSet files)
     {
         IReadOnlyDictionary<string, string>? manifest = configuration.ForRunManifest(world, files);
+        if (Variants.VariantResolver.ResolveActive(ScenarioTestInfo.Current) is { } variant)
+        {
+            Dictionary<string, string> combined = manifest != null
+                ? new Dictionary<string, string>(manifest, StringComparer.Ordinal)
+                : new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach ((string key, string value) in variant.ConfigurationEntries())
+            {
+                combined[key] = value;
+            }
+
+            manifest = combined;
+        }
+
         if (ScenarioTestInfo.Current is { } test) test.Configuration = manifest;
         ScenarioAttemptState.Current?.SetConfiguration(manifest);
     }

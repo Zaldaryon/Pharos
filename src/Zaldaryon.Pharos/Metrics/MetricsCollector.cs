@@ -9,6 +9,15 @@ namespace Zaldaryon.Pharos.Metrics;
 public class MetricsCollector
 {
     private readonly ConcurrentDictionary<string, SeriesBuilder> _series = new(StringComparer.Ordinal);
+    private readonly IReadOnlyDictionary<string, string>? _defaultTags;
+
+    /// <summary>Creates a metric collector.</summary>
+    public MetricsCollector() : this(defaultTags: null) { }
+
+    internal MetricsCollector(IReadOnlyDictionary<string, string>? defaultTags)
+    {
+        _defaultTags = defaultTags is { Count: > 0 } ? new Dictionary<string, string>(defaultTags, StringComparer.Ordinal) : null;
+    }
 
     /// <summary>Records one value.</summary>
     /// <param name="name">The metric's name. Names are compared exactly.</param>
@@ -31,7 +40,7 @@ public class MetricsCollector
 
         MetricClock actualClock = clock ?? (unit == MetricUnit.Milliseconds ? MetricClock.Stopwatch : MetricClock.Exact);
         string key = name.Trim();
-        SeriesBuilder builder = _series.GetOrAdd(key, _ => new SeriesBuilder(key, unit, direction, actualClock, Copy(tags)));
+        SeriesBuilder builder = _series.GetOrAdd(key, _ => new SeriesBuilder(key, unit, direction, actualClock, MergeTags(_defaultTags, tags)));
         builder.Add(value);
     }
 
@@ -103,6 +112,23 @@ public class MetricsCollector
                 Record(series.Name, sample, series.Unit, series.Direction, series.Clock, series.Tags);
             }
         }
+    }
+
+    private static IReadOnlyDictionary<string, string> MergeTags(
+        IReadOnlyDictionary<string, string>? defaults,
+        IReadOnlyDictionary<string, string>? explicitTags)
+    {
+        if (defaults is null || defaults.Count == 0) return Copy(explicitTags);
+        Dictionary<string, string> merged = new(defaults, StringComparer.Ordinal);
+        if (explicitTags != null)
+        {
+            foreach ((string key, string value) in explicitTags)
+            {
+                merged[key] = value;
+            }
+        }
+
+        return merged;
     }
 
     private static IReadOnlyDictionary<string, string> Copy(IReadOnlyDictionary<string, string>? tags) =>

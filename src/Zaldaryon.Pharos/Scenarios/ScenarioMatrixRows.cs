@@ -130,6 +130,21 @@ internal static class ScenarioMatrixRows
             .Select(code => new ScenarioMatrixRow([code])).ToList();
     }
 
+    /// <summary>One row per scheduled variant repeat for <c>[Variants]</c>.</summary>
+    public static IReadOnlyList<ScenarioMatrixRow> Variants(MethodInfo method, Zaldaryon.Pharos.Variants.IVariantAttribute attribute)
+    {
+        ArgumentNullException.ThrowIfNull(method);
+        ArgumentNullException.ThrowIfNull(attribute);
+        if (method.GetParameters() is not [{ ParameterType: var type }] || type != typeof(string))
+        {
+            throw new ArgumentException("[Variants] requires a test method with one string parameter.");
+        }
+
+        IReadOnlyList<string> names = Zaldaryon.Pharos.Variants.VariantResolver.ResolveNames(attribute);
+        IReadOnlyList<(string Variant, int RepeatIndex)> schedule = Zaldaryon.Pharos.Variants.VariantSchedule.Build(names, attribute.Repeat, attribute.Interleave);
+        return schedule.Select(entry => new ScenarioMatrixRow([entry.Variant])).ToList();
+    }
+
     private static ClientSettingsProfile Profile(string entry)
     {
         int colon = entry.IndexOf(':');

@@ -87,3 +87,12 @@ Zaldaryon.Pharos.NUnit.WorldConfigMatrixAttribute.WorldConfigMatrixAttribute(str
 const Zaldaryon.Pharos.NUnit.ClientScenarioAttribute.DefaultTimeoutMs = 120000 -> int
 const Zaldaryon.Pharos.NUnit.ClientServerScenarioAttribute.DefaultTimeoutMs = 180000 -> int
 const Zaldaryon.Pharos.NUnit.ServerScenarioAttribute.DefaultTimeoutMs = 120000 -> int
+Zaldaryon.Pharos.NUnit.VariantsAttribute
+Zaldaryon.Pharos.NUnit.VariantsAttribute.InlineNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.NUnit.VariantsAttribute.Interleave.get -> bool
+Zaldaryon.Pharos.NUnit.VariantsAttribute.Interleave.set -> void
+Zaldaryon.Pharos.NUnit.VariantsAttribute.Repeat.get -> int
+Zaldaryon.Pharos.NUnit.VariantsAttribute.Repeat.set -> void
+Zaldaryon.Pharos.NUnit.VariantsAttribute.VariantSetType.get -> System.Type?
+Zaldaryon.Pharos.NUnit.VariantsAttribute.VariantsAttribute(System.Type! variantSetType) -> void
+Zaldaryon.Pharos.NUnit.VariantsAttribute.VariantsAttribute(params string![]! names) -> void
