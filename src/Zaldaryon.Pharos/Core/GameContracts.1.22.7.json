@@ -569,6 +569,48 @@
     },
     {
       "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.AlloyRecipe",
+      "kind": "Method",
+      "memberName": "GetTotalOutputQuantity",
+      "signatures": [
+        "public instance System.Double GetTotalOutputQuantity(Vintagestory.API.Common.ItemStack[], System.Boolean)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.CrucibleFacade.get_MatchingAlloy"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.AlloyRecipe",
+      "kind": "Field",
+      "memberName": "Ingredients",
+      "signatures": [
+        "public instance Vintagestory.GameContent.MetalAlloyIngredient[] Ingredients"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.CrucibleFacade.get_MatchingAlloy"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.AlloyRecipe",
+      "kind": "Field",
+      "memberName": "Output",
+      "signatures": [
+        "public instance Vintagestory.API.Common.JsonItemStack Output"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.CrucibleFacade.get_MatchingAlloy"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
       "typeName": "Vintagestory.GameContent.BEBehaviorBurning",
       "kind": "Field",
       "memberName": "IsBurning",
@@ -594,6 +636,157 @@
       ],
       "required": true,
       "exactOverload": true
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityAnvil",
+      "kind": "Property",
+      "memberName": "CanWorkCurrent",
+      "signatures": [
+        "public instance System.Boolean CanWorkCurrent { get public; }"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.AnvilFacade.SmithAsync",
+        "Zaldaryon.Pharos.Server.AnvilFacade.get_State"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityAnvil",
+      "kind": "Method",
+      "memberName": "OnHit",
+      "signatures": [
+        "public instance System.Void OnHit(Vintagestory.API.MathTools.Vec3i)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.AnvilSimulator.Create"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityAnvil",
+      "kind": "Method",
+      "memberName": "OnSplit",
+      "signatures": [
+        "public instance System.Void OnSplit(Vintagestory.API.MathTools.Vec3i)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.AnvilSimulator.Create"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityAnvil",
+      "kind": "Method",
+      "memberName": "OnUpset",
+      "signatures": [
+        "public instance System.Void OnUpset(Vintagestory.API.MathTools.Vec3i, Vintagestory.API.MathTools.BlockFacing)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.AnvilSimulator.Create"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityAnvil",
+      "kind": "Property",
+      "memberName": "SelectedRecipe",
+      "signatures": [
+        "public instance Vintagestory.GameContent.SmithingRecipe SelectedRecipe { get public; }"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.AnvilFacade.SmithAsync",
+        "Zaldaryon.Pharos.Server.AnvilFacade.get_State"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityAnvil",
+      "kind": "Field",
+      "memberName": "SelectedRecipeId",
+      "signatures": [
+        "public instance System.Int32 SelectedRecipeId"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.AnvilFacade.get_State"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityAnvil",
+      "kind": "Field",
+      "memberName": "Voxels",
+      "signatures": [
+        "public instance System.Byte[,,] Voxels"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.AnvilFacade.Matches",
+        "Zaldaryon.Pharos.Server.AnvilFacade.SmithAsync",
+        "Zaldaryon.Pharos.Server.AnvilFacade.get_State",
+        "Zaldaryon.Pharos.Server.AnvilFacade.get_Voxels",
+        "Zaldaryon.Pharos.Server.AnvilSimulator.Create"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityAnvil",
+      "kind": "Property",
+      "memberName": "WorkItemStack",
+      "signatures": [
+        "public instance Vintagestory.API.Common.ItemStack WorkItemStack { get public; }"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.AnvilFacade.Matches",
+        "Zaldaryon.Pharos.Server.AnvilFacade.Reheat",
+        "Zaldaryon.Pharos.Server.AnvilFacade.SmithAsync",
+        "Zaldaryon.Pharos.Server.AnvilFacade.get_MatchingRecipes",
+        "Zaldaryon.Pharos.Server.AnvilFacade.get_State"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityAnvil",
+      "kind": "Property",
+      "memberName": "recipeVoxels",
+      "signatures": [
+        "public instance System.Boolean[,,] recipeVoxels { get public; }"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.AnvilFacade.SmithAsync",
+        "Zaldaryon.Pharos.Server.AnvilFacade.get_RecipeVoxels"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityAnvil",
+      "kind": "Field",
+      "memberName": "rotation",
+      "signatures": [
+        "public instance System.Int32 rotation"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.AnvilFacade.get_State"
+      ],
+      "required": true,
+      "exactOverload": false
     },
     {
       "assemblyName": "VSSurvivalMod",
@@ -648,6 +841,105 @@
       ],
       "drivers": [
         "Zaldaryon.Pharos.Server.BarrelFacade.get_State"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityBloomery",
+      "kind": "Method",
+      "memberName": "CanAdd",
+      "signatures": [
+        "public instance System.Boolean CanAdd(Vintagestory.API.Common.ItemStack, System.Int32)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.BloomeryFacade.Put"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityBloomery",
+      "kind": "Method",
+      "memberName": "CanIgnite",
+      "signatures": [
+        "public instance System.Boolean CanIgnite()"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.BloomeryFacade.Ignite"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityBloomery",
+      "kind": "Property",
+      "memberName": "IsBurning",
+      "signatures": [
+        "public instance System.Boolean IsBurning { get public; }"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.BloomeryFacade.get_State"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityBloomery",
+      "kind": "Method",
+      "memberName": "TryAdd",
+      "signatures": [
+        "public instance System.Boolean TryAdd(Vintagestory.API.Common.IPlayer, System.Int32)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.BloomeryFacade.Add"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityBloomery",
+      "kind": "Method",
+      "memberName": "TryIgnite",
+      "signatures": [
+        "public instance System.Boolean TryIgnite()"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.BloomeryFacade.Ignite"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityBloomery",
+      "kind": "Field",
+      "memberName": "bloomeryInv",
+      "signatures": [
+        "internal instance Vintagestory.API.Common.InventoryGeneric bloomeryInv"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.BloomeryFacade.Put",
+        "Zaldaryon.Pharos.Server.BloomeryFacade.get_State"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityBloomery",
+      "kind": "Field",
+      "memberName": "burningUntilTotalDays",
+      "signatures": [
+        "private instance System.Double burningUntilTotalDays"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.BloomeryFacade.get_State"
       ],
       "required": true,
       "exactOverload": false
@@ -731,6 +1023,7 @@
         "public instance Vintagestory.API.Common.InventoryBase Inventory { get public; }"
       ],
       "drivers": [
+        "Zaldaryon.Pharos.Server.CrucibleFacade.FirepitInventory",
         "Zaldaryon.Pharos.Server.FirepitFacade.AddFuel",
         "Zaldaryon.Pharos.Server.FirepitFacade.Fill",
         "Zaldaryon.Pharos.Server.FirepitFacade.WatchSlotChanges",
@@ -827,6 +1120,79 @@
     },
     {
       "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityForge",
+      "kind": "Method",
+      "memberName": "BlowAirInto",
+      "signatures": [
+        "public instance System.Void BlowAirInto(System.Single, Vintagestory.API.MathTools.BlockFacing)",
+        "public instance System.Void BlowAirInto(Vintagestory.API.Common.IWorldAccessor, Vintagestory.API.MathTools.BlockPos, System.Single, Vintagestory.API.MathTools.BlockFacing)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.ForgeFacade.BlowAir"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityForge",
+      "kind": "Property",
+      "memberName": "FuelLevel",
+      "signatures": [
+        "public instance System.Single FuelLevel { get public; }"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.ForgeFacade.Ignite",
+        "Zaldaryon.Pharos.Server.ForgeFacade.get_State"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityForge",
+      "kind": "Property",
+      "memberName": "Inventory",
+      "signatures": [
+        "public instance Vintagestory.API.Common.InventoryBase Inventory { get public; }"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.ForgeFacade.Put",
+        "Zaldaryon.Pharos.Server.ForgeFacade.get_State"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityForge",
+      "kind": "Property",
+      "memberName": "IsBurning",
+      "signatures": [
+        "public instance System.Boolean IsBurning { get public; }"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.ForgeFacade.get_State"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityForge",
+      "kind": "Method",
+      "memberName": "TryIgnite",
+      "signatures": [
+        "public instance System.Void TryIgnite()"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.ForgeFacade.Ignite"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
       "typeName": "Vintagestory.GameContent.BlockEntityHenBox",
       "kind": "Method",
       "memberName": "CountEggs",
@@ -863,6 +1229,104 @@
       ],
       "drivers": [
         "Zaldaryon.Pharos.Server.AnimalDriver.HenBox"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityIngotMold",
+      "kind": "Field",
+      "memberName": "ContentsLeft",
+      "signatures": [
+        "public instance Vintagestory.API.Common.ItemStack ContentsLeft"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.MoldFacade.get_State"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityIngotMold",
+      "kind": "Field",
+      "memberName": "ContentsRight",
+      "signatures": [
+        "public instance Vintagestory.API.Common.ItemStack ContentsRight"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.MoldFacade.get_State"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityIngotMold",
+      "kind": "Field",
+      "memberName": "FillLevelLeft",
+      "signatures": [
+        "public instance System.Int32 FillLevelLeft"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.MoldFacade.get_State"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityIngotMold",
+      "kind": "Field",
+      "memberName": "FillLevelRight",
+      "signatures": [
+        "public instance System.Int32 FillLevelRight"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.MoldFacade.get_State"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityIngotMold",
+      "kind": "Method",
+      "memberName": "GetStateAwareMoldedStacks",
+      "signatures": [
+        "public instance Vintagestory.API.Common.ItemStack[] GetStateAwareMoldedStacks()"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.MoldFacade.get_State"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityIngotMold",
+      "kind": "Field",
+      "memberName": "ShatteredLeft",
+      "signatures": [
+        "public instance System.Boolean ShatteredLeft"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.MoldFacade.get_State"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityIngotMold",
+      "kind": "Field",
+      "memberName": "ShatteredRight",
+      "signatures": [
+        "public instance System.Boolean ShatteredRight"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.MoldFacade.get_State"
       ],
       "required": true,
       "exactOverload": false
@@ -1085,6 +1549,90 @@
     },
     {
       "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityToolMold",
+      "kind": "Field",
+      "memberName": "FillLevel",
+      "signatures": [
+        "public instance System.Int32 FillLevel"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.MoldFacade.get_State"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityToolMold",
+      "kind": "Method",
+      "memberName": "GetMoldedStacks",
+      "signatures": [
+        "public instance Vintagestory.API.Common.ItemStack[] GetMoldedStacks(Vintagestory.API.Common.ItemStack)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.MoldFacade.get_State"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityToolMold",
+      "kind": "Property",
+      "memberName": "IsHardened",
+      "signatures": [
+        "public instance System.Boolean IsHardened { get public; }"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.MoldFacade.get_State"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityToolMold",
+      "kind": "Field",
+      "memberName": "MetalContent",
+      "signatures": [
+        "public instance Vintagestory.API.Common.ItemStack MetalContent"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.MoldFacade.get_State"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityToolMold",
+      "kind": "Field",
+      "memberName": "Shattered",
+      "signatures": [
+        "public instance System.Boolean Shattered"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.MoldFacade.get_State"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityToolMold",
+      "kind": "Field",
+      "memberName": "requiredUnits",
+      "signatures": [
+        "protected instance System.Int32 requiredUnits"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.MoldFacade.get_State"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
       "typeName": "Vintagestory.GameContent.BlockReinforcement",
       "kind": "Field",
       "memberName": "Strength",
@@ -1093,6 +1641,34 @@
       ],
       "drivers": [
         "Zaldaryon.Pharos.Server.ReinforcementDriver.Strength"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockSmeltingContainer",
+      "kind": "Method",
+      "memberName": "GetIngredientsTemperature",
+      "signatures": [
+        "public instance System.Single GetIngredientsTemperature(Vintagestory.API.Common.IWorldAccessor, Vintagestory.API.Common.ItemStack[])"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.CrucibleFacade.get_IngredientsTemperature"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockSmeltingContainer",
+      "kind": "Method",
+      "memberName": "GetMatchingAlloy",
+      "signatures": [
+        "public instance Vintagestory.GameContent.AlloyRecipe GetMatchingAlloy(Vintagestory.API.Common.IWorldAccessor, Vintagestory.API.Common.ItemStack[])"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.CrucibleFacade.get_MatchingAlloy"
       ],
       "required": true,
       "exactOverload": false
@@ -1310,6 +1886,20 @@
     },
     {
       "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.IAnvilWorkable",
+      "kind": "Method",
+      "memberName": "GetMatchingRecipes",
+      "signatures": [
+        "public instance System.Collections.Generic.List`1[[Vintagestory.GameContent.SmithingRecipe, VSSurvivalMod, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] GetMatchingRecipes(Vintagestory.API.Common.ItemStack)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.AnvilFacade.Matching"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
       "typeName": "Vintagestory.GameContent.IIgnitable",
       "kind": "Method",
       "memberName": "OnTryIgniteBlock",
@@ -1515,6 +2105,48 @@
       ],
       "drivers": [
         "Zaldaryon.Pharos.Server.TradeDriver.Trade"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.ItemIngot",
+      "kind": "Method",
+      "memberName": "CreateVoxelsFromIngot",
+      "signatures": [
+        "public static System.Void CreateVoxelsFromIngot(Vintagestory.API.Common.ICoreAPI, System.Byte[,,]&, System.Boolean)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.AnvilSimulator.Create"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.ItemIngot",
+      "kind": "Field",
+      "memberName": "isBlisterSteel",
+      "signatures": [
+        "private instance System.Boolean isBlisterSteel"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Assertions.PharosAssert.Start"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.ItemIronBloom",
+      "kind": "Method",
+      "memberName": "CreateVoxelsFromIronBloom",
+      "signatures": [
+        "private instance System.Void CreateVoxelsFromIronBloom(System.Byte[,,]&)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Assertions.PharosAssert.Start"
       ],
       "required": true,
       "exactOverload": false
@@ -1928,6 +2560,48 @@
     },
     {
       "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.MetalAlloyIngredient",
+      "kind": "Field",
+      "memberName": "Code",
+      "signatures": [
+        "public instance Vintagestory.API.Common.AssetLocation Code"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.CrucibleFacade.get_MatchingAlloy"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.MetalAlloyIngredient",
+      "kind": "Field",
+      "memberName": "MaxRatio",
+      "signatures": [
+        "public instance System.Single MaxRatio"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.CrucibleFacade.get_MatchingAlloy"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.MetalAlloyIngredient",
+      "kind": "Field",
+      "memberName": "MinRatio",
+      "signatures": [
+        "public instance System.Single MinRatio"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.CrucibleFacade.get_MatchingAlloy"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
       "typeName": "Vintagestory.GameContent.ModJournal",
       "kind": "FieldOrProperty",
       "memberName": "journalsByPlayerUid",
@@ -2139,6 +2813,20 @@
       ],
       "drivers": [
         "Zaldaryon.Pharos.Server.RecipeDriver.CompleteKnappingOnGameThread"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.RecipeRegistrySystem",
+      "kind": "Field",
+      "memberName": "SmithingRecipes",
+      "signatures": [
+        "public instance System.Collections.Generic.List`1[[Vintagestory.GameContent.SmithingRecipe, VSSurvivalMod, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] SmithingRecipes"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Assertions.PharosAssert.SmithingRecipesSolvable"
       ],
       "required": true,
       "exactOverload": false
@@ -6887,6 +7575,54 @@
   ],
   "coveredDynamicLookups": [
     {
+      "site": "Zaldaryon.Pharos.Assertions.PharosAssert.SmithingRecipesSolvable|SmithingRecipes",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.RecipeRegistrySystem",
+          "kind": "Field",
+          "memberName": "SmithingRecipes",
+          "driver": "Zaldaryon.Pharos.Assertions.PharosAssert.SmithingRecipesSolvable",
+          "signatures": [
+            "public instance System.Collections.Generic.List`1[[Vintagestory.GameContent.SmithingRecipe, VSSurvivalMod, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] SmithingRecipes"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Assertions.PharosAssert.Start|CreateVoxelsFromIronBloom",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.ItemIronBloom",
+          "kind": "Method",
+          "memberName": "CreateVoxelsFromIronBloom",
+          "driver": "Zaldaryon.Pharos.Assertions.PharosAssert.Start",
+          "signatures": [
+            "private instance System.Void CreateVoxelsFromIronBloom(System.Byte[,,]&)"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Assertions.PharosAssert.Start|isBlisterSteel",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.ItemIngot",
+          "kind": "Field",
+          "memberName": "isBlisterSteel",
+          "driver": "Zaldaryon.Pharos.Assertions.PharosAssert.Start",
+          "signatures": [
+            "private instance System.Boolean isBlisterSteel"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
       "site": "Zaldaryon.Pharos.Bootstrap.CharacterSelection.Advance|characterClasses",
       "contracts": [
         {
@@ -7394,6 +8130,374 @@
       ]
     },
     {
+      "site": "Zaldaryon.Pharos.Server.AnvilFacade.Matches|Voxels",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityAnvil",
+          "kind": "Field",
+          "memberName": "Voxels",
+          "driver": "Zaldaryon.Pharos.Server.AnvilFacade.Matches",
+          "signatures": [
+            "public instance System.Byte[,,] Voxels"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.AnvilFacade.Matches|WorkItemStack",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityAnvil",
+          "kind": "Property",
+          "memberName": "WorkItemStack",
+          "driver": "Zaldaryon.Pharos.Server.AnvilFacade.Matches",
+          "signatures": [
+            "public instance Vintagestory.API.Common.ItemStack WorkItemStack { get public; }"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.AnvilFacade.Matching|GetMatchingRecipes",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.IAnvilWorkable",
+          "kind": "Method",
+          "memberName": "GetMatchingRecipes",
+          "driver": "Zaldaryon.Pharos.Server.AnvilFacade.Matching",
+          "signatures": [
+            "public instance System.Collections.Generic.List`1[[Vintagestory.GameContent.SmithingRecipe, VSSurvivalMod, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] GetMatchingRecipes(Vintagestory.API.Common.ItemStack)"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.AnvilFacade.Reheat|WorkItemStack",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityAnvil",
+          "kind": "Property",
+          "memberName": "WorkItemStack",
+          "driver": "Zaldaryon.Pharos.Server.AnvilFacade.Reheat",
+          "signatures": [
+            "public instance Vintagestory.API.Common.ItemStack WorkItemStack { get public; }"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.AnvilFacade.SmithAsync|CanWorkCurrent",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityAnvil",
+          "kind": "Property",
+          "memberName": "CanWorkCurrent",
+          "driver": "Zaldaryon.Pharos.Server.AnvilFacade.SmithAsync",
+          "signatures": [
+            "public instance System.Boolean CanWorkCurrent { get public; }"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.AnvilFacade.SmithAsync|SelectedRecipe",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityAnvil",
+          "kind": "Property",
+          "memberName": "SelectedRecipe",
+          "driver": "Zaldaryon.Pharos.Server.AnvilFacade.SmithAsync",
+          "signatures": [
+            "public instance Vintagestory.GameContent.SmithingRecipe SelectedRecipe { get public; }"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.AnvilFacade.SmithAsync|Voxels",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityAnvil",
+          "kind": "Field",
+          "memberName": "Voxels",
+          "driver": "Zaldaryon.Pharos.Server.AnvilFacade.SmithAsync",
+          "signatures": [
+            "public instance System.Byte[,,] Voxels"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.AnvilFacade.SmithAsync|WorkItemStack",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityAnvil",
+          "kind": "Property",
+          "memberName": "WorkItemStack",
+          "driver": "Zaldaryon.Pharos.Server.AnvilFacade.SmithAsync",
+          "signatures": [
+            "public instance Vintagestory.API.Common.ItemStack WorkItemStack { get public; }"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.AnvilFacade.SmithAsync|recipeVoxels",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityAnvil",
+          "kind": "Property",
+          "memberName": "recipeVoxels",
+          "driver": "Zaldaryon.Pharos.Server.AnvilFacade.SmithAsync",
+          "signatures": [
+            "public instance System.Boolean[,,] recipeVoxels { get public; }"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.AnvilFacade.get_MatchingRecipes|WorkItemStack",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityAnvil",
+          "kind": "Property",
+          "memberName": "WorkItemStack",
+          "driver": "Zaldaryon.Pharos.Server.AnvilFacade.get_MatchingRecipes",
+          "signatures": [
+            "public instance Vintagestory.API.Common.ItemStack WorkItemStack { get public; }"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.AnvilFacade.get_RecipeVoxels|recipeVoxels",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityAnvil",
+          "kind": "Property",
+          "memberName": "recipeVoxels",
+          "driver": "Zaldaryon.Pharos.Server.AnvilFacade.get_RecipeVoxels",
+          "signatures": [
+            "public instance System.Boolean[,,] recipeVoxels { get public; }"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.AnvilFacade.get_State|CanWorkCurrent",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityAnvil",
+          "kind": "Property",
+          "memberName": "CanWorkCurrent",
+          "driver": "Zaldaryon.Pharos.Server.AnvilFacade.get_State",
+          "signatures": [
+            "public instance System.Boolean CanWorkCurrent { get public; }"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.AnvilFacade.get_State|SelectedRecipe",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityAnvil",
+          "kind": "Property",
+          "memberName": "SelectedRecipe",
+          "driver": "Zaldaryon.Pharos.Server.AnvilFacade.get_State",
+          "signatures": [
+            "public instance Vintagestory.GameContent.SmithingRecipe SelectedRecipe { get public; }"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.AnvilFacade.get_State|SelectedRecipeId",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityAnvil",
+          "kind": "Field",
+          "memberName": "SelectedRecipeId",
+          "driver": "Zaldaryon.Pharos.Server.AnvilFacade.get_State",
+          "signatures": [
+            "public instance System.Int32 SelectedRecipeId"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.AnvilFacade.get_State|Voxels",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityAnvil",
+          "kind": "Field",
+          "memberName": "Voxels",
+          "driver": "Zaldaryon.Pharos.Server.AnvilFacade.get_State",
+          "signatures": [
+            "public instance System.Byte[,,] Voxels"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.AnvilFacade.get_State|WorkItemStack",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityAnvil",
+          "kind": "Property",
+          "memberName": "WorkItemStack",
+          "driver": "Zaldaryon.Pharos.Server.AnvilFacade.get_State",
+          "signatures": [
+            "public instance Vintagestory.API.Common.ItemStack WorkItemStack { get public; }"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.AnvilFacade.get_State|rotation",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityAnvil",
+          "kind": "Field",
+          "memberName": "rotation",
+          "driver": "Zaldaryon.Pharos.Server.AnvilFacade.get_State",
+          "signatures": [
+            "public instance System.Int32 rotation"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.AnvilFacade.get_Voxels|Voxels",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityAnvil",
+          "kind": "Field",
+          "memberName": "Voxels",
+          "driver": "Zaldaryon.Pharos.Server.AnvilFacade.get_Voxels",
+          "signatures": [
+            "public instance System.Byte[,,] Voxels"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.AnvilSimulator.Create|CreateVoxelsFromIngot",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.ItemIngot",
+          "kind": "Method",
+          "memberName": "CreateVoxelsFromIngot",
+          "driver": "Zaldaryon.Pharos.Server.AnvilSimulator.Create",
+          "signatures": [
+            "public static System.Void CreateVoxelsFromIngot(Vintagestory.API.Common.ICoreAPI, System.Byte[,,]&, System.Boolean)"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.AnvilSimulator.Create|OnHit",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityAnvil",
+          "kind": "Method",
+          "memberName": "OnHit",
+          "driver": "Zaldaryon.Pharos.Server.AnvilSimulator.Create",
+          "signatures": [
+            "public instance System.Void OnHit(Vintagestory.API.MathTools.Vec3i)"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.AnvilSimulator.Create|OnSplit",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityAnvil",
+          "kind": "Method",
+          "memberName": "OnSplit",
+          "driver": "Zaldaryon.Pharos.Server.AnvilSimulator.Create",
+          "signatures": [
+            "public instance System.Void OnSplit(Vintagestory.API.MathTools.Vec3i)"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.AnvilSimulator.Create|OnUpset",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityAnvil",
+          "kind": "Method",
+          "memberName": "OnUpset",
+          "driver": "Zaldaryon.Pharos.Server.AnvilSimulator.Create",
+          "signatures": [
+            "public instance System.Void OnUpset(Vintagestory.API.MathTools.Vec3i, Vintagestory.API.MathTools.BlockFacing)"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.AnvilSimulator.Create|Voxels",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityAnvil",
+          "kind": "Field",
+          "memberName": "Voxels",
+          "driver": "Zaldaryon.Pharos.Server.AnvilSimulator.Create",
+          "signatures": [
+            "public instance System.Byte[,,] Voxels"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
       "site": "Zaldaryon.Pharos.Server.BackgroundWork.PathfinderQueue|PathfinderTasks",
       "contracts": [
         {
@@ -7490,6 +8594,129 @@
       ]
     },
     {
+      "site": "Zaldaryon.Pharos.Server.BloomeryFacade.Add|TryAdd",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityBloomery",
+          "kind": "Method",
+          "memberName": "TryAdd",
+          "driver": "Zaldaryon.Pharos.Server.BloomeryFacade.Add",
+          "signatures": [
+            "public instance System.Boolean TryAdd(Vintagestory.API.Common.IPlayer, System.Int32)"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.BloomeryFacade.Ignite|<dynamic>",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityBloomery",
+          "kind": "Method",
+          "memberName": "CanIgnite",
+          "driver": "Zaldaryon.Pharos.Server.BloomeryFacade.Ignite",
+          "signatures": [
+            "public instance System.Boolean CanIgnite()"
+          ],
+          "exactOverload": false
+        },
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityBloomery",
+          "kind": "Method",
+          "memberName": "TryIgnite",
+          "driver": "Zaldaryon.Pharos.Server.BloomeryFacade.Ignite",
+          "signatures": [
+            "public instance System.Boolean TryIgnite()"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.BloomeryFacade.Put|<dynamic>",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityBloomery",
+          "kind": "Method",
+          "memberName": "CanAdd",
+          "driver": "Zaldaryon.Pharos.Server.BloomeryFacade.Put",
+          "signatures": [
+            "public instance System.Boolean CanAdd(Vintagestory.API.Common.ItemStack, System.Int32)"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.BloomeryFacade.Put|bloomeryInv",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityBloomery",
+          "kind": "Field",
+          "memberName": "bloomeryInv",
+          "driver": "Zaldaryon.Pharos.Server.BloomeryFacade.Put",
+          "signatures": [
+            "internal instance Vintagestory.API.Common.InventoryGeneric bloomeryInv"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.BloomeryFacade.get_State|IsBurning",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityBloomery",
+          "kind": "Property",
+          "memberName": "IsBurning",
+          "driver": "Zaldaryon.Pharos.Server.BloomeryFacade.get_State",
+          "signatures": [
+            "public instance System.Boolean IsBurning { get public; }"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.BloomeryFacade.get_State|bloomeryInv",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityBloomery",
+          "kind": "Field",
+          "memberName": "bloomeryInv",
+          "driver": "Zaldaryon.Pharos.Server.BloomeryFacade.get_State",
+          "signatures": [
+            "internal instance Vintagestory.API.Common.InventoryGeneric bloomeryInv"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.BloomeryFacade.get_State|burningUntilTotalDays",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityBloomery",
+          "kind": "Field",
+          "memberName": "burningUntilTotalDays",
+          "driver": "Zaldaryon.Pharos.Server.BloomeryFacade.get_State",
+          "signatures": [
+            "private instance System.Double burningUntilTotalDays"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
       "site": "Zaldaryon.Pharos.Server.ChatEventInternals.FieldOf|OnPlayerChat",
       "contracts": [
         {
@@ -7500,6 +8727,150 @@
           "driver": "Zaldaryon.Pharos.Server.ChatEventInternals.FieldOf",
           "signatures": [
             "private instance Vintagestory.API.Common.PlayerChatDelegate OnPlayerChat"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.CrucibleFacade.FirepitInventory|Inventory",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityFirepit",
+          "kind": "Property",
+          "memberName": "Inventory",
+          "driver": "Zaldaryon.Pharos.Server.CrucibleFacade.FirepitInventory",
+          "signatures": [
+            "public instance Vintagestory.API.Common.InventoryBase Inventory { get public; }"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.CrucibleFacade.get_IngredientsTemperature|<dynamic>",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockSmeltingContainer",
+          "kind": "Method",
+          "memberName": "GetIngredientsTemperature",
+          "driver": "Zaldaryon.Pharos.Server.CrucibleFacade.get_IngredientsTemperature",
+          "signatures": [
+            "public instance System.Single GetIngredientsTemperature(Vintagestory.API.Common.IWorldAccessor, Vintagestory.API.Common.ItemStack[])"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.CrucibleFacade.get_MatchingAlloy|<dynamic>",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockSmeltingContainer",
+          "kind": "Method",
+          "memberName": "GetMatchingAlloy",
+          "driver": "Zaldaryon.Pharos.Server.CrucibleFacade.get_MatchingAlloy",
+          "signatures": [
+            "public instance Vintagestory.GameContent.AlloyRecipe GetMatchingAlloy(Vintagestory.API.Common.IWorldAccessor, Vintagestory.API.Common.ItemStack[])"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.CrucibleFacade.get_MatchingAlloy|Code",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.MetalAlloyIngredient",
+          "kind": "Field",
+          "memberName": "Code",
+          "driver": "Zaldaryon.Pharos.Server.CrucibleFacade.get_MatchingAlloy",
+          "signatures": [
+            "public instance Vintagestory.API.Common.AssetLocation Code"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.CrucibleFacade.get_MatchingAlloy|GetTotalOutputQuantity",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.AlloyRecipe",
+          "kind": "Method",
+          "memberName": "GetTotalOutputQuantity",
+          "driver": "Zaldaryon.Pharos.Server.CrucibleFacade.get_MatchingAlloy",
+          "signatures": [
+            "public instance System.Double GetTotalOutputQuantity(Vintagestory.API.Common.ItemStack[], System.Boolean)"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.CrucibleFacade.get_MatchingAlloy|Ingredients",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.AlloyRecipe",
+          "kind": "Field",
+          "memberName": "Ingredients",
+          "driver": "Zaldaryon.Pharos.Server.CrucibleFacade.get_MatchingAlloy",
+          "signatures": [
+            "public instance Vintagestory.GameContent.MetalAlloyIngredient[] Ingredients"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.CrucibleFacade.get_MatchingAlloy|MaxRatio",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.MetalAlloyIngredient",
+          "kind": "Field",
+          "memberName": "MaxRatio",
+          "driver": "Zaldaryon.Pharos.Server.CrucibleFacade.get_MatchingAlloy",
+          "signatures": [
+            "public instance System.Single MaxRatio"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.CrucibleFacade.get_MatchingAlloy|MinRatio",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.MetalAlloyIngredient",
+          "kind": "Field",
+          "memberName": "MinRatio",
+          "driver": "Zaldaryon.Pharos.Server.CrucibleFacade.get_MatchingAlloy",
+          "signatures": [
+            "public instance System.Single MinRatio"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.CrucibleFacade.get_MatchingAlloy|Output",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.AlloyRecipe",
+          "kind": "Field",
+          "memberName": "Output",
+          "driver": "Zaldaryon.Pharos.Server.CrucibleFacade.get_MatchingAlloy",
+          "signatures": [
+            "public instance Vintagestory.API.Common.JsonItemStack Output"
           ],
           "exactOverload": false
         }
@@ -7917,6 +9288,119 @@
       ]
     },
     {
+      "site": "Zaldaryon.Pharos.Server.ForgeFacade.BlowAir|BlowAirInto",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityForge",
+          "kind": "Method",
+          "memberName": "BlowAirInto",
+          "driver": "Zaldaryon.Pharos.Server.ForgeFacade.BlowAir",
+          "signatures": [
+            "public instance System.Void BlowAirInto(System.Single, Vintagestory.API.MathTools.BlockFacing)",
+            "public instance System.Void BlowAirInto(Vintagestory.API.Common.IWorldAccessor, Vintagestory.API.MathTools.BlockPos, System.Single, Vintagestory.API.MathTools.BlockFacing)"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.ForgeFacade.Ignite|<dynamic>",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityForge",
+          "kind": "Method",
+          "memberName": "TryIgnite",
+          "driver": "Zaldaryon.Pharos.Server.ForgeFacade.Ignite",
+          "signatures": [
+            "public instance System.Void TryIgnite()"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.ForgeFacade.Ignite|FuelLevel",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityForge",
+          "kind": "Property",
+          "memberName": "FuelLevel",
+          "driver": "Zaldaryon.Pharos.Server.ForgeFacade.Ignite",
+          "signatures": [
+            "public instance System.Single FuelLevel { get public; }"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.ForgeFacade.Put|Inventory",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityForge",
+          "kind": "Property",
+          "memberName": "Inventory",
+          "driver": "Zaldaryon.Pharos.Server.ForgeFacade.Put",
+          "signatures": [
+            "public instance Vintagestory.API.Common.InventoryBase Inventory { get public; }"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.ForgeFacade.get_State|FuelLevel",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityForge",
+          "kind": "Property",
+          "memberName": "FuelLevel",
+          "driver": "Zaldaryon.Pharos.Server.ForgeFacade.get_State",
+          "signatures": [
+            "public instance System.Single FuelLevel { get public; }"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.ForgeFacade.get_State|Inventory",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityForge",
+          "kind": "Property",
+          "memberName": "Inventory",
+          "driver": "Zaldaryon.Pharos.Server.ForgeFacade.get_State",
+          "signatures": [
+            "public instance Vintagestory.API.Common.InventoryBase Inventory { get public; }"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.ForgeFacade.get_State|IsBurning",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityForge",
+          "kind": "Property",
+          "memberName": "IsBurning",
+          "driver": "Zaldaryon.Pharos.Server.ForgeFacade.get_State",
+          "signatures": [
+            "public instance System.Boolean IsBurning { get public; }"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
       "site": "Zaldaryon.Pharos.Server.LoopbackHandshake.ResolveNetworkVersion|NetworkVersion",
       "contracts": [
         {
@@ -7943,6 +9427,214 @@
           "driver": "Zaldaryon.Pharos.Server.LoopbackHandshake.ResolveShortGameVersion",
           "signatures": [
             "public static System.String ShortGameVersion"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.MoldFacade.get_State|<dynamic>",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityIngotMold",
+          "kind": "Method",
+          "memberName": "GetStateAwareMoldedStacks",
+          "driver": "Zaldaryon.Pharos.Server.MoldFacade.get_State",
+          "signatures": [
+            "public instance Vintagestory.API.Common.ItemStack[] GetStateAwareMoldedStacks()"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.MoldFacade.get_State|ContentsLeft",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityIngotMold",
+          "kind": "Field",
+          "memberName": "ContentsLeft",
+          "driver": "Zaldaryon.Pharos.Server.MoldFacade.get_State",
+          "signatures": [
+            "public instance Vintagestory.API.Common.ItemStack ContentsLeft"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.MoldFacade.get_State|ContentsRight",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityIngotMold",
+          "kind": "Field",
+          "memberName": "ContentsRight",
+          "driver": "Zaldaryon.Pharos.Server.MoldFacade.get_State",
+          "signatures": [
+            "public instance Vintagestory.API.Common.ItemStack ContentsRight"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.MoldFacade.get_State|FillLevel",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityToolMold",
+          "kind": "Field",
+          "memberName": "FillLevel",
+          "driver": "Zaldaryon.Pharos.Server.MoldFacade.get_State",
+          "signatures": [
+            "public instance System.Int32 FillLevel"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.MoldFacade.get_State|FillLevelLeft",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityIngotMold",
+          "kind": "Field",
+          "memberName": "FillLevelLeft",
+          "driver": "Zaldaryon.Pharos.Server.MoldFacade.get_State",
+          "signatures": [
+            "public instance System.Int32 FillLevelLeft"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.MoldFacade.get_State|FillLevelRight",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityIngotMold",
+          "kind": "Field",
+          "memberName": "FillLevelRight",
+          "driver": "Zaldaryon.Pharos.Server.MoldFacade.get_State",
+          "signatures": [
+            "public instance System.Int32 FillLevelRight"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.MoldFacade.get_State|GetMoldedStacks",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityToolMold",
+          "kind": "Method",
+          "memberName": "GetMoldedStacks",
+          "driver": "Zaldaryon.Pharos.Server.MoldFacade.get_State",
+          "signatures": [
+            "public instance Vintagestory.API.Common.ItemStack[] GetMoldedStacks(Vintagestory.API.Common.ItemStack)"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.MoldFacade.get_State|IsHardened",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityToolMold",
+          "kind": "Property",
+          "memberName": "IsHardened",
+          "driver": "Zaldaryon.Pharos.Server.MoldFacade.get_State",
+          "signatures": [
+            "public instance System.Boolean IsHardened { get public; }"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.MoldFacade.get_State|MetalContent",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityToolMold",
+          "kind": "Field",
+          "memberName": "MetalContent",
+          "driver": "Zaldaryon.Pharos.Server.MoldFacade.get_State",
+          "signatures": [
+            "public instance Vintagestory.API.Common.ItemStack MetalContent"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.MoldFacade.get_State|Shattered",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityToolMold",
+          "kind": "Field",
+          "memberName": "Shattered",
+          "driver": "Zaldaryon.Pharos.Server.MoldFacade.get_State",
+          "signatures": [
+            "public instance System.Boolean Shattered"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.MoldFacade.get_State|ShatteredLeft",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityIngotMold",
+          "kind": "Field",
+          "memberName": "ShatteredLeft",
+          "driver": "Zaldaryon.Pharos.Server.MoldFacade.get_State",
+          "signatures": [
+            "public instance System.Boolean ShatteredLeft"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.MoldFacade.get_State|ShatteredRight",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityIngotMold",
+          "kind": "Field",
+          "memberName": "ShatteredRight",
+          "driver": "Zaldaryon.Pharos.Server.MoldFacade.get_State",
+          "signatures": [
+            "public instance System.Boolean ShatteredRight"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.MoldFacade.get_State|requiredUnits",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityToolMold",
+          "kind": "Field",
+          "memberName": "requiredUnits",
+          "driver": "Zaldaryon.Pharos.Server.MoldFacade.get_State",
+          "signatures": [
+            "protected instance System.Int32 requiredUnits"
           ],
           "exactOverload": false
         }

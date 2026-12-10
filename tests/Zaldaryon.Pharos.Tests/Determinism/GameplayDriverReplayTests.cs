@@ -44,7 +44,7 @@ public sealed class GameplayDriverReplayTests
         ["items"] =
         [
             Driver<GearDriver>(), Driver<global::Zaldaryon.Pharos.Items.HeldDriver>(), Driver<global::Zaldaryon.Pharos.Items.ItemDriver>(), Driver<LiquidDriver>(),
-            Driver<InventoryDriver>(), Driver<ProcessingDriver>(), Driver<RecipeDriver>(),
+            Driver<InventoryDriver>(), Driver<ProcessingDriver>(), Driver<MetallurgyDriver>(), Driver<RecipeDriver>(),
         ],
         ["entities"] =
         [
@@ -74,7 +74,7 @@ public sealed class GameplayDriverReplayTests
         string[] covered = DriversByGroup.Values.SelectMany(group => group).Order(StringComparer.Ordinal).ToArray();
 
         Assert.Equal(expected, covered);
-        Assert.Equal(40, covered.Length);
+        Assert.Equal(41, covered.Length);
     }
 
     [Theory]
@@ -370,6 +370,15 @@ public sealed class GameplayDriverReplayTests
         FirepitFacade firepit = host.Processing.Firepit(firepitPos).Fill(FirepitSlot.Fuel, "game:firewood", 3);
         Assert.Equal(3, firepit.FuelLeft);
         Observe<ProcessingDriver>(observations, $"{firepit.FuelLeft}|{firepit.State.Burning}");
+
+        BlockPos cruciblePos = origin.AddCopy(5, -1, -5);
+        host.SetBlock(cruciblePos, "game:firepit-extinct");
+        CrucibleFacade crucible = host.Metallurgy.Crucible(cruciblePos);
+        crucible.Firepit.Fill(FirepitSlot.Input, "game:crucible-blue-fired");
+        crucible.Put("game:nugget-nativecopper", 18).Put("game:nugget-cassiterite", 2);
+        AlloyMatch? alloy = crucible.MatchingAlloy;
+        Assert.NotNull(alloy);
+        Observe<MetallurgyDriver>(observations, $"{alloy.Output}|{alloy.Units}|{crucible.MeltingPoint.ToString("R", CultureInfo.InvariantCulture)}");
 
         GridMatch match = host.Recipes.Match(player, new string?[,]
         {

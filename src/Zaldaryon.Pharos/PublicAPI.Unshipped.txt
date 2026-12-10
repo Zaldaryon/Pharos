@@ -1249,3 +1249,399 @@ Zaldaryon.Pharos.Input.ClientInputMonkey.ReplayAsync(string! path, Zaldaryon.Pha
 Zaldaryon.Pharos.Input.ClientInputMonkey.ReplayAsync(Zaldaryon.Pharos.Input.MonkeyInputLog! log) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Input.MonkeyReport!>!
 Zaldaryon.Pharos.Input.ClientInputMonkey.ReplayInputAsync(Zaldaryon.Pharos.Input.MonkeyInputLog! log, Zaldaryon.Pharos.Input.MonkeyOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Input.MonkeyReport!>!
 Zaldaryon.Pharos.XUnit.HeadlessPlayerBot.QueuePlaceBlock(Vintagestory.API.MathTools.BlockPos! position, Vintagestory.API.MathTools.BlockFacing? face = null) -> void
+~override Zaldaryon.Pharos.Server.SmithingStep.Equals(object obj) -> bool
+~override Zaldaryon.Pharos.Server.VoxelDifference.Equals(object obj) -> bool
+~override Zaldaryon.Pharos.Server.VoxelDifference.ToString() -> string
+const Zaldaryon.Pharos.Server.SmithingSolver.Height = 6 -> int
+const Zaldaryon.Pharos.Server.SmithingSolver.IngotVoxels = 42 -> int
+const Zaldaryon.Pharos.Server.SmithingSolver.Width = 16 -> int
+override Zaldaryon.Pharos.Assertions.SmithingRecipeReport.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Assertions.SmithingRecipeReport.GetHashCode() -> int
+override Zaldaryon.Pharos.Assertions.SmithingRecipeReport.ToString() -> string!
+override Zaldaryon.Pharos.Assertions.SmithingSolvabilityReport.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Assertions.SmithingSolvabilityReport.GetHashCode() -> int
+override Zaldaryon.Pharos.Assertions.SmithingSolvabilityReport.ToString() -> string!
+override Zaldaryon.Pharos.Server.AlloyIngredient.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.AlloyIngredient.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.AlloyIngredient.ToString() -> string!
+override Zaldaryon.Pharos.Server.AlloyMatch.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.AlloyMatch.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.AlloyMatch.ToString() -> string!
+override Zaldaryon.Pharos.Server.AnvilSmithOptions.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.AnvilSmithOptions.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.AnvilSmithOptions.ToString() -> string!
+override Zaldaryon.Pharos.Server.AnvilState.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.AnvilState.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.AnvilState.ToString() -> string!
+override Zaldaryon.Pharos.Server.BloomeryState.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.BloomeryState.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.BloomeryState.ToString() -> string!
+override Zaldaryon.Pharos.Server.ForgeState.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.ForgeState.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.ForgeState.ToString() -> string!
+override Zaldaryon.Pharos.Server.MoldSide.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.MoldSide.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.MoldSide.ToString() -> string!
+override Zaldaryon.Pharos.Server.MoldState.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.MoldState.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.MoldState.ToString() -> string!
+override Zaldaryon.Pharos.Server.PourResult.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.PourResult.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.PourResult.ToString() -> string!
+override Zaldaryon.Pharos.Server.SmeltedMetal.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.SmeltedMetal.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.SmeltedMetal.ToString() -> string!
+override Zaldaryon.Pharos.Server.SmithingRecipeChoice.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.SmithingRecipeChoice.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.SmithingRecipeChoice.ToString() -> string!
+override Zaldaryon.Pharos.Server.SmithingResult.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.SmithingResult.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.SmithingResult.ToString() -> string!
+override Zaldaryon.Pharos.Server.SmithingSolverOptions.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.SmithingSolverOptions.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.SmithingSolverOptions.ToString() -> string!
+override Zaldaryon.Pharos.Server.SmithingStep.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.SmithingStep.ToString() -> string!
+override Zaldaryon.Pharos.Server.VoxelDifference.GetHashCode() -> int
+static Zaldaryon.Pharos.Assertions.PharosAssert.SmithingRecipesSolvable(Zaldaryon.Pharos.Server.EmbeddedServerHost! host, string! domain = "game", int? seed = 1, Zaldaryon.Pharos.Server.SmithingSolverOptions? options = null) -> Zaldaryon.Pharos.Assertions.SmithingSolvabilityReport!
+static Zaldaryon.Pharos.Assertions.SmithingRecipeReport.operator ==(Zaldaryon.Pharos.Assertions.SmithingRecipeReport? left, Zaldaryon.Pharos.Assertions.SmithingRecipeReport? right) -> bool
+static Zaldaryon.Pharos.Assertions.SmithingRecipeReport.operator !=(Zaldaryon.Pharos.Assertions.SmithingRecipeReport? left, Zaldaryon.Pharos.Assertions.SmithingRecipeReport? right) -> bool
+static Zaldaryon.Pharos.Assertions.SmithingSolvabilityReport.operator ==(Zaldaryon.Pharos.Assertions.SmithingSolvabilityReport? left, Zaldaryon.Pharos.Assertions.SmithingSolvabilityReport? right) -> bool
+static Zaldaryon.Pharos.Assertions.SmithingSolvabilityReport.operator !=(Zaldaryon.Pharos.Assertions.SmithingSolvabilityReport? left, Zaldaryon.Pharos.Assertions.SmithingSolvabilityReport? right) -> bool
+static Zaldaryon.Pharos.Server.AlloyIngredient.operator ==(Zaldaryon.Pharos.Server.AlloyIngredient? left, Zaldaryon.Pharos.Server.AlloyIngredient? right) -> bool
+static Zaldaryon.Pharos.Server.AlloyIngredient.operator !=(Zaldaryon.Pharos.Server.AlloyIngredient? left, Zaldaryon.Pharos.Server.AlloyIngredient? right) -> bool
+static Zaldaryon.Pharos.Server.AlloyMatch.operator ==(Zaldaryon.Pharos.Server.AlloyMatch? left, Zaldaryon.Pharos.Server.AlloyMatch? right) -> bool
+static Zaldaryon.Pharos.Server.AlloyMatch.operator !=(Zaldaryon.Pharos.Server.AlloyMatch? left, Zaldaryon.Pharos.Server.AlloyMatch? right) -> bool
+static Zaldaryon.Pharos.Server.AnvilSmithOptions.operator ==(Zaldaryon.Pharos.Server.AnvilSmithOptions? left, Zaldaryon.Pharos.Server.AnvilSmithOptions? right) -> bool
+static Zaldaryon.Pharos.Server.AnvilSmithOptions.operator !=(Zaldaryon.Pharos.Server.AnvilSmithOptions? left, Zaldaryon.Pharos.Server.AnvilSmithOptions? right) -> bool
+static Zaldaryon.Pharos.Server.AnvilState.operator ==(Zaldaryon.Pharos.Server.AnvilState? left, Zaldaryon.Pharos.Server.AnvilState? right) -> bool
+static Zaldaryon.Pharos.Server.AnvilState.operator !=(Zaldaryon.Pharos.Server.AnvilState? left, Zaldaryon.Pharos.Server.AnvilState? right) -> bool
+static Zaldaryon.Pharos.Server.BloomeryState.operator ==(Zaldaryon.Pharos.Server.BloomeryState? left, Zaldaryon.Pharos.Server.BloomeryState? right) -> bool
+static Zaldaryon.Pharos.Server.BloomeryState.operator !=(Zaldaryon.Pharos.Server.BloomeryState? left, Zaldaryon.Pharos.Server.BloomeryState? right) -> bool
+static Zaldaryon.Pharos.Server.ForgeState.operator ==(Zaldaryon.Pharos.Server.ForgeState? left, Zaldaryon.Pharos.Server.ForgeState? right) -> bool
+static Zaldaryon.Pharos.Server.ForgeState.operator !=(Zaldaryon.Pharos.Server.ForgeState? left, Zaldaryon.Pharos.Server.ForgeState? right) -> bool
+static Zaldaryon.Pharos.Server.MoldSide.operator ==(Zaldaryon.Pharos.Server.MoldSide? left, Zaldaryon.Pharos.Server.MoldSide? right) -> bool
+static Zaldaryon.Pharos.Server.MoldSide.operator !=(Zaldaryon.Pharos.Server.MoldSide? left, Zaldaryon.Pharos.Server.MoldSide? right) -> bool
+static Zaldaryon.Pharos.Server.MoldState.operator ==(Zaldaryon.Pharos.Server.MoldState? left, Zaldaryon.Pharos.Server.MoldState? right) -> bool
+static Zaldaryon.Pharos.Server.MoldState.operator !=(Zaldaryon.Pharos.Server.MoldState? left, Zaldaryon.Pharos.Server.MoldState? right) -> bool
+static Zaldaryon.Pharos.Server.PourResult.operator ==(Zaldaryon.Pharos.Server.PourResult? left, Zaldaryon.Pharos.Server.PourResult? right) -> bool
+static Zaldaryon.Pharos.Server.PourResult.operator !=(Zaldaryon.Pharos.Server.PourResult? left, Zaldaryon.Pharos.Server.PourResult? right) -> bool
+static Zaldaryon.Pharos.Server.SmeltedMetal.operator ==(Zaldaryon.Pharos.Server.SmeltedMetal? left, Zaldaryon.Pharos.Server.SmeltedMetal? right) -> bool
+static Zaldaryon.Pharos.Server.SmeltedMetal.operator !=(Zaldaryon.Pharos.Server.SmeltedMetal? left, Zaldaryon.Pharos.Server.SmeltedMetal? right) -> bool
+static Zaldaryon.Pharos.Server.SmithingRecipeChoice.operator ==(Zaldaryon.Pharos.Server.SmithingRecipeChoice? left, Zaldaryon.Pharos.Server.SmithingRecipeChoice? right) -> bool
+static Zaldaryon.Pharos.Server.SmithingRecipeChoice.operator !=(Zaldaryon.Pharos.Server.SmithingRecipeChoice? left, Zaldaryon.Pharos.Server.SmithingRecipeChoice? right) -> bool
+static Zaldaryon.Pharos.Server.SmithingResult.operator ==(Zaldaryon.Pharos.Server.SmithingResult? left, Zaldaryon.Pharos.Server.SmithingResult? right) -> bool
+static Zaldaryon.Pharos.Server.SmithingResult.operator !=(Zaldaryon.Pharos.Server.SmithingResult? left, Zaldaryon.Pharos.Server.SmithingResult? right) -> bool
+static Zaldaryon.Pharos.Server.SmithingSolver.Compare(byte[,,]! voxels, bool[,,]! recipe) -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.VoxelDifference>!
+static Zaldaryon.Pharos.Server.SmithingSolver.ForLoadedGame() -> Zaldaryon.Pharos.Server.SmithingSolver!
+static Zaldaryon.Pharos.Server.SmithingSolverOptions.operator ==(Zaldaryon.Pharos.Server.SmithingSolverOptions? left, Zaldaryon.Pharos.Server.SmithingSolverOptions? right) -> bool
+static Zaldaryon.Pharos.Server.SmithingSolverOptions.operator !=(Zaldaryon.Pharos.Server.SmithingSolverOptions? left, Zaldaryon.Pharos.Server.SmithingSolverOptions? right) -> bool
+static Zaldaryon.Pharos.Server.SmithingStep.AddIngot.get -> Zaldaryon.Pharos.Server.SmithingStep
+static Zaldaryon.Pharos.Server.SmithingStep.operator ==(Zaldaryon.Pharos.Server.SmithingStep left, Zaldaryon.Pharos.Server.SmithingStep right) -> bool
+static Zaldaryon.Pharos.Server.SmithingStep.operator !=(Zaldaryon.Pharos.Server.SmithingStep left, Zaldaryon.Pharos.Server.SmithingStep right) -> bool
+static Zaldaryon.Pharos.Server.VoxelDifference.operator ==(Zaldaryon.Pharos.Server.VoxelDifference left, Zaldaryon.Pharos.Server.VoxelDifference right) -> bool
+static Zaldaryon.Pharos.Server.VoxelDifference.operator !=(Zaldaryon.Pharos.Server.VoxelDifference left, Zaldaryon.Pharos.Server.VoxelDifference right) -> bool
+Zaldaryon.Pharos.Assertions.SmithingRecipeReport
+Zaldaryon.Pharos.Assertions.SmithingRecipeReport.<Clone>$() -> Zaldaryon.Pharos.Assertions.SmithingRecipeReport!
+Zaldaryon.Pharos.Assertions.SmithingRecipeReport.Deconstruct(out string! Output, out string! Ingredient, out string! Start, out int IngotsAvailable, out Zaldaryon.Pharos.Server.SmithingSolution! Solution) -> void
+Zaldaryon.Pharos.Assertions.SmithingRecipeReport.Equals(Zaldaryon.Pharos.Assertions.SmithingRecipeReport? other) -> bool
+Zaldaryon.Pharos.Assertions.SmithingRecipeReport.IngotsAvailable.get -> int
+Zaldaryon.Pharos.Assertions.SmithingRecipeReport.IngotsAvailable.init -> void
+Zaldaryon.Pharos.Assertions.SmithingRecipeReport.Ingredient.get -> string!
+Zaldaryon.Pharos.Assertions.SmithingRecipeReport.Ingredient.init -> void
+Zaldaryon.Pharos.Assertions.SmithingRecipeReport.Output.get -> string!
+Zaldaryon.Pharos.Assertions.SmithingRecipeReport.Output.init -> void
+Zaldaryon.Pharos.Assertions.SmithingRecipeReport.SmithingRecipeReport(string! Output, string! Ingredient, string! Start, int IngotsAvailable, Zaldaryon.Pharos.Server.SmithingSolution! Solution) -> void
+Zaldaryon.Pharos.Assertions.SmithingRecipeReport.Solution.get -> Zaldaryon.Pharos.Server.SmithingSolution!
+Zaldaryon.Pharos.Assertions.SmithingRecipeReport.Solution.init -> void
+Zaldaryon.Pharos.Assertions.SmithingRecipeReport.Start.get -> string!
+Zaldaryon.Pharos.Assertions.SmithingRecipeReport.Start.init -> void
+Zaldaryon.Pharos.Assertions.SmithingSolvabilityReport
+Zaldaryon.Pharos.Assertions.SmithingSolvabilityReport.<Clone>$() -> Zaldaryon.Pharos.Assertions.SmithingSolvabilityReport!
+Zaldaryon.Pharos.Assertions.SmithingSolvabilityReport.Deconstruct(out System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Assertions.SmithingRecipeReport!>! Recipes) -> void
+Zaldaryon.Pharos.Assertions.SmithingSolvabilityReport.Equals(Zaldaryon.Pharos.Assertions.SmithingSolvabilityReport? other) -> bool
+Zaldaryon.Pharos.Assertions.SmithingSolvabilityReport.NotFound.get -> System.Collections.Generic.IEnumerable<Zaldaryon.Pharos.Assertions.SmithingRecipeReport!>!
+Zaldaryon.Pharos.Assertions.SmithingSolvabilityReport.Recipes.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Assertions.SmithingRecipeReport!>!
+Zaldaryon.Pharos.Assertions.SmithingSolvabilityReport.Recipes.init -> void
+Zaldaryon.Pharos.Assertions.SmithingSolvabilityReport.SmithingSolvabilityReport(System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Assertions.SmithingRecipeReport!>! Recipes) -> void
+Zaldaryon.Pharos.Assertions.SmithingSolvabilityReport.Solved.get -> System.Collections.Generic.IEnumerable<Zaldaryon.Pharos.Assertions.SmithingRecipeReport!>!
+Zaldaryon.Pharos.Assertions.SmithingSolvabilityReport.Unreachable.get -> System.Collections.Generic.IEnumerable<Zaldaryon.Pharos.Assertions.SmithingRecipeReport!>!
+Zaldaryon.Pharos.Server.AlloyIngredient
+Zaldaryon.Pharos.Server.AlloyIngredient.<Clone>$() -> Zaldaryon.Pharos.Server.AlloyIngredient!
+Zaldaryon.Pharos.Server.AlloyIngredient.AlloyIngredient(string! Code, float MinRatio, float MaxRatio) -> void
+Zaldaryon.Pharos.Server.AlloyIngredient.Code.get -> string!
+Zaldaryon.Pharos.Server.AlloyIngredient.Code.init -> void
+Zaldaryon.Pharos.Server.AlloyIngredient.Deconstruct(out string! Code, out float MinRatio, out float MaxRatio) -> void
+Zaldaryon.Pharos.Server.AlloyIngredient.Equals(Zaldaryon.Pharos.Server.AlloyIngredient? other) -> bool
+Zaldaryon.Pharos.Server.AlloyIngredient.MaxRatio.get -> float
+Zaldaryon.Pharos.Server.AlloyIngredient.MaxRatio.init -> void
+Zaldaryon.Pharos.Server.AlloyIngredient.MinRatio.get -> float
+Zaldaryon.Pharos.Server.AlloyIngredient.MinRatio.init -> void
+Zaldaryon.Pharos.Server.AlloyMatch
+Zaldaryon.Pharos.Server.AlloyMatch.<Clone>$() -> Zaldaryon.Pharos.Server.AlloyMatch!
+Zaldaryon.Pharos.Server.AlloyMatch.AlloyMatch(string! Output, System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.AlloyIngredient!>! Ingredients, int Units) -> void
+Zaldaryon.Pharos.Server.AlloyMatch.Deconstruct(out string! Output, out System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.AlloyIngredient!>! Ingredients, out int Units) -> void
+Zaldaryon.Pharos.Server.AlloyMatch.Equals(Zaldaryon.Pharos.Server.AlloyMatch? other) -> bool
+Zaldaryon.Pharos.Server.AlloyMatch.Ingredients.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.AlloyIngredient!>!
+Zaldaryon.Pharos.Server.AlloyMatch.Ingredients.init -> void
+Zaldaryon.Pharos.Server.AlloyMatch.Output.get -> string!
+Zaldaryon.Pharos.Server.AlloyMatch.Output.init -> void
+Zaldaryon.Pharos.Server.AlloyMatch.Units.get -> int
+Zaldaryon.Pharos.Server.AlloyMatch.Units.init -> void
+Zaldaryon.Pharos.Server.AnvilFacade
+Zaldaryon.Pharos.Server.AnvilFacade.MatchingRecipes.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.SmithingRecipeChoice!>!
+Zaldaryon.Pharos.Server.AnvilFacade.PutWorkItemAsync(Zaldaryon.Pharos.XUnit.ServerTestPlayer! player, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.AnvilState!>!
+Zaldaryon.Pharos.Server.AnvilFacade.RecipeVoxels.get -> bool[,,]?
+Zaldaryon.Pharos.Server.AnvilFacade.SelectRecipeAsync(Zaldaryon.Pharos.XUnit.ServerTestPlayer! player, string! output, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.SmithingRecipeChoice!>!
+Zaldaryon.Pharos.Server.AnvilFacade.SmithAsync(Zaldaryon.Pharos.XUnit.ServerTestPlayer! player, Zaldaryon.Pharos.Server.AnvilSmithOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.SmithingResult!>!
+Zaldaryon.Pharos.Server.AnvilFacade.State.get -> Zaldaryon.Pharos.Server.AnvilState!
+Zaldaryon.Pharos.Server.AnvilFacade.Voxels.get -> byte[,,]!
+Zaldaryon.Pharos.Server.AnvilSmithOptions
+Zaldaryon.Pharos.Server.AnvilSmithOptions.<Clone>$() -> Zaldaryon.Pharos.Server.AnvilSmithOptions!
+Zaldaryon.Pharos.Server.AnvilSmithOptions.AnvilSmithOptions() -> void
+Zaldaryon.Pharos.Server.AnvilSmithOptions.Equals(Zaldaryon.Pharos.Server.AnvilSmithOptions? other) -> bool
+Zaldaryon.Pharos.Server.AnvilSmithOptions.KeepHot.get -> bool
+Zaldaryon.Pharos.Server.AnvilSmithOptions.KeepHot.init -> void
+Zaldaryon.Pharos.Server.AnvilSmithOptions.MaxTicksPerStroke.get -> int
+Zaldaryon.Pharos.Server.AnvilSmithOptions.MaxTicksPerStroke.init -> void
+Zaldaryon.Pharos.Server.AnvilSmithOptions.Solver.get -> Zaldaryon.Pharos.Server.SmithingSolverOptions?
+Zaldaryon.Pharos.Server.AnvilSmithOptions.Solver.init -> void
+Zaldaryon.Pharos.Server.AnvilState
+Zaldaryon.Pharos.Server.AnvilState.<Clone>$() -> Zaldaryon.Pharos.Server.AnvilState!
+Zaldaryon.Pharos.Server.AnvilState.AnvilState(string? WorkItem, float Temperature, bool CanWork, int SelectedRecipeId, string? SelectedRecipeOutput, int Rotation, int MetalVoxels, int SlagVoxels) -> void
+Zaldaryon.Pharos.Server.AnvilState.CanWork.get -> bool
+Zaldaryon.Pharos.Server.AnvilState.CanWork.init -> void
+Zaldaryon.Pharos.Server.AnvilState.Deconstruct(out string? WorkItem, out float Temperature, out bool CanWork, out int SelectedRecipeId, out string? SelectedRecipeOutput, out int Rotation, out int MetalVoxels, out int SlagVoxels) -> void
+Zaldaryon.Pharos.Server.AnvilState.Equals(Zaldaryon.Pharos.Server.AnvilState? other) -> bool
+Zaldaryon.Pharos.Server.AnvilState.MetalVoxels.get -> int
+Zaldaryon.Pharos.Server.AnvilState.MetalVoxels.init -> void
+Zaldaryon.Pharos.Server.AnvilState.Rotation.get -> int
+Zaldaryon.Pharos.Server.AnvilState.Rotation.init -> void
+Zaldaryon.Pharos.Server.AnvilState.SelectedRecipeId.get -> int
+Zaldaryon.Pharos.Server.AnvilState.SelectedRecipeId.init -> void
+Zaldaryon.Pharos.Server.AnvilState.SelectedRecipeOutput.get -> string?
+Zaldaryon.Pharos.Server.AnvilState.SelectedRecipeOutput.init -> void
+Zaldaryon.Pharos.Server.AnvilState.SlagVoxels.get -> int
+Zaldaryon.Pharos.Server.AnvilState.SlagVoxels.init -> void
+Zaldaryon.Pharos.Server.AnvilState.Temperature.get -> float
+Zaldaryon.Pharos.Server.AnvilState.Temperature.init -> void
+Zaldaryon.Pharos.Server.AnvilState.WorkItem.get -> string?
+Zaldaryon.Pharos.Server.AnvilState.WorkItem.init -> void
+Zaldaryon.Pharos.Server.BloomeryFacade
+Zaldaryon.Pharos.Server.BloomeryFacade.Add(Zaldaryon.Pharos.XUnit.ServerTestPlayer! player, int quantity = 1) -> bool
+Zaldaryon.Pharos.Server.BloomeryFacade.Ignite() -> Zaldaryon.Pharos.Server.BloomeryFacade!
+Zaldaryon.Pharos.Server.BloomeryFacade.Put(string! code, int quantity = 1) -> Zaldaryon.Pharos.Server.BloomeryFacade!
+Zaldaryon.Pharos.Server.BloomeryFacade.RunAsync(System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<(string! Code, int Quantity)?>!
+Zaldaryon.Pharos.Server.BloomeryFacade.State.get -> Zaldaryon.Pharos.Server.BloomeryState!
+Zaldaryon.Pharos.Server.BloomeryState
+Zaldaryon.Pharos.Server.BloomeryState.<Clone>$() -> Zaldaryon.Pharos.Server.BloomeryState!
+Zaldaryon.Pharos.Server.BloomeryState.BloomeryState((string! Code, int Quantity)? Fuel, (string! Code, int Quantity)? Ore, (string! Code, int Quantity)? Output, bool Burning, double BurnsUntilTotalDays) -> void
+Zaldaryon.Pharos.Server.BloomeryState.Burning.get -> bool
+Zaldaryon.Pharos.Server.BloomeryState.Burning.init -> void
+Zaldaryon.Pharos.Server.BloomeryState.BurnsUntilTotalDays.get -> double
+Zaldaryon.Pharos.Server.BloomeryState.BurnsUntilTotalDays.init -> void
+Zaldaryon.Pharos.Server.BloomeryState.Deconstruct(out (string! Code, int Quantity)? Fuel, out (string! Code, int Quantity)? Ore, out (string! Code, int Quantity)? Output, out bool Burning, out double BurnsUntilTotalDays) -> void
+Zaldaryon.Pharos.Server.BloomeryState.Equals(Zaldaryon.Pharos.Server.BloomeryState? other) -> bool
+Zaldaryon.Pharos.Server.BloomeryState.Fuel.get -> (string! Code, int Quantity)?
+Zaldaryon.Pharos.Server.BloomeryState.Fuel.init -> void
+Zaldaryon.Pharos.Server.BloomeryState.Ore.get -> (string! Code, int Quantity)?
+Zaldaryon.Pharos.Server.BloomeryState.Ore.init -> void
+Zaldaryon.Pharos.Server.BloomeryState.Output.get -> (string! Code, int Quantity)?
+Zaldaryon.Pharos.Server.BloomeryState.Output.init -> void
+Zaldaryon.Pharos.Server.CrucibleFacade
+Zaldaryon.Pharos.Server.CrucibleFacade.CanSmelt.get -> bool
+Zaldaryon.Pharos.Server.CrucibleFacade.Contents.get -> System.Collections.Generic.IReadOnlyList<(string! Code, int Quantity)?>!
+Zaldaryon.Pharos.Server.CrucibleFacade.Firepit.get -> Zaldaryon.Pharos.Server.FirepitFacade!
+Zaldaryon.Pharos.Server.CrucibleFacade.IngredientsTemperature.get -> float
+Zaldaryon.Pharos.Server.CrucibleFacade.MatchingAlloy.get -> Zaldaryon.Pharos.Server.AlloyMatch?
+Zaldaryon.Pharos.Server.CrucibleFacade.MeltingDuration.get -> float
+Zaldaryon.Pharos.Server.CrucibleFacade.MeltingPoint.get -> float
+Zaldaryon.Pharos.Server.CrucibleFacade.Output.get -> Zaldaryon.Pharos.Server.SmeltedMetal?
+Zaldaryon.Pharos.Server.CrucibleFacade.Put(string! code, int quantity) -> Zaldaryon.Pharos.Server.CrucibleFacade!
+Zaldaryon.Pharos.Server.CrucibleFacade.SmeltAsync(System.TimeSpan maxSpan, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.SmeltedMetal!>!
+Zaldaryon.Pharos.Server.CrucibleFacade.TakeOutput(Zaldaryon.Pharos.XUnit.ServerTestPlayer! player) -> void
+Zaldaryon.Pharos.Server.EmbeddedServerHost.Metallurgy.get -> Zaldaryon.Pharos.Server.MetallurgyDriver!
+Zaldaryon.Pharos.Server.ForgeFacade
+Zaldaryon.Pharos.Server.ForgeFacade.AddFuel(string! code, int quantity = 1) -> Zaldaryon.Pharos.Server.ForgeFacade!
+Zaldaryon.Pharos.Server.ForgeFacade.BlowAir(float amount = 1) -> Zaldaryon.Pharos.Server.ForgeFacade!
+Zaldaryon.Pharos.Server.ForgeFacade.HeatAsync(float temperature, System.TimeSpan maxSpan, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<float>!
+Zaldaryon.Pharos.Server.ForgeFacade.Ignite() -> Zaldaryon.Pharos.Server.ForgeFacade!
+Zaldaryon.Pharos.Server.ForgeFacade.PutWorkItem(string! code, float? temperature = null) -> Zaldaryon.Pharos.Server.ForgeFacade!
+Zaldaryon.Pharos.Server.ForgeFacade.State.get -> Zaldaryon.Pharos.Server.ForgeState!
+Zaldaryon.Pharos.Server.ForgeFacade.TakeAsync(Zaldaryon.Pharos.XUnit.ServerTestPlayer! player, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<(string! Code, int Quantity)>!>!
+Zaldaryon.Pharos.Server.ForgeState
+Zaldaryon.Pharos.Server.ForgeState.<Clone>$() -> Zaldaryon.Pharos.Server.ForgeState!
+Zaldaryon.Pharos.Server.ForgeState.Burning.get -> bool
+Zaldaryon.Pharos.Server.ForgeState.Burning.init -> void
+Zaldaryon.Pharos.Server.ForgeState.Deconstruct(out float FuelLevel, out bool Burning, out (string! Code, int Quantity)? WorkItem, out float WorkItemTemperature) -> void
+Zaldaryon.Pharos.Server.ForgeState.Equals(Zaldaryon.Pharos.Server.ForgeState? other) -> bool
+Zaldaryon.Pharos.Server.ForgeState.ForgeState(float FuelLevel, bool Burning, (string! Code, int Quantity)? WorkItem, float WorkItemTemperature) -> void
+Zaldaryon.Pharos.Server.ForgeState.FuelLevel.get -> float
+Zaldaryon.Pharos.Server.ForgeState.FuelLevel.init -> void
+Zaldaryon.Pharos.Server.ForgeState.WorkItem.get -> (string! Code, int Quantity)?
+Zaldaryon.Pharos.Server.ForgeState.WorkItem.init -> void
+Zaldaryon.Pharos.Server.ForgeState.WorkItemTemperature.get -> float
+Zaldaryon.Pharos.Server.ForgeState.WorkItemTemperature.init -> void
+Zaldaryon.Pharos.Server.MetallurgyDriver
+Zaldaryon.Pharos.Server.MetallurgyDriver.Anvil(Vintagestory.API.MathTools.BlockPos! pos) -> Zaldaryon.Pharos.Server.AnvilFacade!
+Zaldaryon.Pharos.Server.MetallurgyDriver.Bloomery(Vintagestory.API.MathTools.BlockPos! pos) -> Zaldaryon.Pharos.Server.BloomeryFacade!
+Zaldaryon.Pharos.Server.MetallurgyDriver.Crucible(Vintagestory.API.MathTools.BlockPos! firepitPos) -> Zaldaryon.Pharos.Server.CrucibleFacade!
+Zaldaryon.Pharos.Server.MetallurgyDriver.Forge(Vintagestory.API.MathTools.BlockPos! pos) -> Zaldaryon.Pharos.Server.ForgeFacade!
+Zaldaryon.Pharos.Server.MetallurgyDriver.Mold(Vintagestory.API.MathTools.BlockPos! pos) -> Zaldaryon.Pharos.Server.MoldFacade!
+Zaldaryon.Pharos.Server.MetallurgyDriver.PourAsync(Zaldaryon.Pharos.XUnit.ServerTestPlayer! player, Vintagestory.API.MathTools.BlockPos! moldPos, int maxTicks = 600, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.PourResult!>!
+Zaldaryon.Pharos.Server.MetallurgyDriver.Solver.get -> Zaldaryon.Pharos.Server.SmithingSolver!
+Zaldaryon.Pharos.Server.MoldFacade
+Zaldaryon.Pharos.Server.MoldFacade.Cool(System.TimeSpan maxSpan) -> System.TimeSpan
+Zaldaryon.Pharos.Server.MoldFacade.State.get -> Zaldaryon.Pharos.Server.MoldState!
+Zaldaryon.Pharos.Server.MoldFacade.TakeAsync(Zaldaryon.Pharos.XUnit.ServerTestPlayer! player, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<(string! Code, int Quantity)>!>!
+Zaldaryon.Pharos.Server.MoldSide
+Zaldaryon.Pharos.Server.MoldSide.<Clone>$() -> Zaldaryon.Pharos.Server.MoldSide!
+Zaldaryon.Pharos.Server.MoldSide.Deconstruct(out int FillLevel, out int RequiredUnits, out string? Metal, out float Temperature, out bool IsHardened, out bool Shattered) -> void
+Zaldaryon.Pharos.Server.MoldSide.Equals(Zaldaryon.Pharos.Server.MoldSide? other) -> bool
+Zaldaryon.Pharos.Server.MoldSide.FillLevel.get -> int
+Zaldaryon.Pharos.Server.MoldSide.FillLevel.init -> void
+Zaldaryon.Pharos.Server.MoldSide.IsFull.get -> bool
+Zaldaryon.Pharos.Server.MoldSide.IsHardened.get -> bool
+Zaldaryon.Pharos.Server.MoldSide.IsHardened.init -> void
+Zaldaryon.Pharos.Server.MoldSide.Metal.get -> string?
+Zaldaryon.Pharos.Server.MoldSide.Metal.init -> void
+Zaldaryon.Pharos.Server.MoldSide.MoldSide(int FillLevel, int RequiredUnits, string? Metal, float Temperature, bool IsHardened, bool Shattered) -> void
+Zaldaryon.Pharos.Server.MoldSide.RequiredUnits.get -> int
+Zaldaryon.Pharos.Server.MoldSide.RequiredUnits.init -> void
+Zaldaryon.Pharos.Server.MoldSide.Shattered.get -> bool
+Zaldaryon.Pharos.Server.MoldSide.Shattered.init -> void
+Zaldaryon.Pharos.Server.MoldSide.Temperature.get -> float
+Zaldaryon.Pharos.Server.MoldSide.Temperature.init -> void
+Zaldaryon.Pharos.Server.MoldState
+Zaldaryon.Pharos.Server.MoldState.<Clone>$() -> Zaldaryon.Pharos.Server.MoldState!
+Zaldaryon.Pharos.Server.MoldState.Deconstruct(out bool IsIngotMold, out System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.MoldSide!>! Sides, out System.Collections.Generic.IReadOnlyList<(string! Code, int Quantity)>! Output) -> void
+Zaldaryon.Pharos.Server.MoldState.Equals(Zaldaryon.Pharos.Server.MoldState? other) -> bool
+Zaldaryon.Pharos.Server.MoldState.IsIngotMold.get -> bool
+Zaldaryon.Pharos.Server.MoldState.IsIngotMold.init -> void
+Zaldaryon.Pharos.Server.MoldState.MoldState(bool IsIngotMold, System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.MoldSide!>! Sides, System.Collections.Generic.IReadOnlyList<(string! Code, int Quantity)>! Output) -> void
+Zaldaryon.Pharos.Server.MoldState.Output.get -> System.Collections.Generic.IReadOnlyList<(string! Code, int Quantity)>!
+Zaldaryon.Pharos.Server.MoldState.Output.init -> void
+Zaldaryon.Pharos.Server.MoldState.Sides.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.MoldSide!>!
+Zaldaryon.Pharos.Server.MoldState.Sides.init -> void
+Zaldaryon.Pharos.Server.PourResult
+Zaldaryon.Pharos.Server.PourResult.<Clone>$() -> Zaldaryon.Pharos.Server.PourResult!
+Zaldaryon.Pharos.Server.PourResult.Deconstruct(out int UnitsPoured, out int UnitsLeft, out Zaldaryon.Pharos.Server.MoldState! Mold) -> void
+Zaldaryon.Pharos.Server.PourResult.Equals(Zaldaryon.Pharos.Server.PourResult? other) -> bool
+Zaldaryon.Pharos.Server.PourResult.Mold.get -> Zaldaryon.Pharos.Server.MoldState!
+Zaldaryon.Pharos.Server.PourResult.Mold.init -> void
+Zaldaryon.Pharos.Server.PourResult.PourResult(int UnitsPoured, int UnitsLeft, Zaldaryon.Pharos.Server.MoldState! Mold) -> void
+Zaldaryon.Pharos.Server.PourResult.UnitsLeft.get -> int
+Zaldaryon.Pharos.Server.PourResult.UnitsLeft.init -> void
+Zaldaryon.Pharos.Server.PourResult.UnitsPoured.get -> int
+Zaldaryon.Pharos.Server.PourResult.UnitsPoured.init -> void
+Zaldaryon.Pharos.Server.SmeltedMetal
+Zaldaryon.Pharos.Server.SmeltedMetal.<Clone>$() -> Zaldaryon.Pharos.Server.SmeltedMetal!
+Zaldaryon.Pharos.Server.SmeltedMetal.Deconstruct(out string! Metal, out int Units, out float Temperature) -> void
+Zaldaryon.Pharos.Server.SmeltedMetal.Equals(Zaldaryon.Pharos.Server.SmeltedMetal? other) -> bool
+Zaldaryon.Pharos.Server.SmeltedMetal.Metal.get -> string!
+Zaldaryon.Pharos.Server.SmeltedMetal.Metal.init -> void
+Zaldaryon.Pharos.Server.SmeltedMetal.SmeltedMetal(string! Metal, int Units, float Temperature) -> void
+Zaldaryon.Pharos.Server.SmeltedMetal.Temperature.get -> float
+Zaldaryon.Pharos.Server.SmeltedMetal.Temperature.init -> void
+Zaldaryon.Pharos.Server.SmeltedMetal.Units.get -> int
+Zaldaryon.Pharos.Server.SmeltedMetal.Units.init -> void
+Zaldaryon.Pharos.Server.SmithingOperation
+Zaldaryon.Pharos.Server.SmithingOperation.AddIngot = 3 -> Zaldaryon.Pharos.Server.SmithingOperation
+Zaldaryon.Pharos.Server.SmithingOperation.Hit = 0 -> Zaldaryon.Pharos.Server.SmithingOperation
+Zaldaryon.Pharos.Server.SmithingOperation.Split = 2 -> Zaldaryon.Pharos.Server.SmithingOperation
+Zaldaryon.Pharos.Server.SmithingOperation.Upset = 1 -> Zaldaryon.Pharos.Server.SmithingOperation
+Zaldaryon.Pharos.Server.SmithingOutcome
+Zaldaryon.Pharos.Server.SmithingOutcome.NotFound = 2 -> Zaldaryon.Pharos.Server.SmithingOutcome
+Zaldaryon.Pharos.Server.SmithingOutcome.Solved = 0 -> Zaldaryon.Pharos.Server.SmithingOutcome
+Zaldaryon.Pharos.Server.SmithingOutcome.Unreachable = 1 -> Zaldaryon.Pharos.Server.SmithingOutcome
+Zaldaryon.Pharos.Server.SmithingRecipeChoice
+Zaldaryon.Pharos.Server.SmithingRecipeChoice.<Clone>$() -> Zaldaryon.Pharos.Server.SmithingRecipeChoice!
+Zaldaryon.Pharos.Server.SmithingRecipeChoice.Deconstruct(out int RecipeId, out string! Output, out int Quantity) -> void
+Zaldaryon.Pharos.Server.SmithingRecipeChoice.Equals(Zaldaryon.Pharos.Server.SmithingRecipeChoice? other) -> bool
+Zaldaryon.Pharos.Server.SmithingRecipeChoice.Output.get -> string!
+Zaldaryon.Pharos.Server.SmithingRecipeChoice.Output.init -> void
+Zaldaryon.Pharos.Server.SmithingRecipeChoice.Quantity.get -> int
+Zaldaryon.Pharos.Server.SmithingRecipeChoice.Quantity.init -> void
+Zaldaryon.Pharos.Server.SmithingRecipeChoice.RecipeId.get -> int
+Zaldaryon.Pharos.Server.SmithingRecipeChoice.RecipeId.init -> void
+Zaldaryon.Pharos.Server.SmithingRecipeChoice.SmithingRecipeChoice(int RecipeId, string! Output, int Quantity) -> void
+Zaldaryon.Pharos.Server.SmithingResult
+Zaldaryon.Pharos.Server.SmithingResult.<Clone>$() -> Zaldaryon.Pharos.Server.SmithingResult!
+Zaldaryon.Pharos.Server.SmithingResult.Deconstruct(out Zaldaryon.Pharos.Server.SmithingSolution! Solution, out System.Collections.Generic.IReadOnlyList<(string! Code, int Quantity)>! Received, out int Strokes, out int IngotsAdded, out int Reheats, out int HammerDurabilityUsed) -> void
+Zaldaryon.Pharos.Server.SmithingResult.Equals(Zaldaryon.Pharos.Server.SmithingResult? other) -> bool
+Zaldaryon.Pharos.Server.SmithingResult.HammerDurabilityUsed.get -> int
+Zaldaryon.Pharos.Server.SmithingResult.HammerDurabilityUsed.init -> void
+Zaldaryon.Pharos.Server.SmithingResult.IngotsAdded.get -> int
+Zaldaryon.Pharos.Server.SmithingResult.IngotsAdded.init -> void
+Zaldaryon.Pharos.Server.SmithingResult.Received.get -> System.Collections.Generic.IReadOnlyList<(string! Code, int Quantity)>!
+Zaldaryon.Pharos.Server.SmithingResult.Received.init -> void
+Zaldaryon.Pharos.Server.SmithingResult.Reheats.get -> int
+Zaldaryon.Pharos.Server.SmithingResult.Reheats.init -> void
+Zaldaryon.Pharos.Server.SmithingResult.SmithingResult(Zaldaryon.Pharos.Server.SmithingSolution! Solution, System.Collections.Generic.IReadOnlyList<(string! Code, int Quantity)>! Received, int Strokes, int IngotsAdded, int Reheats, int HammerDurabilityUsed) -> void
+Zaldaryon.Pharos.Server.SmithingResult.Solution.get -> Zaldaryon.Pharos.Server.SmithingSolution!
+Zaldaryon.Pharos.Server.SmithingResult.Solution.init -> void
+Zaldaryon.Pharos.Server.SmithingResult.Strokes.get -> int
+Zaldaryon.Pharos.Server.SmithingResult.Strokes.init -> void
+Zaldaryon.Pharos.Server.SmithingSolution
+Zaldaryon.Pharos.Server.SmithingSolution.AddedMetalVoxels.get -> int
+Zaldaryon.Pharos.Server.SmithingSolution.Describe() -> string!
+Zaldaryon.Pharos.Server.SmithingSolution.Difference.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.VoxelDifference>!
+Zaldaryon.Pharos.Server.SmithingSolution.Hits.get -> int
+Zaldaryon.Pharos.Server.SmithingSolution.IngotsAdded.get -> int
+Zaldaryon.Pharos.Server.SmithingSolution.MetalLost.get -> int
+Zaldaryon.Pharos.Server.SmithingSolution.Outcome.get -> Zaldaryon.Pharos.Server.SmithingOutcome
+Zaldaryon.Pharos.Server.SmithingSolution.Reason.get -> string?
+Zaldaryon.Pharos.Server.SmithingSolution.RecipeVoxels.get -> int
+Zaldaryon.Pharos.Server.SmithingSolution.Simulations.get -> int
+Zaldaryon.Pharos.Server.SmithingSolution.Solved.get -> bool
+Zaldaryon.Pharos.Server.SmithingSolution.StartMetalVoxels.get -> int
+Zaldaryon.Pharos.Server.SmithingSolution.Steps.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.SmithingStep>!
+Zaldaryon.Pharos.Server.SmithingSolver
+Zaldaryon.Pharos.Server.SmithingSolver.Apply(byte[,,]! voxels, Zaldaryon.Pharos.Server.SmithingStep step) -> byte[,,]!
+Zaldaryon.Pharos.Server.SmithingSolver.IngotStart() -> byte[,,]!
+Zaldaryon.Pharos.Server.SmithingSolverOptions
+Zaldaryon.Pharos.Server.SmithingSolverOptions.<Clone>$() -> Zaldaryon.Pharos.Server.SmithingSolverOptions!
+Zaldaryon.Pharos.Server.SmithingSolverOptions.BranchingLimit.get -> int
+Zaldaryon.Pharos.Server.SmithingSolverOptions.BranchingLimit.init -> void
+Zaldaryon.Pharos.Server.SmithingSolverOptions.Equals(Zaldaryon.Pharos.Server.SmithingSolverOptions? other) -> bool
+Zaldaryon.Pharos.Server.SmithingSolverOptions.IngotsAvailable.get -> int
+Zaldaryon.Pharos.Server.SmithingSolverOptions.IngotsAvailable.init -> void
+Zaldaryon.Pharos.Server.SmithingSolverOptions.MaxSimulations.get -> int
+Zaldaryon.Pharos.Server.SmithingSolverOptions.MaxSimulations.init -> void
+Zaldaryon.Pharos.Server.SmithingSolverOptions.MaxSteps.get -> int
+Zaldaryon.Pharos.Server.SmithingSolverOptions.MaxSteps.init -> void
+Zaldaryon.Pharos.Server.SmithingSolverOptions.SmithingSolverOptions() -> void
+Zaldaryon.Pharos.Server.SmithingSolver.Solve(byte[,,]! start, bool[,,]! recipe, Zaldaryon.Pharos.Server.SmithingSolverOptions? options = null) -> Zaldaryon.Pharos.Server.SmithingSolution!
+Zaldaryon.Pharos.Server.SmithingStep
+Zaldaryon.Pharos.Server.SmithingStep.Deconstruct(out Zaldaryon.Pharos.Server.SmithingOperation Operation, out int X, out int Y, out int Z, out Vintagestory.API.MathTools.BlockFacing? Direction) -> void
+Zaldaryon.Pharos.Server.SmithingStep.Direction.get -> Vintagestory.API.MathTools.BlockFacing?
+Zaldaryon.Pharos.Server.SmithingStep.Direction.init -> void
+Zaldaryon.Pharos.Server.SmithingStep.Equals(Zaldaryon.Pharos.Server.SmithingStep other) -> bool
+Zaldaryon.Pharos.Server.SmithingStep.Operation.get -> Zaldaryon.Pharos.Server.SmithingOperation
+Zaldaryon.Pharos.Server.SmithingStep.Operation.init -> void
+Zaldaryon.Pharos.Server.SmithingStep.SmithingStep() -> void
+Zaldaryon.Pharos.Server.SmithingStep.SmithingStep(Zaldaryon.Pharos.Server.SmithingOperation Operation, int X, int Y, int Z, Vintagestory.API.MathTools.BlockFacing? Direction = null) -> void
+Zaldaryon.Pharos.Server.SmithingStep.X.get -> int
+Zaldaryon.Pharos.Server.SmithingStep.X.init -> void
+Zaldaryon.Pharos.Server.SmithingStep.Y.get -> int
+Zaldaryon.Pharos.Server.SmithingStep.Y.init -> void
+Zaldaryon.Pharos.Server.SmithingStep.Z.get -> int
+Zaldaryon.Pharos.Server.SmithingStep.Z.init -> void
+Zaldaryon.Pharos.Server.VoxelDifference
+Zaldaryon.Pharos.Server.VoxelDifference.Actual.get -> byte
+Zaldaryon.Pharos.Server.VoxelDifference.Actual.init -> void
+Zaldaryon.Pharos.Server.VoxelDifference.Deconstruct(out int X, out int Y, out int Z, out bool Wanted, out byte Actual) -> void
+Zaldaryon.Pharos.Server.VoxelDifference.Equals(Zaldaryon.Pharos.Server.VoxelDifference other) -> bool
+Zaldaryon.Pharos.Server.VoxelDifference.VoxelDifference() -> void
+Zaldaryon.Pharos.Server.VoxelDifference.VoxelDifference(int X, int Y, int Z, bool Wanted, byte Actual) -> void
+Zaldaryon.Pharos.Server.VoxelDifference.Wanted.get -> bool
+Zaldaryon.Pharos.Server.VoxelDifference.Wanted.init -> void
+Zaldaryon.Pharos.Server.VoxelDifference.X.get -> int
+Zaldaryon.Pharos.Server.VoxelDifference.X.init -> void
+Zaldaryon.Pharos.Server.VoxelDifference.Y.get -> int
+Zaldaryon.Pharos.Server.VoxelDifference.Y.init -> void
+Zaldaryon.Pharos.Server.VoxelDifference.Z.get -> int
+Zaldaryon.Pharos.Server.VoxelDifference.Z.init -> void
+Zaldaryon.Pharos.XUnit.HeadlessPlayerBot.SendBlockEntityPacket(Vintagestory.API.MathTools.BlockPos! position, int packetId, byte[]? data = null) -> void
+Zaldaryon.Pharos.XUnit.HeadlessPlayerBot.SetToolModeAsync(int mode, Vintagestory.API.MathTools.BlockPos! position, int maxTicks = 4, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.XUnit.BotResult!>!
+static Zaldaryon.Pharos.Server.SmithingSolver.IngotAllowance(int startMetal, int recipeVoxels) -> int
