@@ -16,9 +16,70 @@ public sealed record GlRendererInfo(
     Version ParsedVersion,
     bool IsSoftwareRenderer)
 {
+    /// <summary>
+    /// Normalized driver family identifier (such as <c>llvmpipe</c>, <c>nvidia</c>, <c>amd</c>,
+    /// <c>intel</c>, <c>apple</c>, <c>mesa</c>, <c>microsoft</c> or <c>unknown</c>), used to build
+    /// stable per-testbed metric history keys.
+    /// </summary>
+    public string DriverFamily => ClassifyDriverFamily(Vendor, Renderer);
+
+    /// <summary>
+    /// Stable testbed key combining the current OS and <see cref="DriverFamily"/> (for example
+    /// <c>linux-llvmpipe</c> or <c>windows-nvidia</c>).
+    /// </summary>
+    public string TestbedKey => BuildTestbedKey(CurrentOsKey(), DriverFamily);
+
     public bool SupportsCoreVersion(int major, int minor)
     {
         return ParsedVersion >= new Version(major, minor);
+    }
+
+    /// <summary>
+    /// Classifies an OpenGL vendor and renderer string pair into a normalized driver family token.
+    /// </summary>
+    public static string ClassifyDriverFamily(string? vendor, string? renderer)
+    {
+        string combined = $"{vendor} {renderer}";
+        if (string.IsNullOrWhiteSpace(combined))
+        {
+            return "unknown";
+        }
+
+        // Whole words only: "ATI" is inside "Corporation", which Intel, NVIDIA and Microsoft all report.
+        bool Has(params string[] words) => words.Any(word =>
+            Regex.IsMatch(combined, $@"\b{word}\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant));
+
+        if (Has("llvmpipe")) return "llvmpipe";
+        if (Has("softpipe")) return "softpipe";
+        if (Has("swrast", "Software Rasterizer")) return "swrast";
+        if (Has("GDI Generic", "Microsoft Basic Render Driver")) return "microsoft-sw";
+        if (Has("zink")) return "zink";
+        if (Has("D3D12")) return "d3d12";
+        if (Has("NVIDIA", "GeForce", "Quadro", "nouveau")) return "nvidia";
+        if (Has("AMD", "ATI", "Radeon", "RADV")) return "amd";
+        if (Has("Intel")) return "intel";
+        if (Has("Apple")) return "apple";
+        if (Has("Mesa")) return "mesa";
+        if (Has("Microsoft")) return "microsoft";
+
+        return "unknown";
+    }
+
+    /// <summary>Builds a normalized testbed key from an OS token and driver family.</summary>
+    public static string BuildTestbedKey(string osKey, string driverFamily)
+    {
+        string os = string.IsNullOrWhiteSpace(osKey) ? CurrentOsKey() : osKey.Trim().ToLowerInvariant();
+        string driver = string.IsNullOrWhiteSpace(driverFamily) ? "unknown" : driverFamily.Trim().ToLowerInvariant();
+        return $"{os}-{driver}";
+    }
+
+    /// <summary>Returns the normalized OS token for the current runtime platform.</summary>
+    public static string CurrentOsKey()
+    {
+        if (OperatingSystem.IsLinux()) return "linux";
+        if (OperatingSystem.IsWindows()) return "windows";
+        if (OperatingSystem.IsMacOS()) return "macos";
+        return "unknown";
     }
 }
 

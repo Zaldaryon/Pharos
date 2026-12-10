@@ -1,0 +1,121 @@
+name: Dashboard
+
+# Appends each green CI run of main to the pharos-history branch and publishes the trend site to
+# GitHub Pages. Off until the repository variable PHAROS_DASHBOARD is "true" and Pages uses
+# "GitHub Actions" as its source.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    branches: [main]
+    types: [completed]
+
+permissions:
+  contents: write
+  actions: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: dashboard
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  VS_VERSION: "1.22.7"
+
+jobs:
+  publish:
+    name: Record history and publish
+    if: >-
+      vars.PHAROS_DASHBOARD == 'true' && github.event.workflow_run.conclusion == 'success'
+      && github.event.workflow_run.event != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Set up Vintage Story
+        id: vs
+        uses: ./.github/actions/setup-vintage-story
+        with:
+          version: ${{ env.VS_VERSION }}
+          mesa: "false"
+          xvfb: "false"
+
+      - name: Install the Pharos CLI from this commit
+        env:
+          VINTAGE_STORY: ${{ steps.vs.outputs.path }}
+        run: |
+          dotnet pack src/Zaldaryon.Pharos.Cli/Zaldaryon.Pharos.Cli.csproj -c Release -o "$RUNNER_TEMP/nupkg" -p:Version=0.0.0-dashboard.${{ github.run_id }}
+          dotnet tool install Zaldaryon.Pharos.Cli --tool-path "$RUNNER_TEMP/bin" --add-source "$RUNNER_TEMP/nupkg" --version "0.0.0-dashboard.${{ github.run_id }}"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Download the run manifests
+        uses: actions/download-artifact@v4
+        with:
+          pattern: pharos-results-linux-*
+          path: ${{ runner.temp }}/runs
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: Append to the history branch
+        id: history
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          # CI writes each shard's manifest to run-<shard>.json. After a re-run, keep one per
+          # shard: the artifact of the latest attempt (pharos-results-linux-<shard>-<attempt>).
+          declare -A manifests=()
+          while IFS= read -r manifest; do
+            directory=$(dirname "$manifest")
+            manifests["${directory%-*}/$(basename "$manifest")"]=$manifest
+          done < <(find "$RUNNER_TEMP/runs" -name 'run-*.json' 2> /dev/null | sort -V)
+          if [ "${#manifests[@]}" = "0" ]; then
+            echo "::notice::The CI run uploaded no run manifest, as for a change that runs no tests."
+            exit 0
+          fi
+
+          history="$RUNNER_TEMP/history"
+          if git ls-remote --exit-code --heads origin pharos-history > /dev/null; then
+            git fetch --depth 1 origin pharos-history
+            git worktree add -B pharos-history "$history" FETCH_HEAD
+          else
+            git worktree add --detach "$history"
+            git -C "$history" checkout --orphan pharos-history
+            git -C "$history" rm -rfq --ignore-unmatch .
+          fi
+          for manifest in "${manifests[@]}"; do
+            pharos history add "$manifest" --store "$history/history.jsonl" --branch main --commit "$SHA" --testbed linux-llvmpipe
+          done
+          git -C "$history" config user.name "github-actions[bot]"
+          git -C "$history" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$history" add history.jsonl
+          git -C "$history" commit -qm "History for $SHA"
+          git -C "$history" push origin pharos-history
+          echo "recorded=true" >> "$GITHUB_OUTPUT"
+
+      - name: Generate the site
+        if: steps.history.outputs.recorded == 'true'
+        run: pharos dashboard --history "$RUNNER_TEMP/history/history.jsonl" --out "$RUNNER_TEMP/site" --compat docs/compatibility.md
+
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.history.outputs.recorded == 'true'
+        with:
+          path: ${{ runner.temp }}/site
+
+      - id: deploy
+        if: steps.history.outputs.recorded == 'true'
+        uses: actions/deploy-pages@v4

@@ -83,6 +83,8 @@ Each runner in `os` gets a job. It installs .NET and the game with the [`setup-v
 | `filter` | (none) | A `dotnet test` filter, such as `Category=Live`. |
 | `smoke` | `false` | Run `pharos smoke` on the mod before the tests. |
 | `smoke-mod` | The test project's `PharosModPath` | The mod folder or zip to smoke-test. |
+| `history` | `false` | Keep [metric history](metric-history.md) in the Actions cache, let tests check budgets against it, and add a dashboard to the results. |
+| `testbed` | `<os>-unknown` | The testbed key history is recorded under. |
 | `upload-artifacts` | `true` | Upload the results. |
 | `artifact-name` | `pharos` | The start of the artifact's name; the runner and the attempt are added. |
 | `timeout-scale` | `1` on Linux, `2` on Windows | `PHAROS_TIMEOUT_SCALE` for the tests. |

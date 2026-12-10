@@ -115,12 +115,32 @@ public static class Metrics
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method | AttributeTargets.Assembly, AllowMultiple = false, Inherited = true)]
 public sealed class CollectMetricsAttribute : Attribute
 {
+    private int _version = 1;
+
     /// <summary>Creates the attribute with the collectors to run.</summary>
     /// <param name="metrics">The automatic collectors.</param>
     public CollectMetricsAttribute(Metric metrics) => Metrics = metrics;
 
+    /// <summary>Creates the attribute with default automatic collectors (<see cref="Metric.All"/>).</summary>
+    public CollectMetricsAttribute() => Metrics = Metric.All;
+
     /// <summary>The automatic collectors.</summary>
     public Metric Metrics { get; }
+
+    /// <summary>
+    /// Metric series version (default <c>1</c>). Bump this when a test changes what it measures
+    /// so metric history and statistical budgets start a new series instead of comparing against
+    /// older measurements.
+    /// </summary>
+    public int Version
+    {
+        get => _version;
+        set
+        {
+            ArgumentOutOfRangeException.ThrowIfLessThan(value, 1);
+            _version = value;
+        }
+    }
 
     /// <summary>
     /// The collectors requested for <paramref name="testClass"/> and, when known, the running test method.
@@ -148,5 +168,30 @@ public sealed class CollectMetricsAttribute : Attribute
         }
 
         return metrics;
+    }
+
+    /// <summary>
+    /// Resolves the metric series version for <paramref name="testClass"/> and optional <paramref name="method"/>.
+    /// Precedence is method, then class, then assembly, defaulting to <c>1</c>.
+    /// </summary>
+    public static int ResolveVersion(Type testClass, System.Reflection.MethodInfo? method)
+    {
+        ArgumentNullException.ThrowIfNull(testClass);
+        if (method?.GetCustomAttribute<CollectMetricsAttribute>(inherit: true) is { } methodAttr)
+        {
+            return methodAttr.Version;
+        }
+
+        if (testClass.GetCustomAttribute<CollectMetricsAttribute>(inherit: true) is { } classAttr)
+        {
+            return classAttr.Version;
+        }
+
+        if (testClass.Assembly.GetCustomAttribute<CollectMetricsAttribute>() is { } assemblyAttr)
+        {
+            return assemblyAttr.Version;
+        }
+
+        return 1;
     }
 }

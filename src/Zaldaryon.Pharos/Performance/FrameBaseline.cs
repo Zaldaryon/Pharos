@@ -1,5 +1,7 @@
 using System.Globalization;
 using Zaldaryon.Pharos.Benchmarks;
+using Zaldaryon.Pharos.Metrics;
+using Zaldaryon.Pharos.Metrics.History;
 
 namespace Zaldaryon.Pharos.Performance;
 
@@ -86,6 +88,43 @@ public static class FrameBaseline
                 ? new FrameBaselineResult(key, stat, measured, baseline, baseline * (1 + tolerance), Updated: false)
                 : new FrameBaselineResult(key, stat, measured, null, null, Updated: false);
         }
+    }
+
+    /// <summary>
+    /// Compares the work time of every measured frame, in milliseconds, with the recent history of
+    /// <paramref name="metric"/>, a wrapper over <see cref="PerfBudget"/>. Record the same samples
+    /// with <c>Metrics.Record(metric, ms, MetricUnit.Milliseconds)</c> so later runs have history.
+    /// </summary>
+    public static PerfBudgetResult Check(FrameMeasurement measurement, HistoryWindow against, string metric) =>
+        Check(measurement, against, metric, PerfBudget.DefaultMinEffect);
+
+    /// <summary>
+    /// As <see cref="Check(FrameMeasurement, HistoryWindow, string)"/>, with the minimum relative
+    /// effect that counts as a regression.
+    /// </summary>
+    public static PerfBudgetResult Check(FrameMeasurement measurement, HistoryWindow against, string metric, double minEffect)
+    {
+        ArgumentNullException.ThrowIfNull(measurement);
+        double[] samples = [.. measurement.Work.Samples.Select(sample => sample.TotalMilliseconds)];
+        return PerfBudget.CheckNoRegression(metric, samples, against, MetricDirection.LowerIsBetter,
+            MetricClock.Frame, minEffect: minEffect);
+    }
+
+    /// <summary>
+    /// As <see cref="Check(FrameMeasurement, HistoryWindow, string)"/>, throwing
+    /// <see cref="PerfBudgetExceededException"/> when a regression is detected.
+    /// </summary>
+    public static PerfBudgetResult Assert(FrameMeasurement measurement, HistoryWindow against, string metric) =>
+        Assert(measurement, against, metric, PerfBudget.DefaultMinEffect);
+
+    /// <summary>
+    /// As <see cref="Check(FrameMeasurement, HistoryWindow, string, double)"/>, throwing
+    /// <see cref="PerfBudgetExceededException"/> when a regression is detected.
+    /// </summary>
+    public static PerfBudgetResult Assert(FrameMeasurement measurement, HistoryWindow against, string metric, double minEffect)
+    {
+        PerfBudgetResult result = Check(measurement, against, metric, minEffect);
+        return result.Passed ? result : throw new PerfBudgetExceededException(result);
     }
 
     // A lock other processes see: pharos run's workers may check or update one file at once.

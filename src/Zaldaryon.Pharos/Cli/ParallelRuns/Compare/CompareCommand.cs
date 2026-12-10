@@ -59,6 +59,21 @@ internal sealed record CompareOptions
     /// <summary>Where to write the JSON report.</summary>
     public string? JsonPath { get; init; }
 
+    /// <summary>Where to write the pull request comment.</summary>
+    public string? CommentPath { get; init; }
+
+    /// <summary>A <c>--json</c> report to render a comment from, without running anything.</summary>
+    public string? FromJsonPath { get; init; }
+
+    /// <summary>The dashboard root the comment links to.</summary>
+    public string? DashboardUrl { get; init; }
+
+    /// <summary>The full report the comment links to.</summary>
+    public string? ReportUrl { get; init; }
+
+    /// <summary>The testbed key the comment names.</summary>
+    public string? Testbed { get; init; }
+
     /// <summary>Where the per-run artifacts, worker logs and manifests go.</summary>
     public string ResultsDirectory { get; init; } = "pharos-compare";
 
@@ -149,6 +164,21 @@ internal sealed record CompareOptions
                 case "--json":
                     options = options with { JsonPath = Value() };
                     break;
+                case "--comment":
+                    options = options with { CommentPath = Value() };
+                    break;
+                case "--from-json":
+                    options = options with { FromJsonPath = Value() };
+                    break;
+                case "--dashboard-url":
+                    options = options with { DashboardUrl = Value() };
+                    break;
+                case "--report-url":
+                    options = options with { ReportUrl = Value() };
+                    break;
+                case "--testbed":
+                    options = options with { Testbed = Value() };
+                    break;
                 case "--results-dir":
                     options = options with { ResultsDirectory = Value() };
                     break;
@@ -163,6 +193,14 @@ internal sealed record CompareOptions
             }
         }
 
+        if (options.FromJsonPath != null)
+        {
+            if (options.CommentPath == null) throw new ArgumentException("--from-json renders a comment; add --comment <path>.");
+            if (target != null || baseline != null || options.Variants) throw new ArgumentException("--from-json runs nothing; drop the target, --baseline and --variants.");
+            return options with { Target = "", BaselineSpec = "" };
+        }
+
+        if (options.CommentPath != null && options.Variants) throw new ArgumentException("--comment does not support --variants.");
         if (target == null) throw new ArgumentException("Name the test assembly, project, or pharos-run.json to compare.");
         if (options.Variants)
         {
@@ -410,6 +448,11 @@ internal static class CompareCommand
           --budgets <json>        Thresholds that fail the command, see docs/compare.md
           --md <path>             Write the Markdown table there
           --json <path>           Write the JSON report there
+          --comment <path>        Write the pull request comment (Markdown) there
+          --from-json <path>      Render --comment from a --json report without running anything
+          --testbed <key>         Testbed named in the comment, such as linux-llvmpipe
+          --report-url <url>      Full report the comment links to
+          --dashboard-url <url>   pharos dashboard site the comment links to
           --results-dir <dir>     Per-run artifacts and manifests (default: pharos-compare)
           -v, --verbose           Print each run's command line
 
@@ -467,6 +510,13 @@ internal static class CompareCommand
 
     private static async Task<int> RunAsync(CompareOptions options, TextWriter stdout, TextWriter stderr)
     {
+        if (options.FromJsonPath is { } fromJson)
+        {
+            CompareReport saved = ComparisonReport.ReadJson(File.ReadAllText(fromJson));
+            WriteComment(options, saved, stdout);
+            return saved.OverBudget.Count > 0 ? ExitOverBudget : ExitOk;
+        }
+
         BudgetPolicy budgets;
         try
         {
@@ -745,7 +795,18 @@ internal static class CompareCommand
             File.WriteAllText(json, ComparisonReport.Json(result, analysis, exitCode));
             stdout.WriteLine($"JSON: {Path.GetFullPath(json)}");
         }
+        if (options.CommentPath != null)
+        {
+            WriteComment(options, ComparisonReport.ReadJson(ComparisonReport.Json(result, analysis, exitCode)), stdout);
+        }
         return exitCode;
+    }
+
+    private static void WriteComment(CompareOptions options, CompareReport report, TextWriter stdout)
+    {
+        string path = Path.GetFullPath(options.CommentPath!);
+        File.WriteAllText(path, ComparisonComment.Render(report, options.Testbed, options.ReportUrl, options.DashboardUrl));
+        stdout.WriteLine($"Comment: {path}");
     }
 
     // A mod build is staged under its own file or folder name, which is what PHAROS_MOD_OVERRIDE matches.

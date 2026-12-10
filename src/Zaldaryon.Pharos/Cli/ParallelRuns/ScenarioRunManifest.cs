@@ -26,7 +26,8 @@ internal sealed record ScenarioRunTest(string FullyQualifiedName, string Display
     IReadOnlyDictionary<string, Zaldaryon.Pharos.Metrics.MetricSummary>? Metrics = null,
     IReadOnlyDictionary<string, string>? Configuration = null,
     IReadOnlyList<SandboxEvent>? SandboxEvents = null,
-    IReadOnlyList<IReadOnlyDictionary<string, Zaldaryon.Pharos.Metrics.MetricSummary>>? VariantSamples = null);
+    IReadOnlyList<IReadOnlyDictionary<string, Zaldaryon.Pharos.Metrics.MetricSummary>>? VariantSamples = null,
+    double? DurationMs = null);
 
 internal static class ScenarioRunManifestWriter
 {
@@ -143,7 +144,7 @@ internal static class ScenarioRunManifestWriter
                 quarantine == null ? result.Outcome : "Quarantined", fragment?.Flaky, quarantine != null,
                 quarantine?.Owner, quarantine?.ExpiresOn.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
                 phase, fragment?.AttemptHistory, fragment?.Metrics, fragment?.Configuration,
-                sandboxEvents.Length == 0 ? null : sandboxEvents, variantSamples);
+                sandboxEvents.Length == 0 ? null : sandboxEvents, variantSamples, result.Duration.TotalMilliseconds);
         }).ToList();
         ScenarioRunManifest manifest = new(1, runId, started.ToUniversalTime(), finished.ToUniversalTime(), assembly,
             Path.GetFullPath(trxPath), outcomes.Select(o => new ScenarioRunWorker(o.Index, o.Group.Name, o.ExitCode,
