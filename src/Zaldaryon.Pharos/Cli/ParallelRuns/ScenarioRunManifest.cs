@@ -25,7 +25,8 @@ internal sealed record ScenarioRunTest(string FullyQualifiedName, string Display
     string? FailurePhase, IReadOnlyList<ScenarioAttemptEntry>? Attempts,
     IReadOnlyDictionary<string, Zaldaryon.Pharos.Metrics.MetricSummary>? Metrics = null,
     IReadOnlyDictionary<string, string>? Configuration = null,
-    IReadOnlyList<SandboxEvent>? SandboxEvents = null);
+    IReadOnlyList<SandboxEvent>? SandboxEvents = null,
+    IReadOnlyList<IReadOnlyDictionary<string, Zaldaryon.Pharos.Metrics.MetricSummary>>? VariantSamples = null);
 
 internal static class ScenarioRunManifestWriter
 {
@@ -64,11 +65,28 @@ internal static class ScenarioRunManifestWriter
             }
         }
 
-        HashSet<string> duplicates = fragments.GroupBy(f => (f.FullyQualifiedName, f.DisplayName))
+        static bool IsVariantFragment(ScenarioAttemptFragment fragment) =>
+            fragment.Configuration != null && fragment.Configuration.TryGetValue("variant", out string? v) && !string.IsNullOrWhiteSpace(v);
+
+        HashSet<string> duplicates = fragments
+            .Where(f => !IsVariantFragment(f))
+            .GroupBy(f => (f.FullyQualifiedName, f.DisplayName))
             .Where(group => group.Count() > 1)
             .Select(group => $"{group.Key.FullyQualifiedName}\0{group.Key.DisplayName}")
             .ToHashSet(StringComparer.Ordinal);
         foreach (string duplicate in duplicates) warnings.Add("Duplicate attempt metadata ignored for " + duplicate.Replace('\0', ' '));
+
+        Dictionary<string, List<ScenarioAttemptFragment>> variantFragmentsByIdentity = fragments
+            .Where(IsVariantFragment)
+            .GroupBy(f => f.FullyQualifiedName + "\0" + f.DisplayName, StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => group.ToList(), StringComparer.Ordinal);
+        Dictionary<string, int> variantCursor = new(StringComparer.Ordinal);
+
+        IReadOnlyList<TrxResult> trxResults = Trx.Results(mergedTrx);
+        Dictionary<string, int> trxCountByIdentity = trxResults
+            .GroupBy(r => r.FullyQualifiedName + "\0" + r.TestName, StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => group.Count(), StringComparer.Ordinal);
+
         HashSet<string> infrastructureTests = outcomes
             .Where(outcome => outcome.Crashed || outcome.TimedOut)
             .SelectMany(outcome => outcome.Group.Tests)
@@ -76,11 +94,40 @@ internal static class ScenarioRunManifestWriter
             .Concat(notStartedTests.Select(test => test.FullyQualifiedName))
             .ToHashSet(StringComparer.Ordinal);
 
-        IReadOnlyList<ScenarioRunTest> tests = Trx.Results(mergedTrx).Select(result =>
+        IReadOnlyList<ScenarioRunTest> tests = trxResults.Select(result =>
         {
             string identity = result.FullyQualifiedName + "\0" + result.TestName;
-            ScenarioAttemptFragment? fragment = duplicates.Contains(identity) ? null : fragments.FirstOrDefault(candidate =>
-                candidate.FullyQualifiedName == result.FullyQualifiedName && candidate.DisplayName == result.TestName);
+            ScenarioAttemptFragment? fragment = null;
+            IReadOnlyList<IReadOnlyDictionary<string, Zaldaryon.Pharos.Metrics.MetricSummary>>? variantSamples = null;
+
+            if (variantFragmentsByIdentity.TryGetValue(identity, out List<ScenarioAttemptFragment>? variantList) && variantList.Count > 0)
+            {
+                int trxCount = trxCountByIdentity.GetValueOrDefault(identity);
+                if (trxCount >= variantList.Count)
+                {
+                    int index = variantCursor.GetValueOrDefault(identity);
+                    if (index < variantList.Count)
+                    {
+                        fragment = variantList[index];
+                        variantCursor[identity] = index + 1;
+                    }
+                }
+                else
+                {
+                    // The test runner collapsed repeated variant rows into fewer TRX entries; keep
+                    // every repeat's metrics in VariantSamples so pharos compare --variants sees all repeats.
+                    fragment = variantList[^1];
+                    IReadOnlyDictionary<string, Zaldaryon.Pharos.Metrics.MetricSummary>[] samples =
+                        [.. variantList.Where(f => f.Metrics != null).Select(f => f.Metrics!)];
+                    if (samples.Length > 0) variantSamples = samples;
+                }
+            }
+            else if (!duplicates.Contains(identity))
+            {
+                fragment = fragments.FirstOrDefault(candidate =>
+                    candidate.FullyQualifiedName == result.FullyQualifiedName && candidate.DisplayName == result.TestName);
+            }
+
             string? phase = result.Failed ? fragment?.AttemptHistory.LastOrDefault()?.Phase : null;
             // Quarantine only a classified body failure. Missing metadata must fail closed: it
             // could represent setup, teardown, timeout, or a worker that never ran the body.
@@ -96,7 +143,7 @@ internal static class ScenarioRunManifestWriter
                 quarantine == null ? result.Outcome : "Quarantined", fragment?.Flaky, quarantine != null,
                 quarantine?.Owner, quarantine?.ExpiresOn.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
                 phase, fragment?.AttemptHistory, fragment?.Metrics, fragment?.Configuration,
-                sandboxEvents.Length == 0 ? null : sandboxEvents);
+                sandboxEvents.Length == 0 ? null : sandboxEvents, variantSamples);
         }).ToList();
         ScenarioRunManifest manifest = new(1, runId, started.ToUniversalTime(), finished.ToUniversalTime(), assembly,
             Path.GetFullPath(trxPath), outcomes.Select(o => new ScenarioRunWorker(o.Index, o.Group.Name, o.ExitCode,
@@ -117,8 +164,16 @@ internal static class ScenarioRunManifestWriter
         return manifest;
     }
 
+    public const long MaxManifestBytes = 50L * 1024 * 1024;
+
     public static ScenarioRunManifest Load(string path)
     {
+        FileInfo info = new(path);
+        if (info.Exists && info.Length > MaxManifestBytes)
+        {
+            throw new FormatException($"Run manifest '{path}' is {info.Length} bytes, exceeding the {MaxManifestBytes} byte limit.");
+        }
+
         string json = File.ReadAllText(path);
         return JsonSerializer.Deserialize<ScenarioRunManifest>(json, Options())
             ?? throw new FormatException($"Failed to deserialize run manifest from {path}.");

@@ -111,6 +111,21 @@ public sealed class ScenarioTheoryDiscoverer(IMessageSink diagnosticMessageSink)
     internal const string AssemblyName = "Zaldaryon.Pharos.XUnit";
 
     /// <inheritdoc />
+    public override IEnumerable<IXunitTestCase> Discover(ITestFrameworkDiscoveryOptions discoveryOptions, ITestMethod testMethod, IAttributeInfo theoryAttribute)
+    {
+        // When [Variants(..., Repeat > 1)] is used, pre-enumerated data rows share the same
+        // string argument and xUnit v2 drops duplicate UniqueIDs at discovery time. Deferring to
+        // ScenarioTheoryTestCase runs every scheduled repeat in its exact interleaved order.
+        IAttributeInfo? variantsAttr = testMethod.Method.GetCustomAttributes(typeof(VariantsAttribute)).FirstOrDefault();
+        if (variantsAttr != null && variantsAttr.GetNamedArgument<int>(nameof(VariantsAttribute.Repeat)) > 1)
+        {
+            return CreateTestCasesForTheory(discoveryOptions, testMethod, theoryAttribute);
+        }
+
+        return base.Discover(discoveryOptions, testMethod, theoryAttribute);
+    }
+
+    /// <inheritdoc />
     protected override IEnumerable<IXunitTestCase> CreateTestCasesForDataRow(ITestFrameworkDiscoveryOptions discoveryOptions, ITestMethod testMethod, IAttributeInfo theoryAttribute, object[] dataRow) =>
         [new ScenarioTestCase(DiagnosticMessageSink, discoveryOptions.MethodDisplayOrDefault(), discoveryOptions.MethodDisplayOptionsOrDefault(), testMethod, dataRow)];
 

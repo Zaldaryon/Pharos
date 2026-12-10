@@ -1,6 +1,7 @@
 using Zaldaryon.Pharos.Bootstrap;
 using Zaldaryon.Pharos.Core;
 using Zaldaryon.Pharos.Server;
+using Zaldaryon.Pharos.Variants;
 
 namespace Zaldaryon.Pharos.XUnit;
 
@@ -8,14 +9,20 @@ namespace Zaldaryon.Pharos.XUnit;
 public sealed class ScenarioContext
 {
     private readonly List<Func<CancellationToken, Task>> _cleanups = [];
+    private readonly Func<CancellationToken, Task>? _rollbackAsync;
     private bool _disposed;
     private Exception? _cleanupFailure;
 
-    internal ScenarioContext(EmbeddedServerHost? server, HeadlessClient? client, ClientServerLoopbackSession? session)
+    internal ScenarioContext(
+        EmbeddedServerHost? server,
+        HeadlessClient? client,
+        ClientServerLoopbackSession? session,
+        Func<CancellationToken, Task>? rollbackAsync = null)
     {
         Server = server;
         Client = client;
         Session = session;
+        _rollbackAsync = rollbackAsync;
     }
 
     /// <summary>The embedded server, when this scenario has one.</summary>
@@ -26,6 +33,64 @@ public sealed class ScenarioContext
 
     /// <summary>The connected client-server session, when this scenario has one.</summary>
     public ClientServerLoopbackSession? Session { get; }
+
+    /// <summary>
+    /// Runs <paramref name="a"/> and <paramref name="b"/> <paramref name="repeat"/> times each on
+    /// this scenario's host, interleaved with rollback between runs, and returns metric verdicts and
+    /// behavioural diffs.
+    /// </summary>
+    public Task<VariantComparisonResult> CompareAsync(
+        Func<Task> a,
+        Func<Task> b,
+        int repeat = 5,
+        VariantCompareOptions? options = null,
+        CancellationToken cancellationToken = default)
+    {
+        VariantCompareOptions effective = (options ?? new VariantCompareOptions()) with
+        {
+            Server = options?.Server ?? Server,
+            Client = options?.Client ?? Client,
+            RollbackAsync = options?.RollbackAsync ?? _rollbackAsync,
+        };
+        return VariantComparison.CompareAsync(a, b, repeat, effective, cancellationToken);
+    }
+
+    /// <summary>
+    /// Runs synchronous delegates <paramref name="a"/> and <paramref name="b"/> <paramref name="repeat"/>
+    /// times each on this scenario's host, interleaved with rollback between runs.
+    /// </summary>
+    public Task<VariantComparisonResult> CompareAsync(
+        Action a,
+        Action b,
+        int repeat = 5,
+        VariantCompareOptions? options = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(a);
+        ArgumentNullException.ThrowIfNull(b);
+        return CompareAsync(() => { a(); return Task.CompletedTask; }, () => { b(); return Task.CompletedTask; }, repeat, options, cancellationToken);
+    }
+
+    /// <summary>
+    /// Runs <paramref name="body"/> under <paramref name="variantA"/> and <paramref name="variantB"/>
+    /// <paramref name="repeat"/> times each on this scenario's host, interleaved with rollback between runs.
+    /// </summary>
+    public Task<VariantComparisonResult> CompareAsync(
+        IVariant variantA,
+        IVariant variantB,
+        Func<Task> body,
+        int repeat = 5,
+        VariantCompareOptions? options = null,
+        CancellationToken cancellationToken = default)
+    {
+        VariantCompareOptions effective = (options ?? new VariantCompareOptions()) with
+        {
+            Server = options?.Server ?? Server,
+            Client = options?.Client ?? Client,
+            RollbackAsync = options?.RollbackAsync ?? _rollbackAsync,
+        };
+        return VariantComparison.CompareAsync(variantA, variantB, body, repeat, effective, cancellationToken);
+    }
 
     /// <summary>Registers test-scoped cleanup. Cleanups run once in reverse registration order, including when ApplyAsync fails.</summary>
     public void OnCleanup(Func<CancellationToken, Task> cleanup)

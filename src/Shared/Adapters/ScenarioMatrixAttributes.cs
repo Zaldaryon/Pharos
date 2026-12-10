@@ -237,3 +237,40 @@ public sealed class ContentSweepAttribute(string domain) : ScenarioDataAttribute
     internal override IReadOnlyList<ScenarioMatrixRow> Rows(MethodInfo method) =>
         ScenarioMatrixRows.ContentSweep(method, Domain, Steps, SkipCodes, Variants);
 }
+
+/// <summary>
+/// Runs a scenario once per feature variant, optionally repeated and interleaved, on a shared
+/// pooled host with rollback between rows.
+/// </summary>
+[AttributeUsage(AttributeTargets.Method, AllowMultiple = false)]
+public sealed class VariantsAttribute : ScenarioDataAttribute, Zaldaryon.Pharos.Variants.IVariantAttribute
+{
+    /// <summary>Creates one row for each inline variant name.</summary>
+    public VariantsAttribute(params string[] names)
+    {
+        ArgumentNullException.ThrowIfNull(names);
+        InlineNames = Array.AsReadOnly((string[])names.Clone());
+    }
+
+    /// <summary>Creates rows from a <see cref="Zaldaryon.Pharos.Variants.VariantSet"/> type.</summary>
+    public VariantsAttribute(Type variantSetType)
+    {
+        VariantSetType = variantSetType ?? throw new ArgumentNullException(nameof(variantSetType));
+        InlineNames = [];
+    }
+
+    /// <inheritdoc />
+    public Type? VariantSetType { get; }
+
+    /// <inheritdoc />
+    public IReadOnlyList<string> InlineNames { get; }
+
+    /// <summary>How many times each variant runs; at least 1.</summary>
+    public int Repeat { get; set; } = 1;
+
+    /// <summary>Whether repeated rows interleave variants in balanced pairs (default: true).</summary>
+    public bool Interleave { get; set; } = true;
+
+    internal override IReadOnlyList<ScenarioMatrixRow> Rows(MethodInfo method) =>
+        ScenarioMatrixRows.Variants(method, this);
+}

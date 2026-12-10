@@ -68,7 +68,11 @@ internal static class ScenarioHostPool
     /// Stops every later scenario in this process from booting: a timed-out scenario left the
     /// game's threads busy, and a new host would share the game's process-wide state with them.
     /// </summary>
-    internal static void Poison(string reason) => Volatile.Write(ref s_poisoned, reason);
+    internal static void Poison(string reason)
+    {
+        Variants.ModSystemVariantHooks.ClearAll();
+        Volatile.Write(ref s_poisoned, reason);
+    }
 
     private static void ThrowIfPoisoned()
     {
@@ -116,6 +120,7 @@ internal static class ScenarioHostPool
     /// </summary>
     public static void Clear()
     {
+        Variants.ModSystemVariantHooks.ClearAll();
         lock (s_lock)
         {
             DisposePooled();

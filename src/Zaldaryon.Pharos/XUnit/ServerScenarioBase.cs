@@ -52,7 +52,12 @@ public abstract class ServerScenarioBase : IScenarioLifecycle, IAsyncDisposable
     private IDisposable? _gate;
     private PooledServer? _pooled;
     private ScenarioContext? _environmentContext;
+    private Variants.ResolvedVariant? _activeVariant;
     private readonly List<ServerTestPlayer> _testPlayers = [];
+
+    /// <summary>The active scenario context, providing cleanup hooks and <see cref="ScenarioContext.CompareAsync(Func{Task}, Func{Task}, int, Variants.VariantCompareOptions?, CancellationToken)"/>.</summary>
+    protected ScenarioContext Scenario => _environmentContext
+        ?? throw new InvalidOperationException("Scenario context is available once the scenario body begins.");
 
     /// <summary>The active mod sandbox and its recorded events for this scenario attempt.</summary>
     protected Sandbox Sandbox => ScenarioTestInfo.Current?.Sandbox
@@ -237,11 +242,19 @@ public abstract class ServerScenarioBase : IScenarioLifecycle, IAsyncDisposable
         try
         {
             ScenarioConfiguration configuration = ScenarioAttributes.Configuration(GetType());
+            _activeVariant = Variants.VariantResolver.ResolveActive(ScenarioTestInfo.Current);
             ServerWorldOptions options = configuration.ApplyWorldValues(WorldPresetCache.Resolve(WorldOptions));
             IReadOnlyList<string> mods = ScenarioAttributes.ServerMods(GetType());
+            if (_activeVariant != null)
+            {
+                mods = _activeVariant.BootContext.FilterMods(mods, EnumAppSide.Server);
+            }
             DataFileSet files = ScenarioAttributes.DataFiles(GetType(), configuration, EnumAppSide.Server);
             ScenarioAttributes.RecordConfiguration(configuration, options, files);
-            ServerPoolKey key = new(options, ScenarioAttributes.ServerModsKey(GetType(), mods), EffectiveIsolation, files.Key, configuration.Key);
+            string effectiveConfigKey = _activeVariant?.PoolKey is { } variantKey
+                ? configuration.Key + "|" + variantKey
+                : configuration.Key;
+            ServerPoolKey key = new(options, ScenarioAttributes.ServerModsKey(GetType(), mods), EffectiveIsolation, files.Key, effectiveConfigKey);
 
             _pooled = EffectiveIsolation is Isolation.Recycle or Isolation.Rollback
                 ? ScenarioHostPool.Take<PooledServer>(GetType(), key)
@@ -260,7 +273,11 @@ public abstract class ServerScenarioBase : IScenarioLifecycle, IAsyncDisposable
                 {
                     ScenarioAttributes.StageServerMods(GetType(), mods, sandbox.ModsPath);
                     files.WriteTo(sandbox.RootPath, EnumAppSide.Server);
+                    _activeVariant?.BootContext.WriteStagedConfigs(sandbox.RootPath, EnumAppSide.Server);
                     configuration.WriteServerConfig(sandbox.RootPath);
+                    using IDisposable modSystemScope = _activeVariant != null
+                        ? Variants.ModSystemVariantHooks.Activate(_activeVariant.BootContext.DisabledModSystems)
+                        : Variants.ModSystemVariantHooks.Activate([]);
                     _pooled = new PooledServer(sandbox, EmbeddedServerHost.Boot(sandbox, options), key, files);
                 }
                 catch (Exception ex)
@@ -360,11 +377,30 @@ public abstract class ServerScenarioBase : IScenarioLifecycle, IAsyncDisposable
         _gate = null;
     }
 
-    Task IScenarioLifecycle.ApplyEnvironmentsAsync(CancellationToken cancellationToken)
+    Task IScenarioLifecycle.ApplyEnvironmentsAsync(CancellationToken cancellationToken) =>
+        ApplyEnvironmentsInternalAsync(cancellationToken);
+
+    private async Task ApplyEnvironmentsInternalAsync(CancellationToken cancellationToken)
     {
         ScenarioTestInfo test = ScenarioTestInfo.Current ?? throw new InvalidOperationException("Scenario test information is not available.");
-        _environmentContext = new ScenarioContext(_host, client: null, session: null);
-        return ScenarioEnvironments.ApplyAsync(test.TestClass, test.Method, _environmentContext, cancellationToken);
+        System.Func<CancellationToken, Task>? rollbackAsync = _pooled != null && EffectiveIsolation == Isolation.Rollback
+            ? async ct =>
+            {
+                ct.ThrowIfCancellationRequested();
+                (_, string? failure) = await _pooled.TryRollbackAsync(IsTestListener, new WorldRestoreFilter(ModData: RestoreModData) { VerifyStateHash = StrictIsolation }, test.DisplayName).ConfigureAwait(false);
+                if (failure != null) throw new IsolationException($"In-scenario rollback failed: {failure}.");
+                OnRollbackRestored();
+            }
+            : null;
+        _environmentContext = new ScenarioContext(_host, client: null, session: null, rollbackAsync);
+        await ScenarioEnvironments.ApplyAsync(test.TestClass, test.Method, _environmentContext, cancellationToken).ConfigureAwait(false);
+
+        if (_activeVariant is { } resolved)
+        {
+            Variants.VariantContext variantContext = new(resolved.Name, _host, client: null, session: null, _pooled?.Sandbox.RootPath, clientDataPath: null);
+            await resolved.Variant.ApplyAsync(variantContext, cancellationToken).ConfigureAwait(false);
+            _environmentContext.OnCleanup(ct => resolved.Variant.RevertAsync(variantContext, ct));
+        }
     }
 
     Task IScenarioLifecycle.CleanupEnvironmentsAsync(CancellationToken cancellationToken) => CleanupEnvironmentsAsync(cancellationToken);
