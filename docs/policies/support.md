@@ -28,7 +28,7 @@ The support matrix reports actual results. `scripts/compatibility-supported-vers
 
 Pharos 0.x releases do not receive long-term support. In 1.x, even-numbered minor releases are LTS releases. Each LTS branch receives fixes for Vintage Story compatibility and critical defects for 12 months from its release date. The first LTS branch is `release/1.0`; the next is `release/1.2`.
 
-Other 1.x minor releases receive fixes until the next minor release. To backport a merged `main` change, maintainers apply a `backport/1.0`, `backport/1.2`, or other even-minor LTS label to its pull request. The [Backport workflow](../../.github/workflows/backport.yml) cherry-picks the merge commit and opens a separate reviewed pull request against the matching `release/1.x` branch. A cherry-pick conflict fails the workflow and requires a manual backport. The release branch and its labels are created with the first 1.x LTS release; no release branch exists yet.
+Other 1.x minor releases receive fixes until the next minor release. To backport a merged `main` change, maintainers apply a `backport/1.0`, `backport/1.2`, or other even-minor LTS label to its pull request before merging (or trigger the workflow manually with the pull request number after merging). The [Backport workflow](../../.github/workflows/backport.yml) runs on `main` pushes and workflow dispatch, cherry-picks the merge commit, and opens a separate reviewed pull request against the matching `release/1.x` branch. A cherry-pick conflict fails the workflow and requires a manual backport. The release branch and its labels are created with the first 1.x LTS release; no release branch exists yet.
 
 ## Performance commitments
 
