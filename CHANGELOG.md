@@ -6,7 +6,14 @@ This changelog summarizes releases. The linked notes contain the full changes, c
 
 ### Added
 
-- Nothing yet.
+- `Zaldaryon.Pharos.NUnit`, `Zaldaryon.Pharos.MSTest` and `Zaldaryon.Pharos.TUnit` previews, which
+  run scenarios through the same engine as xUnit; `pharos run` lists and runs their tests, and
+  `dotnet new pharos-mod-tests --framework nunit|mstest|tunit` creates a project for each.
+
+### Fixed
+
+- The failure details a scenario saves, under xUnit v3 too, name the test's own exception instead of
+  `TargetInvocationException`.
 
 ## [0.8.0] - 2026-10-26
 

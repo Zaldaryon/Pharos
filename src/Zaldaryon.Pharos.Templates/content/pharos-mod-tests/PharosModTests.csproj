@@ -11,13 +11,18 @@
     <OutputType>Exe</OutputType>
     <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
 <!--#endif -->
+<!--#if (framework == "tunit") -->
+    <!-- TUnit tests are an application, and it reads no runsettings: set LIBGL_ALWAYS_SOFTWARE and the other variables in the shell. -->
+    <OutputType>Exe</OutputType>
+<!--#else -->
     <RunSettingsFilePath>$(MSBuildThisFileDirectory)pharos.runsettings</RunSettingsFilePath>
+<!--#endif -->
 
     <!-- The Pharos packages; -p:PharosVersion=... or a PharosVersion environment variable overrides it. -->
-<!--#if (framework == "xunit3") -->
-    <PharosVersion Condition="'$(PharosVersion)' == ''">0.8.0-preview</PharosVersion>
-<!--#else -->
+<!--#if (framework == "xunit2") -->
     <PharosVersion Condition="'$(PharosVersion)' == ''">0.8.0</PharosVersion>
+<!--#else -->
+    <PharosVersion Condition="'$(PharosVersion)' == ''">0.8.0-preview</PharosVersion>
 <!--#endif -->
 
     <!-- The game the tests build against and run: VINTAGE_STORY, or -p:VintageStoryPath=... -->
@@ -35,6 +40,17 @@
 <!--#if (framework == "xunit3") -->
     <PackageReference Include="xunit.v3" Version="3.2.2" />
     <PackageReference Include="Zaldaryon.Pharos.XUnit.V3" Version="$(PharosVersion)" />
+<!--#elif (framework == "nunit") -->
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
+    <PackageReference Include="NUnit" Version="4.6.1" />
+    <PackageReference Include="NUnit3TestAdapter" Version="6.4.0" />
+    <PackageReference Include="Zaldaryon.Pharos.NUnit" Version="$(PharosVersion)" />
+<!--#elif (framework == "mstest") -->
+    <PackageReference Include="MSTest" Version="4.5.3" />
+    <PackageReference Include="Zaldaryon.Pharos.MSTest" Version="$(PharosVersion)" />
+<!--#elif (framework == "tunit") -->
+    <PackageReference Include="TUnit" Version="1.91.0" />
+    <PackageReference Include="Zaldaryon.Pharos.TUnit" Version="$(PharosVersion)" />
 <!--#else -->
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
     <PackageReference Include="xunit" Version="2.9.3" />
@@ -59,9 +75,11 @@
     <ProjectReference Include="$(PharosModProject)" ReferenceOutputAssembly="false" Private="false" OutputItemType="PharosModOutput" />
   </ItemGroup>
 
+<!--#if (framework == "xunit2" || framework == "xunit3") -->
   <ItemGroup>
     <None Update="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+<!--#endif -->
 
   <Target Name="PharosCheckSetup" BeforeTargets="ResolveAssemblyReferences">
     <Error Condition="!Exists('$(VintageStoryPath)/VintagestoryAPI.dll')"

@@ -57,6 +57,9 @@
     <InternalsVisibleTo Include="Zaldaryon.Pharos.XUnit" />
     <InternalsVisibleTo Include="Zaldaryon.Pharos.XUnit.V3" />
     <InternalsVisibleTo Include="Zaldaryon.Pharos.XUnit.V3.Tests" />
+    <InternalsVisibleTo Include="Zaldaryon.Pharos.NUnit" />
+    <InternalsVisibleTo Include="Zaldaryon.Pharos.MSTest" />
+    <InternalsVisibleTo Include="Zaldaryon.Pharos.TUnit" />
   </ItemGroup>
 
   <ItemGroup>

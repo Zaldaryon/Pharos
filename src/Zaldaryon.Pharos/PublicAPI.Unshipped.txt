@@ -1,4 +1,6 @@
 #nullable enable
+Zaldaryon.Pharos.Scenarios.ScenarioExecutionRequest.FullyQualifiedName.get -> string?
+Zaldaryon.Pharos.Scenarios.ScenarioExecutionRequest.FullyQualifiedName.init -> void
 Zaldaryon.Pharos.TimeDomain
 Zaldaryon.Pharos.TimeDomainAttribute
 Zaldaryon.Pharos.TimeDomainAttribute.Domain.get -> Zaldaryon.Pharos.TimeDomain

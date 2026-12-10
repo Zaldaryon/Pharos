@@ -34,7 +34,10 @@
       "defaultValue": "xunit2",
       "choices": [
         { "choice": "xunit2", "description": "xUnit v2 and Zaldaryon.Pharos.XUnit." },
-        { "choice": "xunit3", "description": "xUnit v3 and Zaldaryon.Pharos.XUnit.V3 (preview)." }
+        { "choice": "xunit3", "description": "xUnit v3 and Zaldaryon.Pharos.XUnit.V3 (preview)." },
+        { "choice": "nunit", "description": "NUnit and Zaldaryon.Pharos.NUnit (preview)." },
+        { "choice": "mstest", "description": "MSTest and Zaldaryon.Pharos.MSTest (preview)." },
+        { "choice": "tunit", "description": "TUnit and Zaldaryon.Pharos.TUnit (preview)." }
       ],
       "description": "The test framework."
     },
@@ -48,7 +51,9 @@
   "sources": [
     {
       "modifiers": [
-        { "condition": "(!client)", "exclude": ["ClientServerTests.cs"] }
+        { "condition": "(!client)", "exclude": ["ClientServerTests.cs"] },
+        { "condition": "(framework != \"xunit2\" && framework != \"xunit3\")", "exclude": ["xunit.runner.json"] },
+        { "condition": "(framework == \"tunit\")", "exclude": ["pharos.runsettings"] }
       ]
     }
   ],

@@ -1,0 +1,93 @@
+#nullable enable
+Zaldaryon.Pharos.MSTest.AllLanguagesAttribute
+Zaldaryon.Pharos.MSTest.AllLanguagesAttribute.AllLanguagesAttribute() -> void
+Zaldaryon.Pharos.MSTest.AllLanguagesAttribute.Exclude.get -> string![]!
+Zaldaryon.Pharos.MSTest.AllLanguagesAttribute.Exclude.set -> void
+Zaldaryon.Pharos.MSTest.AllLanguagesAttribute.IncludePseudoLong.get -> bool
+Zaldaryon.Pharos.MSTest.AllLanguagesAttribute.IncludePseudoLong.set -> void
+Zaldaryon.Pharos.MSTest.ClientScenarioAttribute
+Zaldaryon.Pharos.MSTest.ClientScenarioAttribute.Attempts.get -> int
+Zaldaryon.Pharos.MSTest.ClientScenarioAttribute.Attempts.set -> void
+Zaldaryon.Pharos.MSTest.ClientScenarioAttribute.ClientScenarioAttribute(string! callerFilePath = "", int callerLineNumber = -1) -> void
+Zaldaryon.Pharos.MSTest.ClientScenarioAttribute.RequiredSuccesses.get -> int
+Zaldaryon.Pharos.MSTest.ClientScenarioAttribute.RequiredSuccesses.set -> void
+Zaldaryon.Pharos.MSTest.ClientScenarioAttribute.TimeoutMs.get -> int
+Zaldaryon.Pharos.MSTest.ClientScenarioAttribute.TimeoutMs.set -> void
+Zaldaryon.Pharos.MSTest.ClientServerScenarioAttribute
+Zaldaryon.Pharos.MSTest.ClientServerScenarioAttribute.Attempts.get -> int
+Zaldaryon.Pharos.MSTest.ClientServerScenarioAttribute.Attempts.set -> void
+Zaldaryon.Pharos.MSTest.ClientServerScenarioAttribute.ClientServerScenarioAttribute(string! callerFilePath = "", int callerLineNumber = -1) -> void
+Zaldaryon.Pharos.MSTest.ClientServerScenarioAttribute.RequiredSuccesses.get -> int
+Zaldaryon.Pharos.MSTest.ClientServerScenarioAttribute.RequiredSuccesses.set -> void
+Zaldaryon.Pharos.MSTest.ClientServerScenarioAttribute.TimeoutMs.get -> int
+Zaldaryon.Pharos.MSTest.ClientServerScenarioAttribute.TimeoutMs.set -> void
+Zaldaryon.Pharos.MSTest.ClientSettingsMatrixAttribute
+Zaldaryon.Pharos.MSTest.ClientSettingsMatrixAttribute.ClientSettingsMatrixAttribute(params string![]! presets) -> void
+Zaldaryon.Pharos.MSTest.ClientSettingsMatrixAttribute.PresetNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.MSTest.ClientSettingsMatrixAttribute.SkipPresets.get -> string![]!
+Zaldaryon.Pharos.MSTest.ClientSettingsMatrixAttribute.SkipPresets.set -> void
+Zaldaryon.Pharos.MSTest.ClientSettingsPairwiseAttribute
+Zaldaryon.Pharos.MSTest.ClientSettingsPairwiseAttribute.ClientSettingsPairwiseAttribute(System.Type! spaceType) -> void
+Zaldaryon.Pharos.MSTest.ClientSettingsPairwiseAttribute.SpaceType.get -> System.Type!
+Zaldaryon.Pharos.MSTest.CommandPrivilegeMatrixAttribute
+Zaldaryon.Pharos.MSTest.CommandPrivilegeMatrixAttribute.Command.get -> string!
+Zaldaryon.Pharos.MSTest.CommandPrivilegeMatrixAttribute.CommandPrivilegeMatrixAttribute(string! command, params string![]! roles) -> void
+Zaldaryon.Pharos.MSTest.CommandPrivilegeMatrixAttribute.Expected.get -> string?
+Zaldaryon.Pharos.MSTest.CommandPrivilegeMatrixAttribute.Expected.set -> void
+Zaldaryon.Pharos.MSTest.CommandPrivilegeMatrixAttribute.Roles.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.MSTest.ContentSweepAttribute
+Zaldaryon.Pharos.MSTest.ContentSweepAttribute.ContentSweepAttribute(string! domain) -> void
+Zaldaryon.Pharos.MSTest.ContentSweepAttribute.Domain.get -> string!
+Zaldaryon.Pharos.MSTest.ContentSweepAttribute.SkipCodes.get -> string![]!
+Zaldaryon.Pharos.MSTest.ContentSweepAttribute.SkipCodes.set -> void
+Zaldaryon.Pharos.MSTest.ContentSweepAttribute.Steps.get -> Zaldaryon.Pharos.Content.SweepSteps
+Zaldaryon.Pharos.MSTest.ContentSweepAttribute.Steps.set -> void
+Zaldaryon.Pharos.MSTest.ContentSweepAttribute.Variants.get -> string![]!
+Zaldaryon.Pharos.MSTest.ContentSweepAttribute.Variants.set -> void
+Zaldaryon.Pharos.MSTest.LanguagesAttribute
+Zaldaryon.Pharos.MSTest.LanguagesAttribute.Languages.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.MSTest.LanguagesAttribute.LanguagesAttribute(params string![]! languages) -> void
+Zaldaryon.Pharos.MSTest.LiveAttribute
+Zaldaryon.Pharos.MSTest.LiveAttribute.LiveAttribute() -> void
+Zaldaryon.Pharos.MSTest.ModConfigMatrixAttribute
+Zaldaryon.Pharos.MSTest.ModConfigMatrixAttribute.Key.get -> string!
+Zaldaryon.Pharos.MSTest.ModConfigMatrixAttribute.Kind.get -> Zaldaryon.Pharos.Scenarios.ScenarioConfigurationMatrixKind
+Zaldaryon.Pharos.MSTest.ModConfigMatrixAttribute.ModConfigMatrixAttribute(string! destination, params string![]! values) -> void
+Zaldaryon.Pharos.MSTest.ModConfigMatrixAttribute.Values.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.MSTest.ModSmokeTest
+Zaldaryon.Pharos.MSTest.ModSmokeTest.ModBootsJoinsAndPlays() -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.MSTest.ModSmokeTest.ModSmokeTest() -> void
+Zaldaryon.Pharos.MSTest.ScenarioDataAttribute
+Zaldaryon.Pharos.MSTest.ScenarioDataAttribute.GetData(System.Reflection.MethodInfo! methodInfo) -> System.Collections.Generic.IEnumerable<object?[]!>!
+Zaldaryon.Pharos.MSTest.ScenarioDataAttribute.GetDisplayName(System.Reflection.MethodInfo! methodInfo, object?[]? data) -> string?
+Zaldaryon.Pharos.MSTest.ScenarioTestAttribute
+Zaldaryon.Pharos.MSTest.ServerConfigMatrixAttribute
+Zaldaryon.Pharos.MSTest.ServerConfigMatrixAttribute.Key.get -> string!
+Zaldaryon.Pharos.MSTest.ServerConfigMatrixAttribute.Kind.get -> Zaldaryon.Pharos.Scenarios.ScenarioConfigurationMatrixKind
+Zaldaryon.Pharos.MSTest.ServerConfigMatrixAttribute.ServerConfigMatrixAttribute(string! key, params string![]! values) -> void
+Zaldaryon.Pharos.MSTest.ServerConfigMatrixAttribute.Values.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.MSTest.ServerScenarioAttribute
+Zaldaryon.Pharos.MSTest.ServerScenarioAttribute.Attempts.get -> int
+Zaldaryon.Pharos.MSTest.ServerScenarioAttribute.Attempts.set -> void
+Zaldaryon.Pharos.MSTest.ServerScenarioAttribute.RequiredSuccesses.get -> int
+Zaldaryon.Pharos.MSTest.ServerScenarioAttribute.RequiredSuccesses.set -> void
+Zaldaryon.Pharos.MSTest.ServerScenarioAttribute.ServerScenarioAttribute(string! callerFilePath = "", int callerLineNumber = -1) -> void
+Zaldaryon.Pharos.MSTest.ServerScenarioAttribute.TimeoutMs.get -> int
+Zaldaryon.Pharos.MSTest.ServerScenarioAttribute.TimeoutMs.set -> void
+Zaldaryon.Pharos.MSTest.WindowSizesAttribute
+Zaldaryon.Pharos.MSTest.WindowSizesAttribute.GuiScales.get -> float[]!
+Zaldaryon.Pharos.MSTest.WindowSizesAttribute.GuiScales.set -> void
+Zaldaryon.Pharos.MSTest.WindowSizesAttribute.Sizes.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.MSTest.WindowSizesAttribute.SkipSizes.get -> string![]!
+Zaldaryon.Pharos.MSTest.WindowSizesAttribute.SkipSizes.set -> void
+Zaldaryon.Pharos.MSTest.WindowSizesAttribute.WindowSizesAttribute(params string![]! sizes) -> void
+Zaldaryon.Pharos.MSTest.WorldConfigMatrixAttribute
+Zaldaryon.Pharos.MSTest.WorldConfigMatrixAttribute.Key.get -> string!
+Zaldaryon.Pharos.MSTest.WorldConfigMatrixAttribute.Kind.get -> Zaldaryon.Pharos.Scenarios.ScenarioConfigurationMatrixKind
+Zaldaryon.Pharos.MSTest.WorldConfigMatrixAttribute.Values.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.MSTest.WorldConfigMatrixAttribute.WorldConfigMatrixAttribute(string! key, params string![]! values) -> void
+const Zaldaryon.Pharos.MSTest.ClientScenarioAttribute.DefaultTimeoutMs = 120000 -> int
+const Zaldaryon.Pharos.MSTest.ClientServerScenarioAttribute.DefaultTimeoutMs = 180000 -> int
+const Zaldaryon.Pharos.MSTest.ServerScenarioAttribute.DefaultTimeoutMs = 120000 -> int
+override Zaldaryon.Pharos.MSTest.LiveAttribute.TestCategories.get -> System.Collections.Generic.IList<string!>!
+override Zaldaryon.Pharos.MSTest.ScenarioTestAttribute.ExecuteAsync(Microsoft.VisualStudio.TestTools.UnitTesting.ITestMethod! testMethod) -> System.Threading.Tasks.Task<Microsoft.VisualStudio.TestTools.UnitTesting.TestResult![]!>!

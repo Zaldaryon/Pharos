@@ -246,10 +246,11 @@ On Linux without a display:
 | [Zaldaryon.Pharos](https://www.nuget.org/packages/Zaldaryon.Pharos) | Core headless client bootstrap, frame stepper, and inspection APIs |
 | [Zaldaryon.Pharos.Bridge](https://www.nuget.org/packages/Zaldaryon.Pharos.Bridge) | In-client mod exposing inspection hooks to scenario code |
 | [Zaldaryon.Pharos.XUnit](https://www.nuget.org/packages/Zaldaryon.Pharos.XUnit) | xUnit integration: `[ClientScenario]`, `[ServerScenario]`, `[ClientServerScenario]` |
+| [Zaldaryon.Pharos.NUnit](https://www.nuget.org/packages/Zaldaryon.Pharos.NUnit), [.MSTest](https://www.nuget.org/packages/Zaldaryon.Pharos.MSTest), [.TUnit](https://www.nuget.org/packages/Zaldaryon.Pharos.TUnit) | The same scenario attributes for NUnit, MSTest and TUnit (previews) |
 | [Zaldaryon.Pharos.AtlasCompat](https://www.nuget.org/packages/Zaldaryon.Pharos.AtlasCompat) | Drop-in compatibility shim for `Atlas.Api` and `Atlas.XUnit` |
 | [Zaldaryon.Pharos.Cli](https://www.nuget.org/packages/Zaldaryon.Pharos.Cli) | The `pharos` command: `pharos smoke`, `pharos run --parallel`, benchmarks, Atlas migration. Uses your own game install |
 
-Install `Zaldaryon.Pharos.XUnit` for client and server testing. Install `Zaldaryon.Pharos.AtlasCompat` to migrate existing Atlas test suites without code changes.
+Install `Zaldaryon.Pharos.XUnit` for client and server testing, or the NUnit, MSTest or TUnit package for a project that uses one of those frameworks; see [NUnit, MSTest and TUnit](docs/test-frameworks.md). Install `Zaldaryon.Pharos.AtlasCompat` to migrate existing Atlas test suites without code changes.
 
 ## Platform Support
 
@@ -307,6 +308,7 @@ See the [inspection API reference](docs/inspection-api.md) for method signatures
 - [Mod Sandbox Guards](docs/sandbox.md): file, network, process and credential-read checks while scenario mods run
 - [Doctor and Init](docs/doctor.md): `pharos doctor`, which checks the machine, and `pharos init`, which writes a first test project
 - [Game-state snapshots](docs/snapshots.md): Verify converters, block regions, runtime-value scrubbing and game-version baselines for xUnit v2 and v3
+- [NUnit, MSTest and TUnit](docs/test-frameworks.md): the preview packages that run scenarios under those frameworks, and the conformance suite that checks them against xUnit
 - [Templates and the Reusable Workflow](docs/templates.md): `dotnet new pharos-mod-tests`, `dotnet new pharos-ci` and `mod-ci.yml`, which runs a mod's tests on Linux and Windows
 - [Boot Diagnostics](docs/boot-diagnostics.md): The warnings a client or server logs while booting, `[StrictBoot]` and `[AllowBootDiagnostic]`
 - [Parallel Runs](docs/parallel-runs.md): `pharos run --parallel`, which runs test classes in worker processes and merges their results

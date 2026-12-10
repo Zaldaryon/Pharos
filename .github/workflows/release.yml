@@ -172,6 +172,9 @@ jobs:
             dotnet pack src/Zaldaryon.Pharos.Bridge/Zaldaryon.Pharos.Bridge.csproj -c Release --no-build -o "$output"
             dotnet pack src/Zaldaryon.Pharos.XUnit/Zaldaryon.Pharos.XUnit.csproj -c Release --no-build -o "$output"
             dotnet pack src/Zaldaryon.Pharos.XUnit.V3/Zaldaryon.Pharos.XUnit.V3.csproj -c Release --no-build -o "$output"
+            dotnet pack src/Zaldaryon.Pharos.NUnit/Zaldaryon.Pharos.NUnit.csproj -c Release --no-build -o "$output"
+            dotnet pack src/Zaldaryon.Pharos.MSTest/Zaldaryon.Pharos.MSTest.csproj -c Release --no-build -o "$output"
+            dotnet pack src/Zaldaryon.Pharos.TUnit/Zaldaryon.Pharos.TUnit.csproj -c Release --no-build -o "$output"
             dotnet pack src/Zaldaryon.Pharos.Verify/Zaldaryon.Pharos.Verify.csproj -c Release --no-build -o "$output"
             dotnet pack src/Zaldaryon.Pharos.AtlasCompat/Zaldaryon.Pharos.AtlasCompat.csproj -c Release --no-build -o "$output"
             dotnet pack src/Zaldaryon.Pharos.Cli/Zaldaryon.Pharos.Cli.csproj -c Release --no-build -o "$output"
@@ -183,8 +186,8 @@ jobs:
           dotnet build Pharos.sln -c Release --no-incremental
           package_all "$RUNNER_TEMP/pharos-pack-second"
           python3 scripts/compare-package-contents.py "$RUNNER_TEMP/pharos-pack-first" "$RUNNER_TEMP/pharos-pack-second"
-          test "$(find "$RUNNER_TEMP/pharos-pack-second" -maxdepth 1 -name '*.nupkg' | wc -l)" -eq 8
-          test "$(find "$RUNNER_TEMP/pharos-pack-second" -maxdepth 1 -name '*.snupkg' | wc -l)" -eq 7
+          test "$(find "$RUNNER_TEMP/pharos-pack-second" -maxdepth 1 -name '*.nupkg' | wc -l)" -eq 11
+          test "$(find "$RUNNER_TEMP/pharos-pack-second" -maxdepth 1 -name '*.snupkg' | wc -l)" -eq 10
 
       - name: Generate and embed validated SPDX SBOMs
         env:

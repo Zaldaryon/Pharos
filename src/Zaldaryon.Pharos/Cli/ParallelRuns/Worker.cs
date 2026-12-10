@@ -43,9 +43,11 @@ internal sealed class Worker
     private readonly string? _userFilter;
     private readonly IReadOnlyDictionary<string, string> _environment;
     private readonly string? _workingDirectory;
+    private readonly TestRunner _runner;
+    private readonly Lazy<IReadOnlyDictionary<string, TUnitTest>> _tunitTests;
 
     public Worker(string dotnet, string assembly, string workersDirectory, string? userFilter, IReadOnlyDictionary<string, string> environment,
-        string? workingDirectory = null)
+        string? workingDirectory = null, TestRunner? runner = null)
     {
         _dotnet = dotnet;
         _assembly = assembly;
@@ -53,7 +55,20 @@ internal sealed class Worker
         _userFilter = string.IsNullOrWhiteSpace(userFilter) ? null : userFilter;
         _environment = environment;
         _workingDirectory = workingDirectory;
+        _runner = runner ?? TestRunner.Detect(assembly);
+        _tunitTests = new(() => TUnitTests.List(assembly)
+            .GroupBy(test => test.FullyQualifiedName, StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal));
     }
+
+    /// <summary>
+    /// The <c>--treenode-filter</c> a TUnit worker runs <paramref name="group"/> with: its methods,
+    /// all of one class, as listing gave them after the user's filter.
+    /// </summary>
+    public string TreeNodeFilterFor(TestGroup group) =>
+        TUnitTests.TreeNodeFilter(group.Tests.Select(test => _tunitTests.Value.TryGetValue(test, out TUnitTest? found)
+            ? found
+            : throw new InvalidOperationException($"{test} is not a TUnit test of {_assembly}.")).ToList());
 
     /// <summary>
     /// The filter a worker runs for <paramref name="group"/>: exactly its tests, and the user's
@@ -66,9 +81,21 @@ internal sealed class Worker
     /// <param name="testTimeout">How long one test may run before vstest stops the test host; the results so far are kept.</param>
     public IReadOnlyList<string> Command(int index, TimeSpan testTimeout)
     {
-        if (RunCommand.IsTestingPlatform(_assembly))
+        if (_runner.Kind == TestRunnerKind.XunitV3)
         {
             return [_dotnet, _assembly, "-parallel", "none", "-trx", TrxPath(index)];
+        }
+
+        if (_runner.Kind == TestRunnerKind.TUnit)
+        {
+            // Microsoft.Testing.Platform writes the TRX into the results directory under the name given.
+            return
+            [
+                _dotnet, _assembly,
+                "--results-directory", _workersDirectory,
+                "--report-trx", "--report-trx-filename", Path.GetFileName(TrxPath(index)),
+                "--no-progress", "--no-ansi",
+            ];
         }
 
         return
@@ -107,8 +134,8 @@ internal sealed class Worker
         Directory.CreateDirectory(_workersDirectory);
         File.Delete(trx);
 
-        bool isMtp = RunCommand.IsTestingPlatform(_assembly);
-        if (!isMtp)
+        bool isMtp = _runner.Kind == TestRunnerKind.XunitV3;
+        if (_runner.Kind == TestRunnerKind.VSTest)
         {
             // The filter goes in a settings file: on the command line, a large class's filter would
             // pass Windows's limit.
@@ -124,6 +151,10 @@ internal sealed class Worker
             {
                 command.AddRange(["-method", test]);
             }
+        }
+        else if (_runner.Kind == TestRunnerKind.TUnit)
+        {
+            command.AddRange(["--treenode-filter", TreeNodeFilterFor(group)]);
         }
         if (display is { } number)
         {
@@ -168,7 +199,7 @@ internal sealed class Worker
         try
         {
             Write("$ " + string.Join(' ', command.Select(Quote)));
-            Write("filter: " + FilterFor(group));
+            Write("filter: " + (_runner.Kind == TestRunnerKind.TUnit ? TreeNodeFilterFor(group) : FilterFor(group)));
             using Process process = new() { StartInfo = start };
             process.OutputDataReceived += (_, e) => Write(e.Data);
             process.ErrorDataReceived += (_, e) => Write(e.Data);
