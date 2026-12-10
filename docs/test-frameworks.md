@@ -74,6 +74,7 @@ public sealed class ForgeTests : ServerScenarioBase
 TUnit, where the scenario attribute goes next to `[Test]`:
 
 ```cs
+using TUnit.Core;
 using Zaldaryon.Pharos.TUnit;
 using Zaldaryon.Pharos.XUnit;
 

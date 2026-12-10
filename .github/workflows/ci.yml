@@ -617,11 +617,15 @@ jobs:
           dotnet build tests/Conformance/Zaldaryon.Pharos.Conformance.NUnit -c Release -p:NUnitVersion=5.0.0
           run NUnit nunit5
 
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
       - name: Compare the frameworks
         shell: bash
         run: |
-          python=$(command -v python3 || command -v python)
-          "$python" scripts/check_adapter_conformance.py xunit="$RESULTS/xunit" nunit="$RESULTS/nunit" \
+          python scripts/check_adapter_conformance.py xunit="$RESULTS/xunit" nunit="$RESULTS/nunit" \
             nunit5="$RESULTS/nunit5" mstest="$RESULTS/mstest" tunit="$RESULTS/tunit"
 
       - name: Upload results
