@@ -1647,3 +1647,163 @@ Zaldaryon.Pharos.Server.VoxelDifference.Z.init -> void
 Zaldaryon.Pharos.XUnit.HeadlessPlayerBot.SendBlockEntityPacket(Vintagestory.API.MathTools.BlockPos! position, int packetId, byte[]? data = null) -> void
 Zaldaryon.Pharos.XUnit.HeadlessPlayerBot.SetToolModeAsync(int mode, Vintagestory.API.MathTools.BlockPos! position, int maxTicks = 4, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.XUnit.BotResult!>!
 static Zaldaryon.Pharos.Server.SmithingSolver.IngotAllowance(int startMetal, int recipeVoxels) -> int
+Zaldaryon.Pharos.Server.BlockAttribution.BlockAttribution(Vintagestory.API.Server.EnumWorldGenPass Pass, string! Stage, string! Handler, string? Mod, int BlockId, Zaldaryon.Pharos.Server.WorldgenHashLayers Layer) -> void
+Zaldaryon.Pharos.Server.BlockAttribution.Owner.get -> string!
+Zaldaryon.Pharos.Server.FindResult.Area.get -> Zaldaryon.Pharos.Server.WorldgenArea
+Zaldaryon.Pharos.Server.FindResult.Count.get -> int
+Zaldaryon.Pharos.Server.FindResult.CountsByCode.get -> System.Collections.Generic.IReadOnlyDictionary<string!, int>!
+Zaldaryon.Pharos.Server.FindResult.DensityPerColumn.get -> double
+Zaldaryon.Pharos.Server.FindResult.Metrics() -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Metrics.MetricReading!>!
+Zaldaryon.Pharos.Server.FindResult.Metrics(string? metricKey) -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Metrics.MetricReading!>!
+Zaldaryon.Pharos.Server.FindResult.Pattern.get -> string!
+Zaldaryon.Pharos.Server.FindResult.Positions.get -> System.Collections.Generic.IReadOnlyList<Vintagestory.API.MathTools.BlockPos!>!
+Zaldaryon.Pharos.Server.FindResult.Publish(string? metricKey = null) -> void
+Zaldaryon.Pharos.Server.PassTrace.Attribute(Vintagestory.API.MathTools.BlockPos! pos) -> Zaldaryon.Pharos.Server.BlockAttribution?
+Zaldaryon.Pharos.Server.PassTrace.Attribute(int x, int y, int z) -> Zaldaryon.Pharos.Server.BlockAttribution?
+Zaldaryon.Pharos.Server.PassTrace.AttributedPositionCount.get -> int
+Zaldaryon.Pharos.Server.PassTrace.AttributionCapReached.get -> bool
+Zaldaryon.Pharos.Server.PassTrace.Calls.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.PassTraceCall!>!
+Zaldaryon.Pharos.Server.PassTrace.Dispose() -> void
+Zaldaryon.Pharos.Server.PassTrace.IsDisposed.get -> bool
+Zaldaryon.Pharos.Server.PassTraceCall.IsPass.get -> bool
+Zaldaryon.Pharos.Server.PassTraceCall.Owner.get -> string!
+Zaldaryon.Pharos.Server.PassTraceCall.PassTraceCall(Vintagestory.API.Server.EnumWorldGenPass Pass, string! Stage, string! Handler, string? Mod, int ChunkX, int ChunkZ, double DurationMs) -> void
+Zaldaryon.Pharos.Server.ServerWorldgenDriver.Area(int chunkX1, int chunkZ1, int chunkX2, int chunkZ2) -> Zaldaryon.Pharos.Server.WorldgenArea
+Zaldaryon.Pharos.Server.ServerWorldgenDriver.Attribute(Vintagestory.API.MathTools.BlockPos! pos) -> Zaldaryon.Pharos.Server.BlockAttribution?
+Zaldaryon.Pharos.Server.ServerWorldgenDriver.Find(string! codePattern, Zaldaryon.Pharos.Server.WorldgenArea region, int maxPositions = 2147483647) -> Zaldaryon.Pharos.Server.FindResult!
+Zaldaryon.Pharos.Server.ServerWorldgenDriver.GenerateAsync(Zaldaryon.Pharos.Server.WorldgenArea area, int maxTicks = 4000, bool deleteRegions = false, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Server.ServerWorldgenDriver.GenerateAsync(int chunkX1, int chunkZ1, int chunkX2, int chunkZ2, int maxTicks = 4000, bool deleteRegions = false, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Server.ServerWorldgenDriver.Hash(Zaldaryon.Pharos.Server.WorldgenArea area, Zaldaryon.Pharos.Server.WorldgenHashLayers layers = Zaldaryon.Pharos.Server.WorldgenHashLayers.Blocks) -> Zaldaryon.Pharos.Server.WorldgenAreaHash!
+Zaldaryon.Pharos.Server.ServerWorldgenDriver.Hash(int chunkX, int chunkZ, Zaldaryon.Pharos.Server.WorldgenHashLayers layers = Zaldaryon.Pharos.Server.WorldgenHashLayers.Blocks) -> Zaldaryon.Pharos.Server.WorldgenColumnHash!
+Zaldaryon.Pharos.Server.ServerWorldgenDriver.TracePasses(int maxAttributions = 2000000) -> Zaldaryon.Pharos.Server.PassTrace!
+Zaldaryon.Pharos.Server.WorldgenArea.BlockMax.get -> Vintagestory.API.MathTools.BlockPos!
+Zaldaryon.Pharos.Server.WorldgenArea.BlockMin.get -> Vintagestory.API.MathTools.BlockPos!
+Zaldaryon.Pharos.Server.WorldgenArea.ColumnCount.get -> long
+Zaldaryon.Pharos.Server.WorldgenArea.ContainsColumn(int chunkX, int chunkZ) -> bool
+Zaldaryon.Pharos.Server.WorldgenArea.Depth.get -> long
+Zaldaryon.Pharos.Server.WorldgenArea.EnumerateColumns() -> System.Collections.Generic.IEnumerable<(int ChunkX, int ChunkZ)>!
+Zaldaryon.Pharos.Server.WorldgenArea.MaxX.get -> int
+Zaldaryon.Pharos.Server.WorldgenArea.MaxZ.get -> int
+Zaldaryon.Pharos.Server.WorldgenArea.MinX.get -> int
+Zaldaryon.Pharos.Server.WorldgenArea.MinZ.get -> int
+Zaldaryon.Pharos.Server.WorldgenArea.Width.get -> long
+Zaldaryon.Pharos.Server.WorldgenArea.WorldgenArea(int chunkX1, int chunkZ1, int chunkX2, int chunkZ2) -> void
+Zaldaryon.Pharos.Server.WorldgenColumnDiff.ActualHash.get -> ulong
+Zaldaryon.Pharos.Server.WorldgenColumnDiff.ChunkX.get -> int
+Zaldaryon.Pharos.Server.WorldgenColumnDiff.ChunkZ.get -> int
+Zaldaryon.Pharos.Server.WorldgenColumnDiff.DifferingYRanges.get -> System.Collections.Generic.IReadOnlyList<(int MinY, int MaxY)>!
+Zaldaryon.Pharos.Server.WorldgenColumnDiff.ExpectedHash.get -> ulong
+Zaldaryon.Pharos.Server.WorldgenColumnDiff.FormattedYRanges.get -> string!
+Zaldaryon.Pharos.Server.WorldgenColumnDiff.WorldgenColumnDiff(int chunkX, int chunkZ, ulong expectedHash, ulong actualHash, System.Collections.Generic.IReadOnlyList<(int MinY, int MaxY)>! differingYRanges) -> void
+Zaldaryon.Pharos.Server.WorldgenColumnHash.ChunkX.get -> int
+Zaldaryon.Pharos.Server.WorldgenColumnHash.ChunkZ.get -> int
+Zaldaryon.Pharos.Server.WorldgenColumnHash.Hash.get -> ulong
+Zaldaryon.Pharos.Server.WorldgenColumnHash.Hex.get -> string!
+Zaldaryon.Pharos.Server.WorldgenColumnHash.Layers.get -> Zaldaryon.Pharos.Server.WorldgenHashLayers
+Zaldaryon.Pharos.Server.WorldgenColumnHash.Subchunks.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.WorldgenSubchunkHash!>!
+Zaldaryon.Pharos.Server.WorldgenColumnHash.WorldgenColumnHash(int chunkX, int chunkZ, Zaldaryon.Pharos.Server.WorldgenHashLayers layers, ulong hash, System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.WorldgenSubchunkHash!>! subchunks) -> void
+Zaldaryon.Pharos.Server.WorldgenGoldenDiff.Area.get -> Zaldaryon.Pharos.Server.WorldgenArea
+Zaldaryon.Pharos.Server.WorldgenGoldenDiff.DifferingColumns.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.WorldgenColumnDiff!>!
+Zaldaryon.Pharos.Server.WorldgenGoldenDiff.FirstDifference.get -> Zaldaryon.Pharos.Server.WorldgenColumnDiff?
+Zaldaryon.Pharos.Server.WorldgenGoldenDiff.IsMatch.get -> bool
+Zaldaryon.Pharos.Server.WorldgenGoldenDiff.Layers.get -> Zaldaryon.Pharos.Server.WorldgenHashLayers
+Zaldaryon.Pharos.Server.WorldgenGoldenDiff.WorldgenGoldenDiff(Zaldaryon.Pharos.Server.WorldgenArea area, Zaldaryon.Pharos.Server.WorldgenHashLayers layers, System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.WorldgenColumnDiff!>! differingColumns) -> void
+Zaldaryon.Pharos.Server.WorldgenGoldenMismatchException.Diff.get -> Zaldaryon.Pharos.Server.WorldgenGoldenDiff!
+Zaldaryon.Pharos.Server.WorldgenGoldenMismatchException.GoldenPath.get -> string!
+Zaldaryon.Pharos.Server.WorldgenGoldenMismatchException.WorldgenGoldenMismatchException(string! goldenPath, Zaldaryon.Pharos.Server.WorldgenGoldenDiff! diff) -> void
+Zaldaryon.Pharos.Server.WorldgenSubchunkHash.Hex.get -> string!
+Zaldaryon.Pharos.Server.WorldgenSubchunkHash.MaxY.get -> int
+Zaldaryon.Pharos.Server.WorldgenSubchunkHash.MinY.get -> int
+Zaldaryon.Pharos.Server.WorldgenSubchunkHash.WorldgenSubchunkHash(int ChunkY, ulong Hash) -> void
+override Zaldaryon.Pharos.Server.FindResult.ToString() -> string!
+override Zaldaryon.Pharos.Server.WorldgenArea.ToString() -> string!
+override Zaldaryon.Pharos.Server.WorldgenColumnDiff.ToString() -> string!
+override Zaldaryon.Pharos.Server.WorldgenColumnHash.ToString() -> string!
+override Zaldaryon.Pharos.Server.WorldgenSubchunkHash.ToString() -> string!
+static Zaldaryon.Pharos.Server.WorldgenGolden.Assert(Zaldaryon.Pharos.Server.EmbeddedServerHost! host, Zaldaryon.Pharos.Server.WorldgenArea area, string! goldenPath, Zaldaryon.Pharos.Server.WorldgenHashLayers layers = Zaldaryon.Pharos.Server.WorldgenHashLayers.Blocks) -> void
+static Zaldaryon.Pharos.Server.WorldgenGolden.AssertHash(Zaldaryon.Pharos.Server.WorldgenAreaHash! actual, string! goldenPath) -> void
+static Zaldaryon.Pharos.Server.WorldgenGolden.Compare(Zaldaryon.Pharos.Server.WorldgenAreaHash! expected, Zaldaryon.Pharos.Server.WorldgenAreaHash! actual) -> Zaldaryon.Pharos.Server.WorldgenGoldenDiff!
+Zaldaryon.Pharos.Server.BlockAttribution
+Zaldaryon.Pharos.Server.BlockAttribution.<Clone>$() -> Zaldaryon.Pharos.Server.BlockAttribution!
+Zaldaryon.Pharos.Server.BlockAttribution.BlockId.get -> int
+Zaldaryon.Pharos.Server.BlockAttribution.BlockId.init -> void
+Zaldaryon.Pharos.Server.BlockAttribution.Deconstruct(out Vintagestory.API.Server.EnumWorldGenPass Pass, out string! Stage, out string! Handler, out string? Mod, out int BlockId, out Zaldaryon.Pharos.Server.WorldgenHashLayers Layer) -> void
+Zaldaryon.Pharos.Server.BlockAttribution.Equals(Zaldaryon.Pharos.Server.BlockAttribution? other) -> bool
+Zaldaryon.Pharos.Server.BlockAttribution.Handler.get -> string!
+Zaldaryon.Pharos.Server.BlockAttribution.Handler.init -> void
+Zaldaryon.Pharos.Server.BlockAttribution.Layer.get -> Zaldaryon.Pharos.Server.WorldgenHashLayers
+Zaldaryon.Pharos.Server.BlockAttribution.Layer.init -> void
+Zaldaryon.Pharos.Server.BlockAttribution.Mod.get -> string?
+Zaldaryon.Pharos.Server.BlockAttribution.Mod.init -> void
+Zaldaryon.Pharos.Server.BlockAttribution.Pass.get -> Vintagestory.API.Server.EnumWorldGenPass
+Zaldaryon.Pharos.Server.BlockAttribution.Pass.init -> void
+Zaldaryon.Pharos.Server.BlockAttribution.Stage.get -> string!
+Zaldaryon.Pharos.Server.BlockAttribution.Stage.init -> void
+Zaldaryon.Pharos.Server.FindResult
+Zaldaryon.Pharos.Server.PassTrace
+Zaldaryon.Pharos.Server.PassTraceCall
+Zaldaryon.Pharos.Server.PassTraceCall.<Clone>$() -> Zaldaryon.Pharos.Server.PassTraceCall!
+Zaldaryon.Pharos.Server.PassTraceCall.ChunkX.get -> int
+Zaldaryon.Pharos.Server.PassTraceCall.ChunkX.init -> void
+Zaldaryon.Pharos.Server.PassTraceCall.ChunkZ.get -> int
+Zaldaryon.Pharos.Server.PassTraceCall.ChunkZ.init -> void
+Zaldaryon.Pharos.Server.PassTraceCall.Deconstruct(out Vintagestory.API.Server.EnumWorldGenPass Pass, out string! Stage, out string! Handler, out string? Mod, out int ChunkX, out int ChunkZ, out double DurationMs) -> void
+Zaldaryon.Pharos.Server.PassTraceCall.DurationMs.get -> double
+Zaldaryon.Pharos.Server.PassTraceCall.DurationMs.init -> void
+Zaldaryon.Pharos.Server.PassTraceCall.Equals(Zaldaryon.Pharos.Server.PassTraceCall? other) -> bool
+Zaldaryon.Pharos.Server.PassTraceCall.Handler.get -> string!
+Zaldaryon.Pharos.Server.PassTraceCall.Handler.init -> void
+Zaldaryon.Pharos.Server.PassTraceCall.Mod.get -> string?
+Zaldaryon.Pharos.Server.PassTraceCall.Mod.init -> void
+Zaldaryon.Pharos.Server.PassTraceCall.Pass.get -> Vintagestory.API.Server.EnumWorldGenPass
+Zaldaryon.Pharos.Server.PassTraceCall.Pass.init -> void
+Zaldaryon.Pharos.Server.PassTraceCall.Stage.get -> string!
+Zaldaryon.Pharos.Server.PassTraceCall.Stage.init -> void
+Zaldaryon.Pharos.Server.WorldgenArea
+Zaldaryon.Pharos.Server.WorldgenArea.Equals(Zaldaryon.Pharos.Server.WorldgenArea other) -> bool
+Zaldaryon.Pharos.Server.WorldgenArea.WorldgenArea() -> void
+Zaldaryon.Pharos.Server.WorldgenAreaHash
+Zaldaryon.Pharos.Server.WorldgenAreaHash.Area.get -> Zaldaryon.Pharos.Server.WorldgenArea
+Zaldaryon.Pharos.Server.WorldgenAreaHash.Columns.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.WorldgenColumnHash!>!
+Zaldaryon.Pharos.Server.WorldgenAreaHash.Hash.get -> ulong
+Zaldaryon.Pharos.Server.WorldgenAreaHash.Hex.get -> string!
+Zaldaryon.Pharos.Server.WorldgenAreaHash.Layers.get -> Zaldaryon.Pharos.Server.WorldgenHashLayers
+Zaldaryon.Pharos.Server.WorldgenAreaHash.WorldgenAreaHash(Zaldaryon.Pharos.Server.WorldgenArea area, Zaldaryon.Pharos.Server.WorldgenHashLayers layers, System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.WorldgenColumnHash!>! columns) -> void
+Zaldaryon.Pharos.Server.WorldgenColumnDiff
+Zaldaryon.Pharos.Server.WorldgenColumnHash
+Zaldaryon.Pharos.Server.WorldgenGolden
+Zaldaryon.Pharos.Server.WorldgenGoldenDiff
+Zaldaryon.Pharos.Server.WorldgenGoldenMismatchException
+Zaldaryon.Pharos.Server.WorldgenHashLayers
+Zaldaryon.Pharos.Server.WorldgenHashLayers.All = Zaldaryon.Pharos.Server.WorldgenHashLayers.Blocks | Zaldaryon.Pharos.Server.WorldgenHashLayers.Fluids | Zaldaryon.Pharos.Server.WorldgenHashLayers.Decors -> Zaldaryon.Pharos.Server.WorldgenHashLayers
+Zaldaryon.Pharos.Server.WorldgenHashLayers.Blocks = 1 -> Zaldaryon.Pharos.Server.WorldgenHashLayers
+Zaldaryon.Pharos.Server.WorldgenHashLayers.Decors = 4 -> Zaldaryon.Pharos.Server.WorldgenHashLayers
+Zaldaryon.Pharos.Server.WorldgenHashLayers.Fluids = 2 -> Zaldaryon.Pharos.Server.WorldgenHashLayers
+Zaldaryon.Pharos.Server.WorldgenSubchunkHash
+Zaldaryon.Pharos.Server.WorldgenSubchunkHash.<Clone>$() -> Zaldaryon.Pharos.Server.WorldgenSubchunkHash!
+Zaldaryon.Pharos.Server.WorldgenSubchunkHash.ChunkY.get -> int
+Zaldaryon.Pharos.Server.WorldgenSubchunkHash.ChunkY.init -> void
+Zaldaryon.Pharos.Server.WorldgenSubchunkHash.Deconstruct(out int ChunkY, out ulong Hash) -> void
+Zaldaryon.Pharos.Server.WorldgenSubchunkHash.Equals(Zaldaryon.Pharos.Server.WorldgenSubchunkHash? other) -> bool
+Zaldaryon.Pharos.Server.WorldgenSubchunkHash.Hash.get -> ulong
+Zaldaryon.Pharos.Server.WorldgenSubchunkHash.Hash.init -> void
+const Zaldaryon.Pharos.Server.WorldgenGolden.UpdateEnvironmentVariable = "PHAROS_UPDATE_GOLDENS" -> string!
+override Zaldaryon.Pharos.Server.BlockAttribution.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.BlockAttribution.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.BlockAttribution.ToString() -> string!
+override Zaldaryon.Pharos.Server.PassTraceCall.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.PassTraceCall.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.PassTraceCall.ToString() -> string!
+override Zaldaryon.Pharos.Server.WorldgenArea.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.WorldgenAreaHash.ToString() -> string!
+override Zaldaryon.Pharos.Server.WorldgenSubchunkHash.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.WorldgenSubchunkHash.GetHashCode() -> int
+static Zaldaryon.Pharos.Server.BlockAttribution.operator !=(Zaldaryon.Pharos.Server.BlockAttribution? left, Zaldaryon.Pharos.Server.BlockAttribution? right) -> bool
+static Zaldaryon.Pharos.Server.BlockAttribution.operator ==(Zaldaryon.Pharos.Server.BlockAttribution? left, Zaldaryon.Pharos.Server.BlockAttribution? right) -> bool
+static Zaldaryon.Pharos.Server.PassTraceCall.operator !=(Zaldaryon.Pharos.Server.PassTraceCall? left, Zaldaryon.Pharos.Server.PassTraceCall? right) -> bool
+static Zaldaryon.Pharos.Server.PassTraceCall.operator ==(Zaldaryon.Pharos.Server.PassTraceCall? left, Zaldaryon.Pharos.Server.PassTraceCall? right) -> bool
+static Zaldaryon.Pharos.Server.WorldgenArea.operator !=(Zaldaryon.Pharos.Server.WorldgenArea left, Zaldaryon.Pharos.Server.WorldgenArea right) -> bool
+static Zaldaryon.Pharos.Server.WorldgenArea.operator ==(Zaldaryon.Pharos.Server.WorldgenArea left, Zaldaryon.Pharos.Server.WorldgenArea right) -> bool
+static Zaldaryon.Pharos.Server.WorldgenSubchunkHash.operator !=(Zaldaryon.Pharos.Server.WorldgenSubchunkHash? left, Zaldaryon.Pharos.Server.WorldgenSubchunkHash? right) -> bool
+static Zaldaryon.Pharos.Server.WorldgenSubchunkHash.operator ==(Zaldaryon.Pharos.Server.WorldgenSubchunkHash? left, Zaldaryon.Pharos.Server.WorldgenSubchunkHash? right) -> bool
+~override Zaldaryon.Pharos.Server.WorldgenArea.Equals(object obj) -> bool

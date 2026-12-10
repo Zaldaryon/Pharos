@@ -1,5 +1,7 @@
 using Vintagestory.API.Common;
+using Vintagestory.API.Config;
 using Vintagestory.API.Datastructures;
+using Vintagestory.API.MathTools;
 using Vintagestory.API.Server;
 
 namespace PharosWorldMod;
@@ -22,13 +24,24 @@ public sealed class PharosWorldModSystem : ModSystem
     /// <summary>The chunk key the save test stores on a loaded chunk.</summary>
     public const string SaveKey = "pharosworldmod:save";
 
+    /// <summary>The marker block placed by <see cref="OnVegetation"/> through <see cref="IWorldGenBlockAccessor"/>.</summary>
+    public const string MarkerBlockCode = "pharosworldmod:worldmarker";
+
     private static double s_sink;
+    private IWorldGenBlockAccessor? _worldgenAccessor;
+    private int _markerBlockId;
 
     public override void Start(ICoreAPI api) =>
         api.RegisterBlockEntityClass("PharosWorldBlock", typeof(PharosWorldBlockEntity));
 
     public override void StartServerSide(ICoreServerAPI api)
     {
+        api.Event.GetWorldgenBlockAccessor(chunkProvider =>
+        {
+            _worldgenAccessor = chunkProvider.GetBlockAccessor(false);
+            _markerBlockId = api.World.GetBlock(new AssetLocation(MarkerBlockCode))?.BlockId ?? 0;
+        });
+
         api.Event.ChunkColumnGeneration(OnTerrain, EnumWorldGenPass.Terrain, "superflat");
         api.Event.ChunkColumnGeneration(OnVegetation, EnumWorldGenPass.Vegetation, "superflat");
         api.Event.MapRegionGeneration(OnMapRegion, "superflat");
@@ -38,10 +51,20 @@ public sealed class PharosWorldModSystem : ModSystem
 
     private static void OnTerrain(IChunkColumnGenerateRequest request) => Spin(2_000);
 
-    private static void OnVegetation(IChunkColumnGenerateRequest request)
+    private void OnVegetation(IChunkColumnGenerateRequest request)
     {
         Spin(2_000);
         request.Chunks[0].SetModdata(ChunkKey, new byte[512]);
+
+        if (_worldgenAccessor != null && _markerBlockId > 0)
+        {
+            BlockPos markerPos = new(
+                request.ChunkX * GlobalConstants.ChunkSize + 5,
+                2,
+                request.ChunkZ * GlobalConstants.ChunkSize + 5,
+                0);
+            _worldgenAccessor.SetBlock(_markerBlockId, markerPos);
+        }
     }
 
     private static void OnMapRegion(IMapRegion region, int regionX, int regionZ, ITreeAttribute? parameters)
