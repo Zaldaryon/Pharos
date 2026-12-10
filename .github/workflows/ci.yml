@@ -404,8 +404,9 @@ jobs:
     needs: plan
     if: needs.plan.outputs.run == 'true' && needs.plan.outputs.full == 'true'
     runs-on: windows-latest
-    # Game-backed full shards can take longer than 45 minutes to finish.
-    timeout-minutes: 60
+    # Game-backed full shards take 50 to 58 minutes on hosted Windows runners, and a run varies by
+    # about 4 minutes, so 60 left no headroom.
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
