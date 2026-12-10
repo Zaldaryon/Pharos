@@ -65,6 +65,13 @@ public sealed record ScenarioExecutionRequest
 
     /// <summary>Cancellation token for aborting execution.</summary>
     public CancellationToken CancellationToken { get; init; } = default;
+
+    /// <summary>
+    /// The name the test runner reports the test under, class and method, for the attempt manifest
+    /// to match its result; null for <c>{TestClass.FullName}.{Method.Name}</c>. NUnit, for one,
+    /// reports each test case row with its arguments.
+    /// </summary>
+    public string? FullyQualifiedName { get; init; }
 }
 
 /// <summary>The result of a scenario execution.</summary>
@@ -183,6 +190,7 @@ public static class ScenarioEngine
             {
                 RandomSeed = randomSeed,
                 MethodArguments = request.Arguments ?? [],
+                CancellationToken = request.CancellationToken,
             };
             ScenarioTestInfo? previousInfo = ScenarioTestInfo.Current;
 
@@ -216,9 +224,10 @@ public static class ScenarioEngine
                     instance as IScenarioLifecycle,
                     bodyAction,
                     timeoutMs,
-                    ex => attemptException = Combine(attemptException, ex),
+                    ex => attemptException = Report(attemptException, ex, state),
                     reason => { skipped = true; skipReason = reason; },
-                    request.OnArtifact).ConfigureAwait(false);
+                    request.OnArtifact,
+                    request.CancellationToken).ConfigureAwait(false);
 
                 Exception? remoteClientDisposalError = null;
                 try { await info.DisposeRemoteClientsAsync().ConfigureAwait(false); }
@@ -293,9 +302,10 @@ public static class ScenarioEngine
         string historyText = ScenarioOutput.FormatHistory(history.Count, policy.Attempts, policy.RequiredSuccesses, successes, flaky, history);
 
         // 5. Write attempt manifest
+        // pharos run keeps only the fragments whose assembly is the full name of the one it ran.
         ScenarioAttemptManifestWriter.Write(
-            request.TestClass.Assembly.GetName().Name ?? "",
-            $"{request.TestClass.FullName}.{request.Method.Name}",
+            request.TestClass.Assembly.FullName ?? request.TestClass.Assembly.GetName().Name ?? "",
+            request.FullyQualifiedName ?? $"{request.TestClass.FullName}.{request.Method.Name}",
             request.DisplayName,
             policy,
             history,
@@ -551,7 +561,8 @@ public static class ScenarioEngine
 
         if (bodyException != null || timedOut)
         {
-            Exception failureToReport = bodyException ?? new ScenarioTimeoutException(timeoutMs);
+            // The details describe the test's own exception, not the reflection call that carried it.
+            Exception failureToReport = bodyException != null ? UnwrapTargetInvocation(bodyException) : new ScenarioTimeoutException(timeoutMs);
             string? details = null;
             try
             {
@@ -650,6 +661,24 @@ public static class ScenarioEngine
 
     private static Exception UnwrapTargetInvocation(Exception ex) =>
         ex is TargetInvocationException tie && tie.InnerException != null ? tie.InnerException : ex;
+
+    // The failure details wrap the failure the body already reported: they take its place, as in
+    // the xUnit packages, rather than reporting it twice. When that failure could be retried, so can
+    // the details.
+    private static Exception Report(Exception? existing, Exception current, ScenarioAttemptState state)
+    {
+        if (current is ScenarioFailedException details && existing != null)
+        {
+            if (state.RetryableFailure != null && ReferenceEquals(details.Failure, state.RetryableFailure))
+            {
+                state.RetryableFailure = details;
+            }
+
+            return details;
+        }
+
+        return Combine(existing, current);
+    }
 
     private static Exception Combine(Exception? existing, Exception current)
     {

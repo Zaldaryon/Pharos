@@ -32,7 +32,7 @@ public sealed class TemplatesTests
 
         Assert.True(symbols.GetProperty("mod-project").GetProperty("isRequired").GetBoolean());
         Assert.Equal(
-            ["xunit2", "xunit3"],
+            ["xunit2", "xunit3", "nunit", "mstest", "tunit"],
             symbols.GetProperty("framework").GetProperty("choices").EnumerateArray().Select(c => c.GetProperty("choice").ToString()).ToArray());
         Assert.Equal("bool", symbols.GetProperty("client").GetProperty("datatype").GetString());
     }
@@ -78,9 +78,14 @@ public sealed class TemplatesTests
         string workflow = File.ReadAllText(Path.Combine(Content, "pharos-ci", ".github", "workflows", "pharos.yml"));
 
         Assert.Equal(PackageVersion("Zaldaryon.Pharos.XUnit"), version);
+        // xunit2 restores the stable packages; every other framework, the previews, which share a version.
         Assert.Equal(
-            [PackageVersion("Zaldaryon.Pharos.XUnit.V3"), version],
+            [version, PackageVersion("Zaldaryon.Pharos.XUnit.V3")],
             Regex.Matches(project, "<PharosVersion [^>]*>([^<]+)</PharosVersion>").Select(m => m.Groups[1].Value).ToArray());
+        foreach (string preview in new[] { "Zaldaryon.Pharos.NUnit", "Zaldaryon.Pharos.MSTest", "Zaldaryon.Pharos.TUnit" })
+        {
+            Assert.Equal(PackageVersion("Zaldaryon.Pharos.XUnit.V3"), PackageVersion(preview));
+        }
         string reference = Regex.Match(workflow, @"mod-ci.yml@([^\s]+)").Groups[1].Value;
         Assert.Contains(reference, new[] { "main", $"v{version}" });
         Assert.Contains($"mod-ci.yml@{reference}", File.ReadAllText(Path.Combine(Root, ".github", "workflows", "mod-ci.yml")), StringComparison.Ordinal);
@@ -112,6 +117,11 @@ public sealed class TemplatesTests
         Assert.True(File.Exists(Path.Combine(samples, "ExampleMod.Tests", "ExampleMod.Tests.csproj")));
         Assert.True(File.Exists(Path.Combine(samples, "ExampleMod.Tests", "ClientServerTests.cs")));
         Assert.True(File.Exists(Path.Combine(samples, "ExampleMod.Tests.V3", "ExampleMod.Tests.V3.csproj")));
+        foreach (string framework in new[] { "NUnit", "MSTest", "TUnit" })
+        {
+            Assert.True(File.Exists(Path.Combine(samples, $"ExampleMod.Tests.{framework}", $"ExampleMod.Tests.{framework}.csproj")));
+            Assert.True(File.Exists(Path.Combine(samples, $"ExampleMod.Tests.{framework}", "ClientServerTests.cs")));
+        }
         Assert.True(File.Exists(Path.Combine(samples, ".github", "workflows", "pharos.yml")));
     }
 

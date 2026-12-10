@@ -321,28 +321,50 @@ public static partial class RunCommand
         bool canFilterDiscovery = DiscoveryCanFilter(discoveryFilter);
         string? listFilter = canFilterDiscovery ? NormalizeForListing(discoveryFilter) : null;
         const string FallbackNote = "The filter uses properties listing cannot evaluate: every test is grouped, and each worker applies the filter.";
-        if (!canFilterDiscovery) output.Note(FallbackNote);
 
         string assembly;
+        TestRunner runner;
         IReadOnlyList<string> tests;
         HashSet<string> live;
         try
         {
             assembly = await ResolveAssemblyAsync(options, dotnet, stderr, ct).ConfigureAwait(false);
-            tests = await ListAsync(dotnet, assembly, listFilter, results, ct).ConfigureAwait(false);
-            if (tests.Count == 0 && listFilter != null)
+            runner = TestRunner.Detect(assembly);
+            if (runner.Kind == TestRunnerKind.TUnit)
             {
-                // Listing is stricter than running about some filters: list everything, and let
-                // the workers decide.
-                exactDiscovery = false;
-                listFilter = null;
-                output.Note(FallbackNote);
-                tests = await ListAsync(dotnet, assembly, null, results, ct).ConfigureAwait(false);
+                // A TUnit worker cannot apply a VSTest filter: listing applies the whole filter, and
+                // each worker runs exactly the methods listed for its class. A DisplayName term
+                // selects every row of a method, so such a list is not exact.
+                listFilter = discoveryFilter;
+                exactDiscovery = options.DiscoveryFilter == null && !MentionsDisplayName(options.Filter);
+                tests = await ListAsync(dotnet, assembly, listFilter, results, ct).ConfigureAwait(false);
+                // Each class runs in a worker of its own: one --treenode-filter selects one class.
+                live = tests.ToHashSet(StringComparer.Ordinal);
             }
+            else
+            {
+                if (!canFilterDiscovery) output.Note(FallbackNote);
+                tests = await ListAsync(dotnet, assembly, listFilter, results, ct).ConfigureAwait(false);
+                if (tests.Count == 0 && listFilter != null)
+                {
+                    // Listing is stricter than running about some filters: list everything, and let
+                    // the workers decide.
+                    exactDiscovery = false;
+                    listFilter = null;
+                    output.Note(FallbackNote);
+                    tests = await ListAsync(dotnet, assembly, null, results, ct).ConfigureAwait(false);
+                }
 
-            string liveFilter = $"{XUnit.PharosTraits.Category}={XUnit.PharosTraits.Live}";
-            live = (await ListAsync(dotnet, assembly, listFilter == null ? liveFilter : $"({listFilter})&{liveFilter}", results, ct).ConfigureAwait(false))
-                .ToHashSet(StringComparer.Ordinal);
+                string liveFilter = $"{runner.CategoryProperty}={XUnit.PharosTraits.Live}";
+                live = (await ListAsync(dotnet, assembly, listFilter == null ? liveFilter : $"({listFilter})&{liveFilter}", results, ct).ConfigureAwait(false))
+                    .ToHashSet(StringComparer.Ordinal);
+                if (runner.IsMSTest)
+                {
+                    // An MSTest scenario attribute is a test method attribute, not a category: the
+                    // scenarios are found in the metadata.
+                    live.UnionWith(MSTestScenarios(assembly));
+                }
+            }
         }
         catch (RunSetupException ex)
         {
@@ -418,7 +440,7 @@ public static partial class RunCommand
         // The last run's failures would mix with this run's.
         if (string.IsNullOrEmpty(userArtifacts) && Directory.Exists(artifacts)) Directory.Delete(artifacts, recursive: true);
 
-        Worker worker = new(dotnet, assembly, workers, options.Filter, environment, options.WorkingDirectory);
+        Worker worker = new(dotnet, assembly, workers, options.Filter, environment, options.WorkingDirectory, runner);
         double scale = TimeoutScale();
         TimeSpan timeout = options.WorkerTimeout * scale;
         TimeSpan testTimeout = options.TestTimeout * scale;
@@ -593,6 +615,24 @@ public static partial class RunCommand
             .Any(m => m.Groups[1].Value.Equals("DisplayName", StringComparison.OrdinalIgnoreCase) || m.Groups[1].Value.Equals("Name", StringComparison.OrdinalIgnoreCase));
     }
 
+    private static IEnumerable<string> MSTestScenarios(string assembly)
+    {
+        try
+        {
+            return TestMetadata.List(assembly, TestMetadataFramework.MSTest)
+                .Where(test => test.Categories.Contains(XUnit.PharosTraits.Live))
+                .Select(test => test.FullyQualifiedName)
+                .ToList();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or BadImageFormatException)
+        {
+            throw new RunSetupException($"Could not read the tests of {assembly}: {ex.Message}");
+        }
+    }
+
+    internal static bool MentionsDisplayName(string? filter) =>
+        !string.IsNullOrWhiteSpace(filter) && PropertyPattern().Matches(filter).Any(m => m.Groups[1].Value.Equals("DisplayName", StringComparison.OrdinalIgnoreCase));
+
     internal static bool SelectsByTestName(string? filter) =>
         !string.IsNullOrWhiteSpace(filter) && ExplicitNameFilterPattern().IsMatch(filter);
 
@@ -665,21 +705,11 @@ public static partial class RunCommand
         return File.Exists(path) ? path : throw new RunSetupException($"{path} does not exist: build {project}, or leave out --no-build.");
     }
 
-    /// <summary>Whether the assembly uses Microsoft.Testing.Platform / xUnit v3 runner.</summary>
-    internal static bool IsTestingPlatform(string assembly)
-    {
-        string deps = Path.ChangeExtension(assembly, ".deps.json");
-        if (!File.Exists(deps)) return false;
-        try
-        {
-            string text = File.ReadAllText(deps);
-            return text.Contains("\"Microsoft.Testing.Platform\"") || text.Contains("\"xunit.v3\"");
-        }
-        catch
-        {
-            return false;
-        }
-    }
+    /// <summary>
+    /// Whether the assembly is an xUnit v3 test application, run through its own command line.
+    /// NUnit and MSTest also depend on Microsoft.Testing.Platform, but their adapters serve VSTest.
+    /// </summary>
+    internal static bool IsTestingPlatform(string assembly) => TestRunner.Detect(assembly).Kind == TestRunnerKind.XunitV3;
 
     /// <summary>The fully qualified names of the tests <paramref name="filter"/> matches; nothing runs.</summary>
     internal static async Task<IReadOnlyList<string>> ListAsync(string dotnet, string assembly, string? filter, string results, CancellationToken ct)
@@ -688,7 +718,21 @@ public static partial class RunCommand
         string list = Path.Combine(results, "tests.txt");
         File.Delete(list);
 
-        if (IsTestingPlatform(assembly))
+        TestRunner runner = TestRunner.Detect(assembly);
+        if (runner.Kind == TestRunnerKind.TUnit)
+        {
+            try
+            {
+                TestFilterExpression expression = TestFilterExpression.Parse(filter);
+                return TUnitTests.List(assembly).Where(expression.Matches).Select(test => test.FullyQualifiedName).Distinct(StringComparer.Ordinal).ToList();
+            }
+            catch (Exception ex) when (ex is FormatException or BadImageFormatException or IOException or UnauthorizedAccessException)
+            {
+                throw new RunSetupException($"Listing the tests of {assembly} failed: {ex.Message}");
+            }
+        }
+
+        if (runner.Kind == TestRunnerKind.XunitV3)
         {
             List<string> args = [assembly, "-list", "methods"];
             if (!string.IsNullOrWhiteSpace(filter))

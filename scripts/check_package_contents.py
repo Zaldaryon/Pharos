@@ -36,6 +36,9 @@ PACKAGE_FILES: dict[str, tuple[str, ...]] = {
         "analyzers/dotnet/cs/Zaldaryon.Pharos.Analyzers.dll",
     ),
     "Zaldaryon.Pharos.XUnit.V3": ("lib/net10.0/Zaldaryon.Pharos.XUnit.V3.dll",),
+    "Zaldaryon.Pharos.NUnit": ("lib/net10.0/Zaldaryon.Pharos.NUnit.dll",),
+    "Zaldaryon.Pharos.MSTest": ("lib/net10.0/Zaldaryon.Pharos.MSTest.dll",),
+    "Zaldaryon.Pharos.TUnit": ("lib/net10.0/Zaldaryon.Pharos.TUnit.dll",),
     "Zaldaryon.Pharos.Verify": ("lib/net10.0/Zaldaryon.Pharos.Verify.dll",),
     "Zaldaryon.Pharos.AtlasCompat": (
         "lib/net10.0/Zaldaryon.Pharos.AtlasCompat.runtimeconfig.json",

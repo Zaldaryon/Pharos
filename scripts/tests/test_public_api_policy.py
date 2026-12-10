@@ -16,6 +16,13 @@ RELEASED_CODE_PROJECTS = {
     "Zaldaryon.Pharos.Cli": "0.8.0",
 }
 RELEASED_LIBRARY_PROJECTS = set(RELEASED_CODE_PROJECTS) - {"Zaldaryon.Pharos.Cli"}
+# Packages not released yet: no baseline to validate their API against until their first release,
+# when they move to RELEASED_CODE_PROJECTS and drop PharosFirstRelease.
+FIRST_RELEASE_PROJECTS = {
+    "Zaldaryon.Pharos.NUnit": "0.8.0-preview",
+    "Zaldaryon.Pharos.MSTest": "0.8.0-preview",
+    "Zaldaryon.Pharos.TUnit": "0.8.0-preview",
+}
 
 
 def project_properties(path: Path) -> dict[str, str]:
@@ -42,7 +49,17 @@ class PublicApiPolicyTests(unittest.TestCase):
                 contents = (project.parent / inventory).read_text()
                 self.assertTrue(contents.startswith("#nullable enable\n"), f"{package_id}/{inventory}")
 
-        self.assertEqual(set(RELEASED_CODE_PROJECTS) | {"Zaldaryon.Pharos.Analyzers"}, set(packable_code))
+        self.assertEqual(set(RELEASED_CODE_PROJECTS) | set(FIRST_RELEASE_PROJECTS) | {"Zaldaryon.Pharos.Analyzers"}, set(packable_code))
+
+    def test_only_unreleased_packages_skip_package_validation(self) -> None:
+        targets = (REPO_ROOT / "src/Directory.Build.targets").read_text()
+        self.assertIn("'$(PharosFirstRelease)' != 'true'", targets)
+        for project in sorted((REPO_ROOT / "src").glob("*/Zaldaryon.Pharos*.csproj")):
+            package_id = project_properties(project).get("PackageId", project.stem)
+            first_release = "<PharosFirstRelease>true</PharosFirstRelease>" in project.read_text()
+            self.assertEqual(package_id in FIRST_RELEASE_PROJECTS, first_release, package_id)
+            if package_id in FIRST_RELEASE_PROJECTS:
+                self.assertIn(f"<Version>{FIRST_RELEASE_PROJECTS[package_id]}</Version>", project.read_text())
 
     def test_analyzer_and_compatibility_baselines_are_enforced(self) -> None:
         targets = (REPO_ROOT / "src/Directory.Build.targets").read_text()

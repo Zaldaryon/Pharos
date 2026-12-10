@@ -37,6 +37,10 @@ namespace Zaldaryon.Pharos.XUnit;
 public abstract class ClientScenarioBase : IScenarioLifecycle, IAsyncDisposable
 {
     private readonly ScenarioRun _run = new();
+    // Set when InitializeAsync starts. NUnit and TUnit build their own instance of a scenario class,
+    // which the scenario engine never starts, and dispose it after the test: that instance has no
+    // host, pooled or otherwise, and nothing to tear down.
+    private bool _started;
     private ScenarioMetricsSession? _metrics;
 
     /// <summary>The active mod sandbox and its recorded events for this scenario attempt.</summary>
@@ -159,6 +163,7 @@ public abstract class ClientScenarioBase : IScenarioLifecycle, IAsyncDisposable
     /// </summary>
     public virtual async Task InitializeAsync()
     {
+        _started = true;
         BootCheck.ThrowIfFailedBefore(GetType());
         if (GetType().IsDefined(typeof(DataFilesAttribute), inherit: true)
             || ScenarioTestInfo.Current?.Method?.IsDefined(typeof(DataFilesAttribute), inherit: true) == true)
@@ -370,6 +375,7 @@ public abstract class ClientScenarioBase : IScenarioLifecycle, IAsyncDisposable
     /// </summary>
     public virtual async Task DisposeAsync()
     {
+        if (!_started) return;
         if (!_run.Abandoned && Client is { IsEngineMode: true } langClient) langClient.Lang.RestoreBootLanguage();
 
         IReadOnlyList<LogEntry> loggedErrors = _run.PipelineChecksLoggedErrors

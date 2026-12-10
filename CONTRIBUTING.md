@@ -81,6 +81,10 @@ pharos run tests/Zaldaryon.Pharos.Tests --filter "Category!=Live&Category!=Bench
 dotnet test tests/Zaldaryon.Pharos.XUnit.V3.Tests -c Release
 ```
 
+A change to the scenario engine, `pharos run` or a framework package should also pass the adapter
+conformance suite, which CI runs on every pull request; see
+[NUnit, MSTest and TUnit](docs/test-frameworks.md#conformance).
+
 On Linux without a display, use the headless script:
 
 ```bash

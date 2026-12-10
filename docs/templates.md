@@ -15,7 +15,7 @@ dotnet test MyMod.Tests
 | Option | Default | |
 |---|---|---|
 | `--mod-project` | (required) | The mod's `.csproj`, relative to the new project's folder. |
-| `--framework` | `xunit2` | `xunit2` references `Zaldaryon.Pharos.XUnit`; `xunit3` references `Zaldaryon.Pharos.XUnit.V3`, which is a preview. |
+| `--framework` | `xunit2` | `xunit2` references `Zaldaryon.Pharos.XUnit`; `xunit3` references `Zaldaryon.Pharos.XUnit.V3`; `nunit`, `mstest` and `tunit` reference `Zaldaryon.Pharos.NUnit`, `Zaldaryon.Pharos.MSTest` and `Zaldaryon.Pharos.TUnit`. All but `xunit2` are previews; see [NUnit, MSTest and TUnit](test-frameworks.md). |
 | `--client` | `false` | Add a test in which an engine-mode client joins the server. |
 
 The project holds:
@@ -26,9 +26,10 @@ The project holds:
 - `ClientServerTests.cs`, with `--client`, a `ClientServerScenarioBase` test that checks a client
   joined and loaded the mod too;
 - `AssemblyInfo.cs`, with `[assembly: ServerMods(ModUnderTest.Path)]`;
-- `xunit.runner.json`, which keeps the tests serial, since the game keeps its state in statics;
-- `pharos.runsettings`, which sets software rendering and the null audio device for runners that
-  read run settings.
+- `xunit.runner.json`, with xUnit, which keeps the tests serial, since the game keeps its state in
+  statics (the NUnit, MSTest and TUnit scenario attributes keep scenarios serial themselves);
+- `pharos.runsettings`, except with TUnit, which reads no run settings: it sets software rendering
+  and the null audio device for runners that read run settings.
 
 `VINTAGE_STORY` names the install the project builds against and runs; `-p:VintageStoryPath=...` overrides it. The build stops with a message when there is no install there. The project references the install's `VintagestoryAPI`, `VintagestoryLib`, `0Harmony` and `protobuf-net`, as the tests call the game directly.
 

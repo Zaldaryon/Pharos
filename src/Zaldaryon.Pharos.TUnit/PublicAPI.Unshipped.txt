@@ -1,0 +1,90 @@
+#nullable enable
+Zaldaryon.Pharos.TUnit.AllLanguagesAttribute
+Zaldaryon.Pharos.TUnit.AllLanguagesAttribute.AllLanguagesAttribute() -> void
+Zaldaryon.Pharos.TUnit.AllLanguagesAttribute.Exclude.get -> string![]!
+Zaldaryon.Pharos.TUnit.AllLanguagesAttribute.Exclude.set -> void
+Zaldaryon.Pharos.TUnit.AllLanguagesAttribute.IncludePseudoLong.get -> bool
+Zaldaryon.Pharos.TUnit.AllLanguagesAttribute.IncludePseudoLong.set -> void
+Zaldaryon.Pharos.TUnit.ClientScenarioAttribute
+Zaldaryon.Pharos.TUnit.ClientScenarioAttribute.Attempts.get -> int
+Zaldaryon.Pharos.TUnit.ClientScenarioAttribute.Attempts.set -> void
+Zaldaryon.Pharos.TUnit.ClientScenarioAttribute.ClientScenarioAttribute() -> void
+Zaldaryon.Pharos.TUnit.ClientScenarioAttribute.RequiredSuccesses.get -> int
+Zaldaryon.Pharos.TUnit.ClientScenarioAttribute.RequiredSuccesses.set -> void
+Zaldaryon.Pharos.TUnit.ClientScenarioAttribute.TimeoutMs.get -> int
+Zaldaryon.Pharos.TUnit.ClientScenarioAttribute.TimeoutMs.set -> void
+Zaldaryon.Pharos.TUnit.ClientServerScenarioAttribute
+Zaldaryon.Pharos.TUnit.ClientServerScenarioAttribute.Attempts.get -> int
+Zaldaryon.Pharos.TUnit.ClientServerScenarioAttribute.Attempts.set -> void
+Zaldaryon.Pharos.TUnit.ClientServerScenarioAttribute.ClientServerScenarioAttribute() -> void
+Zaldaryon.Pharos.TUnit.ClientServerScenarioAttribute.RequiredSuccesses.get -> int
+Zaldaryon.Pharos.TUnit.ClientServerScenarioAttribute.RequiredSuccesses.set -> void
+Zaldaryon.Pharos.TUnit.ClientServerScenarioAttribute.TimeoutMs.get -> int
+Zaldaryon.Pharos.TUnit.ClientServerScenarioAttribute.TimeoutMs.set -> void
+Zaldaryon.Pharos.TUnit.ClientSettingsMatrixAttribute
+Zaldaryon.Pharos.TUnit.ClientSettingsMatrixAttribute.ClientSettingsMatrixAttribute(params string![]! presets) -> void
+Zaldaryon.Pharos.TUnit.ClientSettingsMatrixAttribute.PresetNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.TUnit.ClientSettingsMatrixAttribute.SkipPresets.get -> string![]!
+Zaldaryon.Pharos.TUnit.ClientSettingsMatrixAttribute.SkipPresets.set -> void
+Zaldaryon.Pharos.TUnit.ClientSettingsPairwiseAttribute
+Zaldaryon.Pharos.TUnit.ClientSettingsPairwiseAttribute.ClientSettingsPairwiseAttribute(System.Type! spaceType) -> void
+Zaldaryon.Pharos.TUnit.ClientSettingsPairwiseAttribute.SpaceType.get -> System.Type!
+Zaldaryon.Pharos.TUnit.CommandPrivilegeMatrixAttribute
+Zaldaryon.Pharos.TUnit.CommandPrivilegeMatrixAttribute.Command.get -> string!
+Zaldaryon.Pharos.TUnit.CommandPrivilegeMatrixAttribute.CommandPrivilegeMatrixAttribute(string! command, params string![]! roles) -> void
+Zaldaryon.Pharos.TUnit.CommandPrivilegeMatrixAttribute.Expected.get -> string?
+Zaldaryon.Pharos.TUnit.CommandPrivilegeMatrixAttribute.Expected.set -> void
+Zaldaryon.Pharos.TUnit.CommandPrivilegeMatrixAttribute.Roles.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.TUnit.ContentSweepAttribute
+Zaldaryon.Pharos.TUnit.ContentSweepAttribute.ContentSweepAttribute(string! domain) -> void
+Zaldaryon.Pharos.TUnit.ContentSweepAttribute.Domain.get -> string!
+Zaldaryon.Pharos.TUnit.ContentSweepAttribute.SkipCodes.get -> string![]!
+Zaldaryon.Pharos.TUnit.ContentSweepAttribute.SkipCodes.set -> void
+Zaldaryon.Pharos.TUnit.ContentSweepAttribute.Steps.get -> Zaldaryon.Pharos.Content.SweepSteps
+Zaldaryon.Pharos.TUnit.ContentSweepAttribute.Steps.set -> void
+Zaldaryon.Pharos.TUnit.ContentSweepAttribute.Variants.get -> string![]!
+Zaldaryon.Pharos.TUnit.ContentSweepAttribute.Variants.set -> void
+Zaldaryon.Pharos.TUnit.LanguagesAttribute
+Zaldaryon.Pharos.TUnit.LanguagesAttribute.Languages.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.TUnit.LanguagesAttribute.LanguagesAttribute(params string![]! languages) -> void
+Zaldaryon.Pharos.TUnit.ModConfigMatrixAttribute
+Zaldaryon.Pharos.TUnit.ModConfigMatrixAttribute.Key.get -> string!
+Zaldaryon.Pharos.TUnit.ModConfigMatrixAttribute.Kind.get -> Zaldaryon.Pharos.Scenarios.ScenarioConfigurationMatrixKind
+Zaldaryon.Pharos.TUnit.ModConfigMatrixAttribute.ModConfigMatrixAttribute(string! destination, params string![]! values) -> void
+Zaldaryon.Pharos.TUnit.ModConfigMatrixAttribute.Values.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.TUnit.ModSmokeTest
+Zaldaryon.Pharos.TUnit.ModSmokeTest.ModBootsJoinsAndPlays() -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.TUnit.ModSmokeTest.ModSmokeTest() -> void
+Zaldaryon.Pharos.TUnit.ScenarioDataAttribute
+Zaldaryon.Pharos.TUnit.ScenarioTestAttribute
+Zaldaryon.Pharos.TUnit.ScenarioTestAttribute.OnTestDiscovered(TUnit.Core.DiscoveredTestContext! context) -> System.Threading.Tasks.ValueTask
+Zaldaryon.Pharos.TUnit.ScenarioTestAttribute.OnTestRegistered(TUnit.Core.TestRegisteredContext! context) -> System.Threading.Tasks.ValueTask
+Zaldaryon.Pharos.TUnit.ScenarioTestAttribute.Order.get -> int
+Zaldaryon.Pharos.TUnit.ServerConfigMatrixAttribute
+Zaldaryon.Pharos.TUnit.ServerConfigMatrixAttribute.Key.get -> string!
+Zaldaryon.Pharos.TUnit.ServerConfigMatrixAttribute.Kind.get -> Zaldaryon.Pharos.Scenarios.ScenarioConfigurationMatrixKind
+Zaldaryon.Pharos.TUnit.ServerConfigMatrixAttribute.ServerConfigMatrixAttribute(string! key, params string![]! values) -> void
+Zaldaryon.Pharos.TUnit.ServerConfigMatrixAttribute.Values.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.TUnit.ServerScenarioAttribute
+Zaldaryon.Pharos.TUnit.ServerScenarioAttribute.Attempts.get -> int
+Zaldaryon.Pharos.TUnit.ServerScenarioAttribute.Attempts.set -> void
+Zaldaryon.Pharos.TUnit.ServerScenarioAttribute.RequiredSuccesses.get -> int
+Zaldaryon.Pharos.TUnit.ServerScenarioAttribute.RequiredSuccesses.set -> void
+Zaldaryon.Pharos.TUnit.ServerScenarioAttribute.ServerScenarioAttribute() -> void
+Zaldaryon.Pharos.TUnit.ServerScenarioAttribute.TimeoutMs.get -> int
+Zaldaryon.Pharos.TUnit.ServerScenarioAttribute.TimeoutMs.set -> void
+Zaldaryon.Pharos.TUnit.WindowSizesAttribute
+Zaldaryon.Pharos.TUnit.WindowSizesAttribute.GuiScales.get -> float[]!
+Zaldaryon.Pharos.TUnit.WindowSizesAttribute.GuiScales.set -> void
+Zaldaryon.Pharos.TUnit.WindowSizesAttribute.Sizes.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.TUnit.WindowSizesAttribute.SkipSizes.get -> string![]!
+Zaldaryon.Pharos.TUnit.WindowSizesAttribute.SkipSizes.set -> void
+Zaldaryon.Pharos.TUnit.WindowSizesAttribute.WindowSizesAttribute(params string![]! sizes) -> void
+Zaldaryon.Pharos.TUnit.WorldConfigMatrixAttribute
+Zaldaryon.Pharos.TUnit.WorldConfigMatrixAttribute.Key.get -> string!
+Zaldaryon.Pharos.TUnit.WorldConfigMatrixAttribute.Kind.get -> Zaldaryon.Pharos.Scenarios.ScenarioConfigurationMatrixKind
+Zaldaryon.Pharos.TUnit.WorldConfigMatrixAttribute.Values.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.TUnit.WorldConfigMatrixAttribute.WorldConfigMatrixAttribute(string! key, params string![]! values) -> void
+const Zaldaryon.Pharos.TUnit.ClientScenarioAttribute.DefaultTimeoutMs = 120000 -> int
+const Zaldaryon.Pharos.TUnit.ClientServerScenarioAttribute.DefaultTimeoutMs = 180000 -> int
+const Zaldaryon.Pharos.TUnit.ServerScenarioAttribute.DefaultTimeoutMs = 120000 -> int

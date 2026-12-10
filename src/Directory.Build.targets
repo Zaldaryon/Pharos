@@ -4,7 +4,8 @@
     <PackageValidationBaselineName Condition="'$(AssemblyName)' == 'Zaldaryon.Pharos.XUnit'">Zaldaryon.Pharos.XUnit</PackageValidationBaselineName>
     <PackageValidationBaselineName Condition="'$(AssemblyName)' == 'Zaldaryon.Pharos.XUnit.V3'">Zaldaryon.Pharos.XUnit.V3</PackageValidationBaselineName>
     <PackageValidationBaselineVersion Condition="'$(AssemblyName)' == 'Zaldaryon.Pharos.XUnit.V3'">0.8.0-preview</PackageValidationBaselineVersion>
-    <PackageValidationBaselineVersion Condition="'$(AssemblyName)' != 'Zaldaryon.Pharos.XUnit.V3' and '$(AssemblyName)' != 'Zaldaryon.Pharos.Analyzers'">0.8.0</PackageValidationBaselineVersion>
+    <!-- A package that has never been released has no baseline yet: it sets PharosFirstRelease. -->
+    <PackageValidationBaselineVersion Condition="'$(AssemblyName)' != 'Zaldaryon.Pharos.XUnit.V3' and '$(AssemblyName)' != 'Zaldaryon.Pharos.Analyzers' and '$(PharosFirstRelease)' != 'true'">0.8.0</PackageValidationBaselineVersion>
     <EnablePackageValidation Condition="'$(PackageValidationBaselineVersion)' != ''">true</EnablePackageValidation>
     <ApiCompatEnableRuleAttributesMustMatch>true</ApiCompatEnableRuleAttributesMustMatch>
     <ApiCompatEnableRuleCannotChangeParameterName>true</ApiCompatEnableRuleCannotChangeParameterName>
