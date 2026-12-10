@@ -1272,6 +1272,7 @@ public sealed partial class EmbeddedServerHost : IDisposable, IAsyncDisposable
     public void Dispose()
     {
         if (_disposed) return;
+        _worldgen?.ReleaseOnDispose();
         _random?.ReleaseOnDispose();
         _disposed = true;
         try { DisposeOnGameThread(); }
@@ -1285,6 +1286,7 @@ public sealed partial class EmbeddedServerHost : IDisposable, IAsyncDisposable
     public ValueTask DisposeAsync()
     {
         if (_disposed) return ValueTask.CompletedTask;
+        _worldgen?.ReleaseOnDispose();
         _random?.ReleaseOnDispose();
         _disposed = true;
 

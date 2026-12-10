@@ -2,7 +2,7 @@
 
 This matrix is generated from public methods declared on driver types and their nested types. PHAROS007 fails the build if a public driver method is missing a declaration; PHAROS006 rejects direct nondeterministic time and random sources; PHAROS008 validates flags and measurement rationales; PHAROS009 requires methods that directly advance ticks or frames to declare `Ticks`.
 
-Coverage: 372 public methods across 73 driver types, including nested public methods.
+Coverage: 380 public methods across 73 driver types, including nested public methods.
 
 | Driver | Declared on | Public method | Time domain | Wall-clock rationale |
 | --- | --- | --- | --- | --- |
@@ -248,7 +248,15 @@ Coverage: 372 public methods across 73 driver types, including nested public met
 | `Zaldaryon.Pharos.Server.ServerSavesDriver` | `Zaldaryon.Pharos.Server.ServerSavesDriver` | `Zaldaryon.Pharos.Server.SaveProfile Measure(System.Threading.CancellationToken)` | `WallClockMeasurement` | Measures total and per-category save duration using Stopwatch. |
 | `Zaldaryon.Pharos.Server.ServerWorldgenDriver` | `Zaldaryon.Pharos.Server.ServerWorldgenDriver` | `System.Boolean TryPlaceBlockForWorldGen(System.String, Vintagestory.API.MathTools.BlockPos, Vintagestory.API.MathTools.BlockFacing, System.Int64, Vintagestory.API.Common.BlockPatchAttributes)` | `Ticks | Random | Background` |  |
 | `Zaldaryon.Pharos.Server.ServerWorldgenDriver` | `Zaldaryon.Pharos.Server.ServerWorldgenDriver` | `System.Boolean TryPlaceBlockForWorldGenUnderwater(System.String, Vintagestory.API.MathTools.BlockPos, Vintagestory.API.MathTools.BlockFacing, System.Int32, System.Int32, System.Int64, Vintagestory.API.Common.BlockPatchAttributes)` | `Ticks | Random | Background` |  |
+| `Zaldaryon.Pharos.Server.ServerWorldgenDriver` | `Zaldaryon.Pharos.Server.ServerWorldgenDriver` | `System.Threading.Tasks.Task GenerateAsync(System.Int32, System.Int32, System.Int32, System.Int32, System.Int32, System.Boolean, System.Threading.CancellationToken)` | `Ticks | Random | Background` |  |
+| `Zaldaryon.Pharos.Server.ServerWorldgenDriver` | `Zaldaryon.Pharos.Server.ServerWorldgenDriver` | `System.Threading.Tasks.Task GenerateAsync(Zaldaryon.Pharos.Server.WorldgenArea, System.Int32, System.Boolean, System.Threading.CancellationToken)` | `Ticks | Random | Background` |  |
 | `Zaldaryon.Pharos.Server.ServerWorldgenDriver` | `Zaldaryon.Pharos.Server.ServerWorldgenDriver` | `System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.WorldgenProfile> MeasureAsync(System.Int32, System.Int32, System.Int32, System.Int32, System.Int32, System.Threading.CancellationToken)` | `Ticks | Random | Background | WallClockMeasurement` | Returns Stopwatch-based timings for world-generation work while driving server ticks. |
+| `Zaldaryon.Pharos.Server.ServerWorldgenDriver` | `Zaldaryon.Pharos.Server.ServerWorldgenDriver` | `Zaldaryon.Pharos.Server.BlockAttribution Attribute(Vintagestory.API.MathTools.BlockPos)` | `None` |  |
+| `Zaldaryon.Pharos.Server.ServerWorldgenDriver` | `Zaldaryon.Pharos.Server.ServerWorldgenDriver` | `Zaldaryon.Pharos.Server.FindResult Find(System.String, Zaldaryon.Pharos.Server.WorldgenArea, System.Int32)` | `None` |  |
+| `Zaldaryon.Pharos.Server.ServerWorldgenDriver` | `Zaldaryon.Pharos.Server.ServerWorldgenDriver` | `Zaldaryon.Pharos.Server.PassTrace TracePasses(System.Int32)` | `None` |  |
+| `Zaldaryon.Pharos.Server.ServerWorldgenDriver` | `Zaldaryon.Pharos.Server.ServerWorldgenDriver` | `Zaldaryon.Pharos.Server.WorldgenArea Area(System.Int32, System.Int32, System.Int32, System.Int32)` | `None` |  |
+| `Zaldaryon.Pharos.Server.ServerWorldgenDriver` | `Zaldaryon.Pharos.Server.ServerWorldgenDriver` | `Zaldaryon.Pharos.Server.WorldgenAreaHash Hash(Zaldaryon.Pharos.Server.WorldgenArea, Zaldaryon.Pharos.Server.WorldgenHashLayers)` | `None` |  |
+| `Zaldaryon.Pharos.Server.ServerWorldgenDriver` | `Zaldaryon.Pharos.Server.ServerWorldgenDriver` | `Zaldaryon.Pharos.Server.WorldgenColumnHash Hash(System.Int32, System.Int32, Zaldaryon.Pharos.Server.WorldgenHashLayers)` | `None` |  |
 | `Zaldaryon.Pharos.Server.ServerWorldgenDriver` | `Zaldaryon.Pharos.Server.ServerWorldgenDriver` | `Zaldaryon.Pharos.Server.WorldgenProfile Measure(System.Int32, System.Int32, System.Int32, System.Int32, System.Int32)` | `Ticks | Random | Background | WallClockMeasurement` | Returns Stopwatch-based timings for world-generation work while driving server ticks. |
 | `Zaldaryon.Pharos.Server.SnowDriver` | `Zaldaryon.Pharos.Server.SnowDriver` | `System.Boolean AllowsSnow(Vintagestory.API.MathTools.BlockPos)` | `Ticks | Calendar` |  |
 | `Zaldaryon.Pharos.Server.SnowDriver` | `Zaldaryon.Pharos.Server.SnowDriver` | `System.Single LevelAt(Vintagestory.API.MathTools.BlockPos)` | `Ticks | Calendar` |  |

@@ -243,7 +243,7 @@ internal sealed class WorldgenMeter
                 $"The area ({chunkX1},{chunkZ1}) to ({chunkX2},{chunkZ2}) leaves the {sizeX} by {sizeZ} chunk world.");
         }
 
-        long columns = (long)(chunkX2 - chunkX1 + 1) * (chunkZ2 - chunkZ1 + 1);
+        long columns = ((long)chunkX2 - chunkX1 + 1) * ((long)chunkZ2 - chunkZ1 + 1);
         if (columns > 64)
         {
             throw new ArgumentOutOfRangeException(nameof(chunkX1),

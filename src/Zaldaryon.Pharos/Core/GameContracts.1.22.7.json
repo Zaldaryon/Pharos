@@ -5862,6 +5862,20 @@
     },
     {
       "assemblyName": "VintagestoryLib",
+      "typeName": "Vintagestory.Common.BlockAccessorBase",
+      "kind": "Method",
+      "memberName": "SetDecor",
+      "signatures": [
+        "public instance System.Boolean SetDecor(Vintagestory.API.Common.Block, Vintagestory.API.MathTools.BlockPos, System.Int32)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.WorldgenWriteHooks.EnsureInstalled"
+      ],
+      "required": true,
+      "exactOverload": true
+    },
+    {
+      "assemblyName": "VintagestoryLib",
       "typeName": "Vintagestory.Common.ChatCommandApi",
       "kind": "Field",
       "memberName": "api",
@@ -6394,6 +6408,34 @@
       ],
       "required": true,
       "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryLib",
+      "typeName": "Vintagestory.Server.BlockAccessorWorldGen",
+      "kind": "Method",
+      "memberName": "SetFluidBlock",
+      "signatures": [
+        "public instance System.Void SetFluidBlock(System.Int32, Vintagestory.API.MathTools.BlockPos)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.WorldgenWriteHooks.EnsureInstalled"
+      ],
+      "required": true,
+      "exactOverload": true
+    },
+    {
+      "assemblyName": "VintagestoryLib",
+      "typeName": "Vintagestory.Server.BlockAccessorWorldGen",
+      "kind": "Method",
+      "memberName": "SetSolidBlock",
+      "signatures": [
+        "protected instance System.Int32 SetSolidBlock(Vintagestory.Server.ServerChunk, Vintagestory.API.MathTools.BlockPos, Vintagestory.API.Common.Block, System.Int32)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.WorldgenWriteHooks.EnsureInstalled"
+      ],
+      "required": true,
+      "exactOverload": true
     },
     {
       "assemblyName": "VintagestoryLib",
