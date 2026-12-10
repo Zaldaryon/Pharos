@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <DefineConstants>$(DefineConstants);CONFORMANCE_NUNIT</DefineConstants>
+    <NUnitVersion Condition="'$(NUnitVersion)' == ''">4.6.1</NUnitVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
+    <PackageReference Include="NUnit" Version="$(NUnitVersion)" />
+    <PackageReference Include="NUnit3TestAdapter" Version="6.4.0" />
+    <ProjectReference Include="..\..\..\src\Zaldaryon.Pharos.NUnit\Zaldaryon.Pharos.NUnit.csproj" />
+  </ItemGroup>
+</Project>

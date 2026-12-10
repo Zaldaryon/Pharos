@@ -518,7 +518,7 @@ jobs:
 
       - name: Pack Pharos
         run: |
-          for package in Zaldaryon.Pharos Zaldaryon.Pharos.XUnit Zaldaryon.Pharos.XUnit.V3 Zaldaryon.Pharos.Verify Zaldaryon.Pharos.Cli Zaldaryon.Pharos.Templates; do
+          for package in Zaldaryon.Pharos Zaldaryon.Pharos.XUnit Zaldaryon.Pharos.XUnit.V3 Zaldaryon.Pharos.NUnit Zaldaryon.Pharos.MSTest Zaldaryon.Pharos.TUnit Zaldaryon.Pharos.Verify Zaldaryon.Pharos.Cli Zaldaryon.Pharos.Templates; do
             dotnet pack "src/$package/$package.csproj" -c Release -o "$RestoreAdditionalProjectSources" -p:Version="$PharosVersion"
           done
 
@@ -526,6 +526,9 @@ jobs:
         run: |
           dotnet build tests/TemplateSample/ExampleMod.Tests -c Release -warnaserror
           dotnet build tests/TemplateSample/ExampleMod.Tests.V3 -c Release -warnaserror
+          for framework in NUnit MSTest TUnit; do
+            dotnet build "tests/TemplateSample/ExampleMod.Tests.$framework" -c Release -warnaserror
+          done
 
       - name: Upload the packages
         uses: actions/upload-artifact@v4
@@ -541,7 +544,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [ExampleMod.Tests, ExampleMod.Tests.V3]
+        project: [ExampleMod.Tests, ExampleMod.Tests.V3, ExampleMod.Tests.NUnit, ExampleMod.Tests.MSTest, ExampleMod.Tests.TUnit]
     uses: ./.github/workflows/mod-ci.yml
     with:
       test-project: tests/TemplateSample/${{ matrix.project }}/${{ matrix.project }}.csproj
@@ -551,6 +554,84 @@ jobs:
       packages: pharos-packages-${{ github.run_attempt }}
       pharos-version: 0.8.1-ci.${{ github.run_id }}.${{ github.run_attempt }}
       artifact-name: pharos-sample-${{ matrix.project }}
+
+  # The same scenario bodies under xUnit, NUnit (4 and 5), MSTest and TUnit, through pharos run:
+  # scripts/check_adapter_conformance.py fails when an adapter reports an outcome, an attempt, a
+  # timeout, a skip, artifacts or the isolation report differently from xUnit. Some probes fail on
+  # purpose, so pharos run's exit code is not the verdict. Windows runs in the full lane.
+  adapter-conformance:
+    name: Adapter conformance (${{ matrix.os }})
+    needs: plan
+    if: needs.plan.outputs.run == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ needs.plan.outputs.full == 'true' && fromJSON('["ubuntu-latest", "windows-latest"]') || fromJSON('["ubuntu-latest"]') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env:
+      RESULTS: ${{ github.workspace }}/conformance
+      PHAROS_TIMEOUT_SCALE: ${{ matrix.os == 'windows-latest' && '2' || '1' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Set up Vintage Story
+        id: vs
+        uses: ./.github/actions/setup-vintage-story
+        with:
+          version: ${{ env.VS_VERSION }}
+          mesa: "false"
+          xvfb: "false"
+
+      - name: Build
+        shell: bash
+        env:
+          VINTAGE_STORY: ${{ steps.vs.outputs.path }}
+        run: |
+          dotnet build src/Zaldaryon.Pharos.Cli -c Release
+          for framework in XUnit NUnit MSTest TUnit; do
+            dotnet build "tests/Conformance/Zaldaryon.Pharos.Conformance.$framework" -c Release
+          done
+
+      - name: Run the conformance scenarios
+        shell: bash
+        env:
+          VINTAGE_STORY: ${{ steps.vs.outputs.path }}
+        run: |
+          pharos=(dotnet src/Zaldaryon.Pharos.Cli/bin/Release/net10.0/Zaldaryon.Pharos.Cli.dll)
+          run() {
+            "${pharos[@]}" run "tests/Conformance/Zaldaryon.Pharos.Conformance.$1" --no-build --parallel 4 \
+              --results-dir "$RESULTS/$2" --trx "$RESULTS/$2/pharos.trx" || true
+          }
+          run XUnit xunit
+          run NUnit nunit
+          run MSTest mstest
+          run TUnit tunit
+          # The adapter builds against NUnit 4.3; a test project may use NUnit 5.
+          dotnet build tests/Conformance/Zaldaryon.Pharos.Conformance.NUnit -c Release -p:NUnitVersion=5.0.0
+          run NUnit nunit5
+
+      - name: Compare the frameworks
+        shell: bash
+        run: |
+          python=$(command -v python3 || command -v python)
+          "$python" scripts/check_adapter_conformance.py xunit="$RESULTS/xunit" nunit="$RESULTS/nunit" \
+            nunit5="$RESULTS/nunit5" mstest="$RESULTS/mstest" tunit="$RESULTS/tunit"
+
+      - name: Upload results
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pharos-conformance-${{ matrix.os }}-${{ github.run_attempt }}
+          path: ${{ github.workspace }}/conformance
+          if-no-files-found: ignore
+          retention-days: 14
 
   benchmark-baselines:
     name: Validate Benchmark Baselines
@@ -627,7 +708,7 @@ jobs:
 
   summary:
     name: Summary and Diff
-    needs: [plan, test-linux, test-windows, templates, templates-run]
+    needs: [plan, test-linux, test-windows, templates, templates-run, adapter-conformance]
     if: always() && needs.plan.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -732,5 +813,9 @@ jobs:
           fi
           if [ "${{ needs.plan.outputs.full }}" = "true" ] && [ "${{ needs.templates-run.result }}" != "success" ]; then
             echo "::error::The template samples failed"
+            exit 1
+          fi
+          if [ "${{ needs.adapter-conformance.result }}" != "success" ]; then
+            echo "::error::The test framework adapters do not report the conformance scenarios alike"
             exit 1
           fi

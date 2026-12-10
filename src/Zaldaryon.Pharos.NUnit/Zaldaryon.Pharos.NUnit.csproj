@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Zaldaryon.Pharos.NUnit</RootNamespace>
+    <AssemblyName>Zaldaryon.Pharos.NUnit</AssemblyName>
+    <DefineConstants>$(DefineConstants);PHAROS_NUNIT</DefineConstants>
+
+    <!-- NuGet packaging -->
+    <IsPackable>true</IsPackable>
+    <IsTestProject>false</IsTestProject>
+    <PackageId>Zaldaryon.Pharos.NUnit</PackageId>
+    <Version>0.8.0-preview</Version>
+    <Authors>Zaldaryon</Authors>
+    <Description>NUnit integration preview package for Pharos headless client test harness.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryUrl>https://github.com/Zaldaryon/Pharos</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>vintagestory;testing;headless;nunit;game-testing</PackageTags>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <!-- No released package to validate the API against yet. -->
+    <PharosFirstRelease>true</PharosFirstRelease>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Shared\Adapters\ScenarioAttributeSettings.cs" Link="Shared\ScenarioAttributeSettings.cs" />
+    <Compile Include="..\Shared\Adapters\ScenarioMatrixAttributes.cs" Link="Shared\ScenarioMatrixAttributes.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Zaldaryon.Pharos\Zaldaryon.Pharos.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The oldest NUnit the adapter supports; a test project may use a later 4.x or 5.x. -->
+    <PackageReference Include="NUnit" Version="4.3.2" />
+  </ItemGroup>
+</Project>

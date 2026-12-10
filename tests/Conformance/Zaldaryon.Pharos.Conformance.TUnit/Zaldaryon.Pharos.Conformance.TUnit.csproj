@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <DefineConstants>$(DefineConstants);CONFORMANCE_TUNIT</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="TUnit" Version="1.91.0" />
+    <ProjectReference Include="..\..\..\src\Zaldaryon.Pharos.TUnit\Zaldaryon.Pharos.TUnit.csproj" />
+  </ItemGroup>
+</Project>

@@ -54,6 +54,10 @@ namespace Zaldaryon.Pharos.XUnit;
 public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDisposable
 {
     private readonly ScenarioRun _run = new();
+    // Set when InitializeAsync starts. NUnit and TUnit build their own instance of a scenario class,
+    // which the scenario engine never starts, and dispose it after the test: that instance has no
+    // host, pooled or otherwise, and nothing to tear down.
+    private bool _started;
     private ScenarioMetricsSession? _metrics;
     private ServerSandbox? _sandbox;
     private EmbeddedServerHost? _serverHost;
@@ -538,6 +542,7 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
     /// </remarks>
     public virtual async Task InitializeAsync()
     {
+        _started = true;
         BootCheck.ThrowIfFailedBefore(GetType(), BootAllowances);
         _gate = await ScenarioHostPool.EnterAsync(HostWaitTimeout).ConfigureAwait(false);
 
@@ -854,6 +859,7 @@ public abstract class ClientServerScenarioBase : IScenarioLifecycle, IAsyncDispo
     /// </summary>
     public virtual async Task DisposeAsync()
     {
+        if (!_started) return;
         if (_disposed) return;
         _disposed = true;
         if (!_run.Abandoned && _client is { IsEngineMode: true } langClient) langClient.Lang.RestoreBootLanguage();

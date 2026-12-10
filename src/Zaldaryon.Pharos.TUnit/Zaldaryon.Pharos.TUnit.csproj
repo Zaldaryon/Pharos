@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Zaldaryon.Pharos.TUnit</RootNamespace>
+    <AssemblyName>Zaldaryon.Pharos.TUnit</AssemblyName>
+    <DefineConstants>$(DefineConstants);PHAROS_TUNIT</DefineConstants>
+
+    <!-- NuGet packaging -->
+    <IsPackable>true</IsPackable>
+    <IsTestProject>false</IsTestProject>
+    <PackageId>Zaldaryon.Pharos.TUnit</PackageId>
+    <Version>0.8.0-preview</Version>
+    <Authors>Zaldaryon</Authors>
+    <Description>TUnit integration preview package for Pharos headless client test harness.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryUrl>https://github.com/Zaldaryon/Pharos</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>vintagestory;testing;headless;tunit;game-testing</PackageTags>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <!-- No released package to validate the API against yet. -->
+    <PharosFirstRelease>true</PharosFirstRelease>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Shared\Adapters\ScenarioAttributeSettings.cs" Link="Shared\ScenarioAttributeSettings.cs" />
+    <Compile Include="..\Shared\Adapters\ScenarioMatrixAttributes.cs" Link="Shared\ScenarioMatrixAttributes.cs" />
+    <Compile Include="..\Shared\Adapters\ScenarioRowSkips.cs" Link="Shared\ScenarioRowSkips.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Zaldaryon.Pharos\Zaldaryon.Pharos.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- TUnit changes its extension points between minor versions: the version the adapter is tested with. -->
+    <PackageReference Include="TUnit.Core" Version="1.91.0" />
+  </ItemGroup>
+</Project>

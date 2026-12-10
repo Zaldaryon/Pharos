@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Generates the Pharos templates against tests/TemplateSample/ExampleMod and writes the result next
-# to it: ExampleMod.Tests (xunit2, --client), ExampleMod.Tests.V3 (xunit3, --client) and
+# to it: ExampleMod.Tests (xunit2, --client), ExampleMod.Tests.V3 (xunit3, --client),
+# ExampleMod.Tests.NUnit, ExampleMod.Tests.MSTest and ExampleMod.Tests.TUnit (--client each) and
 # .github/workflows/pharos.yml. CI runs those samples, so they stay what the templates write.
 #
 # Usage: scripts/update-template-samples.sh [--check]
@@ -24,10 +25,14 @@ mkdir -p "$out"
 cd "$out"
 dotnet new pharos-mod-tests -n ExampleMod.Tests --mod-project ../ExampleMod/ExampleMod.csproj --client "${hive[@]}" > /dev/null
 dotnet new pharos-mod-tests -n ExampleMod.Tests.V3 --mod-project ../ExampleMod/ExampleMod.csproj --framework xunit3 --client "${hive[@]}" > /dev/null
+for framework in NUnit MSTest TUnit; do
+  dotnet new pharos-mod-tests -n "ExampleMod.Tests.$framework" --mod-project ../ExampleMod/ExampleMod.csproj \
+    --framework "${framework,,}" --client "${hive[@]}" > /dev/null
+done
 dotnet new pharos-ci --test-project tests/TemplateSample/ExampleMod.Tests/ExampleMod.Tests.csproj "${hive[@]}" > /dev/null
 
 # Check escaping through the actual template engine, not just the manifest's declared transforms.
-for framework in xunit2 xunit3; do
+for framework in xunit2 xunit3 nunit mstest tunit; do
   dotnet new pharos-mod-tests -n "Escaped.$framework" --framework "$framework" \
     --mod-project '../R&D Tools/ExampleMod.csproj' "${hive[@]}" > /dev/null
   actual=$(dotnet msbuild "Escaped.$framework/Escaped.$framework.csproj" -getProperty:PharosModProject)
@@ -80,7 +85,7 @@ internal static partial class ModUnderTest
 CS
 dotnet run --project "$work/metadata/Check.csproj" -c Release
 
-generated=(ExampleMod.Tests ExampleMod.Tests.V3 .github)
+generated=(ExampleMod.Tests ExampleMod.Tests.V3 ExampleMod.Tests.NUnit ExampleMod.Tests.MSTest ExampleMod.Tests.TUnit .github)
 if [ "${1:-}" = "--check" ]; then
   status=0
   for dir in "${generated[@]}"; do

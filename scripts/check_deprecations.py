@@ -21,6 +21,9 @@ SOURCE_ROOTS = (
     REPO_ROOT / "src/Zaldaryon.Pharos",
     REPO_ROOT / "src/Zaldaryon.Pharos.XUnit",
     REPO_ROOT / "src/Zaldaryon.Pharos.XUnit.V3",
+    REPO_ROOT / "src/Zaldaryon.Pharos.NUnit",
+    REPO_ROOT / "src/Zaldaryon.Pharos.MSTest",
+    REPO_ROOT / "src/Zaldaryon.Pharos.TUnit",
 )
 OBSOLETE_ATTRIBUTE = re.compile(r'\[Obsolete\("(?P<message>[^"]*)"(?P<args>[^)]*)\)\]')
 DIAGNOSTIC_ID = re.compile(r'\bDiagnosticId\s*=\s*"(?P<id>PHAROSOBS\d{3})"')

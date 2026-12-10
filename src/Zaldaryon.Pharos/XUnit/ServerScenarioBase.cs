@@ -43,6 +43,10 @@ namespace Zaldaryon.Pharos.XUnit;
 public abstract class ServerScenarioBase : IScenarioLifecycle, IAsyncDisposable
 {
     private readonly ScenarioRun _run = new();
+    // Set when InitializeAsync starts. NUnit and TUnit build their own instance of a scenario class,
+    // which the scenario engine never starts, and dispose it after the test: that instance has no
+    // host, pooled or otherwise, and nothing to tear down.
+    private bool _started;
     private ScenarioMetricsSession? _metrics;
     private EmbeddedServerHost? _host;
     private IDisposable? _gate;
@@ -226,6 +230,7 @@ public abstract class ServerScenarioBase : IScenarioLifecycle, IAsyncDisposable
     /// </summary>
     public virtual async Task InitializeAsync()
     {
+        _started = true;
         BootCheck.ThrowIfFailedBefore(GetType());
         _gate = await ScenarioHostPool.EnterAsync(HostWaitTimeout).ConfigureAwait(false);
 
@@ -427,6 +432,7 @@ public abstract class ServerScenarioBase : IScenarioLifecycle, IAsyncDisposable
     /// </summary>
     public virtual async Task DisposeAsync()
     {
+        if (!_started) return;
         IReadOnlyList<LogEntry> loggedErrors = _run.PipelineChecksLoggedErrors
             ? []
             : LoggedErrorGate.Collect(FailOnLoggedErrors, AllowedLoggedErrors, _host?.Logs);

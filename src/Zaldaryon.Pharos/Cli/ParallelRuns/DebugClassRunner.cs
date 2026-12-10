@@ -95,7 +95,7 @@ internal static class DebugClassRunner
     {
         int xunitVersion = assembly.GetReferencedAssemblies().Any(reference => reference.Name is "xunit.v3.core" or "xunit.v3.mtp-v1" or "xunit.v3.mtp-v2") ? 3
             : assembly.GetReferencedAssemblies().Any(reference => reference.Name is "xunit.core" or "xunit.execution.dotnet") ? 2
-            : throw new RunCommand.RunSetupException($"{assemblyPath} does not reference xUnit v2 or v3.");
+            : throw new RunCommand.RunSetupException($"{assemblyPath} does not reference xUnit v2 or v3: --debug-class runs xUnit classes only. For NUnit, MSTest or TUnit, run the class under the IDE's test runner with the debugger attached.");
         string targetFramework = assembly.GetCustomAttribute<TargetFrameworkAttribute>()?.FrameworkName
             ?? throw new RunCommand.RunSetupException($"Could not determine the target framework of {assemblyPath}.");
 
