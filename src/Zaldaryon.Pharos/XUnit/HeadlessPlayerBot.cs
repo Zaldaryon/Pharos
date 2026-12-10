@@ -369,6 +369,66 @@ public sealed partial class HeadlessPlayerBot
         SendHandUsePacket(position, BlockFacing.UP, EnumHandInteract.BlockInteract, EnumHandInteractNw.StopBlockUse, hit, selectionBoxIndex);
 
     /// <summary>
+    /// Changes the tool mode of the item in the active hotbar slot through packet 27, as the player does with the tool
+    /// mode dialog: a hammer's hit, upset and split modes, for example.
+    /// </summary>
+    /// <param name="mode">The index of the mode, in the order the item lists its modes.</param>
+    /// <param name="position">The block the player looks at, which some items use to pick their modes.</param>
+    /// <param name="maxTicks">The most server ticks to wait for the change.</param>
+    /// <param name="ct">Cancellation token.</param>
+    public Task<BotResult> SetToolModeAsync(int mode, BlockPos position, int maxTicks = 4, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(position);
+        ArgumentOutOfRangeException.ThrowIfNegative(mode);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxTicks);
+        int errorsBefore = _owner.Received.IngameErrors.Count;
+        Send(new Packet_Client
+        {
+            Id = 27,
+            ToolMode = new Packet_ToolMode
+            {
+                Mode = mode,
+                X = position.X,
+                Y = position.InternalY,
+                Z = position.Z,
+                Face = BlockFacing.UP.Index,
+                HitX = CollectibleNet.SerializeDouble(0.5),
+                HitY = CollectibleNet.SerializeDouble(1),
+                HitZ = CollectibleNet.SerializeDouble(0.5),
+            },
+        });
+
+        return WaitForAsync(
+            () =>
+            {
+                IServerPlayer player = RequirePlayer();
+                ItemSlot slot = player.InventoryManager.ActiveHotbarSlot;
+                var selection = new BlockSelection { Position = position.Copy(), Face = BlockFacing.UP };
+                return slot.Itemstack?.Collectible.GetToolMode(slot, player, selection) == mode;
+            },
+            maxTicks,
+            errorsBefore,
+            $"The server did not set the held item's tool mode to {mode}.",
+            ct);
+    }
+
+    /// <summary>
+    /// Sends a block entity packet, the packet a client's block entity code sends to its server half, such as the
+    /// anvil's recipe selection (1001) or a hammer stroke (1002). The server hands it to the block entity at the
+    /// position, which checks the player's access and the packet itself as it does for a real client.
+    /// </summary>
+    /// <param name="position">The block entity's position.</param>
+    /// <param name="packetId">The block entity's own packet id.</param>
+    /// <param name="data">The packet's payload, or null for none.</param>
+    public void SendBlockEntityPacket(BlockPos position, int packetId, byte[]? data = null)
+    {
+        ArgumentNullException.ThrowIfNull(position);
+        var packet = new Packet_BlockEntityPacket { X = position.X, Y = position.InternalY, Z = position.Z, Packetid = packetId };
+        packet.SetData(data);
+        Send(new Packet_Client { Id = 22, BlockEntityPacket = packet });
+    }
+
+    /// <summary>
     /// Moves items between two inventories the server has opened for this player through packet 8.
     /// Inventory IDs are the engine IDs, such as <c>hotbar-playeruid</c> or a chest's ID.
     /// </summary>

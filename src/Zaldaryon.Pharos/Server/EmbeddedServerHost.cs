@@ -364,6 +364,14 @@ public sealed partial class EmbeddedServerHost : IDisposable, IAsyncDisposable
 
     private ProcessingDriver? _processing;
 
+    /// <summary>
+    /// The metal chain: bloomeries, crucibles and their alloys, pouring into molds, forges, and anvils with a smithing
+    /// solver that plays the game's own anvil code.
+    /// </summary>
+    public MetallurgyDriver Metallurgy => _metallurgy ??= new MetallurgyDriver(this);
+
+    private MetallurgyDriver? _metallurgy;
+
     /// <summary>Matches crafting grids against the game's recipes, and explains a grid that matches none.</summary>
     public RecipeDriver Recipes => _recipes ??= new RecipeDriver(this);
 

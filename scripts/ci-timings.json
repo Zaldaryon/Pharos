@@ -21,6 +21,7 @@
   "Zaldaryon.Pharos.Tests.Events.ClientServerEventLogTests": 210.0,
   "Zaldaryon.Pharos.Tests.Player.LivePlayerVitalsTests": 210.0,
   "Zaldaryon.Pharos.Tests.World.LiveBlockEntitySaveTests": 205.0,
+  "Zaldaryon.Pharos.Tests.Server.MetallurgyDriverTests": 195.0,
   "Zaldaryon.Pharos.Tests.Player.LivePlayerDeathTests": 190.0,
   "Zaldaryon.Pharos.Tests.Translations.LiveTranslationTests": 190.0,
   "Zaldaryon.Pharos.Tests.UI.LiveWindowLayoutTests": 180.0,
