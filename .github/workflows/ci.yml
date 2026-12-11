@@ -554,6 +554,7 @@ jobs:
       packages: pharos-packages-${{ github.run_attempt }}
       pharos-version: 0.8.1-ci.${{ github.run_id }}.${{ github.run_attempt }}
       artifact-name: pharos-sample-${{ matrix.project }}
+      history: true
 
   # The same scenario bodies under xUnit, NUnit (4 and 5), MSTest and TUnit, through pharos run:
   # scripts/check_adapter_conformance.py fails when an adapter reports an outcome, an attempt, a

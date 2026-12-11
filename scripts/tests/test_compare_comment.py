@@ -128,5 +128,15 @@ class CompareStepTests(unittest.TestCase):
         self.assertEqual("", output)
 
 
+class ModWorkflowHistoryTests(unittest.TestCase):
+    def test_history_cache_is_separate_for_each_call_of_one_run(self):
+        text = (REPO_ROOT / ".github" / "workflows" / "mod-ci.yml").read_text(encoding="utf-8")
+        step = text.split("- name: Restore metric history", 1)[1].split("- name:", 1)[0]
+        lines = dict(line.strip().split(": ", 1) for line in step.splitlines() if "key" in line)
+        for name in ("matrix.os", "inputs.game-version", "inputs.test-project", "inputs.artifact-name"):
+            self.assertIn("${{ " + name + " }}", lines["restore-keys"])
+        self.assertTrue(lines["key"].startswith(lines["restore-keys"]))
+
+
 if __name__ == "__main__":
     unittest.main()
