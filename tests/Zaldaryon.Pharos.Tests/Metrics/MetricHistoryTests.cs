@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Text.Json;
 using Xunit;
 using Zaldaryon.Pharos.Cli;
@@ -8,6 +9,7 @@ using Zaldaryon.Pharos.Metrics;
 using Zaldaryon.Pharos.Metrics.History;
 using Zaldaryon.Pharos.Performance;
 using Zaldaryon.Pharos.Platform;
+using Zaldaryon.Pharos.Scenarios;
 using HistoryApi = Zaldaryon.Pharos.Metrics.History.History;
 
 namespace Zaldaryon.Pharos.Tests.Metrics;
@@ -66,6 +68,76 @@ public sealed class MetricHistoryTests : IDisposable
         Assert.Equal(11, result.CandidateMedian);
         Assert.Equal(1234, store.ReadAll().Runs[0].DurationMs);
         Assert.Empty(HistoryApi.Last(20, storePath: _root).Load("forge.count"));
+    }
+
+    [Fact]
+    public void TheoryRows_AreSeparateSeries()
+    {
+        MetricHistoryStore store = new(_root);
+        ScenarioRunManifest manifest = Manifest(
+            Test("Mod.Tests.Forge", "world.mapchunks", 225) with { DisplayName = "Mod.Tests.Forge(variant: \"on\")" },
+            Test("Mod.Tests.Forge", "world.mapchunks", 49) with { DisplayName = "Mod.Tests.Forge(variant: \"off\")" });
+
+        HistoryCommand.AddManifest(manifest, store, "main", "abc", "linux-llvmpipe");
+
+        PerfBudgetResult result = PerfBudget.CheckNoRegression("world.mapchunks", [225],
+            HistoryApi.Last(20, storePath: _root, test: "Mod.Tests.Forge"),
+            MetricDirection.LowerIsBetter, MetricClock.Exact);
+        Assert.Equal(PerfBudgetVerdict.Inconclusive, result.Verdict);
+        Assert.Equal(2, HistoryCommand.ExportBencherJson(store.ReadAll().Metrics).Split("\"count\"").Length - 1);
+
+        HistoryWindow on = HistoryApi.Last(20, storePath: _root, test: "Mod.Tests.Forge", row: "Mod.Tests.Forge(variant: \"on\")");
+        Assert.Equal(225, Assert.Single(on.Load("world.mapchunks")).Value);
+        Assert.Equal(PerfBudgetVerdict.Unchanged, PerfBudget.CheckNoRegression("world.mapchunks", [225], on,
+            MetricDirection.LowerIsBetter, MetricClock.Exact).Verdict);
+    }
+
+    [Fact]
+    public void Window_InARunningRow_ReadsWhatHistoryAddStoredForIt()
+    {
+        MethodInfo method = typeof(Versioned).GetMethod(nameof(Versioned.Row))!;
+        string test = $"{typeof(Versioned).FullName}.{method.Name}";
+        HistoryCommand.AddManifest(Manifest(
+                Test(test, "forge.count", 1) with { DisplayName = test + "(size: 1)" },
+                Test(test, "forge.count", 2) with { DisplayName = test + "(size: 2)" }),
+            new MetricHistoryStore(_root), "main", "abc", "linux-llvmpipe");
+
+        ScenarioTestInfo? previous = ScenarioTestInfo.Current;
+        ScenarioTestInfo.Current = new ScenarioTestInfo(test + "(size: 2)", typeof(Versioned), method.Name, method);
+        try
+        {
+            Assert.Equal(2, Assert.Single(HistoryApi.Last(20, storePath: _root).Load("forge.count")).Value);
+        }
+        finally
+        {
+            ScenarioTestInfo.Current = previous;
+        }
+    }
+
+    [Fact]
+    public void Add_DropsTheOldestRecordingsPastTheSizeLimit()
+    {
+        MetricHistoryStore store = new(_root);
+        for (int commit = 0; commit < 3; commit++)
+        {
+            store.Append(Enumerable.Range(0, 2000).Select(_ => Entry(commit) with
+            {
+                Commit = $"c{commit}",
+                TimestampUtc = DateTimeOffset.UnixEpoch.AddMinutes(commit),
+            }));
+        }
+
+        string run = Path.Combine(_root, "pharos-run.json");
+        ScenarioRunManifestWriter.Save(run, Manifest(Test("Mod.Tests.Forge", "forge.count", 1)));
+        int exit = HistoryCommand.Run(["add", run, "--store", store.FilePath, "--commit", "new", "--max-size", "1"],
+            TextWriter.Null, TextWriter.Null);
+
+        Assert.Equal(0, exit);
+        Assert.True(new FileInfo(store.FilePath).Length <= 1024 * 1024);
+        string[] commits = [.. store.ReadAll().Metrics.Select(entry => entry.Commit).Distinct()];
+        Assert.DoesNotContain("c0", commits);
+        Assert.Equal("new", commits[^1]);
+        Assert.Contains("c2", commits);
     }
 
     [Fact]
@@ -213,5 +285,8 @@ public sealed class MetricHistoryTests : IDisposable
 
     [CollectMetrics(Version = 3)]
     [FrameBudget(Version = 4)]
-    private sealed class Versioned;
+    private sealed class Versioned
+    {
+        public static void Row() { }
+    }
 }

@@ -127,13 +127,13 @@ public static class PerfBudget
                 "no prior history entries exist for this metric/testbed/version");
         }
 
-        // Different testbeds or tests are different series; pooling them would compare nothing.
-        if (historyEntries.Select(entry => (entry.Testbed, entry.Test)).Distinct().Count() > 1)
+        // Different testbeds, tests or theory rows are different series; pooling them would compare nothing.
+        if (historyEntries.Select(entry => (entry.Testbed, entry.Test, entry.Row)).Distinct().Count() > 1)
         {
             return new PerfBudgetResult(metricName, PerfBudgetVerdict.Inconclusive, Passed: true,
                 candidateMedian, null, null, null, null, null, null, historyValues.Length, candidateSamples.Count,
                 against.Testbed, against.SeriesVersion,
-                "history mixes testbeds or tests; set testbed and test on the window");
+                "history mixes testbeds, tests or theory rows; set testbed, test and row on the window");
         }
 
         double historyMedian = RankStatistics.Median(historyValues);

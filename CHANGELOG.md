@@ -11,13 +11,17 @@ This changelog summarizes releases. The linked notes contain the full changes, c
   `dotnet new pharos-mod-tests --framework nunit|mstest|tunit` creates a project for each.
 - Metric history: `pharos history add` and `export`, `pharos dashboard`, `PerfBudget` checks over a
   history window, `[CollectMetrics(Version = ...)]` and `[FrameBudget(Version = ...)]` series,
-  `GlRendererInfo.DriverFamily`, `pharos compare --comment`, and the `compare-comment` action. See
+  `GlRendererInfo.DriverFamily`, `pharos compare --comment`, and the `compare-comment` action. Each
+  theory row keeps its own series, and `history add` keeps the store within 48 MiB. See
   [Metric history](docs/metric-history.md).
 
 ### Fixed
 
 - The failure details a scenario saves, under xUnit v3 too, name the test's own exception instead of
   `TargetInvocationException`.
+- Under xUnit v3, `pharos-run.json` keeps a scenario's metrics and configuration.
+- Under xUnit v3, an inherited scenario such as `ModSmokeTest`'s runs and is reported as the class
+  that inherits it, so its class attributes apply and a retry can create it.
 
 ## [0.8.0] - 2026-10-26
 

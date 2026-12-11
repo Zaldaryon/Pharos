@@ -30,6 +30,7 @@ internal static class HistoryCommand
           --commit <sha>          Git commit SHA
           --testbed <key>         Testbed key such as linux-llvmpipe or windows-nvidia (default: <os>-unknown)
           --timestamp <iso8601>   Override UTC timestamp (default: manifest finishedUtc)
+          --max-size <MiB>        Drop the oldest recordings past this size (default: 48, at most 100)
 
         Export options:
           --store <path>          JSONL file or directory (default: $PHAROS_HISTORY_STORE or pharos-history/history.jsonl)
@@ -124,6 +125,7 @@ internal static class HistoryCommand
                         Commit = commit,
                         Testbed = testbed,
                         Test = test.FullyQualifiedName,
+                        Row = MetricHistoryEntry.RowOf(test.FullyQualifiedName, test.DisplayName),
                         Metric = metricName,
                         SeriesVersion = seriesVersion,
                         Unit = summary.Unit,
@@ -170,6 +172,7 @@ internal static class HistoryCommand
         string commit = "";
         string testbed = GlRendererInfo.BuildTestbedKey(GlRendererInfo.CurrentOsKey(), "unknown");
         DateTimeOffset? timestamp = null;
+        long maxBytes = MetricHistoryStore.DefaultPruneBytes;
 
         for (int i = 0; i < args.Length; i++)
         {
@@ -200,6 +203,16 @@ internal static class HistoryCommand
                     {
                         throw new ArgumentException("--testbed cannot be empty.");
                     }
+                    break;
+                case "--max-size":
+                    string rawSize = Value();
+                    long limitMiB = MetricHistoryStore.MaxFileBytes / (1024 * 1024);
+                    if (!int.TryParse(rawSize, NumberStyles.Integer, CultureInfo.InvariantCulture, out int mebibytes)
+                        || mebibytes < 1 || mebibytes > limitMiB)
+                    {
+                        throw new ArgumentException($"--max-size must be 1 to {limitMiB} (MiB), not '{rawSize}'.");
+                    }
+                    maxBytes = mebibytes * 1024L * 1024;
                     break;
                 case "--timestamp":
                     string rawTs = Value();
@@ -237,6 +250,11 @@ internal static class HistoryCommand
         MetricHistoryStore store = new(storePath);
         (int metricCount, int runCount) = AddManifest(manifest, store, branch, commit, testbed, timestamp);
         stdout.WriteLine($"Added {metricCount} metric(s) and {runCount} test run(s) to {store.FilePath} (branch={branch}, testbed={testbed}).");
+        int removed = store.Prune(maxBytes);
+        if (removed > 0)
+        {
+            stdout.WriteLine($"Removed {removed} line(s) of the oldest recordings to keep the store within {maxBytes / (1024 * 1024)} MiB.");
+        }
         return PhCliRunner.ExitCodeSuccess;
     }
 
@@ -309,7 +327,7 @@ internal static class HistoryCommand
         if (limit is { } maxPerSeries)
         {
             entries = entries
-                .GroupBy(e => (e.Metric, e.Testbed, e.SeriesVersion))
+                .GroupBy(e => (e.Test, e.Row, e.Metric, e.Testbed, e.SeriesVersion))
                 .SelectMany(g => g.TakeLast(maxPerSeries))
                 .OrderBy(e => e.TimestampUtc)
                 .ToList();
@@ -345,7 +363,7 @@ internal static class HistoryCommand
         ArgumentNullException.ThrowIfNull(entries);
 
         var benchmarks = entries
-            .GroupBy(e => (e.Test, e.Metric, e.Testbed, e.SeriesVersion))
+            .GroupBy(e => (Test: e.SeriesName, e.Metric, e.Testbed, e.SeriesVersion))
             .Select(group =>
             {
                 MetricHistoryEntry latest = group.Last();
@@ -407,7 +425,7 @@ internal static class HistoryCommand
         ArgumentNullException.ThrowIfNull(entries);
 
         SortedDictionary<string, SortedDictionary<string, object>> bmf = new(StringComparer.Ordinal);
-        foreach (var group in entries.GroupBy(e => (e.Test, e.Metric, e.Testbed, e.SeriesVersion)))
+        foreach (var group in entries.GroupBy(e => (Test: e.SeriesName, e.Metric, e.Testbed, e.SeriesVersion)))
         {
             MetricHistoryEntry latest = group.Last();
             string benchmarkName = string.IsNullOrWhiteSpace(group.Key.Test)
@@ -444,7 +462,7 @@ internal static class HistoryCommand
         ArgumentNullException.ThrowIfNull(entries);
 
         StringBuilder sb = new();
-        sb.Append("timestamp,branch,commit,testbed,test,metric,series_version,unit,direction,clock,value,p50,p95,p99,mean,min,max,count\n");
+        sb.Append("timestamp,branch,commit,testbed,test,metric,series_version,unit,direction,clock,value,p50,p95,p99,mean,min,max,count,row\n");
 
         foreach (MetricHistoryEntry e in entries)
         {
@@ -465,7 +483,8 @@ internal static class HistoryCommand
             sb.Append(e.Mean.ToString("G17", CultureInfo.InvariantCulture)).Append(',');
             sb.Append(e.Min.ToString("G17", CultureInfo.InvariantCulture)).Append(',');
             sb.Append(e.Max.ToString("G17", CultureInfo.InvariantCulture)).Append(',');
-            sb.Append(e.Count.ToString(CultureInfo.InvariantCulture)).Append('\n');
+            sb.Append(e.Count.ToString(CultureInfo.InvariantCulture)).Append(',');
+            sb.Append(CsvCell(e.Row)).Append('\n');
         }
 
         return sb.ToString();

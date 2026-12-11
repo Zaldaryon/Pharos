@@ -86,6 +86,20 @@ public sealed class ScenarioAttemptState
     /// <summary>Records the configuration used by this attempt.</summary>
     public void SetConfiguration(IReadOnlyDictionary<string, string>? configuration) => Configuration = configuration;
 
+    // For a runner that keeps one state per test around one per attempt: the last attempt's
+    // metrics are the test's, and its configuration adds to what the test's boot recorded.
+    internal void TakeResultsOf(ScenarioAttemptState attempt)
+    {
+        Metrics = attempt.Metrics;
+        if (attempt.Configuration is not { } later) return;
+
+        Dictionary<string, string> merged = Configuration != null
+            ? new Dictionary<string, string>(Configuration, StringComparer.Ordinal)
+            : new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach ((string key, string value) in later) merged[key] = value;
+        Configuration = merged;
+    }
+
     /// <summary>Marks this attempt as non-retryable.</summary>
     public void MarkNonRetryable(string phase = "setup")
     {
