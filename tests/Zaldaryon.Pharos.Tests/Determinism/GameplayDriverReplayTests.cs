@@ -118,6 +118,13 @@ public sealed class GameplayDriverReplayTests
             host.Calendar.Freeze();
             host.Calendar.SetTime(8f);
             host.Calendar.SetDate(2024, 1, 2);
+            if (group == "entities")
+            {
+                // Only this group runs creature AI. The other groups measure what a save holds, which the extra ticks change.
+                StartPastUptimeWindow(clock);
+                // The ticks that got the clock here can queue chunk work; lockstep takes the systems over only when they are idle.
+                await host.WaitForBackgroundWorkAsync();
+            }
             using LockstepBackground background = host.UseLockstepBackground(BackgroundSystems.All);
             AssertBackgroundCoverage(host, background);
             // Drain any pre-lockstep queued random ticks or background handoffs while background threads are paused,
@@ -155,6 +162,21 @@ public sealed class GameplayDriverReplayTests
             host.Random.Restore();
         }
     }
+
+    // The virtual clock starts at the server's uptime, which is how long this host took to boot. The game reads its
+    // uptime too: a creature nobody attacked counts as recently attacked for the server's first 30 seconds, and that
+    // changes how many draws its tasks make. Two recordings that boot at 27 and 31 seconds therefore differ. Every
+    // recording starts past that window, reached by ticking when the boot was faster.
+    private static void StartPastUptimeWindow(VirtualClock clock)
+    {
+        const long floor = MinimumStartUptimeMs;
+        long now = clock.ElapsedMilliseconds;
+        if (now < floor) clock.Advance(TimeSpan.FromMilliseconds(floor - now));
+        Assert.True(clock.ElapsedMilliseconds >= floor, $"The server's uptime was {now} ms before the advance and {clock.ElapsedMilliseconds} ms after it.");
+    }
+
+    // The game's window is 30 seconds. The margin covers the seconds the recording itself runs.
+    private const long MinimumStartUptimeMs = 45_000;
 
     private static async Task ExerciseAsync(
         string group,
