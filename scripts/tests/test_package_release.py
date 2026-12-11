@@ -37,6 +37,7 @@ class PackageContentsTests(unittest.TestCase):
             ),
             "lib/net10.0/Zaldaryon.Pharos.dll": b"assembly",
             "README.md": b"Pharos",
+            contents.ICON_PATH: b"\x89PNG",
             "[Content_Types].xml": b'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types" />',
             "package/services/metadata/core-properties/123.psmdcp": b"<metadata />",
         }
@@ -56,6 +57,7 @@ class PackageContentsTests(unittest.TestCase):
                 f"<package><metadata><id>{package_id}</id><version>0.8.0</version></metadata></package>".encode()
             ),
             "README.md": b"Pharos CLI",
+            contents.ICON_PATH: b"\x89PNG",
             "[Content_Types].xml": b'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types" />',
             "package/services/metadata/core-properties/123.psmdcp": b"<metadata />",
         }
@@ -73,6 +75,7 @@ class PackageContentsTests(unittest.TestCase):
                 f"<package><metadata><id>{package_id}</id><version>{package_version}</version></metadata></package>".encode()
             ),
             "README.md": b"Pharos xUnit integration",
+            contents.ICON_PATH: b"\x89PNG",
             "[Content_Types].xml": b'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types" />',
             "package/services/metadata/core-properties/123.psmdcp": b"<metadata />",
         }
@@ -192,6 +195,18 @@ class PackageContentsTests(unittest.TestCase):
                     output.writestr(name, data)
 
             self.assertIn("missing required package file: README.md", contents.validate_package(package))
+
+    def test_package_icon_cannot_be_missing(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            package = Path(temporary_directory) / "Zaldaryon.Pharos.0.8.0.nupkg"
+            self.create_package(package)
+            with zipfile.ZipFile(package) as source:
+                entries = {name: source.read(name) for name in source.namelist() if name != contents.ICON_PATH}
+            with zipfile.ZipFile(package, "w") as output:
+                for name, data in entries.items():
+                    output.writestr(name, data)
+
+            self.assertIn(f"missing required package file: {contents.ICON_PATH}", contents.validate_package(package))
 
     def test_symbol_package_accepts_only_its_expected_pdb(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_directory:

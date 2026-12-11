@@ -14,12 +14,14 @@ from zipfile import BadZipFile, ZipFile
 
 
 SBOM_PATH = "_manifest/spdx_2.2/manifest.spdx.json"
+ICON_PATH = "pharos-icon.png"
 COMMON_PATTERNS = (
     "_rels/.rels",
     "[Content_Types].xml",
     "README.md",
     "package/services/metadata/core-properties/*.psmdcp",
     SBOM_PATH,
+    ICON_PATH,
 )
 
 PACKAGE_FILES: dict[str, tuple[str, ...]] = {
@@ -211,7 +213,7 @@ def validate_package(package_path: Path, require_sbom: bool = False, game_instal
 
             expected = {f"{package_id}.nuspec", *package_files, "_rels/.rels", "[Content_Types].xml"}
             if not symbol_package:
-                expected.add("README.md")
+                expected.update(("README.md", ICON_PATH))
             metadata_pattern = COMMON_PATTERNS[3]
             sbom_present = SBOM_PATH in names
             if sbom_present and not symbol_package:
@@ -230,7 +232,7 @@ def validate_package(package_path: Path, require_sbom: bool = False, game_instal
 
             required_files = [f"{package_id}.nuspec", "_rels/.rels", "[Content_Types].xml", *package_files]
             if not symbol_package:
-                required_files.append("README.md")
+                required_files.extend(("README.md", ICON_PATH))
             for required in required_files:
                 if required not in names:
                     errors.append(f"missing required package file: {required}")

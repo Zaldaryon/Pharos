@@ -15,6 +15,10 @@ This changelog summarizes releases. The linked notes contain the full changes, c
   theory row keeps its own series, and `history add` keeps the store within 48 MiB. See
   [Metric history](docs/metric-history.md).
 
+### Changed
+
+- New project logo. Every published NuGet package now carries it as its package icon, and the README shows it as a Markdown image from an absolute URL, which nuget.org also renders.
+
 ### Fixed
 
 - The failure details a scenario saves, under xUnit v3 too, name the test's own exception instead of

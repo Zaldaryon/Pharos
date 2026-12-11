@@ -25,4 +25,12 @@
   <ItemGroup Condition="'$(EnablePackageValidation)' == 'true'">
     <ApiCompatExcludeAttributesFile Include="$(MSBuildThisFileDirectory)ApiCompatExcludedAttributes.txt" />
   </ItemGroup>
+
+  <!-- Every published package carries the project icon beside its README. -->
+  <PropertyGroup Condition="'$(PackageReadmeFile)' != ''">
+    <PackageIcon>pharos-icon.png</PackageIcon>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(PackageReadmeFile)' != ''">
+    <None Include="$(MSBuildThisFileDirectory)../docs/pharos-icon.png" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
 </Project>
