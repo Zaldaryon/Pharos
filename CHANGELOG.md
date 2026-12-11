@@ -16,7 +16,7 @@ This changelog summarizes releases. The linked notes contain the full changes, c
 
 ### Changed
 
-- New project logo. Every published NuGet package now carries it as its package icon, and the README loads it from an absolute URL so nuget.org shows it too.
+- New project logo. Every published NuGet package now carries it as its package icon, and the README shows it as a Markdown image from an absolute URL, which nuget.org also renders.
 
 ### Fixed
 

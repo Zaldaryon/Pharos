@@ -1,6 +1,4 @@
-<p align="center">
-  <img src="https://raw.githubusercontent.com/Zaldaryon/Pharos/main/docs/pharos-logo.png" alt="Pharos logo" width="160" height="160" />
-</p>
+![Pharos logo](https://raw.githubusercontent.com/Zaldaryon/Pharos/main/docs/pharos-logo.png)
 
 # Pharos
 
