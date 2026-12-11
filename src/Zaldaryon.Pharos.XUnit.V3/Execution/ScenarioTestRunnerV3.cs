@@ -22,7 +22,7 @@ public class ScenarioTestRunnerV3 : XunitTestRunner
     /// <inheritdoc />
     protected override async ValueTask<TimeSpan> RunTest(XunitTestRunnerContext ctxt)
     {
-        Type testClass = ctxt.TestMethod.DeclaringType!;
+        Type testClass = ClassOf(ctxt);
         MethodInfo method = ctxt.TestMethod;
         ScenarioRandomSeed? randomSeed = ScenarioRandomSeed.Resolve(testClass, method, ctxt.TestMethodArguments);
         ScenarioTestInfo info = new(ctxt.Test.TestDisplayName, testClass, method.Name, method)
@@ -84,7 +84,9 @@ public class ScenarioTestRunnerV3 : XunitTestRunner
                 policy,
                 state.AttemptHistory,
                 outcome,
-                flaky);
+                flaky,
+                state.Metrics,
+                state.Configuration);
             AddSandboxEvents(AggregateSandboxEvents(state.AttemptHistory));
             ScenarioTestInfo.Current = previousInfo;
             ScenarioAttemptState.Current = previousState;
@@ -95,7 +97,7 @@ public class ScenarioTestRunnerV3 : XunitTestRunner
     /// <inheritdoc />
     protected override async ValueTask<TimeSpan> InvokeTest(XunitTestRunnerContext ctxt, object? testClassInstance)
     {
-        Type testClass = ctxt.TestMethod.DeclaringType!;
+        Type testClass = ClassOf(ctxt);
         MethodInfo method = ctxt.TestMethod;
 
         // 1. Evaluate gates
@@ -251,8 +253,8 @@ public class ScenarioTestRunnerV3 : XunitTestRunner
     {
         IScenarioLifecycle? lifecycle = instance as IScenarioLifecycle;
         bool hasNativeAsyncLifetime = instance is Xunit.IAsyncLifetime;
-        ScenarioRandomSeed? randomSeed = ScenarioRandomSeed.Resolve(method.DeclaringType!, method, ctxt.TestMethodArguments);
-        ScenarioTestInfo info = new(ctxt.Test.TestDisplayName, method.DeclaringType!, method.Name, method)
+        ScenarioRandomSeed? randomSeed = ScenarioRandomSeed.Resolve(ClassOf(ctxt), method, ctxt.TestMethodArguments);
+        ScenarioTestInfo info = new(ctxt.Test.TestDisplayName, ClassOf(ctxt), method.Name, method)
         {
             RandomSeed = randomSeed,
             MethodArguments = [.. ctxt.TestMethodArguments],
@@ -265,6 +267,8 @@ public class ScenarioTestRunnerV3 : XunitTestRunner
         ScenarioAttemptState? previousState = ScenarioAttemptState.Current;
         IsolationLog.Notes? previousNotes = IsolationLog.Current;
 
+        // A native IAsyncLifetime boots before this attempt: keep what its boot configured.
+        info.Configuration = previousInfo?.Configuration;
         ScenarioTestInfo.Current = info;
         ScenarioAttemptState.Current = state;
         IsolationLog.Current = notes;
@@ -377,6 +381,7 @@ public class ScenarioTestRunnerV3 : XunitTestRunner
             {
                 SandboxEvents = sandbox.Events,
             });
+            previousState?.TakeResultsOf(state);
             if (state.Skipped && previousState != null) previousState.Skipped = true;
             if (state.NonRetryableFailure) previousState?.MarkNonRetryable(state.Phase);
             ScenarioTestInfo.Current = previousInfo;
@@ -384,6 +389,9 @@ public class ScenarioTestRunnerV3 : XunitTestRunner
             IsolationLog.Current = previousNotes;
         }
     }
+
+    // The class that runs, not the one that declares the method: ModSmokeTest's scenario is inherited.
+    private static Type ClassOf(XunitTestRunnerContext ctxt) => ctxt.Test.TestCase.TestMethod.TestClass.Class;
 
     private static string GetAttemptOutcome(XunitTestRunnerContext ctxt)
     {

@@ -17,10 +17,15 @@ once. Keep it in a `pharos-history` branch, in the CI cache, or anywhere on disk
 metric of one test, or one test's outcome, duration and boot time. A line cut short by an
 interrupted job is skipped.
 
-Series are separate per test, metric, testbed and series version. Name the testbed after the
-machine and driver (`linux-llvmpipe`, `windows-nvidia`) so software rendering and a GPU never share
-numbers; `GlRendererInfo.TestbedKey` builds that name from a live renderer. Without `--testbed` the
-key is `<os>-unknown`.
+Series are separate per test, theory row, metric, testbed and series version. A row is told apart by
+its display name, so renaming a parameter starts a new series. Name the testbed after the machine
+and driver (`linux-llvmpipe`, `windows-nvidia`) so software rendering and a GPU never share numbers;
+`GlRendererInfo.TestbedKey` builds that name from a live renderer. Without `--testbed` the key is
+`<os>-unknown`.
+
+`history add` then keeps the store within 48 MiB, so it stays readable and can live in a git branch:
+past that size it drops the oldest recordings (the records one `add` wrote) and says how many lines
+it removed. `--max-size <MiB>` changes the limit, up to 100.
 
 When a test starts measuring something else, bump its version to start a new series:
 
@@ -52,12 +57,13 @@ public class ForgeBudgetTests : ClientServerScenarioBase
 }
 ```
 
-The window reads the running test's own series. Set `seriesVersion` when the test declares one, and
-`test` outside a scenario. A sampled metric regresses when the Mann-Whitney test is significant
-(p < 0.05) and the median is worse by at least `minEffect` (5%). It needs two samples on each side.
-An exact metric (a count or a byte total) is compared directly with the history median, and any
-change in the worse direction fails. With no history, too few samples, or a window that mixes
-testbeds or tests, the result is `Inconclusive` and passes, so check `Verdict` if that matters to you.
+The window reads the running test's own series, and in a theory the running row's. Set
+`seriesVersion` when the test declares one, and `test` (and `row` for a theory, as its display name)
+outside a scenario. A sampled metric regresses when the Mann-Whitney test is significant (p < 0.05)
+and the median is worse by at least `minEffect` (5%). It needs two samples on each side. An exact
+metric (a count or a byte total) is compared directly with the history median, and any change in the
+worse direction fails. With no history, too few samples, or a window that mixes testbeds, tests or
+rows, the result is `Inconclusive` and passes, so check `Verdict` if that matters to you.
 
 For absolute limits use `PerfBudget.AssertAbsolute(name, measured, limit)`. `FrameBaseline.Check`
 also accepts a window, and compares the measurement's per-frame work time with it.

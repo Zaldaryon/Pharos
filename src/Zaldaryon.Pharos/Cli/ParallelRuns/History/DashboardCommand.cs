@@ -299,8 +299,9 @@ internal static class DashboardCommand
     private static List<SeriesModel> BuildSeries(List<MetricHistoryEntry> entries, BudgetPolicy budgets)
     {
         List<SeriesModel> result = [];
-        foreach (var group in entries.GroupBy(e => (e.Test, e.Testbed, e.SeriesVersion))
+        foreach (var group in entries.GroupBy(e => (e.Test, e.Row, e.Testbed, e.SeriesVersion))
             .OrderBy(g => g.Key.Test, StringComparer.Ordinal)
+            .ThenBy(g => g.Key.Row, StringComparer.Ordinal)
             .ThenBy(g => g.Key.Testbed, StringComparer.Ordinal)
             .ThenBy(g => g.Key.SeriesVersion))
         {
@@ -308,7 +309,7 @@ internal static class DashboardCommand
             double[] values = [.. ordered.Select(e => e.RepresentativeValue)];
             List<int> changePoints = DetectChangePoints(ordered, values);
             double? budgetLimit = ComputeBudgetLine(ordered[0], values, budgets);
-            result.Add(new SeriesModel(group.Key.Test, group.Key.Testbed, group.Key.SeriesVersion, ordered, values, changePoints, budgetLimit));
+            result.Add(new SeriesModel(ordered[0].SeriesName, group.Key.Testbed, group.Key.SeriesVersion, ordered, values, changePoints, budgetLimit));
         }
 
         return result;

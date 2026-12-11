@@ -4,6 +4,7 @@ using System.Text.Json;
 using Xunit;
 using Xunit.v3;
 using Zaldaryon.Pharos.Assertions;
+using Zaldaryon.Pharos.Metrics;
 using Zaldaryon.Pharos.Scenarios;
 using Zaldaryon.Pharos.XUnit.V3.Execution;
 
@@ -322,6 +323,54 @@ public class V3ScenarioExecutionTests
         }
     }
 
+    [Fact]
+    public async Task ScenarioRunner_WritesTheLastAttemptsMetricsAndTheConfiguration()
+    {
+        string manifestDirectory = Path.Combine(Path.GetTempPath(), "pharos-v3-metrics-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(manifestDirectory);
+        try
+        {
+            (int exitCode, string output) = await RunIsolatedScenario(
+                $"{typeof(MetricsRetryScenario).FullName}.{nameof(MetricsRetryScenario.RecordsMetrics)}",
+                manifestDirectory);
+            Assert.True(exitCode == 0, output);
+
+            string manifestPath = Assert.Single(Directory.GetFiles(manifestDirectory, "*.json"));
+            using JsonDocument manifest = JsonDocument.Parse(File.ReadAllText(manifestPath));
+            JsonElement root = manifest.RootElement;
+            Assert.Equal(2, root.GetProperty("metrics").GetProperty("attempt").GetProperty("value").GetDouble());
+            Assert.Equal("on", root.GetProperty("configuration").GetProperty("variant").GetString());
+            Assert.Equal("2", root.GetProperty("configuration").GetProperty("attempt").GetString());
+        }
+        finally
+        {
+            Directory.Delete(manifestDirectory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task ScenarioRunner_NamesAnInheritedScenarioAfterTheClassThatRunsIt()
+    {
+        string manifestDirectory = Path.Combine(Path.GetTempPath(), "pharos-v3-inherited-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(manifestDirectory);
+        try
+        {
+            (int exitCode, string output) = await RunIsolatedScenario(
+                $"{typeof(InheritedRetryScenario).FullName}.{nameof(InheritedRetryScenario.PassesOnTheSecondAttempt)}",
+                manifestDirectory);
+            Assert.True(exitCode == 0, output);
+
+            string manifestPath = Assert.Single(Directory.GetFiles(manifestDirectory, "*.json"));
+            using JsonDocument manifest = JsonDocument.Parse(File.ReadAllText(manifestPath));
+            Assert.Equal($"{typeof(InheritedRetryScenario).FullName}.{nameof(InheritedRetryScenario.PassesOnTheSecondAttempt)}",
+                manifest.RootElement.GetProperty("fullyQualifiedName").GetString());
+        }
+        finally
+        {
+            Directory.Delete(manifestDirectory, recursive: true);
+        }
+    }
+
     private static async Task<(int ExitCode, string Output)> RunIsolatedScenario(
         string testFilter,
         string manifestDirectory,
@@ -460,6 +509,47 @@ public sealed class SandboxRetrySkipTeardownFailureScenario : Xunit.IAsyncLifeti
             throw new InvalidOperationException("First retry attempt fails intentionally.");
 
         PharosAssert.Skip("Second retry attempt skips intentionally.");
+    }
+}
+
+public abstract class InheritedRetryScenarioBase
+{
+    private static int s_attempts;
+
+    [ServerScenario(Attempts = 2, Explicit = true)]
+    public void PassesOnTheSecondAttempt()
+    {
+        Assert.Equal(typeof(InheritedRetryScenario), ScenarioTestInfo.Current!.TestClass);
+        if (Interlocked.Increment(ref s_attempts) == 1) throw new InvalidOperationException("First retry attempt fails intentionally.");
+    }
+}
+
+public sealed class InheritedRetryScenario : InheritedRetryScenarioBase;
+
+public sealed class MetricsRetryScenario : Xunit.IAsyncLifetime
+{
+    private static int s_attempts;
+
+    // As a scenario base does when it resolves a variant while it boots.
+    public ValueTask InitializeAsync()
+    {
+        ScenarioAttemptState.Current?.SetConfiguration(new Dictionary<string, string> { ["variant"] = "on" });
+        return ValueTask.CompletedTask;
+    }
+
+    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+
+    [ServerScenario(Attempts = 2, Explicit = true)]
+    public void RecordsMetrics()
+    {
+        int attempt = Interlocked.Increment(ref s_attempts);
+        ScenarioAttemptState state = ScenarioAttemptState.Current!;
+        state.SetMetrics(new Dictionary<string, MetricSummary>
+        {
+            ["attempt"] = new() { Unit = "count", Direction = "neutral", Clock = "exact", Value = attempt },
+        });
+        state.SetConfiguration(new Dictionary<string, string> { ["attempt"] = attempt.ToString() });
+        if (attempt == 1) throw new InvalidOperationException("First retry attempt fails intentionally.");
     }
 }
 

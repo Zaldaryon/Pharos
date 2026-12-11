@@ -29,6 +29,12 @@ public sealed record MetricHistoryEntry
     /// <summary>Fully qualified test name, or empty for run-level aggregates.</summary>
     public string Test { get; init; } = "";
 
+    /// <summary>
+    /// The test's display name when it differs from <see cref="Test"/>, so each theory row keeps its
+    /// own series; otherwise empty.
+    /// </summary>
+    public string Row { get; init; } = "";
+
     /// <summary>Metric name (for example <c>tick.modsystem.mymod:ForgeSystem.ms</c>).</summary>
     public required string Metric { get; init; }
 
@@ -74,6 +80,17 @@ public sealed record MetricHistoryEntry
     /// </summary>
     [JsonIgnore]
     public double RepresentativeValue => string.Equals(Clock, "exact", StringComparison.OrdinalIgnoreCase) ? Value : P50;
+
+    // The name of the series in exports and charts: a display name often repeats the test name.
+    [JsonIgnore]
+    internal string SeriesName =>
+        string.IsNullOrEmpty(Row) ? Test
+        : Row.StartsWith(Test, StringComparison.Ordinal) ? Row
+        : $"{Test} [{Row}]";
+
+    // `pharos history add` and a window inside the running test must agree on this.
+    internal static string RowOf(string test, string? displayName) =>
+        displayName == null || string.Equals(displayName, test, StringComparison.Ordinal) ? "" : displayName;
 
     internal bool HasValidNumbers() =>
         double.IsFinite(Value)
@@ -172,6 +189,9 @@ public sealed class MetricHistoryStore
 
     /// <summary>Maximum number of records loaded in a single read (500,000).</summary>
     public const int MaxRecordsPerRead = 500_000;
+
+    /// <summary>The size <see cref="Prune"/> keeps a store under unless told otherwise (48 MiB).</summary>
+    public const long DefaultPruneBytes = 48L * 1024 * 1024;
 
     private static readonly Encoding s_utf8NoBom = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
     private static readonly object s_inProcessLock = new();
@@ -288,6 +308,126 @@ public sealed class MetricHistoryStore
         return written;
     }
 
+    /// <summary>
+    /// Drops the oldest recordings until the file is no larger than <paramref name="maxBytes"/> and
+    /// within <see cref="MaxRecordsPerRead"/>. A recording is the records sharing a timestamp,
+    /// branch, testbed and commit, as one <c>pharos history add</c> writes them; the newest one is
+    /// always kept. A store within both limits is left untouched.
+    /// </summary>
+    /// <param name="maxBytes">The size to keep the file under, at most <see cref="MaxFileBytes"/>.</param>
+    /// <returns>The number of lines removed.</returns>
+    public int Prune(long maxBytes = DefaultPruneBytes)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(maxBytes, 1);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(maxBytes, MaxFileBytes);
+
+        lock (s_inProcessLock)
+        {
+            if (!File.Exists(FilePath)) return 0;
+            using FileStream gate = AcquireWriteLock(FilePath);
+
+            // The file may already be past the read limit, so it is streamed, never loaded.
+            Dictionary<string, int> recordings = new(StringComparer.Ordinal);
+            List<(long Bytes, int Records)> sizes = [];
+            List<int> lineRecordings = [];
+            long totalBytes = 0;
+            int totalRecords = 0;
+            foreach (string line in File.ReadLines(FilePath, s_utf8NoBom))
+            {
+                if (RecordingOf(line) is not { } key)
+                {
+                    lineRecordings.Add(-1);
+                    continue;
+                }
+
+                if (!recordings.TryGetValue(key, out int index))
+                {
+                    recordings[key] = index = sizes.Count;
+                    sizes.Add((0, 0));
+                }
+
+                long bytes = s_utf8NoBom.GetByteCount(line) + 1;
+                sizes[index] = (sizes[index].Bytes + bytes, sizes[index].Records + 1);
+                lineRecordings.Add(index);
+                totalBytes += bytes;
+                totalRecords++;
+            }
+
+            if (new FileInfo(FilePath).Length <= maxBytes && totalRecords <= MaxRecordsPerRead) return 0;
+
+            int first = 0;
+            while (first < sizes.Count - 1 && (totalBytes > maxBytes || totalRecords > MaxRecordsPerRead))
+            {
+                totalBytes -= sizes[first].Bytes;
+                totalRecords -= sizes[first].Records;
+                first++;
+            }
+
+            int removed = 0;
+            string temporary = $"{FilePath}.{Guid.NewGuid():N}.tmp";
+            try
+            {
+                using (StreamWriter writer = new(temporary, append: false, s_utf8NoBom) { NewLine = "\n" })
+                {
+                    int number = 0;
+                    foreach (string line in File.ReadLines(FilePath, s_utf8NoBom))
+                    {
+                        if (number < lineRecordings.Count && lineRecordings[number] >= first) writer.WriteLine(line);
+                        else removed++;
+                        number++;
+                    }
+                }
+
+                Replace(temporary, FilePath);
+            }
+            finally
+            {
+                if (File.Exists(temporary)) File.Delete(temporary);
+            }
+
+            return removed;
+        }
+    }
+
+    // Null for a line no reader could use: blank, cut short or not a record.
+    private static string? RecordingOf(string line)
+    {
+        if (string.IsNullOrWhiteSpace(line)) return null;
+        try
+        {
+            using JsonDocument document = JsonDocument.Parse(line);
+            JsonElement root = document.RootElement;
+            if (root.ValueKind != JsonValueKind.Object) return null;
+
+            string Field(string name) =>
+                root.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.String
+                    ? value.GetString() ?? ""
+                    : "";
+            return string.Join('\0', Field("timestampUtc"), Field("branch"), Field("testbed"), Field("commit"));
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    // Windows refuses to replace a file a reader still holds; readers are short.
+    private static void Replace(string source, string destination)
+    {
+        for (int attempt = 1; ; attempt++)
+        {
+            try
+            {
+                File.Move(source, destination, overwrite: true);
+                return;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException && attempt < 20)
+            {
+                Thread.Sleep(100);
+            }
+        }
+    }
+
     /// <summary>Reads all valid metric and run records from the store.</summary>
     public HistoryReadResult ReadAll()
     {
@@ -386,6 +526,7 @@ public sealed class MetricHistoryStore
     /// <summary>
     /// Queries metric entries matching <paramref name="metricName"/>, optionally filtered by
     /// <paramref name="testbed"/>, <paramref name="seriesVersion"/>, <paramref name="branch"/>,
+    /// <paramref name="test"/> and theory <paramref name="row"/>,
     /// and limited to the last <paramref name="lastCount"/> entries.
     /// </summary>
     public IReadOnlyList<MetricHistoryEntry> QueryMetrics(
@@ -394,7 +535,8 @@ public sealed class MetricHistoryStore
         int? seriesVersion = null,
         string? branch = null,
         int? lastCount = null,
-        string? test = null)
+        string? test = null,
+        string? row = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(metricName);
         if (lastCount is < 1) throw new ArgumentOutOfRangeException(nameof(lastCount), lastCount, "lastCount must be at least 1.");
@@ -405,7 +547,8 @@ public sealed class MetricHistoryStore
             && (testbed == null || string.Equals(entry.Testbed, testbed, StringComparison.Ordinal))
             && (seriesVersion == null || entry.SeriesVersion == seriesVersion.Value)
             && (branch == null || string.Equals(entry.Branch, branch, StringComparison.Ordinal))
-            && (test == null || string.Equals(entry.Test, test, StringComparison.Ordinal)));
+            && (test == null || string.Equals(entry.Test, test, StringComparison.Ordinal))
+            && (row == null || string.Equals(entry.Row, row, StringComparison.Ordinal)));
 
         List<MetricHistoryEntry> list = [.. filtered];
         if (lastCount is { } limit && list.Count > limit)
@@ -451,6 +594,12 @@ public sealed record HistoryWindow(
     string? Branch = null,
     string? Test = null)
 {
+    /// <summary>
+    /// The theory row to read, as stored in <see cref="MetricHistoryEntry.Row"/>. When both this and
+    /// <see cref="Test"/> are null, the running test's own row is read.
+    /// </summary>
+    public string? Row { get; init; }
+
     /// <summary>Loads matching history entries for <paramref name="metricName"/> from the configured store.</summary>
     public IReadOnlyList<MetricHistoryEntry> Load(string metricName)
     {
@@ -464,15 +613,18 @@ public sealed record HistoryWindow(
             return [];
         }
 
-        MetricHistoryStore store = new(resolvedPath);
-        return store.QueryMetrics(metricName, Testbed, SeriesVersion, Branch, Count, Test ?? CurrentTest());
-    }
+        string? test = Test;
+        string? row = Row;
+        if (test == null && Scenarios.ScenarioTestInfo.Current is { Method: { } method } current)
+        {
+            // The name `pharos history add` stores: the TRX fully qualified name.
+            test = $"{current.TestClass.FullName}.{method.Name}";
+            row ??= MetricHistoryEntry.RowOf(test, current.DisplayName);
+        }
 
-    // The name `pharos history add` stores: the TRX fully qualified name, without row arguments.
-    private static string? CurrentTest() =>
-        Scenarios.ScenarioTestInfo.Current is { Method: { } method } current
-            ? $"{current.TestClass.FullName}.{method.Name}"
-            : null;
+        MetricHistoryStore store = new(resolvedPath);
+        return store.QueryMetrics(metricName, Testbed, SeriesVersion, Branch, Count, test, row);
+    }
 }
 
 /// <summary>Factory methods for building <see cref="HistoryWindow"/> queries.</summary>
@@ -488,17 +640,19 @@ public static class History
     /// <param name="storePath">Optional path to the JSONL store; defaults to <see cref="StoreVariable"/>.</param>
     /// <param name="branch">Optional branch filter.</param>
     /// <param name="test">Fully qualified test name; defaults to the running scenario test.</param>
+    /// <param name="row">Theory row; see <see cref="HistoryWindow.Row"/>.</param>
     public static HistoryWindow Last(
         int count,
         string? testbed = null,
         int seriesVersion = 1,
         string? storePath = null,
         string? branch = null,
-        string? test = null)
+        string? test = null,
+        string? row = null)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(count, 1);
         ArgumentOutOfRangeException.ThrowIfLessThan(seriesVersion, 1);
-        return new HistoryWindow(count, storePath, testbed, seriesVersion, branch, test);
+        return new HistoryWindow(count, storePath, testbed, seriesVersion, branch, test) { Row = row };
     }
 
     /// <summary>Opens a <see cref="MetricHistoryStore"/> at <paramref name="path"/>.</summary>
