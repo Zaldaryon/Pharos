@@ -372,6 +372,11 @@ public sealed partial class EmbeddedServerHost : IDisposable, IAsyncDisposable
 
     private MetallurgyDriver? _metallurgy;
 
+    /// <summary>Chiseled blocks: conversion, carving and adding voxels with the chisel's packets, and rotation.</summary>
+    public ChiselDriver Chisel => _chisel ??= new ChiselDriver(this);
+
+    private ChiselDriver? _chisel;
+
     /// <summary>Matches crafting grids against the game's recipes, and explains a grid that matches none.</summary>
     public RecipeDriver Recipes => _recipes ??= new RecipeDriver(this);
 

@@ -569,6 +569,20 @@
     },
     {
       "assemblyName": "VSSurvivalMod",
+      "typeName": "VSSurvivalMod.Systems.ChiselModes.ChiselMode",
+      "kind": "Property",
+      "memberName": "ChiselSize",
+      "signatures": [
+        "public instance System.Int32 ChiselSize { get public; }"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.ChiselDriver.ToolMode"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
       "typeName": "Vintagestory.GameContent.AlloyRecipe",
       "kind": "Method",
       "memberName": "GetTotalOutputQuantity",
@@ -940,6 +954,20 @@
       ],
       "drivers": [
         "Zaldaryon.Pharos.Server.BloomeryFacade.get_State"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityChisel",
+      "kind": "Field",
+      "memberName": "ConstrainToAvailableMaterialQuantity",
+      "signatures": [
+        "public static System.Boolean ConstrainToAvailableMaterialQuantity"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.ChiselDriver.EditAsync"
       ],
       "required": true,
       "exactOverload": false
@@ -1370,6 +1398,20 @@
       ],
       "drivers": [
         "Zaldaryon.Pharos.Server.RecipeDriver.CompleteKnappingOnGameThread"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityMicroBlock",
+      "kind": "Method",
+      "memberName": "WasPlaced",
+      "signatures": [
+        "public instance System.Void WasPlaced(Vintagestory.API.Common.Block, System.String)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.ChiselDriver.Make"
       ],
       "required": true,
       "exactOverload": false
@@ -2105,6 +2147,34 @@
       ],
       "drivers": [
         "Zaldaryon.Pharos.Server.TradeDriver.Trade"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.ItemChisel",
+      "kind": "Method",
+      "memberName": "IsValidChiselingMaterial",
+      "signatures": [
+        "public static System.Boolean IsValidChiselingMaterial(Vintagestory.API.Common.ICoreAPI, Vintagestory.API.MathTools.BlockPos, Vintagestory.API.Common.Block, Vintagestory.API.Common.IPlayer)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.ChiselDriver.Make"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.ItemChisel",
+      "kind": "Field",
+      "memberName": "ToolModes",
+      "signatures": [
+        "public instance Vintagestory.API.Client.SkillItem[] ToolModes"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.ChiselDriver.ToolMode"
       ],
       "required": true,
       "exactOverload": false
@@ -8783,6 +8853,81 @@
           "driver": "Zaldaryon.Pharos.Server.ChatEventInternals.FieldOf",
           "signatures": [
             "private instance Vintagestory.API.Common.PlayerChatDelegate OnPlayerChat"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.ChiselDriver.EditAsync|<dynamic>",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityChisel",
+          "kind": "Field",
+          "memberName": "ConstrainToAvailableMaterialQuantity",
+          "driver": "Zaldaryon.Pharos.Server.ChiselDriver.EditAsync",
+          "signatures": [
+            "public static System.Boolean ConstrainToAvailableMaterialQuantity"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.ChiselDriver.Make|<dynamic>",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityMicroBlock",
+          "kind": "Method",
+          "memberName": "WasPlaced",
+          "driver": "Zaldaryon.Pharos.Server.ChiselDriver.Make",
+          "signatures": [
+            "public instance System.Void WasPlaced(Vintagestory.API.Common.Block, System.String)"
+          ],
+          "exactOverload": false
+        },
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.ItemChisel",
+          "kind": "Method",
+          "memberName": "IsValidChiselingMaterial",
+          "driver": "Zaldaryon.Pharos.Server.ChiselDriver.Make",
+          "signatures": [
+            "public static System.Boolean IsValidChiselingMaterial(Vintagestory.API.Common.ICoreAPI, Vintagestory.API.MathTools.BlockPos, Vintagestory.API.Common.Block, Vintagestory.API.Common.IPlayer)"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.ChiselDriver.ToolMode|<dynamic>",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.ItemChisel",
+          "kind": "Field",
+          "memberName": "ToolModes",
+          "driver": "Zaldaryon.Pharos.Server.ChiselDriver.ToolMode",
+          "signatures": [
+            "public instance Vintagestory.API.Client.SkillItem[] ToolModes"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.ChiselDriver.ToolMode|ChiselSize",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "VSSurvivalMod.Systems.ChiselModes.ChiselMode",
+          "kind": "Property",
+          "memberName": "ChiselSize",
+          "driver": "Zaldaryon.Pharos.Server.ChiselDriver.ToolMode",
+          "signatures": [
+            "public instance System.Int32 ChiselSize { get public; }"
           ],
           "exactOverload": false
         }

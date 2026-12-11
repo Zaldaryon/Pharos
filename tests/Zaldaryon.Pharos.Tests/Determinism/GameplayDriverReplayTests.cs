@@ -44,7 +44,7 @@ public sealed class GameplayDriverReplayTests
         ["items"] =
         [
             Driver<GearDriver>(), Driver<global::Zaldaryon.Pharos.Items.HeldDriver>(), Driver<global::Zaldaryon.Pharos.Items.ItemDriver>(), Driver<LiquidDriver>(),
-            Driver<InventoryDriver>(), Driver<ProcessingDriver>(), Driver<MetallurgyDriver>(), Driver<RecipeDriver>(),
+            Driver<InventoryDriver>(), Driver<ProcessingDriver>(), Driver<MetallurgyDriver>(), Driver<ChiselDriver>(), Driver<RecipeDriver>(),
         ],
         ["entities"] =
         [
@@ -74,7 +74,7 @@ public sealed class GameplayDriverReplayTests
         string[] covered = DriversByGroup.Values.SelectMany(group => group).Order(StringComparer.Ordinal).ToArray();
 
         Assert.Equal(expected, covered);
-        Assert.Equal(41, covered.Length);
+        Assert.Equal(42, covered.Length);
     }
 
     [Theory]
@@ -379,6 +379,14 @@ public sealed class GameplayDriverReplayTests
         AlloyMatch? alloy = crucible.MatchingAlloy;
         Assert.NotNull(alloy);
         Observe<MetallurgyDriver>(observations, $"{alloy.Output}|{alloy.Units}|{crucible.MeltingPoint.ToString("R", CultureInfo.InvariantCulture)}");
+
+        BlockPos chiseledPos = origin.AddCopy(2, 0, -2);
+        host.Chisel.Make(chiseledPos, "game:rock-granite");
+        player.GiveItem("game:chisel-copper");
+        Assert.True((await player.Bot.SelectSlotAsync(SlotOf(host, player, "game:chisel-copper"))).Accepted);
+        await host.Chisel.CarveAsync(player, chiseledPos, VoxelShape.Box(0, 12, 0, 3, 15, 3), size: 4);
+        ChiselState chiseled = await host.Chisel.RotateAsync(chiseledPos, 1);
+        Observe<ChiselDriver>(observations, $"{chiseled.Voxels.Count}|{chiseled.Materials[0].Used}|{chiseled.Voxels.Contains(15, 15, 0)}");
 
         GridMatch match = host.Recipes.Match(player, new string?[,]
         {

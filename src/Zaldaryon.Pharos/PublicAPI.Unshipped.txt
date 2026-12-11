@@ -1,6 +1,65 @@
 #nullable enable
+const Zaldaryon.Pharos.Server.VoxelShape.Size = 16 -> int
+override Zaldaryon.Pharos.Server.ChiselMaterial.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.ChiselMaterial.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.ChiselMaterial.ToString() -> string!
+override Zaldaryon.Pharos.Server.ChiselState.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.ChiselState.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.ChiselState.ToString() -> string!
+override Zaldaryon.Pharos.Server.VoxelShape.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.VoxelShape.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.VoxelShape.ToString() -> string!
+static Zaldaryon.Pharos.Assertions.PharosAssert.SameVoxels(Zaldaryon.Pharos.Server.VoxelShape! expected, Zaldaryon.Pharos.Server.VoxelShape! actual) -> void
+static Zaldaryon.Pharos.Server.ChiselMaterial.operator !=(Zaldaryon.Pharos.Server.ChiselMaterial? left, Zaldaryon.Pharos.Server.ChiselMaterial? right) -> bool
+static Zaldaryon.Pharos.Server.ChiselMaterial.operator ==(Zaldaryon.Pharos.Server.ChiselMaterial? left, Zaldaryon.Pharos.Server.ChiselMaterial? right) -> bool
+static Zaldaryon.Pharos.Server.ChiselState.operator !=(Zaldaryon.Pharos.Server.ChiselState? left, Zaldaryon.Pharos.Server.ChiselState? right) -> bool
+static Zaldaryon.Pharos.Server.ChiselState.operator ==(Zaldaryon.Pharos.Server.ChiselState? left, Zaldaryon.Pharos.Server.ChiselState? right) -> bool
+static Zaldaryon.Pharos.Server.VoxelShape.Box(int x1, int y1, int z1, int x2, int y2, int z2) -> Zaldaryon.Pharos.Server.VoxelShape!
+static Zaldaryon.Pharos.Server.VoxelShape.Empty.get -> Zaldaryon.Pharos.Server.VoxelShape!
+static Zaldaryon.Pharos.Server.VoxelShape.Full.get -> Zaldaryon.Pharos.Server.VoxelShape!
+static Zaldaryon.Pharos.Server.VoxelShape.Layer(int y, params string![]! rows) -> Zaldaryon.Pharos.Server.VoxelShape!
+static Zaldaryon.Pharos.Server.VoxelShape.Layers(params string![]![]! layers) -> Zaldaryon.Pharos.Server.VoxelShape!
+static Zaldaryon.Pharos.Server.VoxelShape.Of(params Vintagestory.API.MathTools.Vec3i![]! voxels) -> Zaldaryon.Pharos.Server.VoxelShape!
+static Zaldaryon.Pharos.Server.VoxelShape.Rotate(Zaldaryon.Pharos.Server.VoxelShape! shape, int quarterTurns) -> Zaldaryon.Pharos.Server.VoxelShape!
 Zaldaryon.Pharos.Scenarios.ScenarioExecutionRequest.FullyQualifiedName.get -> string?
 Zaldaryon.Pharos.Scenarios.ScenarioExecutionRequest.FullyQualifiedName.init -> void
+Zaldaryon.Pharos.Server.ChiselDriver
+Zaldaryon.Pharos.Server.ChiselDriver.AddAsync(Zaldaryon.Pharos.XUnit.ServerTestPlayer! player, Vintagestory.API.MathTools.BlockPos! pos, Zaldaryon.Pharos.Server.VoxelShape! shape, string! material, int size = 1, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.ChiselState!>!
+Zaldaryon.Pharos.Server.ChiselDriver.AddMaterialAsync(Zaldaryon.Pharos.XUnit.ServerTestPlayer! player, Vintagestory.API.MathTools.BlockPos! pos, string! material, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.ChiselState!>!
+Zaldaryon.Pharos.Server.ChiselDriver.CarveAsync(Zaldaryon.Pharos.XUnit.ServerTestPlayer! player, Vintagestory.API.MathTools.BlockPos! pos, Zaldaryon.Pharos.Server.VoxelShape! shape, int size = 1, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.ChiselState!>!
+Zaldaryon.Pharos.Server.ChiselDriver.Make(Vintagestory.API.MathTools.BlockPos! pos, string! fromBlock) -> Zaldaryon.Pharos.Server.ChiselState!
+Zaldaryon.Pharos.Server.ChiselDriver.Read(Vintagestory.API.MathTools.BlockPos! pos) -> Zaldaryon.Pharos.Server.ChiselState!
+Zaldaryon.Pharos.Server.ChiselDriver.RotateAsync(Vintagestory.API.MathTools.BlockPos! pos, int quarterTurns, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.ChiselState!>!
+Zaldaryon.Pharos.Server.ChiselMaterial
+Zaldaryon.Pharos.Server.ChiselMaterial.<Clone>$() -> Zaldaryon.Pharos.Server.ChiselMaterial!
+Zaldaryon.Pharos.Server.ChiselMaterial.Available.get -> int?
+Zaldaryon.Pharos.Server.ChiselMaterial.Available.init -> void
+Zaldaryon.Pharos.Server.ChiselMaterial.ChiselMaterial(string! Code, int? Available, int Used) -> void
+Zaldaryon.Pharos.Server.ChiselMaterial.Code.get -> string!
+Zaldaryon.Pharos.Server.ChiselMaterial.Code.init -> void
+Zaldaryon.Pharos.Server.ChiselMaterial.Deconstruct(out string! Code, out int? Available, out int Used) -> void
+Zaldaryon.Pharos.Server.ChiselMaterial.Equals(Zaldaryon.Pharos.Server.ChiselMaterial? other) -> bool
+Zaldaryon.Pharos.Server.ChiselMaterial.Used.get -> int
+Zaldaryon.Pharos.Server.ChiselMaterial.Used.init -> void
+Zaldaryon.Pharos.Server.ChiselState
+Zaldaryon.Pharos.Server.ChiselState.<Clone>$() -> Zaldaryon.Pharos.Server.ChiselState!
+Zaldaryon.Pharos.Server.ChiselState.ChiselState(Zaldaryon.Pharos.Server.VoxelShape! Voxels, System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.ChiselMaterial!>! Materials, string! Name) -> void
+Zaldaryon.Pharos.Server.ChiselState.Deconstruct(out Zaldaryon.Pharos.Server.VoxelShape! Voxels, out System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.ChiselMaterial!>! Materials, out string! Name) -> void
+Zaldaryon.Pharos.Server.ChiselState.Equals(Zaldaryon.Pharos.Server.ChiselState? other) -> bool
+Zaldaryon.Pharos.Server.ChiselState.Materials.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.ChiselMaterial!>!
+Zaldaryon.Pharos.Server.ChiselState.Materials.init -> void
+Zaldaryon.Pharos.Server.ChiselState.Name.get -> string!
+Zaldaryon.Pharos.Server.ChiselState.Name.init -> void
+Zaldaryon.Pharos.Server.ChiselState.Voxels.get -> Zaldaryon.Pharos.Server.VoxelShape!
+Zaldaryon.Pharos.Server.ChiselState.Voxels.init -> void
+Zaldaryon.Pharos.Server.EmbeddedServerHost.Chisel.get -> Zaldaryon.Pharos.Server.ChiselDriver!
+Zaldaryon.Pharos.Server.VoxelShape
+Zaldaryon.Pharos.Server.VoxelShape.Contains(int x, int y, int z) -> bool
+Zaldaryon.Pharos.Server.VoxelShape.Count.get -> int
+Zaldaryon.Pharos.Server.VoxelShape.Equals(Zaldaryon.Pharos.Server.VoxelShape? other) -> bool
+Zaldaryon.Pharos.Server.VoxelShape.Except(Zaldaryon.Pharos.Server.VoxelShape! other) -> Zaldaryon.Pharos.Server.VoxelShape!
+Zaldaryon.Pharos.Server.VoxelShape.MaterialAt(int x, int y, int z) -> string?
+Zaldaryon.Pharos.Server.VoxelShape.Union(Zaldaryon.Pharos.Server.VoxelShape! other) -> Zaldaryon.Pharos.Server.VoxelShape!
 Zaldaryon.Pharos.TimeDomain
 Zaldaryon.Pharos.TimeDomainAttribute
 Zaldaryon.Pharos.TimeDomainAttribute.Domain.get -> Zaldaryon.Pharos.TimeDomain

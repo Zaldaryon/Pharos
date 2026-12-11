@@ -327,6 +327,7 @@ See the [inspection API reference](docs/inspection-api.md) for method signatures
 - [Bags, Wearables and Liquids](docs/bags-and-wearables.md): the contents of a bag, the gear a player wears, and the litres a container holds
 - [Spoilage and Temperature](docs/spoilage.md): the transitions of a stack, the rates they run at, and the temperature of an item
 - [Metallurgy](docs/metallurgy.md): bloomeries, crucibles and alloys, pouring into molds, forges, and anvils smithed stroke by stroke with a solver
+- [Chiseling and Microblocks](docs/chisel.md): converting, carving and adding voxels with the chisel's packets, materials and rotation
 - [Projectiles](docs/projectiles.md): how a shot flies, what it hits and what happened to its stack
 - [Block outcomes](docs/block-outcomes.md): the drops of a block, an explosion and the hooks a block calls
 - [Block ticks and snow](docs/block-ticks.md): ticking a block on demand, and the snow that lies on it
