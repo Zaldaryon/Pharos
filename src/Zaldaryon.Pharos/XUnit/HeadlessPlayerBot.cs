@@ -382,21 +382,7 @@ public sealed partial class HeadlessPlayerBot
         ArgumentOutOfRangeException.ThrowIfNegative(mode);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxTicks);
         int errorsBefore = _owner.Received.IngameErrors.Count;
-        Send(new Packet_Client
-        {
-            Id = 27,
-            ToolMode = new Packet_ToolMode
-            {
-                Mode = mode,
-                X = position.X,
-                Y = position.InternalY,
-                Z = position.Z,
-                Face = BlockFacing.UP.Index,
-                HitX = CollectibleNet.SerializeDouble(0.5),
-                HitY = CollectibleNet.SerializeDouble(1),
-                HitZ = CollectibleNet.SerializeDouble(0.5),
-            },
-        });
+        SendToolMode(mode, position);
 
         return WaitForAsync(
             () =>
@@ -411,6 +397,23 @@ public sealed partial class HeadlessPlayerBot
             $"The server did not set the held item's tool mode to {mode}.",
             ct);
     }
+
+    /// <summary>Sends packet 27 without waiting: with an item on the cursor, the server does not change the mode.</summary>
+    internal void SendToolMode(int mode, BlockPos position) => Send(new Packet_Client
+    {
+        Id = 27,
+        ToolMode = new Packet_ToolMode
+        {
+            Mode = mode,
+            X = position.X,
+            Y = position.InternalY,
+            Z = position.Z,
+            Face = BlockFacing.UP.Index,
+            HitX = CollectibleNet.SerializeDouble(0.5),
+            HitY = CollectibleNet.SerializeDouble(1),
+            HitZ = CollectibleNet.SerializeDouble(0.5),
+        },
+    });
 
     /// <summary>
     /// Sends a block entity packet, the packet a client's block entity code sends to its server half, such as the

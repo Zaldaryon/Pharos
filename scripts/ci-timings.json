@@ -32,6 +32,7 @@
   "Zaldaryon.Pharos.Tests.Events.ClientEventLogReconnectTests": 160.0,
   "Zaldaryon.Pharos.Tests.UI.SurvivalDialogHandbookAndMapTests": 155.0,
   "Zaldaryon.Pharos.Tests.Server.LiveDataFilesClientServerTests": 150.0,
+  "Zaldaryon.Pharos.Tests.Server.ChiselDriverTests": 150.0,
   "Zaldaryon.Pharos.Tests.Server.LiveClientServerPlayerStateRollbackTests": 145.0,
   "Zaldaryon.Pharos.Tests.LoopbackServerTests": 140.0,
   "Zaldaryon.Pharos.Tests.Server.MultiplayerDepthTests": 140.0,

@@ -2,7 +2,7 @@
 
 This matrix is generated from public methods declared on driver types and their nested types. PHAROS007 fails the build if a public driver method is missing a declaration; PHAROS006 rejects direct nondeterministic time and random sources; PHAROS008 validates flags and measurement rationales; PHAROS009 requires methods that directly advance ticks or frames to declare `Ticks`.
 
-Coverage: 380 public methods across 73 driver types, including nested public methods.
+Coverage: 386 public methods across 74 driver types, including nested public methods.
 
 | Driver | Declared on | Public method | Time domain | Wall-clock rationale |
 | --- | --- | --- | --- | --- |
@@ -154,6 +154,12 @@ Coverage: 380 public methods across 73 driver types, including nested public met
 | `Zaldaryon.Pharos.Server.CalendarDriver` | `Zaldaryon.Pharos.Server.CalendarDriver+Internals` | `System.Int64& TotalSecondsStart(Vintagestory.Common.GameCalendar)` | `Calendar` |  |
 | `Zaldaryon.Pharos.Server.CalendarDriver` | `Zaldaryon.Pharos.Server.CalendarDriver+Internals` | `System.TimeSpan& Timespan(Vintagestory.Common.GameCalendar)` | `Calendar` |  |
 | `Zaldaryon.Pharos.Server.ChatDriver` | `Zaldaryon.Pharos.Server.ChatDriver` | `Zaldaryon.Pharos.Server.ChatLog Record()` | `None` |  |
+| `Zaldaryon.Pharos.Server.ChiselDriver` | `Zaldaryon.Pharos.Server.ChiselDriver` | `System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.ChiselState> AddAsync(Zaldaryon.Pharos.XUnit.ServerTestPlayer, Vintagestory.API.MathTools.BlockPos, Zaldaryon.Pharos.Server.VoxelShape, System.String, System.Int32, System.Threading.CancellationToken)` | `Ticks | Random` |  |
+| `Zaldaryon.Pharos.Server.ChiselDriver` | `Zaldaryon.Pharos.Server.ChiselDriver` | `System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.ChiselState> AddMaterialAsync(Zaldaryon.Pharos.XUnit.ServerTestPlayer, Vintagestory.API.MathTools.BlockPos, System.String, System.Threading.CancellationToken)` | `Ticks` |  |
+| `Zaldaryon.Pharos.Server.ChiselDriver` | `Zaldaryon.Pharos.Server.ChiselDriver` | `System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.ChiselState> CarveAsync(Zaldaryon.Pharos.XUnit.ServerTestPlayer, Vintagestory.API.MathTools.BlockPos, Zaldaryon.Pharos.Server.VoxelShape, System.Int32, System.Threading.CancellationToken)` | `Ticks | Random` |  |
+| `Zaldaryon.Pharos.Server.ChiselDriver` | `Zaldaryon.Pharos.Server.ChiselDriver` | `System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.ChiselState> RotateAsync(Vintagestory.API.MathTools.BlockPos, System.Int32, System.Threading.CancellationToken)` | `Ticks` |  |
+| `Zaldaryon.Pharos.Server.ChiselDriver` | `Zaldaryon.Pharos.Server.ChiselDriver` | `Zaldaryon.Pharos.Server.ChiselState Make(Vintagestory.API.MathTools.BlockPos, System.String)` | `None` |  |
+| `Zaldaryon.Pharos.Server.ChiselDriver` | `Zaldaryon.Pharos.Server.ChiselDriver` | `Zaldaryon.Pharos.Server.ChiselState Read(Vintagestory.API.MathTools.BlockPos)` | `None` |  |
 | `Zaldaryon.Pharos.Server.ClimateDriver` | `Zaldaryon.Pharos.Server.ClimateDriver` | `Zaldaryon.Pharos.Server.ClimateOverride Override(Vintagestory.API.MathTools.Cuboidi, System.Nullable<System.Single>, System.Nullable<System.Single>)` | `Calendar | Dt` |  |
 | `Zaldaryon.Pharos.Server.ClimateDriver` | `Zaldaryon.Pharos.Server.ClimateDriver` | `Zaldaryon.Pharos.Server.ClimateReading At(Vintagestory.API.MathTools.BlockPos)` | `Calendar | Dt` |  |
 | `Zaldaryon.Pharos.Server.ClimateDriver` | `Zaldaryon.Pharos.Server.ClimateDriver+Baseline` | `System.Void Restore()` | `Calendar | Dt` |  |
