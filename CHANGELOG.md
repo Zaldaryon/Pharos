@@ -14,6 +14,10 @@ This changelog summarizes releases. The linked notes contain the full changes, c
   `GlRendererInfo.DriverFamily`, `pharos compare --comment`, and the `compare-comment` action. See
   [Metric history](docs/metric-history.md).
 
+### Changed
+
+- New project logo. Every published NuGet package now carries it as its package icon, and the README loads it from an absolute URL so nuget.org shows it too.
+
 ### Fixed
 
 - The failure details a scenario saves, under xUnit v3 too, name the test's own exception instead of

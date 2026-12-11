@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/pharos-logo.svg" alt="Pharos logo" width="120" height="120" />
+  <img src="https://raw.githubusercontent.com/Zaldaryon/Pharos/main/docs/pharos-logo.png" alt="Pharos logo" width="160" height="160" />
 </p>
 
 # Pharos
