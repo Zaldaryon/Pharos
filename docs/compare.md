@@ -165,3 +165,9 @@ pharos compare pharos-run/pharos-run.json --variants --baseline-variant old
 ```
 
 See [Feature Variants and In-Run Comparison](variants.md) for `[Variants]`, `Scenario.CompareAsync`, and behavioural diffs.
+
+## Pull request comment and history
+
+`--comment <path>` writes a short Markdown comment, and `--from-json <report> --comment <path>` renders
+one from a saved `--json` report. See [Metric history](metric-history.md) for the GitHub action that
+posts it, and for budgets and trend charts over many runs.

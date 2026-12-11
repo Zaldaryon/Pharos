@@ -9,6 +9,10 @@ This changelog summarizes releases. The linked notes contain the full changes, c
 - `Zaldaryon.Pharos.NUnit`, `Zaldaryon.Pharos.MSTest` and `Zaldaryon.Pharos.TUnit` previews, which
   run scenarios through the same engine as xUnit; `pharos run` lists and runs their tests, and
   `dotnet new pharos-mod-tests --framework nunit|mstest|tunit` creates a project for each.
+- Metric history: `pharos history add` and `export`, `pharos dashboard`, `PerfBudget` checks over a
+  history window, `[CollectMetrics(Version = ...)]` and `[FrameBudget(Version = ...)]` series,
+  `GlRendererInfo.DriverFamily`, `pharos compare --comment`, and the `compare-comment` action. See
+  [Metric history](docs/metric-history.md).
 
 ### Fixed
 

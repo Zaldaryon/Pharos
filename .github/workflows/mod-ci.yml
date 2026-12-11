@@ -43,6 +43,16 @@ on:
         description: The mod folder or zip pharos smoke loads. Empty takes the test project's PharosModPath.
         type: string
         default: ""
+      history:
+        description: >-
+          Whether to keep metric history in the Actions cache and put a `pharos dashboard` site in the
+          uploaded results. Needs a Pharos version with `pharos history`.
+        type: boolean
+        default: false
+      testbed:
+        description: The testbed key history is recorded under, such as linux-llvmpipe.
+        type: string
+        default: ""
       upload-artifacts:
         description: Whether to upload the results, the report and the failure artifacts.
         type: boolean
@@ -182,8 +192,18 @@ jobs:
           fi
           pharos smoke --mod "$mod" --artifacts "$RESULTS/smoke"
 
+      - name: Restore metric history
+        if: inputs.history
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/pharos-history
+          key: pharos-history-${{ matrix.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: pharos-history-${{ matrix.os }}-
+
       - name: Test
         env:
+          # History.Last(...) in a test reads the earlier runs; empty means no history.
+          PHAROS_HISTORY_STORE: ${{ inputs.history && format('{0}/pharos-history/history.jsonl', github.workspace) || '' }}
           TEST_FILTER: ${{ inputs.filter }}
           PHAROS_TIMEOUT_SCALE: ${{ inputs.timeout-scale != '' && inputs.timeout-scale || (runner.os == 'Windows' && '2' || '1') }}
         run: |
@@ -191,6 +211,18 @@ jobs:
           [ -z "$TEST_FILTER" ] || filter_arg=(--filter "$TEST_FILTER")
           pharos run "$TEST_PROJECT" --no-build --parallel ${{ inputs.parallel }} "${filter_arg[@]}" \
             --results-dir "$RESULTS" --report "$RESULTS/report"
+
+      - name: Record metric history and build the dashboard
+        if: always() && inputs.history
+        env:
+          TESTBED: ${{ inputs.testbed }}
+        run: |
+          [ -f "$RESULTS/pharos-run.json" ] || exit 0
+          testbed_arg=()
+          [ -z "$TESTBED" ] || testbed_arg=(--testbed "$TESTBED")
+          pharos history add "$RESULTS/pharos-run.json" --store "$GITHUB_WORKSPACE/pharos-history/history.jsonl" \
+            --branch "$GITHUB_REF_NAME" --commit "$GITHUB_SHA" "${testbed_arg[@]}"
+          pharos dashboard --history "$GITHUB_WORKSPACE/pharos-history/history.jsonl" --out "$RESULTS/dashboard"
 
       - name: Summary
         if: always()

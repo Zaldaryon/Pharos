@@ -226,6 +226,7 @@ internal sealed class ScenarioMetricsSession
 
             MetricsWriter.Write(_test, _collector, _started, _wall.Elapsed, directory);
             ScenarioAttemptState.Current?.SetMetrics(_collector.Summaries());
+            RecordSeriesVersion();
         }
         catch (Exception ex)
         {
@@ -236,6 +237,22 @@ internal sealed class ScenarioMetricsSession
             _bridge.Dispose();
             _scope.Dispose();
         }
+    }
+
+    // `pharos history add` reads this to start a new series when a test says it changed.
+    private void RecordSeriesVersion()
+    {
+        int version = Math.Max(
+            CollectMetricsAttribute.ResolveVersion(_test.TestClass, _test.Method),
+            Performance.FrameBudgetAttribute.ResolveVersion(_test.TestClass, _test.Method));
+        if (version <= 1) return;
+
+        Dictionary<string, string> configuration = _test.Configuration != null
+            ? new Dictionary<string, string>(_test.Configuration, StringComparer.Ordinal)
+            : new Dictionary<string, string>(StringComparer.Ordinal);
+        configuration["metricsVersion"] = version.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        _test.Configuration = configuration;
+        ScenarioAttemptState.Current?.SetConfiguration(configuration);
     }
 
     private void CollectAutomatic()

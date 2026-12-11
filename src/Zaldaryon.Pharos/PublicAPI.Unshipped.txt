@@ -2184,3 +2184,222 @@ static Zaldaryon.Pharos.Variants.VariantMetricVerdict.operator !=(Zaldaryon.Phar
 static Zaldaryon.Pharos.Variants.VariantMetricVerdict.operator ==(Zaldaryon.Pharos.Variants.VariantMetricVerdict? left, Zaldaryon.Pharos.Variants.VariantMetricVerdict? right) -> bool
 static Zaldaryon.Pharos.Variants.VariantSchedule.Build(System.Collections.Generic.IReadOnlyList<string!>! variants, int repeat = 1, bool interleave = true) -> System.Collections.Generic.IReadOnlyList<(string! Variant, int RepeatIndex)>!
 ~override Zaldaryon.Pharos.Variants.MetricBudget.Equals(object obj) -> bool
+Zaldaryon.Pharos.Metrics.CollectMetricsAttribute.CollectMetricsAttribute() -> void
+Zaldaryon.Pharos.Metrics.CollectMetricsAttribute.Version.get -> int
+Zaldaryon.Pharos.Metrics.CollectMetricsAttribute.Version.set -> void
+Zaldaryon.Pharos.Metrics.History.History
+Zaldaryon.Pharos.Metrics.History.HistoryReadResult
+Zaldaryon.Pharos.Metrics.History.HistoryReadResult.<Clone>$() -> Zaldaryon.Pharos.Metrics.History.HistoryReadResult!
+Zaldaryon.Pharos.Metrics.History.HistoryReadResult.Deconstruct(out System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry!>! Metrics, out System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Metrics.History.RunHistoryEntry!>! Runs, out int SkippedLines) -> void
+Zaldaryon.Pharos.Metrics.History.HistoryReadResult.Equals(Zaldaryon.Pharos.Metrics.History.HistoryReadResult? other) -> bool
+Zaldaryon.Pharos.Metrics.History.HistoryReadResult.HistoryReadResult(System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry!>! Metrics, System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Metrics.History.RunHistoryEntry!>! Runs, int SkippedLines) -> void
+Zaldaryon.Pharos.Metrics.History.HistoryReadResult.Metrics.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry!>!
+Zaldaryon.Pharos.Metrics.History.HistoryReadResult.Metrics.init -> void
+Zaldaryon.Pharos.Metrics.History.HistoryReadResult.Runs.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Metrics.History.RunHistoryEntry!>!
+Zaldaryon.Pharos.Metrics.History.HistoryReadResult.Runs.init -> void
+Zaldaryon.Pharos.Metrics.History.HistoryReadResult.SkippedLines.get -> int
+Zaldaryon.Pharos.Metrics.History.HistoryReadResult.SkippedLines.init -> void
+Zaldaryon.Pharos.Metrics.History.HistoryWindow
+Zaldaryon.Pharos.Metrics.History.HistoryWindow.<Clone>$() -> Zaldaryon.Pharos.Metrics.History.HistoryWindow!
+Zaldaryon.Pharos.Metrics.History.HistoryWindow.Branch.get -> string?
+Zaldaryon.Pharos.Metrics.History.HistoryWindow.Branch.init -> void
+Zaldaryon.Pharos.Metrics.History.HistoryWindow.Count.get -> int
+Zaldaryon.Pharos.Metrics.History.HistoryWindow.Count.init -> void
+Zaldaryon.Pharos.Metrics.History.HistoryWindow.Deconstruct(out int Count, out string? StorePath, out string? Testbed, out int SeriesVersion, out string? Branch, out string? Test) -> void
+Zaldaryon.Pharos.Metrics.History.HistoryWindow.Equals(Zaldaryon.Pharos.Metrics.History.HistoryWindow? other) -> bool
+Zaldaryon.Pharos.Metrics.History.HistoryWindow.HistoryWindow(int Count, string? StorePath = null, string? Testbed = null, int SeriesVersion = 1, string? Branch = null, string? Test = null) -> void
+Zaldaryon.Pharos.Metrics.History.HistoryWindow.Load(string! metricName) -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry!>!
+Zaldaryon.Pharos.Metrics.History.HistoryWindow.SeriesVersion.get -> int
+Zaldaryon.Pharos.Metrics.History.HistoryWindow.SeriesVersion.init -> void
+Zaldaryon.Pharos.Metrics.History.HistoryWindow.StorePath.get -> string?
+Zaldaryon.Pharos.Metrics.History.HistoryWindow.StorePath.init -> void
+Zaldaryon.Pharos.Metrics.History.HistoryWindow.Test.get -> string?
+Zaldaryon.Pharos.Metrics.History.HistoryWindow.Test.init -> void
+Zaldaryon.Pharos.Metrics.History.HistoryWindow.Testbed.get -> string?
+Zaldaryon.Pharos.Metrics.History.HistoryWindow.Testbed.init -> void
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.<Clone>$() -> Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry!
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.Branch.get -> string!
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.Branch.init -> void
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.Clock.get -> string!
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.Clock.init -> void
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.Commit.get -> string!
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.Commit.init -> void
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.Count.get -> int
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.Count.init -> void
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.Direction.get -> string!
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.Direction.init -> void
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.Equals(Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry? other) -> bool
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.Kind.get -> string!
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.Kind.init -> void
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.Max.get -> double
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.Max.init -> void
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.Mean.get -> double
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.Mean.init -> void
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.Metric.get -> string!
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.Metric.init -> void
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.MetricHistoryEntry() -> void
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.Min.get -> double
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.Min.init -> void
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.P50.get -> double
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.P50.init -> void
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.P95.get -> double
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.P95.init -> void
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.P99.get -> double
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.P99.init -> void
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.RepresentativeValue.get -> double
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.SchemaVersion.get -> int
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.SchemaVersion.init -> void
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.SeriesVersion.get -> int
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.SeriesVersion.init -> void
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.Test.get -> string!
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.Test.init -> void
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.Testbed.get -> string!
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.Testbed.init -> void
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.TimestampUtc.get -> System.DateTimeOffset
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.TimestampUtc.init -> void
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.Unit.get -> string!
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.Unit.init -> void
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.Value.get -> double
+Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.Value.init -> void
+Zaldaryon.Pharos.Metrics.History.MetricHistoryStore
+Zaldaryon.Pharos.Metrics.History.MetricHistoryStore.Append(System.Collections.Generic.IEnumerable<Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry!>! metrics, System.Collections.Generic.IEnumerable<Zaldaryon.Pharos.Metrics.History.RunHistoryEntry!>? runs = null) -> int
+Zaldaryon.Pharos.Metrics.History.MetricHistoryStore.FilePath.get -> string!
+Zaldaryon.Pharos.Metrics.History.MetricHistoryStore.MetricHistoryStore(string! path) -> void
+Zaldaryon.Pharos.Metrics.History.MetricHistoryStore.QueryMetrics(string! metricName, string? testbed = null, int? seriesVersion = null, string? branch = null, int? lastCount = null, string? test = null) -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry!>!
+Zaldaryon.Pharos.Metrics.History.MetricHistoryStore.ReadAll() -> Zaldaryon.Pharos.Metrics.History.HistoryReadResult!
+Zaldaryon.Pharos.Metrics.History.RunHistoryEntry
+Zaldaryon.Pharos.Metrics.History.RunHistoryEntry.<Clone>$() -> Zaldaryon.Pharos.Metrics.History.RunHistoryEntry!
+Zaldaryon.Pharos.Metrics.History.RunHistoryEntry.BootMs.get -> double?
+Zaldaryon.Pharos.Metrics.History.RunHistoryEntry.BootMs.init -> void
+Zaldaryon.Pharos.Metrics.History.RunHistoryEntry.Branch.get -> string!
+Zaldaryon.Pharos.Metrics.History.RunHistoryEntry.Branch.init -> void
+Zaldaryon.Pharos.Metrics.History.RunHistoryEntry.Commit.get -> string!
+Zaldaryon.Pharos.Metrics.History.RunHistoryEntry.Commit.init -> void
+Zaldaryon.Pharos.Metrics.History.RunHistoryEntry.DurationMs.get -> double?
+Zaldaryon.Pharos.Metrics.History.RunHistoryEntry.DurationMs.init -> void
+Zaldaryon.Pharos.Metrics.History.RunHistoryEntry.Equals(Zaldaryon.Pharos.Metrics.History.RunHistoryEntry? other) -> bool
+Zaldaryon.Pharos.Metrics.History.RunHistoryEntry.Flaky.get -> bool
+Zaldaryon.Pharos.Metrics.History.RunHistoryEntry.Flaky.init -> void
+Zaldaryon.Pharos.Metrics.History.RunHistoryEntry.Kind.get -> string!
+Zaldaryon.Pharos.Metrics.History.RunHistoryEntry.Kind.init -> void
+Zaldaryon.Pharos.Metrics.History.RunHistoryEntry.Outcome.get -> string!
+Zaldaryon.Pharos.Metrics.History.RunHistoryEntry.Outcome.init -> void
+Zaldaryon.Pharos.Metrics.History.RunHistoryEntry.RunHistoryEntry() -> void
+Zaldaryon.Pharos.Metrics.History.RunHistoryEntry.RunId.get -> string!
+Zaldaryon.Pharos.Metrics.History.RunHistoryEntry.RunId.init -> void
+Zaldaryon.Pharos.Metrics.History.RunHistoryEntry.SchemaVersion.get -> int
+Zaldaryon.Pharos.Metrics.History.RunHistoryEntry.SchemaVersion.init -> void
+Zaldaryon.Pharos.Metrics.History.RunHistoryEntry.Test.get -> string!
+Zaldaryon.Pharos.Metrics.History.RunHistoryEntry.Test.init -> void
+Zaldaryon.Pharos.Metrics.History.RunHistoryEntry.TestClass.get -> string!
+Zaldaryon.Pharos.Metrics.History.RunHistoryEntry.TestClass.init -> void
+Zaldaryon.Pharos.Metrics.History.RunHistoryEntry.Testbed.get -> string!
+Zaldaryon.Pharos.Metrics.History.RunHistoryEntry.Testbed.init -> void
+Zaldaryon.Pharos.Metrics.History.RunHistoryEntry.TimestampUtc.get -> System.DateTimeOffset
+Zaldaryon.Pharos.Metrics.History.RunHistoryEntry.TimestampUtc.init -> void
+Zaldaryon.Pharos.Performance.FrameBudgetAttribute
+Zaldaryon.Pharos.Performance.FrameBudgetAttribute.FrameBudgetAttribute() -> void
+Zaldaryon.Pharos.Performance.FrameBudgetAttribute.Version.get -> int
+Zaldaryon.Pharos.Performance.FrameBudgetAttribute.Version.set -> void
+Zaldaryon.Pharos.Performance.PerfBudget
+Zaldaryon.Pharos.Performance.PerfBudgetExceededException
+Zaldaryon.Pharos.Performance.PerfBudgetExceededException.PerfBudgetExceededException(Zaldaryon.Pharos.Performance.PerfBudgetResult! result) -> void
+Zaldaryon.Pharos.Performance.PerfBudgetExceededException.Result.get -> Zaldaryon.Pharos.Performance.PerfBudgetResult!
+Zaldaryon.Pharos.Performance.PerfBudgetResult
+Zaldaryon.Pharos.Performance.PerfBudgetResult.<Clone>$() -> Zaldaryon.Pharos.Performance.PerfBudgetResult!
+Zaldaryon.Pharos.Performance.PerfBudgetResult.BaselineMedian.get -> double?
+Zaldaryon.Pharos.Performance.PerfBudgetResult.BaselineMedian.init -> void
+Zaldaryon.Pharos.Performance.PerfBudgetResult.CandidateMedian.get -> double
+Zaldaryon.Pharos.Performance.PerfBudgetResult.CandidateMedian.init -> void
+Zaldaryon.Pharos.Performance.PerfBudgetResult.CandidateSamples.get -> int
+Zaldaryon.Pharos.Performance.PerfBudgetResult.CandidateSamples.init -> void
+Zaldaryon.Pharos.Performance.PerfBudgetResult.ConfidenceHigh.get -> double?
+Zaldaryon.Pharos.Performance.PerfBudgetResult.ConfidenceHigh.init -> void
+Zaldaryon.Pharos.Performance.PerfBudgetResult.ConfidenceLow.get -> double?
+Zaldaryon.Pharos.Performance.PerfBudgetResult.ConfidenceLow.init -> void
+Zaldaryon.Pharos.Performance.PerfBudgetResult.Deconstruct(out string! MetricName, out Zaldaryon.Pharos.Performance.PerfBudgetVerdict Verdict, out bool Passed, out double CandidateMedian, out double? BaselineMedian, out double? Delta, out double? Ratio, out double? PValue, out double? ConfidenceLow, out double? ConfidenceHigh, out int HistorySamples, out int CandidateSamples, out string? Testbed, out int SeriesVersion, out string! Reason) -> void
+Zaldaryon.Pharos.Performance.PerfBudgetResult.Delta.get -> double?
+Zaldaryon.Pharos.Performance.PerfBudgetResult.Delta.init -> void
+Zaldaryon.Pharos.Performance.PerfBudgetResult.Equals(Zaldaryon.Pharos.Performance.PerfBudgetResult? other) -> bool
+Zaldaryon.Pharos.Performance.PerfBudgetResult.HistorySamples.get -> int
+Zaldaryon.Pharos.Performance.PerfBudgetResult.HistorySamples.init -> void
+Zaldaryon.Pharos.Performance.PerfBudgetResult.MetricName.get -> string!
+Zaldaryon.Pharos.Performance.PerfBudgetResult.MetricName.init -> void
+Zaldaryon.Pharos.Performance.PerfBudgetResult.PValue.get -> double?
+Zaldaryon.Pharos.Performance.PerfBudgetResult.PValue.init -> void
+Zaldaryon.Pharos.Performance.PerfBudgetResult.Passed.get -> bool
+Zaldaryon.Pharos.Performance.PerfBudgetResult.Passed.init -> void
+Zaldaryon.Pharos.Performance.PerfBudgetResult.PerfBudgetResult(string! MetricName, Zaldaryon.Pharos.Performance.PerfBudgetVerdict Verdict, bool Passed, double CandidateMedian, double? BaselineMedian, double? Delta, double? Ratio, double? PValue, double? ConfidenceLow, double? ConfidenceHigh, int HistorySamples, int CandidateSamples, string? Testbed, int SeriesVersion, string! Reason) -> void
+Zaldaryon.Pharos.Performance.PerfBudgetResult.Ratio.get -> double?
+Zaldaryon.Pharos.Performance.PerfBudgetResult.Ratio.init -> void
+Zaldaryon.Pharos.Performance.PerfBudgetResult.Reason.get -> string!
+Zaldaryon.Pharos.Performance.PerfBudgetResult.Reason.init -> void
+Zaldaryon.Pharos.Performance.PerfBudgetResult.SeriesVersion.get -> int
+Zaldaryon.Pharos.Performance.PerfBudgetResult.SeriesVersion.init -> void
+Zaldaryon.Pharos.Performance.PerfBudgetResult.Testbed.get -> string?
+Zaldaryon.Pharos.Performance.PerfBudgetResult.Testbed.init -> void
+Zaldaryon.Pharos.Performance.PerfBudgetResult.Verdict.get -> Zaldaryon.Pharos.Performance.PerfBudgetVerdict
+Zaldaryon.Pharos.Performance.PerfBudgetResult.Verdict.init -> void
+Zaldaryon.Pharos.Performance.PerfBudgetVerdict
+Zaldaryon.Pharos.Performance.PerfBudgetVerdict.Improved = 2 -> Zaldaryon.Pharos.Performance.PerfBudgetVerdict
+Zaldaryon.Pharos.Performance.PerfBudgetVerdict.Inconclusive = 4 -> Zaldaryon.Pharos.Performance.PerfBudgetVerdict
+Zaldaryon.Pharos.Performance.PerfBudgetVerdict.Passed = 0 -> Zaldaryon.Pharos.Performance.PerfBudgetVerdict
+Zaldaryon.Pharos.Performance.PerfBudgetVerdict.Regressed = 1 -> Zaldaryon.Pharos.Performance.PerfBudgetVerdict
+Zaldaryon.Pharos.Performance.PerfBudgetVerdict.Unchanged = 3 -> Zaldaryon.Pharos.Performance.PerfBudgetVerdict
+Zaldaryon.Pharos.Platform.GlRendererInfo.DriverFamily.get -> string!
+Zaldaryon.Pharos.Platform.GlRendererInfo.TestbedKey.get -> string!
+const Zaldaryon.Pharos.Metrics.History.History.StoreVariable = "PHAROS_HISTORY_STORE" -> string!
+const Zaldaryon.Pharos.Metrics.History.MetricHistoryStore.CurrentSchemaVersion = 1 -> int
+const Zaldaryon.Pharos.Metrics.History.MetricHistoryStore.DefaultFileName = "history.jsonl" -> string!
+const Zaldaryon.Pharos.Metrics.History.MetricHistoryStore.MaxFileBytes = 104857600 -> long
+const Zaldaryon.Pharos.Metrics.History.MetricHistoryStore.MaxRecordsPerRead = 500000 -> int
+const Zaldaryon.Pharos.Metrics.History.MetricHistoryStore.MetricKind = "metric" -> string!
+const Zaldaryon.Pharos.Metrics.History.MetricHistoryStore.RunKind = "run" -> string!
+const Zaldaryon.Pharos.Performance.PerfBudget.DefaultAlpha = 0.05 -> double
+const Zaldaryon.Pharos.Performance.PerfBudget.DefaultMinEffect = 0.05 -> double
+override Zaldaryon.Pharos.Metrics.History.HistoryReadResult.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Metrics.History.HistoryReadResult.GetHashCode() -> int
+override Zaldaryon.Pharos.Metrics.History.HistoryReadResult.ToString() -> string!
+override Zaldaryon.Pharos.Metrics.History.HistoryWindow.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Metrics.History.HistoryWindow.GetHashCode() -> int
+override Zaldaryon.Pharos.Metrics.History.HistoryWindow.ToString() -> string!
+override Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.GetHashCode() -> int
+override Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.ToString() -> string!
+override Zaldaryon.Pharos.Metrics.History.RunHistoryEntry.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Metrics.History.RunHistoryEntry.GetHashCode() -> int
+override Zaldaryon.Pharos.Metrics.History.RunHistoryEntry.ToString() -> string!
+override Zaldaryon.Pharos.Performance.PerfBudgetResult.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Performance.PerfBudgetResult.GetHashCode() -> int
+override Zaldaryon.Pharos.Performance.PerfBudgetResult.ToString() -> string!
+static Zaldaryon.Pharos.Metrics.CollectMetricsAttribute.ResolveVersion(System.Type! testClass, System.Reflection.MethodInfo? method) -> int
+static Zaldaryon.Pharos.Metrics.History.History.Last(int count, string? testbed = null, int seriesVersion = 1, string? storePath = null, string? branch = null, string? test = null) -> Zaldaryon.Pharos.Metrics.History.HistoryWindow!
+static Zaldaryon.Pharos.Metrics.History.History.Open(string! path) -> Zaldaryon.Pharos.Metrics.History.MetricHistoryStore!
+static Zaldaryon.Pharos.Metrics.History.HistoryReadResult.operator !=(Zaldaryon.Pharos.Metrics.History.HistoryReadResult? left, Zaldaryon.Pharos.Metrics.History.HistoryReadResult? right) -> bool
+static Zaldaryon.Pharos.Metrics.History.HistoryReadResult.operator ==(Zaldaryon.Pharos.Metrics.History.HistoryReadResult? left, Zaldaryon.Pharos.Metrics.History.HistoryReadResult? right) -> bool
+static Zaldaryon.Pharos.Metrics.History.HistoryWindow.operator !=(Zaldaryon.Pharos.Metrics.History.HistoryWindow? left, Zaldaryon.Pharos.Metrics.History.HistoryWindow? right) -> bool
+static Zaldaryon.Pharos.Metrics.History.HistoryWindow.operator ==(Zaldaryon.Pharos.Metrics.History.HistoryWindow? left, Zaldaryon.Pharos.Metrics.History.HistoryWindow? right) -> bool
+static Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.operator !=(Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry? left, Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry? right) -> bool
+static Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry.operator ==(Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry? left, Zaldaryon.Pharos.Metrics.History.MetricHistoryEntry? right) -> bool
+static Zaldaryon.Pharos.Metrics.History.MetricHistoryStore.ResolveFilePath(string! path) -> string!
+static Zaldaryon.Pharos.Metrics.History.RunHistoryEntry.operator !=(Zaldaryon.Pharos.Metrics.History.RunHistoryEntry? left, Zaldaryon.Pharos.Metrics.History.RunHistoryEntry? right) -> bool
+static Zaldaryon.Pharos.Metrics.History.RunHistoryEntry.operator ==(Zaldaryon.Pharos.Metrics.History.RunHistoryEntry? left, Zaldaryon.Pharos.Metrics.History.RunHistoryEntry? right) -> bool
+static Zaldaryon.Pharos.Performance.FrameBaseline.Assert(Zaldaryon.Pharos.Performance.FrameMeasurement! measurement, Zaldaryon.Pharos.Metrics.History.HistoryWindow! against, string! metric) -> Zaldaryon.Pharos.Performance.PerfBudgetResult!
+static Zaldaryon.Pharos.Performance.FrameBaseline.Assert(Zaldaryon.Pharos.Performance.FrameMeasurement! measurement, Zaldaryon.Pharos.Metrics.History.HistoryWindow! against, string! metric, double minEffect) -> Zaldaryon.Pharos.Performance.PerfBudgetResult!
+static Zaldaryon.Pharos.Performance.FrameBaseline.Check(Zaldaryon.Pharos.Performance.FrameMeasurement! measurement, Zaldaryon.Pharos.Metrics.History.HistoryWindow! against, string! metric) -> Zaldaryon.Pharos.Performance.PerfBudgetResult!
+static Zaldaryon.Pharos.Performance.FrameBaseline.Check(Zaldaryon.Pharos.Performance.FrameMeasurement! measurement, Zaldaryon.Pharos.Metrics.History.HistoryWindow! against, string! metric, double minEffect) -> Zaldaryon.Pharos.Performance.PerfBudgetResult!
+static Zaldaryon.Pharos.Performance.FrameBudgetAttribute.ResolveVersion(System.Type! testClass, System.Reflection.MethodInfo? method) -> int
+static Zaldaryon.Pharos.Performance.PerfBudget.AssertAbsolute(string! metricName, double measured, double limit, Zaldaryon.Pharos.Metrics.MetricDirection direction = Zaldaryon.Pharos.Metrics.MetricDirection.LowerIsBetter) -> Zaldaryon.Pharos.Performance.PerfBudgetResult!
+static Zaldaryon.Pharos.Performance.PerfBudget.AssertNoRegression(Zaldaryon.Pharos.Metrics.MetricSeries! series, Zaldaryon.Pharos.Metrics.History.HistoryWindow! against) -> Zaldaryon.Pharos.Performance.PerfBudgetResult!
+static Zaldaryon.Pharos.Performance.PerfBudget.AssertNoRegression(Zaldaryon.Pharos.Metrics.MetricSeries! series, Zaldaryon.Pharos.Metrics.History.HistoryWindow! against, double alpha, double minEffect) -> Zaldaryon.Pharos.Performance.PerfBudgetResult!
+static Zaldaryon.Pharos.Performance.PerfBudget.AssertNoRegression(string! metricName, System.Collections.Generic.IReadOnlyList<double>! candidateSamples, Zaldaryon.Pharos.Metrics.History.HistoryWindow! against, Zaldaryon.Pharos.Metrics.MetricDirection direction = Zaldaryon.Pharos.Metrics.MetricDirection.LowerIsBetter, Zaldaryon.Pharos.Metrics.MetricClock clock = Zaldaryon.Pharos.Metrics.MetricClock.Stopwatch, double alpha = 0.05, double minEffect = 0.05, int bootstrapSamples = 2000, int seed = 20261019) -> Zaldaryon.Pharos.Performance.PerfBudgetResult!
+static Zaldaryon.Pharos.Performance.PerfBudget.CheckAbsolute(string! metricName, double measured, double limit, Zaldaryon.Pharos.Metrics.MetricDirection direction = Zaldaryon.Pharos.Metrics.MetricDirection.LowerIsBetter) -> Zaldaryon.Pharos.Performance.PerfBudgetResult!
+static Zaldaryon.Pharos.Performance.PerfBudget.CheckNoRegression(Zaldaryon.Pharos.Metrics.MetricSeries! series, Zaldaryon.Pharos.Metrics.History.HistoryWindow! against) -> Zaldaryon.Pharos.Performance.PerfBudgetResult!
+static Zaldaryon.Pharos.Performance.PerfBudget.CheckNoRegression(Zaldaryon.Pharos.Metrics.MetricSeries! series, Zaldaryon.Pharos.Metrics.History.HistoryWindow! against, double alpha, double minEffect) -> Zaldaryon.Pharos.Performance.PerfBudgetResult!
+static Zaldaryon.Pharos.Performance.PerfBudget.CheckNoRegression(string! metricName, System.Collections.Generic.IReadOnlyList<double>! candidateSamples, Zaldaryon.Pharos.Metrics.History.HistoryWindow! against, Zaldaryon.Pharos.Metrics.MetricDirection direction = Zaldaryon.Pharos.Metrics.MetricDirection.LowerIsBetter, Zaldaryon.Pharos.Metrics.MetricClock clock = Zaldaryon.Pharos.Metrics.MetricClock.Stopwatch, double alpha = 0.05, double minEffect = 0.05, int bootstrapSamples = 2000, int seed = 20261019) -> Zaldaryon.Pharos.Performance.PerfBudgetResult!
+static Zaldaryon.Pharos.Performance.PerfBudgetResult.operator !=(Zaldaryon.Pharos.Performance.PerfBudgetResult? left, Zaldaryon.Pharos.Performance.PerfBudgetResult? right) -> bool
+static Zaldaryon.Pharos.Performance.PerfBudgetResult.operator ==(Zaldaryon.Pharos.Performance.PerfBudgetResult? left, Zaldaryon.Pharos.Performance.PerfBudgetResult? right) -> bool
+static Zaldaryon.Pharos.Platform.GlRendererInfo.BuildTestbedKey(string! osKey, string! driverFamily) -> string!
+static Zaldaryon.Pharos.Platform.GlRendererInfo.ClassifyDriverFamily(string? vendor, string? renderer) -> string!
+static Zaldaryon.Pharos.Platform.GlRendererInfo.CurrentOsKey() -> string!

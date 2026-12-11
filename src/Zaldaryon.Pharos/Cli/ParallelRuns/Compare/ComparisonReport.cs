@@ -149,6 +149,18 @@ internal static class ComparisonReport
         return JsonSerializer.Serialize(report, s_json);
     }
 
+    /// <summary>Reads a report <see cref="Json"/> wrote.</summary>
+    /// <param name="json">The report.</param>
+    /// <exception cref="FormatException">The text is not a version 1 comparison report.</exception>
+    public static CompareReport ReadJson(string json)
+    {
+        CompareReport? report = JsonSerializer.Deserialize<CompareReport>(json, s_json);
+        return report is { SchemaVersion: 1, Baseline: not null, Metrics: not null, OverBudget: not null,
+            NewFailures: not null, Fixed: not null, Added: not null, Vanished: not null }
+            ? report
+            : throw new FormatException("Not a pharos compare JSON report (schema version 1).");
+    }
+
     /// <summary>The tests whose outcome differs, for the JSON report.</summary>
     /// <param name="result">The comparison.</param>
     public static IReadOnlyList<TestChange> ChangedTests(ComparisonResult result) =>

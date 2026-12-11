@@ -169,7 +169,7 @@ tests on both sides, alternating and repeating them:
 pharos compare tests/MyMod.Tests --baseline origin/main --repeat 5 --budgets pharos.compare.json
 ```
 
-See [Comparing Before and After](docs/compare.md).
+See [Comparing Before and After](docs/compare.md), and [Metric History](docs/metric-history.md) for trends, budgets over recent runs and a pull request comment.
 
 To build a test world, stamp in a WorldEdit schematic, or boot each class from a saved world that
 `pharos fixture` made from a builder test:
@@ -319,6 +319,7 @@ See the [inspection API reference](docs/inspection-api.md) for method signatures
 - [Metrics](docs/metrics.md): Named per-test metrics, automatic frame/tick/memory/GL/network/world collectors, and the `result.json` schema
 - [Comparing Before and After](docs/compare.md): `pharos compare`, which runs the same tests against a baseline and reports each metric's delta, verdict and budget
 - [Server Profiling](docs/server-profiling.md): `Server.Profile.MeasureAsync`, which breaks a measured stretch of ticks down by system, mod, block entity, entity, behavior, AI task and player traffic
+- [Metric History](docs/metric-history.md): `pharos history`, `pharos dashboard`, budgets over recent runs and the pull request comment action
 - [World Metrics](docs/world-metrics.md): `Server.Worldgen`, `Server.Saves` and `Server.WorldStats`, which attribute generation by pass and handler, split a save by category and mod data key, and count the loaded world
 - [Mod Loading](docs/mod-loading.md): `Server.Mods` and `Client.Mods`, plus [mod-pack conflict analysis](docs/mod-packs.md) for Harmony, asset patches, registries, restore, smoke and bisect
 - [Content Sweep](docs/content-sweep.md): `[ContentSweep]` and `ContentSweep.RunAsync`, which place, break, round-trip and spawn each code from a mod

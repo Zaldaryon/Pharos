@@ -1,0 +1,116 @@
+name: Pharos compare comment
+description: Run pharos compare (or read its JSON report) and keep one sticky comment on the pull request.
+
+# The calling job checks out the repository and, when this action runs the comparison itself, sets
+# up .NET and Vintage Story and uses fetch-depth: 0 so the baseline ref exists. Posting needs
+# `pull-requests: write`; without it, as on a fork, the comment goes to the step summary only.
+
+inputs:
+  test-project:
+    description: Test project or assembly to compare. Not needed with comparison-json.
+    default: ""
+  baseline:
+    description: What to compare against; see docs/compare.md.
+    default: ${{ github.event.pull_request.base.sha }}
+  comparison-json:
+    description: A report written by `pharos compare --json`; nothing is run when set.
+    default: ""
+  repeat:
+    description: Runs per side.
+    default: "5"
+  filter:
+    description: A dotnet test filter.
+    default: ""
+  budgets:
+    description: Path to pharos.compare.json.
+    default: ""
+  testbed:
+    description: Testbed key named in the comment, such as linux-llvmpipe.
+    default: ""
+  report-url:
+    description: Link to the full report. Defaults to this workflow run.
+    default: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+  dashboard-url:
+    description: Root of a `pharos dashboard` site, for trend links.
+    default: ""
+  pharos-version:
+    description: Zaldaryon.Pharos.Cli version to install when `pharos` is not on PATH.
+    default: ""
+  comment-key:
+    description: Distinguishes sticky comments when a matrix posts several.
+    default: default
+  fail-over-budget:
+    description: Fail the step when a metric is over budget.
+    default: "true"
+  github-token:
+    description: Token used to post the comment.
+    default: ${{ github.token }}
+
+runs:
+  using: composite
+  steps:
+    - name: Compare
+      id: compare
+      shell: bash
+      env:
+        TEST_PROJECT: ${{ inputs.test-project }}
+        BASELINE: ${{ inputs.baseline }}
+        COMPARISON_JSON: ${{ inputs.comparison-json }}
+        REPEAT: ${{ inputs.repeat }}
+        FILTER: ${{ inputs.filter }}
+        BUDGETS: ${{ inputs.budgets }}
+        TESTBED: ${{ inputs.testbed }}
+        REPORT_URL: ${{ inputs.report-url }}
+        DASHBOARD_URL: ${{ inputs.dashboard-url }}
+        PHAROS_TOOL_VERSION: ${{ inputs.pharos-version }}
+      run: |
+        set -euo pipefail
+        if ! command -v pharos > /dev/null; then
+          version_arg=()
+          [ -z "$PHAROS_TOOL_VERSION" ] || version_arg=(--version "$PHAROS_TOOL_VERSION")
+          dotnet tool install Zaldaryon.Pharos.Cli --tool-path "$RUNNER_TEMP/pharos-tool" "${version_arg[@]}" || exit 2
+          PATH="$RUNNER_TEMP/pharos-tool:$PATH"
+        fi
+
+        work=$(mktemp -d "$RUNNER_TEMP/pharos-comment.XXXXXX")
+        json="$COMPARISON_JSON"
+        if [ -z "$json" ]; then
+          if [ -z "$TEST_PROJECT" ] || [ -z "$BASELINE" ]; then
+            echo "::error::Set test-project and baseline, or comparison-json."
+            exit 2
+          fi
+          json="$work/compare.json"
+          args=(--baseline "$BASELINE" --repeat "$REPEAT" --json "$json" --results-dir "$work/runs")
+          [ -z "$FILTER" ] || args+=(--filter "$FILTER")
+          [ -z "$BUDGETS" ] || args+=(--budgets "$BUDGETS")
+          # The shell runs with -e: collect the status in the same command, 1 means over budget.
+          code=0
+          pharos compare "$TEST_PROJECT" "${args[@]}" || code=$?
+          [ "$code" -le 1 ] || exit "$code"
+        fi
+
+        args=(--from-json "$json" --comment "$work/comment.md")
+        [ -z "$TESTBED" ] || args+=(--testbed "$TESTBED")
+        [ -z "$REPORT_URL" ] || args+=(--report-url "$REPORT_URL")
+        [ -z "$DASHBOARD_URL" ] || args+=(--dashboard-url "$DASHBOARD_URL")
+        code=0
+        pharos compare "${args[@]}" || code=$?
+        [ "$code" -le 1 ] || exit "$code"
+        echo "comment=$work/comment.md" >> "$GITHUB_OUTPUT"
+        echo "over-budget=$code" >> "$GITHUB_OUTPUT"
+
+    - name: Comment on the pull request
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        COMMENT_FILE: ${{ steps.compare.outputs.comment }}
+        COMMENT_KEY: ${{ inputs.comment-key }}
+        ACTION_DIR: ${{ github.action_path }}
+      run: python3 -I "$ACTION_DIR/post_comment.py" "$COMMENT_FILE" --key "$COMMENT_KEY"
+
+    - name: Fail when over budget
+      if: inputs.fail-over-budget == 'true' && steps.compare.outputs.over-budget == '1'
+      shell: bash
+      run: |
+        echo "::error::A metric is over budget; see the comparison."
+        exit 1

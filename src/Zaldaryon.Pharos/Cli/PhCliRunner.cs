@@ -119,6 +119,20 @@ public static class PhCliRunner
                     stdout.WriteLine(ParallelRuns.DiffCommand.HelpText);
                     return ExitCodeSuccess;
 
+                case "history":
+                    return ParallelRuns.History.HistoryCommand.Run(args[1..], stdout, stderr);
+
+                case "dashboard":
+                    return ParallelRuns.History.DashboardCommand.Run(args[1..], stdout, stderr);
+
+                case "help" when args.Length > 1 && args[1] == "history":
+                    stdout.WriteLine(ParallelRuns.History.HistoryCommand.HelpText);
+                    return ExitCodeSuccess;
+
+                case "help" when args.Length > 1 && args[1] == "dashboard":
+                    stdout.WriteLine(ParallelRuns.History.DashboardCommand.HelpText);
+                    return ExitCodeSuccess;
+
                 case "fixture":
                     return ParallelRuns.FixtureCommand.Run(args[1..], stdout, stderr);
 
@@ -357,6 +371,8 @@ public static class PhCliRunner
           run               Run a test assembly's classes in parallel worker processes
           diff              Compare two test runs (TRX files) and gate on regressions
           compare           Compare the same tests against a baseline, per metric
+          history           Record and export metric history
+          dashboard         Generate a static trend site from metric history
           report            Write an HTML page, a Markdown summary and timings from a run
           doctor            Check that this machine can run a Pharos suite
           init              Write a test project for a mod
