@@ -192,13 +192,15 @@ jobs:
           fi
           pharos smoke --mod "$mod" --artifacts "$RESULTS/smoke"
 
+      # One history per OS, game version, test project and artifact name, so the calls of one run
+      # neither read each other's numbers nor compete for one key. A failed job saves nothing.
       - name: Restore metric history
         if: inputs.history
         uses: actions/cache@v4
         with:
           path: ${{ github.workspace }}/pharos-history
-          key: pharos-history-${{ matrix.os }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: pharos-history-${{ matrix.os }}-
+          key: pharos-history-${{ matrix.os }}-${{ inputs.game-version }}-${{ inputs.test-project }}-${{ inputs.artifact-name }}#${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: pharos-history-${{ matrix.os }}-${{ inputs.game-version }}-${{ inputs.test-project }}-${{ inputs.artifact-name }}#
 
       - name: Test
         env:
