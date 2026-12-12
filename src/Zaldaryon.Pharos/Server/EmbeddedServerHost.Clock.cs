@@ -62,7 +62,9 @@ public sealed partial class EmbeddedServerHost
     /// <remarks>
     /// The simulated time starts where the server's time is: the first <c>dt</c> each system and
     /// listener gets afterwards still includes the real time since it last ran. Every one after
-    /// that is exact.
+    /// that is exact. The time at the start is the server's uptime, which depends on how long it took
+    /// to boot, and the game reads its uptime too: for its first 30 seconds, a creature nobody attacked
+    /// counts as attacked recently. A replay that compares hosts should start past that window.
     /// </remarks>
     /// <param name="tickMs">How far each tick moves the server's time, from 1 to 1000 milliseconds.</param>
     /// <param name="followCalendar">
