@@ -141,7 +141,7 @@ public static class PhCliRunner
                     return ExitCodeSuccess;
 
                 case "help" when args.Length > 1 && args[1] == "run":
-                    stdout.WriteLine(ParallelRuns.RunCommand.HelpText);
+                    ParallelRuns.RunCommand.WriteHelp(stdout);
                     return ExitCodeSuccess;
 
                 case "help" when args.Length == 1:

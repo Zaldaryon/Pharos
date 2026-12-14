@@ -1,4 +1,5 @@
 using System.IO.Compression;
+using System.Reflection;
 using Xunit;
 using Zaldaryon.Pharos.Core;
 using Zaldaryon.Pharos.XUnit;
@@ -24,6 +25,30 @@ public sealed class ModProjectTests
         Assert.True(File.Exists(Path.Combine(expectedOutput, "PharosProjectMod.dll")));
         Assert.True(File.Exists(Path.Combine(expectedOutput, "PharosProjectMod.pdb")));
         Assert.True(File.Exists(Path.Combine(expectedOutput, "modinfo.json")));
+    }
+
+    [Fact]
+    public async Task CoverageProbe_IsLoadedFromTheBuiltModAssembly()
+    {
+        string modDirectory = Assert.Single(ScenarioAttributes.ServerMods(typeof(FromProjectScenario)));
+        Assembly mod = Assembly.LoadFrom(Path.Combine(modDirectory, "PharosProjectMod.dll"));
+        MethodInfo probe = mod.GetType("PharosProjectMod.PharosProjectModSystem")!
+            .GetMethod("CoverageProbe", BindingFlags.Public | BindingFlags.Static)!;
+
+        MethodInfo scenarioMethod = typeof(CoverageProbeScenario).GetMethod(nameof(CoverageProbeScenario.Run))!;
+        ScenarioExecutionResult result = await ScenarioEngine.ExecuteAsync(new ScenarioExecutionRequest
+        {
+            DisplayName = "Coverage probe scenario",
+            TestClass = typeof(CoverageProbeScenario),
+            Method = scenarioMethod,
+            BodyInvoker = _ =>
+            {
+                Assert.Equal(42, (int)probe.Invoke(null, [41])!);
+                return Task.CompletedTask;
+            },
+        });
+
+        Assert.Equal(ScenarioOutcome.Passed, result.Outcome);
     }
 
     [Theory]
@@ -237,6 +262,11 @@ public sealed class ModProjectTests
 
     [ServerMods(FromProject = ProjectPath, HotReload = true)]
     private sealed class FromProjectScenario { }
+
+    private sealed class CoverageProbeScenario
+    {
+        public static Task Run() => Task.CompletedTask;
+    }
 
     [ServerMods(HotReload = true)]
     private sealed class HotReloadWithoutProjectScenario { }

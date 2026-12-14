@@ -59,6 +59,69 @@ public class RunOptionsTests
     }
 
     [Fact]
+    public void CoverageOptions_AreReadAndCoverageIsImplied()
+    {
+        RunOptions options = RunOptions.Parse(
+            ["My.Tests.dll", "--coverage-include", "MyMod*.dll", "--coverage-include", "Other.dll", "--coverage-per-test"])!;
+
+        Assert.True(options.Coverage);
+        Assert.True(options.CoveragePerTest);
+        Assert.Equal(["MyMod*.dll", "Other.dll"], options.CoverageIncludes);
+    }
+
+    [Theory]
+    [InlineData("mods/MyMod.dll")]
+    [InlineData("mods\\MyMod.dll")]
+    public void CoverageInclude_RejectsDirectoryPaths(string include)
+    {
+        ArgumentException error = Assert.Throws<ArgumentException>(() => RunOptions.Parse(["My.Tests.dll", "--coverage-include", include]));
+
+        Assert.Contains("assembly filename glob", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void RunHelp_PrintsCoverageOptions()
+    {
+        StringWriter help = new();
+
+        RunCommand.WriteHelp(help);
+
+        Assert.Contains("--coverage-include <glob>", help.ToString(), StringComparison.Ordinal);
+        Assert.Contains("--coverage-per-test", help.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void CoverageSettings_WritesStructuredCoberturaConfiguration()
+    {
+        string directory = Path.Combine(Path.GetTempPath(), "pharos-coverage-settings-" + Guid.NewGuid().ToString("N"));
+        string path = Path.Combine(directory, "settings.xml");
+        try
+        {
+            CoverageSettings settings = new([@".*[/\\]MyMod\.dll$"], [Path.Combine(directory, "symbols")]);
+
+            settings.Write(path);
+
+            XDocument document = XDocument.Load(path);
+            Assert.Contains(@".*[/\\]MyMod\.dll$", document.Descendants("ModulePath").Select(element => element.Value));
+            Assert.Equal(Path.Combine(directory, "symbols"), document.Descendants("Path").Single().Value);
+            Assert.Equal("True", document.Descendants("EnableDynamicManagedInstrumentation").Single().Value);
+        }
+        finally
+        {
+            if (Directory.Exists(directory)) Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Theory]
+    [InlineData("scenario-00001.cobertura.xml", true)]
+    [InlineData("../scenario-00001.cobertura.xml", false)]
+    [InlineData("..\\scenario-00001.cobertura.xml", false)]
+    [InlineData("/tmp/scenario-00001.cobertura.xml", false)]
+    [InlineData("scenario-.cobertura.xml", false)]
+    public void CoverageSnapshotFileName_OnlyAllowsGeneratedLeafNames(string? fileName, bool expected) =>
+        Assert.Equal(expected, CoverageRun.IsSnapshotFileName(fileName));
+
+    [Fact]
     public async Task DebugClass_RejectsParallelWorkersBeforeResolvingAssembly()
     {
         RunOptions options = new() { Target = "missing.dll", DebugClass = "Ns.Probe", Parallel = 2 };

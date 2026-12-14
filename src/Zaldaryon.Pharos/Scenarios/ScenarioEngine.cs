@@ -140,6 +140,19 @@ public static class ScenarioEngine
     /// </summary>
     public static async ValueTask<ScenarioExecutionResult> ExecuteAsync(ScenarioExecutionRequest request)
     {
+        try
+        {
+            return await ExecuteCoreAsync(request).ConfigureAwait(false);
+        }
+        finally
+        {
+            await ScenarioCoverageSnapshot.CaptureAsync(
+                request.FullyQualifiedName ?? $"{request.TestClass.FullName}.{request.Method.Name}", request.DisplayName).ConfigureAwait(false);
+        }
+    }
+
+    private static async ValueTask<ScenarioExecutionResult> ExecuteCoreAsync(ScenarioExecutionRequest request)
+    {
         // 1. Evaluate gates
         ScenarioGateResult gate = ScenarioGate.Evaluate(request.TestClass, request.Method);
         if (gate.Exception != null)
