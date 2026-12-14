@@ -78,6 +78,15 @@ public static partial class RunCommand
           pharos run tests/MyMod.Tests --list
         """;
 
+    internal static void WriteHelp(TextWriter writer)
+    {
+        writer.WriteLine(HelpText);
+        writer.WriteLine("Coverage options:");
+        writer.WriteLine("  --coverage               Measure declared mod assemblies with dotnet-coverage");
+        writer.WriteLine("  --coverage-include <glob> Include a mod DLL filename glob (repeatable)");
+        writer.WriteLine("  --coverage-per-test      Write one isolated coverage snapshot per Pharos scenario");
+    }
+
     /// <summary>Runs <c>pharos run</c> with the arguments that follow <c>run</c>.</summary>
     public static int Run(IReadOnlyList<string> args, TextWriter stdout, TextWriter stderr)
     {
@@ -90,13 +99,13 @@ public static partial class RunCommand
         {
             stderr.WriteLine($"Error: {ex.Message}");
             stderr.WriteLine();
-            stderr.WriteLine(HelpText);
+            WriteHelp(stderr);
             return ExitError;
         }
 
         if (options == null)
         {
-            stdout.WriteLine(HelpText);
+            WriteHelp(stdout);
             return ExitPassed;
         }
 
@@ -126,6 +135,7 @@ public static partial class RunCommand
 
     internal static async Task<int> RunAsync(RunOptions options, TextWriter stdout, TextWriter stderr, CancellationToken ct)
     {
+        options = options with { Coverage = options.Coverage || options.CoveragePerTest || options.CoverageIncludes.Count > 0 };
         if (options.DebugClass is { } debugClass)
         {
             string? error = DebugClassOptionError(options, debugClass);
@@ -240,6 +250,7 @@ public static partial class RunCommand
                 Repeat = 1,
                 UntilFail = false,
                 Max = null,
+                CoverageRunIndex = number,
                 ResultsDirectory = runDirectory,
                 TrxPath = runTrx,
             }, stdout, stderr, ct).ConfigureAwait(false);
@@ -295,6 +306,7 @@ public static partial class RunCommand
             return "--debug-class does not write run artifacts; remove --results-dir.";
         if (options.Json || options.TrxPath != null || options.ManifestPath != null || options.ReportDirectory != null || options.TimingsPath != null)
             return "--debug-class does not write JSON, TRX, report, or timing artifacts.";
+        if (options.Coverage) return "--debug-class cannot collect coverage; use the worker-based run mode.";
         if (options.Xvfb == XvfbMode.Always) return "--debug-class runs in the current process; launch Pharos under xvfb-run instead of using --xvfb always.";
         return null;
     }
@@ -381,6 +393,9 @@ public static partial class RunCommand
             output.Note($"Shard {shard.Index}/{shard.Total}: {groups.Count} group(s), {groups.Sum(g => g.Tests.Count)} test(s).");
         }
 
+        if (options.CoveragePerTest)
+            groups = groups.SelectMany(group => group.Tests.Select(test => new TestGroup(test, [test]))).ToArray();
+
         output.Listed(assembly, groups);
 
         if (options.ListOnly)
@@ -441,6 +456,22 @@ public static partial class RunCommand
         if (string.IsNullOrEmpty(userArtifacts) && Directory.Exists(artifacts)) Directory.Delete(artifacts, recursive: true);
 
         Worker worker = new(dotnet, assembly, workers, options.Filter, environment, options.WorkingDirectory, runner);
+        CoverageRun? coverage = null;
+        if (options.Coverage)
+        {
+            try
+            {
+                coverage = CoverageRun.Create(assembly, options, results, artifacts);
+                await coverage.StartSharedAsync(ct).ConfigureAwait(false);
+            }
+            catch (RunSetupException ex)
+            {
+                if (coverage != null) await coverage.DisposeAsync().ConfigureAwait(false);
+                stderr.WriteLine($"Error: {ex.Message}");
+                return ExitError;
+            }
+        }
+        await using CoverageRun? coverageLifetime = coverage;
         double scale = TimeoutScale();
         TimeSpan timeout = options.WorkerTimeout * scale;
         TimeSpan testTimeout = options.TestTimeout * scale;
@@ -475,16 +506,52 @@ public static partial class RunCommand
                 [Reporting.FailureArtifactWriter.DirectoryVariable] = Path.Combine(artifacts, $"worker-{index}"),
                 [Zaldaryon.Pharos.Scenarios.ScenarioAttemptManifestWriter.DirectoryVariable] = Path.Combine(attemptsDirectory, $"worker-{index}"),
             };
+            if (coverage != null)
+            {
+                own["DOTNET_COVERAGE_TELEMETRY_OPTOUT"] = "1";
+                own["DOTNET_COVERAGE_NOLOGO"] = "1";
+            }
+            CoverageRun? workerCoverageRun = coverage;
+            CoverageRun.WorkerCoverageSession? sharedCoverage = workerCoverageRun?.SharedWorkerSession;
             running.Add(Task.Run(async () =>
             {
+                CoverageRun.WorkerCoverageSession? workerCoverage = sharedCoverage;
                 try
                 {
-                    WorkerOutcome outcome = await worker.RunAsync(group, index, xvfb ? 100 + (slot * 10) : null, testTimeout, timeout, own, exactDiscovery, ct).ConfigureAwait(false);
+                    if (workerCoverageRun != null && sharedCoverage == null && options.CoveragePerTest)
+                    {
+                        try
+                        {
+                            workerCoverage = await workerCoverageRun.StartWorkerAsync(index, ct).ConfigureAwait(false);
+                            foreach ((string key, string value) in workerCoverageRun.WorkerEnvironment(workerCoverage)) own[key] = value;
+                        }
+                        catch (Exception ex) when (ex is RunSetupException or IOException or UnauthorizedAccessException or InvalidOperationException)
+                        {
+                            output.Note($"Coverage collector for worker {index} could not start: {ex.Message}");
+                            workerCoverageRun.RecordFailure($"Coverage collector for worker {index} could not start: {ex.Message}");
+                            workerCoverage = null;
+                        }
+                    }
+                    else if (workerCoverageRun != null)
+                    {
+                        foreach ((string key, string value) in workerCoverageRun.WorkerEnvironment(workerCoverage)) own[key] = value;
+                    }
+
+                    WorkerOutcome outcome = await worker.RunAsync(group, index, xvfb ? 100 + (slot * 10) : null, testTimeout, timeout, own, exactDiscovery, ct, workerCoverage).ConfigureAwait(false);
                     output.GroupFinished(outcome, Interlocked.Increment(ref finished), groups.Count);
                     return outcome;
                 }
                 finally
                 {
+                    if (workerCoverage != null && options.CoveragePerTest)
+                    {
+                        try { await workerCoverageRun!.FinishWorkerAsync(workerCoverage, CancellationToken.None).ConfigureAwait(false); }
+                        catch (Exception ex) when (ex is RunSetupException or IOException or UnauthorizedAccessException or InvalidOperationException)
+                        {
+                            workerCoverageRun!.RecordFailure($"Coverage for worker {index} failed: {ex.Message}");
+                            output.Note($"Coverage for worker {index} failed: {ex.Message}");
+                        }
+                    }
                     freeSlots.Enqueue(slot);
                     slots.Release();
                 }
@@ -493,6 +560,17 @@ public static partial class RunCommand
 
         WorkerOutcome[] outcomes = await Task.WhenAll(running).ConfigureAwait(false);
         watch.Stop();
+
+        bool coverageFailed = false;
+        if (coverage != null)
+        {
+            try { await coverage.FinishAsync(output.Note, CancellationToken.None).ConfigureAwait(false); }
+            catch (Exception ex) when (ex is RunSetupException or IOException or UnauthorizedAccessException or FormatException or System.Xml.XmlException)
+            {
+                stderr.WriteLine($"Error: coverage collection failed: {ex.Message}");
+                coverageFailed = true;
+            }
+        }
 
         // Groups never started because the run was cancelled fail too.
         List<TrxResult> notStarted = groups.Skip(running.Count)
@@ -546,7 +624,7 @@ public static partial class RunCommand
         output.Summary(summary);
         bool infrastructureFailed = outcomes.Any(outcome => outcome.Crashed || outcome.TimedOut || outcome.Lost.Count > 0) || notStarted.Count > 0;
         bool testsFailed = Trx.Results(merged).Any(result => result.Failed && !quarantined.Contains((result.FullyQualifiedName, result.TestName)));
-        return infrastructureFailed || testsFailed || ct.IsCancellationRequested ? ExitFailed : ExitPassed;
+        return infrastructureFailed || testsFailed || coverageFailed || ct.IsCancellationRequested ? ExitFailed : ExitPassed;
     }
 
     internal static IReadOnlyList<(string FullyQualifiedName, string DisplayName)> FailedRows(string path)

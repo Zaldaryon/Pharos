@@ -286,6 +286,18 @@ internal sealed class ScenarioTestRunner(
     // They go to the test's output, where test explorers and trx files show it.
     protected override async Task<Tuple<decimal, string>> InvokeTestAsync(ExceptionAggregator aggregator)
     {
+        try
+        {
+            return await InvokeScenarioTestAsync(aggregator).ConfigureAwait(false);
+        }
+        finally
+        {
+            await Zaldaryon.Pharos.Scenarios.ScenarioCoverageSnapshot.CaptureAsync($"{TestClass.FullName}.{TestMethod.Name}", Test.DisplayName).ConfigureAwait(false);
+        }
+    }
+
+    private async Task<Tuple<decimal, string>> InvokeScenarioTestAsync(ExceptionAggregator aggregator)
+    {
         ScenarioAttemptPolicy policy;
         try { policy = ScenarioAttemptPolicy.Read(TestMethod); }
         catch (Exception ex)

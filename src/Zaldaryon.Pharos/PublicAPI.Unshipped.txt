@@ -21,6 +21,12 @@ static Zaldaryon.Pharos.Server.VoxelShape.Layer(int y, params string![]! rows) -
 static Zaldaryon.Pharos.Server.VoxelShape.Layers(params string![]![]! layers) -> Zaldaryon.Pharos.Server.VoxelShape!
 static Zaldaryon.Pharos.Server.VoxelShape.Of(params Vintagestory.API.MathTools.Vec3i![]! voxels) -> Zaldaryon.Pharos.Server.VoxelShape!
 static Zaldaryon.Pharos.Server.VoxelShape.Rotate(Zaldaryon.Pharos.Server.VoxelShape! shape, int quarterTurns) -> Zaldaryon.Pharos.Server.VoxelShape!
+Zaldaryon.Pharos.Cli.ParallelRuns.RunOptions.Coverage.get -> bool
+Zaldaryon.Pharos.Cli.ParallelRuns.RunOptions.Coverage.init -> void
+Zaldaryon.Pharos.Cli.ParallelRuns.RunOptions.CoverageIncludes.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.Cli.ParallelRuns.RunOptions.CoverageIncludes.init -> void
+Zaldaryon.Pharos.Cli.ParallelRuns.RunOptions.CoveragePerTest.get -> bool
+Zaldaryon.Pharos.Cli.ParallelRuns.RunOptions.CoveragePerTest.init -> void
 Zaldaryon.Pharos.Scenarios.ScenarioExecutionRequest.FullyQualifiedName.get -> string?
 Zaldaryon.Pharos.Scenarios.ScenarioExecutionRequest.FullyQualifiedName.init -> void
 Zaldaryon.Pharos.Server.ChiselDriver

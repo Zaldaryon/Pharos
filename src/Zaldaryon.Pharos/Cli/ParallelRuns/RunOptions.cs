@@ -48,6 +48,15 @@ public sealed record RunOptions
     /// <summary>Where the run writes its HTML page, Markdown summary and timings; null for none.</summary>
     public string? ReportDirectory { get; init; }
 
+    /// <summary>Collects mod code coverage with dotnet-coverage.</summary>
+    public bool Coverage { get; init; }
+
+    /// <summary>Assembly filename globs to include instead of discovering declared mods.</summary>
+    public IReadOnlyList<string> CoverageIncludes { get; init; } = [];
+
+    /// <summary>Writes a coverage snapshot for each Pharos scenario.</summary>
+    public bool CoveragePerTest { get; init; }
+
     /// <summary>The shard to run: 1-indexed shard number and total shards.</summary>
     public ShardOptions? Shard { get; init; }
 
@@ -114,6 +123,12 @@ public sealed record RunOptions
     /// it to the side's checkout so the tests' relative mod and data paths resolve there.
     /// </summary>
     internal string? WorkingDirectory { get; init; }
+
+    /// <summary>Coverage tool override used by tests; normal runs resolve dotnet-coverage from PATH.</summary>
+    internal string? CoverageToolPath { get; init; }
+
+    /// <summary>The repeat number, when coverage is collected by a repeated run.</summary>
+    internal int? CoverageRunIndex { get; init; }
 
     /// <summary>The options in <paramref name="args"/>, which follow <c>run</c>; null when help was asked for.</summary>
     /// <exception cref="ArgumentException">An argument is unknown, missing its value, or out of range.</exception>
@@ -189,6 +204,24 @@ public sealed record RunOptions
                 case "--report":
                     options = options with { ReportDirectory = Value() };
                     break;
+                case "--coverage":
+                    options = options with { Coverage = true };
+                    break;
+                case "--coverage-include":
+                    string coverageInclude = Value();
+                    if (string.IsNullOrWhiteSpace(coverageInclude) || coverageInclude.Contains('/') || coverageInclude.Contains('\\'))
+                    {
+                        throw new ArgumentException("--coverage-include takes a non-empty assembly filename glob without a directory.");
+                    }
+                    options = options with
+                    {
+                        Coverage = true,
+                        CoverageIncludes = [.. options.CoverageIncludes, coverageInclude],
+                    };
+                    break;
+                case "--coverage-per-test":
+                    options = options with { Coverage = true, CoveragePerTest = true };
+                    break;
                 case "--json":
                     if (i + 1 < args.Count && !args[i + 1].StartsWith('-') && (target != null || args[i + 1].EndsWith(".json", StringComparison.OrdinalIgnoreCase)))
                     {
@@ -251,7 +284,7 @@ public sealed record RunOptions
         if (!options.UntilFail && options.Max != null) throw new ArgumentException("--max is only valid with --until-fail.");
         if (options.UntilFail && options.Repeat != 1) throw new ArgumentException("--until-fail cannot be combined with --repeat.");
         if (options.RerunFailed != null && (options.UntilFail || options.Repeat != 1)) throw new ArgumentException("--rerun-failed cannot be combined with --repeat or --until-fail.");
-        return options with { Target = target };
+        return options with { Target = target, Coverage = options.Coverage || options.CoveragePerTest || options.CoverageIncludes.Count > 0 };
     }
 
     private static int Positive(string name, string value) =>

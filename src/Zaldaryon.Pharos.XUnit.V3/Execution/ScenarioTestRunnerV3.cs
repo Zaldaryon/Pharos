@@ -87,6 +87,7 @@ public class ScenarioTestRunnerV3 : XunitTestRunner
                 flaky,
                 state.Metrics,
                 state.Configuration);
+            await ScenarioCoverageSnapshot.CaptureAsync($"{testClass.FullName}.{method.Name}", ctxt.Test.TestDisplayName).ConfigureAwait(false);
             AddSandboxEvents(AggregateSandboxEvents(state.AttemptHistory));
             ScenarioTestInfo.Current = previousInfo;
             ScenarioAttemptState.Current = previousState;

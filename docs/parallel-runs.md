@@ -207,6 +207,9 @@ GitHub's standard Linux runners have four cores: two workers is a good start.
 | `--until-fail --max <n>` | | Repeat until any raw test or infrastructure failure, bounded by `n`. |
 | `--rerun-failed <manifest>` | | Rerun raw failed test rows from a `pharos-run.json` manifest. |
 | `--quarantine <json>` | | Apply an expiring, exact-name quarantine file to eligible body failures. |
+| `--coverage` | | Measure mod assemblies discovered from `[ServerMods]` and `[ClientMods]`. Requires `dotnet-coverage` on `PATH`. |
+| `--coverage-include <glob>` | | Include a mod DLL filename glob instead of discovering declarations; repeatable. |
+| `--coverage-per-test` | | Write an isolated snapshot for every Pharos scenario and an `impact.json` mapping scenarios to files. |
 | `--debug-class <name>` | | Run one xUnit class inside the Pharos process for debugging. |
 | `--wait-for-debugger` | | Print the process ID and wait for a debugger before running. |
 | `-c`, `--configuration <c>` | Release | A project's build configuration. |
@@ -214,6 +217,15 @@ GitHub's standard Linux runners have four cores: two workers is a good start.
 | `--game <path>` | `VINTAGE_STORY` | The game install workers use. |
 | `--xvfb auto\|always\|never` | auto | A virtual display per worker. |
 | `-v`, `--verbose` | | Print each worker's command and filter. |
+
+Coverage reports are written to `PHAROS_ARTIFACTS/coverage/coverage.cobertura.xml` when that
+variable is set, or to `<results-dir>/artifacts/coverage/coverage.cobertura.xml` otherwise.
+Repeated runs and shards get separate subdirectories. Install the collector with
+`dotnet tool install --global dotnet-coverage`. Mod assemblies need matching PDB files for source
+line coverage. Automatic mod discovery stages adjacent PDB files from declared mod archives into
+the run's private coverage folder; `--coverage-include` expects PDBs beside the DLL or on the
+collector's standard symbol search path.
+Dynamic instrumentation is not available on Linux ARM64 or macOS ARM64.
 
 ## Comparing two runs
 

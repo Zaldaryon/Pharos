@@ -113,13 +113,13 @@ internal sealed class Worker
     /// <paramref name="display"/> when it is set. vstest stops a test that runs longer than
     /// <paramref name="testTimeout"/>; the whole worker is stopped after <paramref name="timeout"/>.
     /// </summary>
-    public async Task<WorkerOutcome> RunAsync(TestGroup group, int index, int? display, TimeSpan testTimeout, TimeSpan timeout, IReadOnlyDictionary<string, string> extraEnvironment, bool exactDiscovery, CancellationToken ct)
+    public async Task<WorkerOutcome> RunAsync(TestGroup group, int index, int? display, TimeSpan testTimeout, TimeSpan timeout, IReadOnlyDictionary<string, string> extraEnvironment, bool exactDiscovery, CancellationToken ct, CoverageRun.WorkerCoverageSession? coverage = null)
     {
         string log = Path.Combine(_workersDirectory, $"{index}.log");
         Stopwatch watch = Stopwatch.StartNew();
         try
         {
-            return await RunCoreAsync(group, index, display, testTimeout, timeout, extraEnvironment, exactDiscovery, log, watch, ct).ConfigureAwait(false);
+            return await RunCoreAsync(group, index, display, testTimeout, timeout, extraEnvironment, exactDiscovery, log, watch, ct, coverage).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception or InvalidOperationException)
         {
@@ -128,7 +128,7 @@ internal sealed class Worker
         }
     }
 
-    private async Task<WorkerOutcome> RunCoreAsync(TestGroup group, int index, int? display, TimeSpan testTimeout, TimeSpan timeout, IReadOnlyDictionary<string, string> extraEnvironment, bool exactDiscovery, string log, Stopwatch watch, CancellationToken ct)
+    private async Task<WorkerOutcome> RunCoreAsync(TestGroup group, int index, int? display, TimeSpan testTimeout, TimeSpan timeout, IReadOnlyDictionary<string, string> extraEnvironment, bool exactDiscovery, string log, Stopwatch watch, CancellationToken ct, CoverageRun.WorkerCoverageSession? coverage)
     {
         string trx = TrxPath(index);
         Directory.CreateDirectory(_workersDirectory);
@@ -156,21 +156,24 @@ internal sealed class Worker
         {
             command.AddRange(["--treenode-filter", TreeNodeFilterFor(group)]);
         }
+        List<string> launchCommand = command;
+        if (coverage != null)
+            launchCommand = [coverage.Collector.ToolPath, "connect", coverage.Collector.SessionId, .. launchCommand];
         if (display is { } number)
         {
             // Each slot starts its search for a free display elsewhere, so workers started at
-            // the same moment do not race for the same one.
-            command.InsertRange(0, ["xvfb-run", "-a", "-n", number.ToString(CultureInfo.InvariantCulture), "-s", "-screen 0 1280x720x24"]);
+            // the same moment do not race for the same one. Coverage runs inside that display.
+            launchCommand = ["xvfb-run", "-a", "-n", number.ToString(CultureInfo.InvariantCulture), "-s", "-screen 0 1280x720x24", .. launchCommand];
         }
 
-        ProcessStartInfo start = new(command[0])
+        ProcessStartInfo start = new(launchCommand[0])
         {
             UseShellExecute = false,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             RedirectStandardInput = true,
         };
-        foreach (string arg in command.Skip(1)) start.ArgumentList.Add(arg);
+        foreach (string arg in launchCommand.Skip(1)) start.ArgumentList.Add(arg);
         if (!string.IsNullOrEmpty(_workingDirectory)) start.WorkingDirectory = _workingDirectory;
         foreach ((string key, string value) in _environment) start.Environment[key] = value;
         foreach ((string key, string value) in extraEnvironment) start.Environment[key] = value;
@@ -198,7 +201,7 @@ internal sealed class Worker
 
         try
         {
-            Write("$ " + string.Join(' ', command.Select(Quote)));
+            Write("$ " + string.Join(' ', launchCommand.Select(Quote)));
             Write("filter: " + (_runner.Kind == TestRunnerKind.TUnit ? TreeNodeFilterFor(group) : FilterFor(group)));
             using Process process = new() { StartInfo = start };
             process.OutputDataReceived += (_, e) => Write(e.Data);
