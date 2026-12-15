@@ -52,11 +52,11 @@ public sealed class ServerLifecycleLiveTests : ServerScenarioBase
         Server.RunOnGameThread(() => Api.Event.Timer(timerHandler, interval: 3600));
         Api.Event.EnqueueMainThreadTask(taskHandler, "pharos-lifecycle-drain");
 
-        ServerTimerRecord timer = Assert.Single(Server.Timers.All.Where(item => item.Id > previousTimerId));
+        ServerTimerRecord timer = Assert.Single(Server.Timers.All, item => item.Id > previousTimerId);
         Assert.True(timer.IsRegistered);
         Assert.Equal(3600d, timer.IntervalSeconds);
 
-        ServerMainThreadTaskRecord queued = Assert.Single(Server.MainThreadTasks.All.Where(item => item.Code == "pharos-lifecycle-drain"));
+        ServerMainThreadTaskRecord queued = Assert.Single(Server.MainThreadTasks.All, item => item.Code == "pharos-lifecycle-drain");
         Assert.Equal(ServerMainThreadTaskState.Queued, queued.State);
         MainThreadTaskDrainReport drained = await Server.MainThreadTasks.DrainAsync(maxTicks: 5);
         Assert.Equal(1, taskRuns);
