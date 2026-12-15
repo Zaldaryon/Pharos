@@ -60,6 +60,11 @@ public sealed class GameplayDriverReplayTests
         [
             Driver<ServerProfileDriver>(), Driver<ServerSavesDriver>(), Driver<ServerWorldgenDriver>(),
         ],
+        ["lifecycle"] =
+        [
+            Driver<ServerLifecycleDriver>(), Driver<ServerThreadDriver>(),
+            Driver<ServerMainThreadTaskDriver>(), Driver<ServerTimerDriver>(),
+        ],
     };
 
     static GameplayDriverReplayTests() => HeadlessPlatformResolver.Initialize();
@@ -75,7 +80,7 @@ public sealed class GameplayDriverReplayTests
         string[] covered = DriversByGroup.Values.SelectMany(group => group).Order(StringComparer.Ordinal).ToArray();
 
         Assert.Equal(expected, covered);
-        Assert.Equal(46, covered.Length);
+        Assert.Equal(50, covered.Length);
     }
 
     [Theory]
@@ -85,6 +90,7 @@ public sealed class GameplayDriverReplayTests
     [InlineData("entities")]
     [InlineData("communication")]
     [InlineData("measurement")]
+    [InlineData("lifecycle")]
     public async Task GameplayDrivers_ReplayTheSameStateAndEvents(string group)
     {
         ReplayEvidence first = await RecordAsync(group);
@@ -206,6 +212,9 @@ public sealed class GameplayDriverReplayTests
                 break;
             case "measurement":
                 await ExerciseMeasurementAsync(host, origin, observations);
+                break;
+            case "lifecycle":
+                await ExerciseLifecycleAsync(host, observations);
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(group), group, "Unknown gameplay-driver proof group.");
@@ -551,6 +560,42 @@ public sealed class GameplayDriverReplayTests
         long callsAfter = HookCallCount(hook, WorldgenProbe);
         Assert.True(callsAfter > callsBefore, "ServerWorldgenDriver did not invoke the target block's worldgen hook.");
         Observe<ServerWorldgenDriver>(observations, $"{placed}|{callsAfter - callsBefore}|{BlockCode(host, worldgen)}");
+    }
+
+    private static async Task ExerciseLifecycleAsync(EmbeddedServerHost host, List<string> observations)
+    {
+        Observe<ServerLifecycleDriver>(observations,
+            $"{host.Lifecycle.CurrentRunPhase}|{host.Lifecycle.Phases.Count}|{host.Lifecycle.IsSuspended}|{host.Lifecycle.IsShuttingDown}");
+
+        string[] serverThreads = host.Threads.All
+            .Select(thread => thread.Name)
+            .Where(name => name is "Relight" or "ServerBlockTicks")
+            .Order(StringComparer.Ordinal)
+            .ToArray();
+        string[] expectedThreads = ["Relight", "ServerBlockTicks"];
+        Assert.Equal(expectedThreads, serverThreads);
+        Observe<ServerThreadDriver>(observations, string.Join(",", serverThreads));
+
+        int taskRuns = 0;
+        const string taskCode = "pharos-replay-lifecycle-drain";
+        host.Api.Event.EnqueueMainThreadTask(() => taskRuns++, taskCode);
+        host.Ticks(1);
+        ServerMainThreadTaskRecord task = Assert.Single(host.MainThreadTasks.All, record => record.Code == taskCode);
+        Assert.Equal(ServerMainThreadTaskState.Completed, task.State);
+        Assert.Equal(1, taskRuns);
+        Observe<ServerMainThreadTaskDriver>(observations, $"{task.State}|{taskRuns}");
+
+        int timerRuns = 0;
+        long previousTimerId = host.Timers.All.Select(timer => timer.Id).DefaultIfEmpty(0).Max();
+        host.RunOnGameThread(() => host.Api.Event.Timer(() => timerRuns++, interval: 3600));
+        ServerTimerRecord timer = Assert.Single(host.Timers.All, record => record.Id > previousTimerId);
+        Assert.True(timer.IsRegistered);
+        Assert.Equal(3600d, timer.IntervalSeconds);
+        bool fired = await host.Timers.FireAsync(timer.Id);
+        Assert.True(fired);
+        Assert.Equal(1, timerRuns);
+        Observe<ServerTimerDriver>(observations,
+            $"{timer.IntervalSeconds.ToString("R", CultureInfo.InvariantCulture)}|{fired}|{timerRuns}");
     }
 
     private static long HookCallCount(Block block, string probe)
