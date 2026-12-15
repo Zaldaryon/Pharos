@@ -653,6 +653,118 @@
     },
     {
       "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BEBehaviorClutterBookshelf",
+      "kind": "Field",
+      "memberName": "Type2",
+      "signatures": [
+        "public instance System.String Type2"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.TestPlot.PlaceVariants"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BEBehaviorClutterBookshelf",
+      "kind": "Field",
+      "memberName": "Variant",
+      "signatures": [
+        "public instance System.String Variant"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.TestPlot.PlaceVariants"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BEBehaviorClutterBookshelf",
+      "kind": "Method",
+      "memberName": "loadMesh",
+      "signatures": [
+        "public instance System.Void loadMesh()"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.TestPlot.PlaceVariants"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BEBehaviorClutterBookshelfWithLore",
+      "kind": "Field",
+      "memberName": "LoreCode",
+      "signatures": [
+        "public instance System.String LoreCode"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.TestPlot.PlaceVariants"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BEBehaviorShapeFromAttributes",
+      "kind": "Field",
+      "memberName": "Type",
+      "signatures": [
+        "public instance System.String Type"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.TestPlot.PlaceVariants"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockBookshelf",
+      "kind": "Field",
+      "memberName": "UsableSlots",
+      "signatures": [
+        "public instance System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]] UsableSlots"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.ClutterDriver.StandardBookshelfTypes"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockClutter",
+      "kind": "Property",
+      "memberName": "AllTypes",
+      "signatures": [
+        "public instance System.Collections.Generic.IEnumerable`1[[Vintagestory.GameContent.IShapeTypeProps, VSSurvivalMod, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] AllTypes { get public; }"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.ClutterDriver.ReadTypes"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockClutterBookshelf",
+      "kind": "Field",
+      "memberName": "variantGroupsByCode",
+      "signatures": [
+        "public instance Vintagestory.API.Datastructures.OrderedDictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[Vintagestory.GameContent.BookShelfVariantGroup, VSSurvivalMod, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] variantGroupsByCode"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.ClutterDriver.BookshelfClutterTypes"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
       "typeName": "Vintagestory.GameContent.BlockEntityAnvil",
       "kind": "Property",
       "memberName": "CanWorkCurrent",
@@ -1591,6 +1703,20 @@
     },
     {
       "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntitySign",
+      "kind": "Field",
+      "memberName": "text",
+      "signatures": [
+        "public instance System.String text"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.SignTextDriver.ReadCore"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
       "typeName": "Vintagestory.GameContent.BlockEntityToolMold",
       "kind": "Field",
       "memberName": "FillLevel",
@@ -1689,6 +1815,34 @@
     },
     {
       "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockShapeMaterialFromAttributes",
+      "kind": "Field",
+      "memberName": "materials",
+      "signatures": [
+        "private instance System.String[] materials"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.ClutterDriver.StandardBookshelfTypes"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockShapeMaterialFromAttributes",
+      "kind": "Field",
+      "memberName": "types",
+      "signatures": [
+        "private instance System.String[] types"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.ClutterDriver.StandardBookshelfTypes"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
       "typeName": "Vintagestory.GameContent.BlockSmeltingContainer",
       "kind": "Method",
       "memberName": "GetIngredientsTemperature",
@@ -1711,6 +1865,34 @@
       ],
       "drivers": [
         "Zaldaryon.Pharos.Server.CrucibleFacade.get_MatchingAlloy"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BookShelfVariantGroup",
+      "kind": "Field",
+      "memberName": "DoubleSided",
+      "signatures": [
+        "public instance System.Boolean DoubleSided"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.ClutterDriver.BookshelfClutterTypes"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BookShelfVariantGroup",
+      "kind": "Field",
+      "memberName": "typesByCode",
+      "signatures": [
+        "public instance Vintagestory.API.Datastructures.OrderedDictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[Vintagestory.GameContent.BookShelfTypeProps, VSSurvivalMod, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] typesByCode"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.ClutterDriver.BookshelfClutterTypes"
       ],
       "required": true,
       "exactOverload": false
@@ -1753,6 +1935,20 @@
       ],
       "drivers": [
         "Zaldaryon.Pharos.Bootstrap.CharacterSelection.Advance"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.ClutterTypeProps",
+      "kind": "Property",
+      "memberName": "Code",
+      "signatures": [
+        "public instance System.String Code { get public; set public; }"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.ClutterDriver.ReadTypes"
       ],
       "required": true,
       "exactOverload": false
@@ -1851,6 +2047,90 @@
       ],
       "drivers": [
         "Zaldaryon.Pharos.Server.DialogueDriver.LinesOf"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.EditSignPacket",
+      "kind": "Field",
+      "memberName": "FontSize",
+      "signatures": [
+        "public instance System.Single FontSize"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.SignTextDriver.WriteAsync"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.EditSignPacket",
+      "kind": "Field",
+      "memberName": "Text",
+      "signatures": [
+        "public instance System.String Text"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.SignTextDriver.WriteAsync"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.EditbookPacket",
+      "kind": "Field",
+      "memberName": "DidSave",
+      "signatures": [
+        "public instance System.Boolean DidSave"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.TextDriver.WriteBookAsync"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.EditbookPacket",
+      "kind": "Field",
+      "memberName": "DidSign",
+      "signatures": [
+        "public instance System.Boolean DidSign"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.TextDriver.WriteBookAsync"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.EditbookPacket",
+      "kind": "Field",
+      "memberName": "Text",
+      "signatures": [
+        "public instance System.String Text"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.TextDriver.WriteBookAsync"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.EditbookPacket",
+      "kind": "Field",
+      "memberName": "Title",
+      "signatures": [
+        "public instance System.String Title"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.TextDriver.WriteBookAsync"
       ],
       "required": true,
       "exactOverload": false
@@ -2232,6 +2512,118 @@
       "drivers": [
         "Zaldaryon.Pharos.Server.TradeDriver.CodeOf",
         "Zaldaryon.Pharos.Server.TradeDriver.Stock"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.Journal",
+      "kind": "Field",
+      "memberName": "Entries",
+      "signatures": [
+        "public instance System.Collections.Generic.List`1[[Vintagestory.GameContent.JournalEntry, VSSurvivalMod, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] Entries"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.PlayerJournalDriver.ReadEntries"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.JournalChapter",
+      "kind": "Field",
+      "memberName": "ChapterId",
+      "signatures": [
+        "public instance System.Int32 ChapterId"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.PlayerJournalDriver.ReadEntries"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.JournalChapter",
+      "kind": "Field",
+      "memberName": "Text",
+      "signatures": [
+        "public instance System.String Text"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.PlayerJournalDriver.ReadEntries"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.JournalEntry",
+      "kind": "Field",
+      "memberName": "Chapters",
+      "signatures": [
+        "public instance System.Collections.Generic.List`1[[Vintagestory.GameContent.JournalChapter, VSSurvivalMod, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] Chapters"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.PlayerJournalDriver.ReadEntries"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.JournalEntry",
+      "kind": "Field",
+      "memberName": "Editable",
+      "signatures": [
+        "public instance System.Boolean Editable"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.PlayerJournalDriver.ReadEntries"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.JournalEntry",
+      "kind": "Field",
+      "memberName": "EntryId",
+      "signatures": [
+        "public instance System.Int32 EntryId"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.PlayerJournalDriver.ReadEntries"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.JournalEntry",
+      "kind": "Field",
+      "memberName": "LoreCode",
+      "signatures": [
+        "public instance System.String LoreCode"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.PlayerJournalDriver.ReadEntries"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.JournalEntry",
+      "kind": "Field",
+      "memberName": "Title",
+      "signatures": [
+        "public instance System.String Title"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.PlayerJournalDriver.ReadEntries"
       ],
       "required": true,
       "exactOverload": false
@@ -2673,6 +3065,34 @@
     {
       "assemblyName": "VSSurvivalMod",
       "typeName": "Vintagestory.GameContent.ModJournal",
+      "kind": "Method",
+      "memberName": "DidDiscoverLore",
+      "signatures": [
+        "public instance System.Boolean DidDiscoverLore(System.String, System.String, System.Int32)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.PlayerJournalDriver.DidDiscoverLore"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.ModJournal",
+      "kind": "Field",
+      "memberName": "journalsByPlayerUid",
+      "signatures": [
+        "private instance System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[Vintagestory.GameContent.Journal, VSSurvivalMod, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] journalsByPlayerUid"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.PlayerJournalDriver.ReadEntries"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.ModJournal",
       "kind": "FieldOrProperty",
       "memberName": "journalsByPlayerUid",
       "signatures": [
@@ -2682,6 +3102,20 @@
         "Zaldaryon.Pharos.Server.RollbackRuntimeState.SyncJournals"
       ],
       "required": false,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.ModJournal",
+      "kind": "Field",
+      "memberName": "loreDiscoveryiesByPlayerUid",
+      "signatures": [
+        "private instance System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[Vintagestory.GameContent.LoreDiscovery, VSSurvivalMod, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]] loreDiscoveryiesByPlayerUid"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.PlayerJournalDriver.get_DiscoveredLoreCodes"
+      ],
+      "required": true,
       "exactOverload": false
     },
     {
@@ -2711,6 +3145,34 @@
       ],
       "required": true,
       "exactOverload": true
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.ModSystemEditableBook",
+      "kind": "Method",
+      "memberName": "BeginEdit",
+      "signatures": [
+        "public instance System.Void BeginEdit(Vintagestory.API.Common.IPlayer, Vintagestory.API.Common.ItemSlot)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.TextDriver.WriteBookAsync"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.ModSystemEditableBook",
+      "kind": "Method",
+      "memberName": "CancelEdit",
+      "signatures": [
+        "public instance System.Void CancelEdit(Vintagestory.API.Common.IPlayer)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.TextDriver.WriteBookAsync"
+      ],
+      "required": true,
+      "exactOverload": false
     },
     {
       "assemblyName": "VSSurvivalMod",
@@ -3420,20 +3882,6 @@
     },
     {
       "assemblyName": "VintagestoryAPI",
-      "typeName": "Vintagestory.API.Common.ModSystem",
-      "kind": "Method",
-      "memberName": "ShouldLoad",
-      "signatures": [
-        "public instance System.Boolean ShouldLoad(Vintagestory.API.Common.EnumAppSide)"
-      ],
-      "drivers": [
-        "Zaldaryon.Pharos.Variants.ModSystemVariantHooks.EnsurePatched"
-      ],
-      "required": true,
-      "exactOverload": true
-    },
-    {
-      "assemblyName": "VintagestoryAPI",
       "typeName": "Vintagestory.API.Client.GuiElementHorizontalTabs",
       "kind": "Field",
       "memberName": "tabWidths",
@@ -3871,6 +4319,20 @@
       "assemblyName": "VintagestoryAPI",
       "typeName": "Vintagestory.API.Common.CollectibleObject",
       "kind": "Method",
+      "memberName": "OnHeldInteractStart",
+      "signatures": [
+        "public instance System.Void OnHeldInteractStart(Vintagestory.API.Common.ItemSlot, Vintagestory.API.Common.EntityAgent, Vintagestory.API.Common.BlockSelection, Vintagestory.API.Common.EntitySelection, System.Boolean, Vintagestory.API.Common.EnumHandHandling&)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.PlayerJournalDriver.DiscoverAsync"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryAPI",
+      "typeName": "Vintagestory.API.Common.CollectibleObject",
+      "kind": "Method",
       "memberName": "OnHeldInteractStop",
       "signatures": [
         "public instance System.Void OnHeldInteractStop(System.Single, Vintagestory.API.Common.ItemSlot, Vintagestory.API.Common.EntityAgent, Vintagestory.API.Common.BlockSelection, Vintagestory.API.Common.EntitySelection)"
@@ -4093,6 +4555,20 @@
       ],
       "required": true,
       "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryAPI",
+      "typeName": "Vintagestory.API.Common.ModSystem",
+      "kind": "Method",
+      "memberName": "ShouldLoad",
+      "signatures": [
+        "public instance System.Boolean ShouldLoad(Vintagestory.API.Common.EnumAppSide)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Variants.ModSystemVariantHooks.EnsurePatched"
+      ],
+      "required": true,
+      "exactOverload": true
     },
     {
       "assemblyName": "VintagestoryAPI",
@@ -7664,6 +8140,21 @@
       "reason": "This is a type-name lookup; its required PathfinderTasks member is declared separately."
     },
     {
+      "driver": "Zaldaryon.Pharos.Server.ClutterDriver.BookshelfClutterTypes",
+      "member": "Key",
+      "reason": "Key is read from the CLR KeyValuePair emitted by the ordered dictionary enumerator; it is not a Vintage Story member."
+    },
+    {
+      "driver": "Zaldaryon.Pharos.Server.ClutterDriver.BookshelfClutterTypes",
+      "member": "Value",
+      "reason": "Value is read from the CLR KeyValuePair emitted by the ordered dictionary enumerator; it is not a Vintage Story member."
+    },
+    {
+      "driver": "Zaldaryon.Pharos.Server.ClutterDriver.StandardBookshelfTypes",
+      "member": "Key",
+      "reason": "Key is read from the CLR KeyValuePair emitted by the dictionary enumerator; it is not a Vintage Story member."
+    },
+    {
       "driver": "Zaldaryon.Pharos.Server.EmbeddedServerHost..cctor",
       "member": "Vintagestory.Server.ServerSystemUnloadChunks",
       "reason": "This is a type-name lookup; the reflected unload method is declared separately."
@@ -8934,6 +9425,134 @@
       ]
     },
     {
+      "site": "Zaldaryon.Pharos.Server.ClutterDriver.BookshelfClutterTypes|DoubleSided",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BookShelfVariantGroup",
+          "kind": "Field",
+          "memberName": "DoubleSided",
+          "driver": "Zaldaryon.Pharos.Server.ClutterDriver.BookshelfClutterTypes",
+          "signatures": [
+            "public instance System.Boolean DoubleSided"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.ClutterDriver.BookshelfClutterTypes|typesByCode",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BookShelfVariantGroup",
+          "kind": "Field",
+          "memberName": "typesByCode",
+          "driver": "Zaldaryon.Pharos.Server.ClutterDriver.BookshelfClutterTypes",
+          "signatures": [
+            "public instance Vintagestory.API.Datastructures.OrderedDictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[Vintagestory.GameContent.BookShelfTypeProps, VSSurvivalMod, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] typesByCode"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.ClutterDriver.BookshelfClutterTypes|variantGroupsByCode",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockClutterBookshelf",
+          "kind": "Field",
+          "memberName": "variantGroupsByCode",
+          "driver": "Zaldaryon.Pharos.Server.ClutterDriver.BookshelfClutterTypes",
+          "signatures": [
+            "public instance Vintagestory.API.Datastructures.OrderedDictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[Vintagestory.GameContent.BookShelfVariantGroup, VSSurvivalMod, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] variantGroupsByCode"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.ClutterDriver.ReadTypes|<dynamic>",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockClutter",
+          "kind": "Property",
+          "memberName": "AllTypes",
+          "driver": "Zaldaryon.Pharos.Server.ClutterDriver.ReadTypes",
+          "signatures": [
+            "public instance System.Collections.Generic.IEnumerable`1[[Vintagestory.GameContent.IShapeTypeProps, VSSurvivalMod, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] AllTypes { get public; }"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.ClutterDriver.ReadTypes|Code",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.ClutterTypeProps",
+          "kind": "Property",
+          "memberName": "Code",
+          "driver": "Zaldaryon.Pharos.Server.ClutterDriver.ReadTypes",
+          "signatures": [
+            "public instance System.String Code { get public; set public; }"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.ClutterDriver.StandardBookshelfTypes|UsableSlots",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockBookshelf",
+          "kind": "Field",
+          "memberName": "UsableSlots",
+          "driver": "Zaldaryon.Pharos.Server.ClutterDriver.StandardBookshelfTypes",
+          "signatures": [
+            "public instance System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]] UsableSlots"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.ClutterDriver.StandardBookshelfTypes|materials",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockShapeMaterialFromAttributes",
+          "kind": "Field",
+          "memberName": "materials",
+          "driver": "Zaldaryon.Pharos.Server.ClutterDriver.StandardBookshelfTypes",
+          "signatures": [
+            "private instance System.String[] materials"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.ClutterDriver.StandardBookshelfTypes|types",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockShapeMaterialFromAttributes",
+          "kind": "Field",
+          "memberName": "types",
+          "driver": "Zaldaryon.Pharos.Server.ClutterDriver.StandardBookshelfTypes",
+          "signatures": [
+            "private instance System.String[] types"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
       "site": "Zaldaryon.Pharos.Server.CrucibleFacade.FirepitInventory|Inventory",
       "contracts": [
         {
@@ -10055,6 +10674,182 @@
           "driver": "Zaldaryon.Pharos.Server.PlayerEntityState+HealthInternals.Restore",
           "signatures": [
             "protected instance System.Void ActiveDoTEffectsFromBytes(System.Byte[])"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.PlayerJournalDriver.DidDiscoverLore|<dynamic>",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.ModJournal",
+          "kind": "Method",
+          "memberName": "DidDiscoverLore",
+          "driver": "Zaldaryon.Pharos.Server.PlayerJournalDriver.DidDiscoverLore",
+          "signatures": [
+            "public instance System.Boolean DidDiscoverLore(System.String, System.String, System.Int32)"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.PlayerJournalDriver.ReadEntries|ChapterId",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.JournalChapter",
+          "kind": "Field",
+          "memberName": "ChapterId",
+          "driver": "Zaldaryon.Pharos.Server.PlayerJournalDriver.ReadEntries",
+          "signatures": [
+            "public instance System.Int32 ChapterId"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.PlayerJournalDriver.ReadEntries|Chapters",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.JournalEntry",
+          "kind": "Field",
+          "memberName": "Chapters",
+          "driver": "Zaldaryon.Pharos.Server.PlayerJournalDriver.ReadEntries",
+          "signatures": [
+            "public instance System.Collections.Generic.List`1[[Vintagestory.GameContent.JournalChapter, VSSurvivalMod, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] Chapters"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.PlayerJournalDriver.ReadEntries|Editable",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.JournalEntry",
+          "kind": "Field",
+          "memberName": "Editable",
+          "driver": "Zaldaryon.Pharos.Server.PlayerJournalDriver.ReadEntries",
+          "signatures": [
+            "public instance System.Boolean Editable"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.PlayerJournalDriver.ReadEntries|Entries",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.Journal",
+          "kind": "Field",
+          "memberName": "Entries",
+          "driver": "Zaldaryon.Pharos.Server.PlayerJournalDriver.ReadEntries",
+          "signatures": [
+            "public instance System.Collections.Generic.List`1[[Vintagestory.GameContent.JournalEntry, VSSurvivalMod, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] Entries"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.PlayerJournalDriver.ReadEntries|EntryId",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.JournalEntry",
+          "kind": "Field",
+          "memberName": "EntryId",
+          "driver": "Zaldaryon.Pharos.Server.PlayerJournalDriver.ReadEntries",
+          "signatures": [
+            "public instance System.Int32 EntryId"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.PlayerJournalDriver.ReadEntries|LoreCode",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.JournalEntry",
+          "kind": "Field",
+          "memberName": "LoreCode",
+          "driver": "Zaldaryon.Pharos.Server.PlayerJournalDriver.ReadEntries",
+          "signatures": [
+            "public instance System.String LoreCode"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.PlayerJournalDriver.ReadEntries|Text",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.JournalChapter",
+          "kind": "Field",
+          "memberName": "Text",
+          "driver": "Zaldaryon.Pharos.Server.PlayerJournalDriver.ReadEntries",
+          "signatures": [
+            "public instance System.String Text"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.PlayerJournalDriver.ReadEntries|Title",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.JournalEntry",
+          "kind": "Field",
+          "memberName": "Title",
+          "driver": "Zaldaryon.Pharos.Server.PlayerJournalDriver.ReadEntries",
+          "signatures": [
+            "public instance System.String Title"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.PlayerJournalDriver.ReadEntries|journalsByPlayerUid",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.ModJournal",
+          "kind": "Field",
+          "memberName": "journalsByPlayerUid",
+          "driver": "Zaldaryon.Pharos.Server.PlayerJournalDriver.ReadEntries",
+          "signatures": [
+            "private instance System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[Vintagestory.GameContent.Journal, VSSurvivalMod, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] journalsByPlayerUid"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.PlayerJournalDriver.get_DiscoveredLoreCodes|loreDiscoveryiesByPlayerUid",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.ModJournal",
+          "kind": "Field",
+          "memberName": "loreDiscoveryiesByPlayerUid",
+          "driver": "Zaldaryon.Pharos.Server.PlayerJournalDriver.get_DiscoveredLoreCodes",
+          "signatures": [
+            "private instance System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[Vintagestory.GameContent.LoreDiscovery, VSSurvivalMod, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]] loreDiscoveryiesByPlayerUid"
           ],
           "exactOverload": false
         }
@@ -11653,6 +12448,54 @@
       ]
     },
     {
+      "site": "Zaldaryon.Pharos.Server.SignTextDriver.ReadCore|text",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntitySign",
+          "kind": "Field",
+          "memberName": "text",
+          "driver": "Zaldaryon.Pharos.Server.SignTextDriver.ReadCore",
+          "signatures": [
+            "public instance System.String text"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.SignTextDriver.WriteAsync|FontSize",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.EditSignPacket",
+          "kind": "Field",
+          "memberName": "FontSize",
+          "driver": "Zaldaryon.Pharos.Server.SignTextDriver.WriteAsync",
+          "signatures": [
+            "public instance System.Single FontSize"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.SignTextDriver.WriteAsync|Text",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.EditSignPacket",
+          "kind": "Field",
+          "memberName": "Text",
+          "driver": "Zaldaryon.Pharos.Server.SignTextDriver.WriteAsync",
+          "signatures": [
+            "public instance System.String Text"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
       "site": "Zaldaryon.Pharos.Server.TemporalDriver.BroadcastStorm|serverChannel",
       "contracts": [
         {
@@ -12843,6 +13686,182 @@
           "driver": "Zaldaryon.Pharos.Server.TemporalDriver.get_Storm",
           "signatures": [
             "public instance System.Single stormGlitchStrength"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.TestPlot.PlaceVariants|<dynamic>",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BEBehaviorClutterBookshelf",
+          "kind": "Method",
+          "memberName": "loadMesh",
+          "driver": "Zaldaryon.Pharos.Server.TestPlot.PlaceVariants",
+          "signatures": [
+            "public instance System.Void loadMesh()"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.TestPlot.PlaceVariants|LoreCode",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BEBehaviorClutterBookshelfWithLore",
+          "kind": "Field",
+          "memberName": "LoreCode",
+          "driver": "Zaldaryon.Pharos.Server.TestPlot.PlaceVariants",
+          "signatures": [
+            "public instance System.String LoreCode"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.TestPlot.PlaceVariants|Type",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BEBehaviorShapeFromAttributes",
+          "kind": "Field",
+          "memberName": "Type",
+          "driver": "Zaldaryon.Pharos.Server.TestPlot.PlaceVariants",
+          "signatures": [
+            "public instance System.String Type"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.TestPlot.PlaceVariants|Type2",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BEBehaviorClutterBookshelf",
+          "kind": "Field",
+          "memberName": "Type2",
+          "driver": "Zaldaryon.Pharos.Server.TestPlot.PlaceVariants",
+          "signatures": [
+            "public instance System.String Type2"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.TestPlot.PlaceVariants|Variant",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BEBehaviorClutterBookshelf",
+          "kind": "Field",
+          "memberName": "Variant",
+          "driver": "Zaldaryon.Pharos.Server.TestPlot.PlaceVariants",
+          "signatures": [
+            "public instance System.String Variant"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.TextDriver.WriteBookAsync|BeginEdit",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.ModSystemEditableBook",
+          "kind": "Method",
+          "memberName": "BeginEdit",
+          "driver": "Zaldaryon.Pharos.Server.TextDriver.WriteBookAsync",
+          "signatures": [
+            "public instance System.Void BeginEdit(Vintagestory.API.Common.IPlayer, Vintagestory.API.Common.ItemSlot)"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.TextDriver.WriteBookAsync|CancelEdit",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.ModSystemEditableBook",
+          "kind": "Method",
+          "memberName": "CancelEdit",
+          "driver": "Zaldaryon.Pharos.Server.TextDriver.WriteBookAsync",
+          "signatures": [
+            "public instance System.Void CancelEdit(Vintagestory.API.Common.IPlayer)"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.TextDriver.WriteBookAsync|DidSave",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.EditbookPacket",
+          "kind": "Field",
+          "memberName": "DidSave",
+          "driver": "Zaldaryon.Pharos.Server.TextDriver.WriteBookAsync",
+          "signatures": [
+            "public instance System.Boolean DidSave"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.TextDriver.WriteBookAsync|DidSign",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.EditbookPacket",
+          "kind": "Field",
+          "memberName": "DidSign",
+          "driver": "Zaldaryon.Pharos.Server.TextDriver.WriteBookAsync",
+          "signatures": [
+            "public instance System.Boolean DidSign"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.TextDriver.WriteBookAsync|Text",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.EditbookPacket",
+          "kind": "Field",
+          "memberName": "Text",
+          "driver": "Zaldaryon.Pharos.Server.TextDriver.WriteBookAsync",
+          "signatures": [
+            "public instance System.String Text"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.TextDriver.WriteBookAsync|Title",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.EditbookPacket",
+          "kind": "Field",
+          "memberName": "Title",
+          "driver": "Zaldaryon.Pharos.Server.TextDriver.WriteBookAsync",
+          "signatures": [
+            "public instance System.String Title"
           ],
           "exactOverload": false
         }

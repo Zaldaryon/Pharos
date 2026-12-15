@@ -2,7 +2,7 @@
 
 This matrix is generated from public methods declared on driver types and their nested types. PHAROS007 fails the build if a public driver method is missing a declaration; PHAROS006 rejects direct nondeterministic time and random sources; PHAROS008 validates flags and measurement rationales; PHAROS009 requires methods that directly advance ticks or frames to declare `Ticks`.
 
-Coverage: 386 public methods across 74 driver types, including nested public methods.
+Coverage: 394 public methods across 78 driver types, including nested public methods.
 
 | Driver | Declared on | Public method | Time domain | Wall-clock rationale |
 | --- | --- | --- | --- | --- |
@@ -163,6 +163,7 @@ Coverage: 386 public methods across 74 driver types, including nested public met
 | `Zaldaryon.Pharos.Server.ClimateDriver` | `Zaldaryon.Pharos.Server.ClimateDriver` | `Zaldaryon.Pharos.Server.ClimateOverride Override(Vintagestory.API.MathTools.Cuboidi, System.Nullable<System.Single>, System.Nullable<System.Single>)` | `Calendar | Dt` |  |
 | `Zaldaryon.Pharos.Server.ClimateDriver` | `Zaldaryon.Pharos.Server.ClimateDriver` | `Zaldaryon.Pharos.Server.ClimateReading At(Vintagestory.API.MathTools.BlockPos)` | `Calendar | Dt` |  |
 | `Zaldaryon.Pharos.Server.ClimateDriver` | `Zaldaryon.Pharos.Server.ClimateDriver+Baseline` | `System.Void Restore()` | `Calendar | Dt` |  |
+| `Zaldaryon.Pharos.Server.ClutterDriver` | `Zaldaryon.Pharos.Server.ClutterDriver` | `System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.ClutterPlacement> PlaceAll(Zaldaryon.Pharos.Server.TestPlot)` | `None` |  |
 | `Zaldaryon.Pharos.Server.CommandDriver` | `Zaldaryon.Pharos.Server.CommandDriver` | `System.Collections.Generic.IReadOnlyDictionary<System.String, Zaldaryon.Pharos.Server.CommandNode> Tree(System.String)` | `None` |  |
 | `Zaldaryon.Pharos.Server.CommandDriver` | `Zaldaryon.Pharos.Server.CommandDriver` | `System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.ParsedCommand> ParseAsync(System.String, Vintagestory.API.Common.Caller, System.Int32, System.Threading.CancellationToken)` | `Ticks` |  |
 | `Zaldaryon.Pharos.Server.CommandDriver` | `Zaldaryon.Pharos.Server.CommandDriver` | `System.Threading.Tasks.Task<Zaldaryon.Pharos.XUnit.CommandResult> ExecuteAsync(System.String, Vintagestory.API.Common.Caller, System.Threading.CancellationToken)` | `Ticks` |  |
@@ -207,6 +208,8 @@ Coverage: 386 public methods across 74 driver types, including nested public met
 | `Zaldaryon.Pharos.Server.ModConfigDriver` | `Zaldaryon.Pharos.Server.ModConfigDriver` | `System.Void Write(System.String, T)` | `None` |  |
 | `Zaldaryon.Pharos.Server.PlayerDataDriver` | `Zaldaryon.Pharos.Server.PlayerDataDriver` | `Vintagestory.API.Server.IServerPlayerData Of(System.String)` | `None` |  |
 | `Zaldaryon.Pharos.Server.PlayerDataDriver` | `Zaldaryon.Pharos.Server.PlayerDataDriver` | `Vintagestory.API.Server.IServerPlayerData Of(Zaldaryon.Pharos.XUnit.ServerTestPlayer)` | `None` |  |
+| `Zaldaryon.Pharos.Server.PlayerJournalDriver` | `Zaldaryon.Pharos.Server.PlayerJournalDriver` | `System.Boolean DidDiscoverLore(System.String, System.Int32)` | `None` |  |
+| `Zaldaryon.Pharos.Server.PlayerJournalDriver` | `Zaldaryon.Pharos.Server.PlayerJournalDriver` | `System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.LoreDiscoveryResult> DiscoverAsync(Vintagestory.API.Common.ItemSlot, System.Threading.CancellationToken)` | `Ticks` |  |
 | `Zaldaryon.Pharos.Server.ProcessingDriver` | `Zaldaryon.Pharos.Server.ProcessingDriver` | `Zaldaryon.Pharos.Server.BarrelFacade Barrel(Vintagestory.API.MathTools.BlockPos)` | `Ticks | Calendar | Random | Background` |  |
 | `Zaldaryon.Pharos.Server.ProcessingDriver` | `Zaldaryon.Pharos.Server.ProcessingDriver` | `Zaldaryon.Pharos.Server.FirepitFacade Firepit(Vintagestory.API.MathTools.BlockPos)` | `Ticks | Calendar | Random | Background` |  |
 | `Zaldaryon.Pharos.Server.ProcessingDriver` | `Zaldaryon.Pharos.Server.ProcessingDriver` | `Zaldaryon.Pharos.Server.OvenFacade Oven(Vintagestory.API.MathTools.BlockPos)` | `Ticks | Calendar | Random | Background` |  |
@@ -264,6 +267,8 @@ Coverage: 386 public methods across 74 driver types, including nested public met
 | `Zaldaryon.Pharos.Server.ServerWorldgenDriver` | `Zaldaryon.Pharos.Server.ServerWorldgenDriver` | `Zaldaryon.Pharos.Server.WorldgenAreaHash Hash(Zaldaryon.Pharos.Server.WorldgenArea, Zaldaryon.Pharos.Server.WorldgenHashLayers)` | `None` |  |
 | `Zaldaryon.Pharos.Server.ServerWorldgenDriver` | `Zaldaryon.Pharos.Server.ServerWorldgenDriver` | `Zaldaryon.Pharos.Server.WorldgenColumnHash Hash(System.Int32, System.Int32, Zaldaryon.Pharos.Server.WorldgenHashLayers)` | `None` |  |
 | `Zaldaryon.Pharos.Server.ServerWorldgenDriver` | `Zaldaryon.Pharos.Server.ServerWorldgenDriver` | `Zaldaryon.Pharos.Server.WorldgenProfile Measure(System.Int32, System.Int32, System.Int32, System.Int32, System.Int32)` | `Ticks | Random | Background | WallClockMeasurement` | Returns Stopwatch-based timings for world-generation work while driving server ticks. |
+| `Zaldaryon.Pharos.Server.SignTextDriver` | `Zaldaryon.Pharos.Server.SignTextDriver` | `System.Threading.Tasks.Task<System.String> WriteAsync(Zaldaryon.Pharos.XUnit.ServerTestPlayer, System.String, System.Threading.CancellationToken)` | `Ticks | Background` |  |
+| `Zaldaryon.Pharos.Server.SignTextDriver` | `Zaldaryon.Pharos.Server.SignTextDriver` | `Zaldaryon.Pharos.Server.SignTextSnapshot Read()` | `None` |  |
 | `Zaldaryon.Pharos.Server.SnowDriver` | `Zaldaryon.Pharos.Server.SnowDriver` | `System.Boolean AllowsSnow(Vintagestory.API.MathTools.BlockPos)` | `Ticks | Calendar` |  |
 | `Zaldaryon.Pharos.Server.SnowDriver` | `Zaldaryon.Pharos.Server.SnowDriver` | `System.Single LevelAt(Vintagestory.API.MathTools.BlockPos)` | `Ticks | Calendar` |  |
 | `Zaldaryon.Pharos.Server.SnowDriver` | `Zaldaryon.Pharos.Server.SnowDriver` | `System.Threading.Tasks.Task<System.Boolean> UpdateAsync(Vintagestory.API.MathTools.BlockPos, Vintagestory.API.MathTools.BlockPos, System.Int32, System.Threading.CancellationToken)` | `Ticks | Calendar` |  |
@@ -279,6 +284,9 @@ Coverage: 386 public methods across 74 driver types, including nested public met
 | `Zaldaryon.Pharos.Server.TemporalDriver` | `Zaldaryon.Pharos.Server.TemporalDriver` | `System.Void ClearRifts()` | `Ticks | Calendar | Random | Background` |  |
 | `Zaldaryon.Pharos.Server.TemporalDriver` | `Zaldaryon.Pharos.Server.TemporalDriver` | `Zaldaryon.Pharos.Server.TemporalRift SpawnRift(Vintagestory.API.MathTools.BlockPos, System.Double)` | `Ticks | Calendar | Random | Background` |  |
 | `Zaldaryon.Pharos.Server.TemporalDriver` | `Zaldaryon.Pharos.Server.TemporalDriver` | `Zaldaryon.Pharos.Server.TemporalWard Ward(Vintagestory.API.MathTools.BlockPos)` | `Ticks | Calendar | Random | Background` |  |
+| `Zaldaryon.Pharos.Server.TextDriver` | `Zaldaryon.Pharos.Server.TextDriver` | `System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.BookTextSnapshot> WriteBookAsync(Zaldaryon.Pharos.XUnit.ServerTestPlayer, Vintagestory.API.Common.ItemSlot, System.String, System.Collections.Generic.IReadOnlyList<System.String>, System.Boolean, System.Threading.CancellationToken)` | `Ticks | Background` |  |
+| `Zaldaryon.Pharos.Server.TextDriver` | `Zaldaryon.Pharos.Server.TextDriver` | `Zaldaryon.Pharos.Server.BookTextSnapshot ReadBook(Vintagestory.API.Common.ItemSlot)` | `None` |  |
+| `Zaldaryon.Pharos.Server.TextDriver` | `Zaldaryon.Pharos.Server.TextDriver` | `Zaldaryon.Pharos.Server.SignTextDriver Sign(Vintagestory.API.MathTools.BlockPos)` | `None` |  |
 | `Zaldaryon.Pharos.Server.TradeDriver` | `Zaldaryon.Pharos.Server.TradeDriver` | `System.Threading.Tasks.Task RestockAsync(Vintagestory.API.Common.Entities.Entity, System.Threading.CancellationToken)` | `Ticks | Calendar` |  |
 | `Zaldaryon.Pharos.Server.TradeDriver` | `Zaldaryon.Pharos.Server.TradeDriver` | `System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.TradeResult> TradeAsync(Zaldaryon.Pharos.XUnit.ServerTestPlayer, Vintagestory.API.Common.Entities.Entity, System.Collections.Generic.IReadOnlyList<System.String>, System.Collections.Generic.IReadOnlyList<System.String>, System.Threading.CancellationToken)` | `Ticks | Calendar` |  |
 | `Zaldaryon.Pharos.Server.TradeDriver` | `Zaldaryon.Pharos.Server.TradeDriver` | `Zaldaryon.Pharos.Server.TraderView Of(Vintagestory.API.Common.Entities.Entity, Zaldaryon.Pharos.XUnit.ServerTestPlayer)` | `Ticks | Calendar` |  |

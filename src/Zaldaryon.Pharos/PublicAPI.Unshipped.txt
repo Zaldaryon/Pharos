@@ -2474,3 +2474,139 @@ static Zaldaryon.Pharos.Performance.PerfBudgetResult.operator ==(Zaldaryon.Pharo
 static Zaldaryon.Pharos.Platform.GlRendererInfo.BuildTestbedKey(string! osKey, string! driverFamily) -> string!
 static Zaldaryon.Pharos.Platform.GlRendererInfo.ClassifyDriverFamily(string? vendor, string? renderer) -> string!
 static Zaldaryon.Pharos.Platform.GlRendererInfo.CurrentOsKey() -> string!
+Zaldaryon.Pharos.Server.BookTextSnapshot
+Zaldaryon.Pharos.Server.BookTextSnapshot.<Clone>$() -> Zaldaryon.Pharos.Server.BookTextSnapshot!
+Zaldaryon.Pharos.Server.BookTextSnapshot.BookTextSnapshot(string! Title, string! Text, System.Collections.Generic.IReadOnlyList<string!>! Pages, string? SignedBy) -> void
+Zaldaryon.Pharos.Server.BookTextSnapshot.Deconstruct(out string! Title, out string! Text, out System.Collections.Generic.IReadOnlyList<string!>! Pages, out string? SignedBy) -> void
+Zaldaryon.Pharos.Server.BookTextSnapshot.Equals(Zaldaryon.Pharos.Server.BookTextSnapshot? other) -> bool
+Zaldaryon.Pharos.Server.BookTextSnapshot.Pages.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.Server.BookTextSnapshot.Pages.init -> void
+Zaldaryon.Pharos.Server.BookTextSnapshot.SignedBy.get -> string?
+Zaldaryon.Pharos.Server.BookTextSnapshot.SignedBy.init -> void
+Zaldaryon.Pharos.Server.BookTextSnapshot.Text.get -> string!
+Zaldaryon.Pharos.Server.BookTextSnapshot.Text.init -> void
+Zaldaryon.Pharos.Server.BookTextSnapshot.Title.get -> string!
+Zaldaryon.Pharos.Server.BookTextSnapshot.Title.init -> void
+Zaldaryon.Pharos.Server.ClutterDriver
+Zaldaryon.Pharos.Server.ClutterDriver.PlaceAll(Zaldaryon.Pharos.Server.TestPlot! region) -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.ClutterPlacement!>!
+Zaldaryon.Pharos.Server.ClutterDriver.Types.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.ClutterType!>!
+Zaldaryon.Pharos.Server.ClutterPlacement
+Zaldaryon.Pharos.Server.ClutterPlacement.<Clone>$() -> Zaldaryon.Pharos.Server.ClutterPlacement!
+Zaldaryon.Pharos.Server.ClutterPlacement.ClutterPlacement(Zaldaryon.Pharos.Server.ClutterType! Type, Vintagestory.API.MathTools.BlockPos! Position) -> void
+Zaldaryon.Pharos.Server.ClutterPlacement.Deconstruct(out Zaldaryon.Pharos.Server.ClutterType! Type, out Vintagestory.API.MathTools.BlockPos! Position) -> void
+Zaldaryon.Pharos.Server.ClutterPlacement.Equals(Zaldaryon.Pharos.Server.ClutterPlacement? other) -> bool
+Zaldaryon.Pharos.Server.ClutterPlacement.Position.get -> Vintagestory.API.MathTools.BlockPos!
+Zaldaryon.Pharos.Server.ClutterPlacement.Position.init -> void
+Zaldaryon.Pharos.Server.ClutterPlacement.Type.get -> Zaldaryon.Pharos.Server.ClutterType!
+Zaldaryon.Pharos.Server.ClutterPlacement.Type.init -> void
+Zaldaryon.Pharos.Server.ClutterType
+Zaldaryon.Pharos.Server.ClutterType.<Clone>$() -> Zaldaryon.Pharos.Server.ClutterType!
+Zaldaryon.Pharos.Server.ClutterType.BlockCode.get -> string!
+Zaldaryon.Pharos.Server.ClutterType.BlockCode.init -> void
+Zaldaryon.Pharos.Server.ClutterType.ClutterType(string! BlockCode, string! Type, string? Variant = null, string? Material = null, string? Type2 = null, string? LoreCode = null) -> void
+Zaldaryon.Pharos.Server.ClutterType.Code.get -> string!
+Zaldaryon.Pharos.Server.ClutterType.Deconstruct(out string! BlockCode, out string! Type, out string? Variant, out string? Material, out string? Type2, out string? LoreCode) -> void
+Zaldaryon.Pharos.Server.ClutterType.Equals(Zaldaryon.Pharos.Server.ClutterType? other) -> bool
+Zaldaryon.Pharos.Server.ClutterType.LoreCode.get -> string?
+Zaldaryon.Pharos.Server.ClutterType.LoreCode.init -> void
+Zaldaryon.Pharos.Server.ClutterType.Material.get -> string?
+Zaldaryon.Pharos.Server.ClutterType.Material.init -> void
+Zaldaryon.Pharos.Server.ClutterType.Type.get -> string!
+Zaldaryon.Pharos.Server.ClutterType.Type.init -> void
+Zaldaryon.Pharos.Server.ClutterType.Type2.get -> string?
+Zaldaryon.Pharos.Server.ClutterType.Type2.init -> void
+Zaldaryon.Pharos.Server.ClutterType.Variant.get -> string?
+Zaldaryon.Pharos.Server.ClutterType.Variant.init -> void
+Zaldaryon.Pharos.Server.EmbeddedServerHost.Clutter.get -> Zaldaryon.Pharos.Server.ClutterDriver!
+Zaldaryon.Pharos.Server.EmbeddedServerHost.Text.get -> Zaldaryon.Pharos.Server.TextDriver!
+Zaldaryon.Pharos.Server.LoreDiscoveryResult
+Zaldaryon.Pharos.Server.LoreDiscoveryResult.<Clone>$() -> Zaldaryon.Pharos.Server.LoreDiscoveryResult!
+Zaldaryon.Pharos.Server.LoreDiscoveryResult.Chapters.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.PlayerJournalChapter!>!
+Zaldaryon.Pharos.Server.LoreDiscoveryResult.Chapters.init -> void
+Zaldaryon.Pharos.Server.LoreDiscoveryResult.Code.get -> string!
+Zaldaryon.Pharos.Server.LoreDiscoveryResult.Code.init -> void
+Zaldaryon.Pharos.Server.LoreDiscoveryResult.Deconstruct(out string! Code, out System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.PlayerJournalChapter!>! Chapters) -> void
+Zaldaryon.Pharos.Server.LoreDiscoveryResult.Equals(Zaldaryon.Pharos.Server.LoreDiscoveryResult? other) -> bool
+Zaldaryon.Pharos.Server.LoreDiscoveryResult.LoreDiscoveryResult(string! Code, System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.PlayerJournalChapter!>! Chapters) -> void
+Zaldaryon.Pharos.Server.PlayerJournalChapter
+Zaldaryon.Pharos.Server.PlayerJournalChapter.<Clone>$() -> Zaldaryon.Pharos.Server.PlayerJournalChapter!
+Zaldaryon.Pharos.Server.PlayerJournalChapter.ChapterId.get -> int
+Zaldaryon.Pharos.Server.PlayerJournalChapter.ChapterId.init -> void
+Zaldaryon.Pharos.Server.PlayerJournalChapter.Deconstruct(out int ChapterId, out string! Text) -> void
+Zaldaryon.Pharos.Server.PlayerJournalChapter.Equals(Zaldaryon.Pharos.Server.PlayerJournalChapter? other) -> bool
+Zaldaryon.Pharos.Server.PlayerJournalChapter.PlayerJournalChapter(int ChapterId, string! Text) -> void
+Zaldaryon.Pharos.Server.PlayerJournalChapter.Text.get -> string!
+Zaldaryon.Pharos.Server.PlayerJournalChapter.Text.init -> void
+Zaldaryon.Pharos.Server.PlayerJournalDriver
+Zaldaryon.Pharos.Server.PlayerJournalDriver.DidDiscoverLore(string! loreCode, int chapterId) -> bool
+Zaldaryon.Pharos.Server.PlayerJournalDriver.DiscoverAsync(Vintagestory.API.Common.ItemSlot! itemSlot, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.LoreDiscoveryResult?>!
+Zaldaryon.Pharos.Server.PlayerJournalDriver.DiscoveredLoreCodes.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.Server.PlayerJournalDriver.Entries.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.PlayerJournalEntry!>!
+Zaldaryon.Pharos.Server.PlayerJournalEntry
+Zaldaryon.Pharos.Server.PlayerJournalEntry.<Clone>$() -> Zaldaryon.Pharos.Server.PlayerJournalEntry!
+Zaldaryon.Pharos.Server.PlayerJournalEntry.Chapters.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.PlayerJournalChapter!>!
+Zaldaryon.Pharos.Server.PlayerJournalEntry.Chapters.init -> void
+Zaldaryon.Pharos.Server.PlayerJournalEntry.Code.get -> string!
+Zaldaryon.Pharos.Server.PlayerJournalEntry.Code.init -> void
+Zaldaryon.Pharos.Server.PlayerJournalEntry.Deconstruct(out int EntryId, out string! Code, out string! Title, out bool Editable, out System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.PlayerJournalChapter!>! Chapters) -> void
+Zaldaryon.Pharos.Server.PlayerJournalEntry.Editable.get -> bool
+Zaldaryon.Pharos.Server.PlayerJournalEntry.Editable.init -> void
+Zaldaryon.Pharos.Server.PlayerJournalEntry.EntryId.get -> int
+Zaldaryon.Pharos.Server.PlayerJournalEntry.EntryId.init -> void
+Zaldaryon.Pharos.Server.PlayerJournalEntry.Equals(Zaldaryon.Pharos.Server.PlayerJournalEntry? other) -> bool
+Zaldaryon.Pharos.Server.PlayerJournalEntry.PlayerJournalEntry(int EntryId, string! Code, string! Title, bool Editable, System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.PlayerJournalChapter!>! Chapters) -> void
+Zaldaryon.Pharos.Server.PlayerJournalEntry.Title.get -> string!
+Zaldaryon.Pharos.Server.PlayerJournalEntry.Title.init -> void
+Zaldaryon.Pharos.Server.SignTextDriver
+Zaldaryon.Pharos.Server.SignTextDriver.Position.get -> Vintagestory.API.MathTools.BlockPos!
+Zaldaryon.Pharos.Server.SignTextDriver.Read() -> Zaldaryon.Pharos.Server.SignTextSnapshot!
+Zaldaryon.Pharos.Server.SignTextDriver.WriteAsync(Zaldaryon.Pharos.XUnit.ServerTestPlayer! player, string! text, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+Zaldaryon.Pharos.Server.SignTextSnapshot
+Zaldaryon.Pharos.Server.SignTextSnapshot.<Clone>$() -> Zaldaryon.Pharos.Server.SignTextSnapshot!
+Zaldaryon.Pharos.Server.SignTextSnapshot.Deconstruct(out string! Text, out float FontSize) -> void
+Zaldaryon.Pharos.Server.SignTextSnapshot.Equals(Zaldaryon.Pharos.Server.SignTextSnapshot? other) -> bool
+Zaldaryon.Pharos.Server.SignTextSnapshot.FontSize.get -> float
+Zaldaryon.Pharos.Server.SignTextSnapshot.FontSize.init -> void
+Zaldaryon.Pharos.Server.SignTextSnapshot.SignTextSnapshot(string! Text, float FontSize) -> void
+Zaldaryon.Pharos.Server.SignTextSnapshot.Text.get -> string!
+Zaldaryon.Pharos.Server.SignTextSnapshot.Text.init -> void
+Zaldaryon.Pharos.Server.TextDriver
+Zaldaryon.Pharos.Server.TextDriver.ReadBook(Vintagestory.API.Common.ItemSlot! slot) -> Zaldaryon.Pharos.Server.BookTextSnapshot!
+Zaldaryon.Pharos.Server.TextDriver.Sign(Vintagestory.API.MathTools.BlockPos! position) -> Zaldaryon.Pharos.Server.SignTextDriver!
+Zaldaryon.Pharos.Server.TextDriver.WriteBookAsync(Zaldaryon.Pharos.XUnit.ServerTestPlayer! player, Vintagestory.API.Common.ItemSlot! slot, string! title, System.Collections.Generic.IReadOnlyList<string!>! pages, bool sign = false, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.BookTextSnapshot!>!
+Zaldaryon.Pharos.XUnit.ServerTestPlayer.Journal.get -> Zaldaryon.Pharos.Server.PlayerJournalDriver!
+override Zaldaryon.Pharos.Server.BookTextSnapshot.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.BookTextSnapshot.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.BookTextSnapshot.ToString() -> string!
+override Zaldaryon.Pharos.Server.ClutterPlacement.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.ClutterPlacement.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.ClutterPlacement.ToString() -> string!
+override Zaldaryon.Pharos.Server.ClutterType.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.ClutterType.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.ClutterType.ToString() -> string!
+override Zaldaryon.Pharos.Server.LoreDiscoveryResult.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.LoreDiscoveryResult.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.LoreDiscoveryResult.ToString() -> string!
+override Zaldaryon.Pharos.Server.PlayerJournalChapter.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.PlayerJournalChapter.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.PlayerJournalChapter.ToString() -> string!
+override Zaldaryon.Pharos.Server.PlayerJournalEntry.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.PlayerJournalEntry.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.PlayerJournalEntry.ToString() -> string!
+override Zaldaryon.Pharos.Server.SignTextSnapshot.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.SignTextSnapshot.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.SignTextSnapshot.ToString() -> string!
+static Zaldaryon.Pharos.Server.BookTextSnapshot.operator !=(Zaldaryon.Pharos.Server.BookTextSnapshot? left, Zaldaryon.Pharos.Server.BookTextSnapshot? right) -> bool
+static Zaldaryon.Pharos.Server.BookTextSnapshot.operator ==(Zaldaryon.Pharos.Server.BookTextSnapshot? left, Zaldaryon.Pharos.Server.BookTextSnapshot? right) -> bool
+static Zaldaryon.Pharos.Server.ClutterPlacement.operator !=(Zaldaryon.Pharos.Server.ClutterPlacement? left, Zaldaryon.Pharos.Server.ClutterPlacement? right) -> bool
+static Zaldaryon.Pharos.Server.ClutterPlacement.operator ==(Zaldaryon.Pharos.Server.ClutterPlacement? left, Zaldaryon.Pharos.Server.ClutterPlacement? right) -> bool
+static Zaldaryon.Pharos.Server.ClutterType.operator !=(Zaldaryon.Pharos.Server.ClutterType? left, Zaldaryon.Pharos.Server.ClutterType? right) -> bool
+static Zaldaryon.Pharos.Server.ClutterType.operator ==(Zaldaryon.Pharos.Server.ClutterType? left, Zaldaryon.Pharos.Server.ClutterType? right) -> bool
+static Zaldaryon.Pharos.Server.LoreDiscoveryResult.operator !=(Zaldaryon.Pharos.Server.LoreDiscoveryResult? left, Zaldaryon.Pharos.Server.LoreDiscoveryResult? right) -> bool
+static Zaldaryon.Pharos.Server.LoreDiscoveryResult.operator ==(Zaldaryon.Pharos.Server.LoreDiscoveryResult? left, Zaldaryon.Pharos.Server.LoreDiscoveryResult? right) -> bool
+static Zaldaryon.Pharos.Server.PlayerJournalChapter.operator !=(Zaldaryon.Pharos.Server.PlayerJournalChapter? left, Zaldaryon.Pharos.Server.PlayerJournalChapter? right) -> bool
+static Zaldaryon.Pharos.Server.PlayerJournalChapter.operator ==(Zaldaryon.Pharos.Server.PlayerJournalChapter? left, Zaldaryon.Pharos.Server.PlayerJournalChapter? right) -> bool
+static Zaldaryon.Pharos.Server.PlayerJournalEntry.operator !=(Zaldaryon.Pharos.Server.PlayerJournalEntry? left, Zaldaryon.Pharos.Server.PlayerJournalEntry? right) -> bool
+static Zaldaryon.Pharos.Server.PlayerJournalEntry.operator ==(Zaldaryon.Pharos.Server.PlayerJournalEntry? left, Zaldaryon.Pharos.Server.PlayerJournalEntry? right) -> bool
+static Zaldaryon.Pharos.Server.SignTextSnapshot.operator !=(Zaldaryon.Pharos.Server.SignTextSnapshot? left, Zaldaryon.Pharos.Server.SignTextSnapshot? right) -> bool
+static Zaldaryon.Pharos.Server.SignTextSnapshot.operator ==(Zaldaryon.Pharos.Server.SignTextSnapshot? left, Zaldaryon.Pharos.Server.SignTextSnapshot? right) -> bool

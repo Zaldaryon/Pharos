@@ -44,6 +44,8 @@ public sealed class TestPlot : IDisposable, IAsyncDisposable
     /// <summary>The plot's length in blocks.</summary>
     public int Length { get; }
 
+    internal EmbeddedServerHost Host => _host;
+
     /// <summary>Gets a block using coordinates relative to <see cref="Origin"/>.</summary>
     public Block BlockAt(int x, int y, int z)
     {
@@ -77,6 +79,79 @@ public sealed class TestPlot : IDisposable, IAsyncDisposable
     {
         _operationGate.Wait();
         try { _host.SetBlock(PositionAt(x, y, z), blockId); }
+        finally { _operationGate.Release(); }
+    }
+
+    internal IReadOnlyList<ClutterPlacement> PlaceVariants(IReadOnlyList<ClutterType> types)
+    {
+        ArgumentNullException.ThrowIfNull(types);
+        _operationGate.Wait();
+        try
+        {
+            ThrowIfDisposed();
+            return _host.RunOnGameThread<IReadOnlyList<ClutterPlacement>>(() =>
+            {
+                int height = _worldHeight - _origin.Y;
+                long capacity = (long)Width * Length * height;
+                if (types.Count > capacity)
+                {
+                    throw new InvalidOperationException(
+                        $"The {Width}x{height}x{Length} plot has {capacity} cells, but {types.Count} clutter and bookshelf variants are loaded.");
+                }
+
+                int layerSize = checked(Width * Length);
+                List<ClutterPlacement> placements = new(types.Count);
+                for (int index = 0; index < types.Count; index++)
+                {
+                    ClutterType type = types[index];
+                    int x = index % Width;
+                    int z = index / Width % Length;
+                    int y = index / layerSize;
+                    BlockPos pos = PositionAt(x, y, z);
+                    Block block = _host.Api.World.GetBlock(new AssetLocation(type.BlockCode))
+                        ?? throw new InvalidOperationException($"The loaded clutter block '{type.BlockCode}' disappeared before placement.");
+                    ItemStack stack = new(block, 1);
+                    stack.Attributes.SetString("type", type.Type);
+                    if (type.Variant is not null) stack.Attributes.SetString("variant", type.Variant);
+                    if (type.Material is not null) stack.Attributes.SetString("material", type.Material);
+                    if (type.Type2 is not null)
+                    {
+                        stack.Attributes.SetString("type1", type.Type);
+                        stack.Attributes.SetString("type2", type.Type2);
+                    }
+                    if (type.LoreCode is not null) stack.Attributes.SetString("loreCode", type.LoreCode);
+
+                    _host.Api.World.BlockAccessor.SetBlock(block.BlockId, pos, stack);
+                    BlockEntity blockEntity = _host.Api.World.BlockAccessor.GetBlockEntity(pos)
+                        ?? throw new InvalidOperationException($"Block '{block.Code}' created no block entity at {pos}.");
+
+                    foreach (BlockEntityBehavior behavior in blockEntity.Behaviors)
+                    {
+                        if (type.Type2 is not null && behavior.GetType().Name.StartsWith("BEBehaviorClutterBookshelf", StringComparison.Ordinal))
+                        {
+                            GameMembers.RequireField(SurvivalType("BEBehaviorClutterBookshelf"), "Variant")
+                                .SetValue(behavior, stack.Attributes.GetString("variant"));
+                            GameMembers.RequireField(SurvivalType("BEBehaviorShapeFromAttributes"), "Type")
+                                .SetValue(behavior, stack.Attributes.GetString("type"));
+                            GameMembers.RequireField(SurvivalType("BEBehaviorClutterBookshelf"), "Type2")
+                                .SetValue(behavior, type.Type2);
+                            if (stack.Attributes.GetString("loreCode") is { } loreCode)
+                                GameMembers.RequireField(SurvivalType("BEBehaviorClutterBookshelfWithLore"), "LoreCode")
+                                    .SetValue(behavior, loreCode);
+                            GameMembers.Call(behavior, "loadMesh");
+                            blockEntity.MarkDirty(true, null);
+                            continue;
+                        }
+
+                        behavior.OnBlockPlaced(stack);
+                    }
+
+                    placements.Add(new ClutterPlacement(type, pos.Copy()));
+                }
+
+                return placements.ToArray();
+            });
+        }
         finally { _operationGate.Release(); }
     }
 
@@ -159,6 +234,11 @@ public sealed class TestPlot : IDisposable, IAsyncDisposable
         start.X >= _origin.X && end.X < _origin.X + Width &&
         start.Z >= _origin.Z && end.Z < _origin.Z + Length &&
         start.Y >= 0 && end.Y < _worldHeight;
+
+    private static Type SurvivalType(string name) => AppDomain.CurrentDomain.GetAssemblies()
+        .FirstOrDefault(assembly => assembly.GetName().Name == "VSSurvivalMod")?
+        .GetType($"Vintagestory.GameContent.{name}", throwOnError: false)
+        ?? throw new InvalidOperationException($"The Survival mod type '{name}' is not loaded.");
 
     private void ThrowIfDisposed() => ObjectDisposedException.ThrowIf(_disposed, this);
 }

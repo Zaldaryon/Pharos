@@ -531,6 +531,63 @@ In a `ClientServerScenarioBase`, `CreateTestPlayerAsync` joins headless players 
 
 A player counts as joined once it is playing and the server has sent it the chunk it stands in. The server only sends a client changes (blocks, particles, sounds) for chunks that client already has.
 
+### Journals, books and signs
+
+`player.Journal` reads that player's saved journal entries and discovered lore codes. `DiscoverAsync` calls the lore item's held-use hook for the active hotbar slot and returns the newly unlocked chapters:
+
+```csharp
+ServerTestPlayer alice = await CreateTestPlayerAsync("Alice");
+ServerTestPlayer bob = await CreateTestPlayerAsync("Bob");
+Item lore = Server.RunOnGameThread(() => Server.Api.World.Items.First(item => item.GetType().Name == "ItemRandomLore"));
+alice.GiveItem(lore.Code.ToString());
+ItemSlot loreSlot = Server.RunOnGameThread(() => alice.Player!.InventoryManager.ActiveHotbarSlot);
+Server.RunOnGameThread(() =>
+{
+    loreSlot.Itemstack!.Attributes.SetString("category", "tobias");
+    loreSlot.Itemstack.Attributes.SetString("discoveryCode", "return");
+    loreSlot.Itemstack.Attributes["chapterIds"] = new IntArrayAttribute([0]);
+});
+
+LoreDiscoveryResult? discovered = await alice.Journal.DiscoverAsync(loreSlot);
+Assert.Equal("return", discovered!.Code);
+Assert.Contains(alice.Journal.Entries, entry => entry.Code == "return" && entry.Chapters.Count == 1);
+Assert.DoesNotContain("return", bob.Journal.DiscoveredLoreCodes);
+```
+
+Book edits go through the server's `editablebook` message handler. The returned `BookTextSnapshot` has the title and page text the game stored; the current Survival handler truncates titles to 80 characters and combined page text to 80,000 characters. `ReadBook(slot)` reads the item state without opening a dialog.
+
+```csharp
+ServerTestPlayer alice = await CreateTestPlayerAsync("Alice");
+Item book = Server.RunOnGameThread(() => Server.Api.World.Items.First(item =>
+    item.GetType().Name == "ItemBook" && item.Attributes["editable"].AsBool(false)));
+alice.GiveItem(book.Code.ToString());
+ItemSlot bookSlot = Server.RunOnGameThread(() => alice.Player!.InventoryManager.ActiveHotbarSlot);
+BookTextSnapshot saved = await Server.Text.WriteBookAsync(alice, bookSlot, "Field notes", ["north", "east"]);
+Assert.Equal(["north", "east"], saved.Pages);
+```
+
+`Server.Text.Sign(position)` reads a sign's current text and font size. `WriteAsync(player, text)` sends the block entity packet on that player's connection, so the sign's own access checks still apply; it returns the text stored after the server handles the packet.
+
+```csharp
+ServerTestPlayer alice = await CreateTestPlayerAsync("Alice");
+ServerTestPlayer bob = await CreateTestPlayerAsync("Bob");
+Block sign = Server.Api.World.GetBlock(new AssetLocation("game:sign-ground-north"))!;
+BlockPos signPos = alice.Entity!.Pos.AsBlockPos.AddCopy(2, -1, 0);
+Server.RunOnGameThread(() => Server.Api.World.BlockAccessor.SetBlock(sign.BlockId, signPos));
+string stored = await Server.Text.Sign(signPos).WriteAsync(bob, "Keep out");
+Assert.Equal("Keep out", stored);
+```
+
+### Clutter and bookshelf variants
+
+`Server.Clutter.Types` lists the loaded block clutter, cluttered-bookshelf and standard-bookshelf variants. `PlaceAll(plot)` gives every variant its own cell and initializes its block entity attributes. The plot must have enough cells; it is restored when disposed.
+
+```csharp
+await using TestPlot plot = await Server.Plots.AllocateAsync(8, 8);
+IReadOnlyList<ClutterPlacement> placed = Server.Clutter.PlaceAll(plot);
+Assert.Equal(Server.Clutter.Types.Count, placed.Count);
+```
+
 ### What a player received
 
 `player.Received` records everything the server has sent that player, which is what a real client would have received and acted on. Every packet is counted by id, and these kinds are decoded:

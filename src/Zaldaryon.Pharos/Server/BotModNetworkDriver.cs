@@ -44,8 +44,19 @@ public sealed class BotModNetworkDriver
     /// One bot runs one SendAsync at a time and not during its own QueueSend; overlapping calls throw.
     /// </summary>
     [TimeDomain(TimeDomain.Ticks | TimeDomain.Background)]
-    public async Task SendAsync<T>(string channel, T message, string? messageType = null, bool? udp = null,
+    public Task SendAsync<T>(string channel, T message, string? messageType = null, bool? udp = null,
         int maxTicks = 2000, CancellationToken ct = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxTicks);
+        ct.ThrowIfCancellationRequested();
+        return SendPreparedAsync(channel, () => Prepare(channel, message, messageType, udp), maxTicks, ct);
+    }
+
+    /// <summary>Sends a protobuf message whose type is supplied by a loaded game mod at runtime.</summary>
+    internal Task SendRuntimeAsync(string channel, object message, int maxTicks = 2000, CancellationToken ct = default) =>
+        SendPreparedAsync(channel, () => PrepareRuntime(channel, message), maxTicks, ct);
+
+    private async Task SendPreparedAsync(string channel, Func<Prepared> prepare, int maxTicks, CancellationToken ct)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxTicks);
         ct.ThrowIfCancellationRequested();
@@ -54,14 +65,13 @@ public sealed class BotModNetworkDriver
         if (Interlocked.CompareExchange(ref _state, -1, 0) != 0) throw InProgress();
         try
         {
-            // The payload is serialized now: changing the message after the call does not change what is sent or awaited.
-            var prepared = Prepare(channel, message, messageType, udp);
+            Prepared prepared = prepare();
             int tick = 0;
             for (; ; tick++)
             {
                 _player.RequireBotConnection().WaitUntilParsedIfDeterministic(host);
                 if (IsIdle(host)) break;
-                if (tick == maxTicks) throw Timeout<T>(channel, maxTicks);
+                if (tick == maxTicks) throw Timeout(channel, maxTicks);
                 ct.ThrowIfCancellationRequested();
                 host.Tick();
                 await Task.Delay(1, ct).ConfigureAwait(false);
@@ -74,10 +84,10 @@ public sealed class BotModNetworkDriver
             {
                 ct.ThrowIfCancellationRequested();
                 host.Tick();
-                if (log.Received<T>(channel, messageType).Any(m => Matches(m.Envelope, _player.PlayerUID, prepared))) return;
+                if (log.Messages().Any(message => Matches(message, _player.PlayerUID, prepared))) return;
                 await Task.Delay(1, ct).ConfigureAwait(false);
             }
-            throw Timeout<T>(channel, maxTicks);
+            throw new TimeoutException($"The server did not receive message id {prepared.MessageId} from {_player.PlayerUID} on '{channel}' within {maxTicks} ticks.");
         }
         finally
         {
@@ -101,6 +111,20 @@ public sealed class BotModNetworkDriver
             int id = ModNetworkDriver.MessageId(target, typeof(T), messageType);
             using MemoryStream stream = new();
             Serializer.Serialize(stream, message);
+            return new Prepared(target is UdpNetworkChannel, ModChannels.Id(target), id, stream.ToArray());
+        });
+    }
+
+    private Prepared PrepareRuntime(string channel, object message)
+    {
+        ArgumentNullException.ThrowIfNull(message);
+        Type messageType = message.GetType();
+        return _player.RunBotOnGameThread(() =>
+        {
+            var target = _player.RequireBotHost().ModNetwork.Channel(channel);
+            int id = ModNetworkDriver.MessageId(target, messageType, null);
+            using MemoryStream stream = new();
+            Serializer.NonGeneric.Serialize(stream, message);
             return new Prepared(target is UdpNetworkChannel, ModChannels.Id(target), id, stream.ToArray());
         });
     }
@@ -137,8 +161,8 @@ public sealed class BotModNetworkDriver
     private InvalidOperationException InProgress() =>
         new($"A SendAsync of {_player.PlayerUID} is in progress. Await it before sending another mod message from this bot.");
 
-    private TimeoutException Timeout<T>(string channel, int maxTicks) =>
-        new($"The server did not receive {typeof(T).Name} from {_player.PlayerUID} on '{channel}' within {maxTicks} ticks.");
+    private TimeoutException Timeout(string channel, int maxTicks) =>
+        new($"The server could not drain earlier packets from {_player.PlayerUID} on '{channel}' within {maxTicks} ticks.");
 
     [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "ClientPackets")]
     private static extern ref ConcurrentQueue<ReceivedClientPacket> ClientPackets(ServerMain server);
