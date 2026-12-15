@@ -77,7 +77,7 @@ Build and run the quick lane locally:
 
 ```bash
 dotnet build Pharos.sln -c Release
-pharos run tests/Zaldaryon.Pharos.Tests --filter "Category!=Live&Category!=Benchmark&Category!=Soak"
+pharos run tests/Zaldaryon.Pharos.Tests --filter "Category!=Live&Category!=Benchmark&Category!=Soak&FullyQualifiedName!~TheSmokeCommand_FailsWhenAModCatchesBlockedNetworkAccess&Category!=PerformanceGate&Category!=PerformanceGateSample"
 dotnet test tests/Zaldaryon.Pharos.XUnit.V3.Tests -c Release
 ```
 
@@ -88,7 +88,7 @@ conformance suite, which CI runs on every pull request; see
 On Linux without a display, use the headless script:
 
 ```bash
-./scripts/run-headless-linux.sh
+./scripts/run-headless-linux.sh -c Release --filter "Category!=Live&Category!=Benchmark&Category!=Soak&FullyQualifiedName!~TheSmokeCommand_FailsWhenAModCatchesBlockedNetworkAccess&Category!=PerformanceGate&Category!=PerformanceGateSample"
 ```
 
 This script configures Mesa software rendering with llvmpipe and runs tests inside Xvfb.
@@ -97,7 +97,7 @@ This script configures Mesa software rendering with llvmpipe and runs tests insi
 
 CI runs a quick lane for pull requests and a full lane for release and platform coverage.
 
-- **Quick lane:** every pull request runs it. It builds the solution and runs, on Linux, tests that do not boot a real client or server, measure throughput, or soak (`Category!=Live&Category!=Benchmark&Category!=Soak`).
+- **Quick lane:** every pull request runs it. It builds the solution and runs, on Linux, tests that do not boot a real client or server, measure throughput, or soak. The filter also excludes performance gates and the network-blocking smoke test: `Category!=Live&Category!=Benchmark&Category!=Soak&FullyQualifiedName!~TheSmokeCommand_FailsWhenAModCatchesBlockedNetworkAccess&Category!=PerformanceGate&Category!=PerformanceGateSample`.
 - **Full lane:** it runs the non-soak suite on Linux with Mesa under Xvfb, on Windows, and against a dedicated server in Docker. It runs:
   - on every push to `main`;
   - every night;
@@ -114,7 +114,7 @@ Keep `full-ci` for pull requests that need the full platform checks before mergi
 Tests marked with a scenario attribute are `Category=Live` on their own. A test class that boots a client or a server without one says so with `[Trait(PharosTraits.Category, PharosTraits.Live)]`. Run the quick lane locally with:
 
 ```bash
-dotnet test Pharos.sln -c Release --filter "Category!=Live&Category!=Benchmark&Category!=Soak"
+dotnet test Pharos.sln -c Release --filter "Category!=Live&Category!=Benchmark&Category!=Soak&FullyQualifiedName!~TheSmokeCommand_FailsWhenAModCatchesBlockedNetworkAccess&Category!=PerformanceGate&Category!=PerformanceGateSample"
 ```
 
 On Windows, build once against your Vintage Story installation and reuse that build for local tests:
@@ -124,7 +124,7 @@ $env:VINTAGE_STORY = 'C:\Games\VintageStory'
 $env:VSLANG = '1033'
 $env:DOTNET_CLI_UI_LANGUAGE = 'en-US'
 dotnet build Pharos.sln -c Release
-dotnet test Pharos.sln -c Release --no-build --filter 'Category!=Live&Category!=Benchmark&Category!=Soak'
+dotnet test Pharos.sln -c Release --no-build --filter 'Category!=Live&Category!=Benchmark&Category!=Soak&FullyQualifiedName!~TheSmokeCommand_FailsWhenAModCatchesBlockedNetworkAccess&Category!=PerformanceGate&Category!=PerformanceGateSample'
 
 # Full local scenario suite, including live tests:
 pharos run tests/Zaldaryon.Pharos.Tests --parallel 3
