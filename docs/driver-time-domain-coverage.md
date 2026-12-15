@@ -2,7 +2,7 @@
 
 This matrix is generated from public methods declared on driver types and their nested types. PHAROS007 fails the build if a public driver method is missing a declaration; PHAROS006 rejects direct nondeterministic time and random sources; PHAROS008 validates flags and measurement rationales; PHAROS009 requires methods that directly advance ticks or frames to declare `Ticks`.
 
-Coverage: 394 public methods across 78 driver types, including nested public methods.
+Coverage: 403 public methods across 82 driver types, including nested public methods.
 
 | Driver | Declared on | Public method | Time domain | Wall-clock rationale |
 | --- | --- | --- | --- | --- |
@@ -247,6 +247,12 @@ Coverage: 394 public methods across 78 driver types, including nested public met
 | `Zaldaryon.Pharos.Server.ServerEntityDriver` | `Zaldaryon.Pharos.Server.ServerEntityDriver` | `System.Void StartTask(Vintagestory.API.Common.Entities.Entity, System.String)` | `Ticks | Random | Background` |  |
 | `Zaldaryon.Pharos.Server.ServerEntityDriver` | `Zaldaryon.Pharos.Server.ServerEntityDriver` | `System.Void StopTask(Vintagestory.API.Common.Entities.Entity, System.String)` | `Ticks | Random | Background` |  |
 | `Zaldaryon.Pharos.Server.ServerEntityDriver` | `Zaldaryon.Pharos.Server.ServerEntityDriver` | `Zaldaryon.Pharos.Server.SpawnCheck CanSpawnAt(System.String, Vintagestory.API.MathTools.BlockPos)` | `Ticks | Random | Background` |  |
+| `Zaldaryon.Pharos.Server.ServerLifecycleDriver` | `Zaldaryon.Pharos.Server.ServerLifecycleDriver` | `System.Threading.Tasks.Task AutosaveNowAsync(System.Threading.CancellationToken)` | `Ticks | Background` |  |
+| `Zaldaryon.Pharos.Server.ServerLifecycleDriver` | `Zaldaryon.Pharos.Server.ServerLifecycleDriver` | `System.Threading.Tasks.Task ResumeAsync(System.Threading.CancellationToken)` | `Background` |  |
+| `Zaldaryon.Pharos.Server.ServerLifecycleDriver` | `Zaldaryon.Pharos.Server.ServerLifecycleDriver` | `System.Threading.Tasks.Task<System.Boolean> SuspendAsync(System.Int32, System.Threading.CancellationToken)` | `Background | WallClockMeasurement` | The game blocks until its server threads suspend or the supplied timeout expires. |
+| `Zaldaryon.Pharos.Server.ServerLifecycleDriver` | `Zaldaryon.Pharos.Server.ServerLifecycleDriver` | `System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.ShutdownReport> ShutdownAsync(Zaldaryon.Pharos.Server.GracefulOptions, System.Threading.CancellationToken)` | `Ticks | Background | WallClockMeasurement` | A graceful save and server-thread teardown can wait on game work and bounded thread shutdown. |
+| `Zaldaryon.Pharos.Server.ServerLifecycleDriver` | `Zaldaryon.Pharos.Server.ServerLifecycleDriver` | `Zaldaryon.Pharos.Server.LifecycleLog Record()` | `None` |  |
+| `Zaldaryon.Pharos.Server.ServerMainThreadTaskDriver` | `Zaldaryon.Pharos.Server.ServerMainThreadTaskDriver` | `System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.MainThreadTaskDrainReport> DrainAsync(System.Int32, System.Threading.CancellationToken)` | `Ticks | Background` |  |
 | `Zaldaryon.Pharos.Server.ServerModNetworkDriver` | `Zaldaryon.Pharos.Server.ServerModNetworkDriver` | `System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Network.ModChannelInfo> Channels()` | `Ticks | Background` |  |
 | `Zaldaryon.Pharos.Server.ServerModNetworkDriver` | `Zaldaryon.Pharos.Server.ServerModNetworkDriver` | `System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.ServerModMessage> Messages()` | `Ticks | Background` |  |
 | `Zaldaryon.Pharos.Server.ServerModNetworkDriver` | `Zaldaryon.Pharos.Server.ServerModNetworkDriver` | `System.Void Clear()` | `Ticks | Background` |  |
@@ -255,6 +261,9 @@ Coverage: 394 public methods across 78 driver types, including nested public met
 | `Zaldaryon.Pharos.Server.ServerProfileDriver` | `Zaldaryon.Pharos.Server.ServerProfileDriver` | `Zaldaryon.Pharos.Server.ServerProfile Measure(System.Int32)` | `Ticks | WallClockMeasurement` | Measures elapsed CPU time while driving server ticks. |
 | `Zaldaryon.Pharos.Server.ServerSavesDriver` | `Zaldaryon.Pharos.Server.ServerSavesDriver` | `System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.SaveProfile> MeasureAsync(System.Threading.CancellationToken)` | `WallClockMeasurement` | Measures total and per-category save duration using Stopwatch. |
 | `Zaldaryon.Pharos.Server.ServerSavesDriver` | `Zaldaryon.Pharos.Server.ServerSavesDriver` | `Zaldaryon.Pharos.Server.SaveProfile Measure(System.Threading.CancellationToken)` | `WallClockMeasurement` | Measures total and per-category save duration using Stopwatch. |
+| `Zaldaryon.Pharos.Server.ServerThreadDriver` | `Zaldaryon.Pharos.Server.ServerThreadDriver` | `System.Threading.Tasks.Task ResumeAsync(System.String, System.Threading.CancellationToken)` | `Background` |  |
+| `Zaldaryon.Pharos.Server.ServerThreadDriver` | `Zaldaryon.Pharos.Server.ServerThreadDriver` | `System.Threading.Tasks.Task<System.Boolean> PauseAsync(System.String, System.Int32, System.Threading.CancellationToken)` | `Background | WallClockMeasurement` | The game waits for the named background thread to reach a paused state. |
+| `Zaldaryon.Pharos.Server.ServerTimerDriver` | `Zaldaryon.Pharos.Server.ServerTimerDriver` | `System.Threading.Tasks.Task<System.Boolean> FireAsync(System.Int64, System.Threading.CancellationToken)` | `Ticks | Background` |  |
 | `Zaldaryon.Pharos.Server.ServerWorldgenDriver` | `Zaldaryon.Pharos.Server.ServerWorldgenDriver` | `System.Boolean TryPlaceBlockForWorldGen(System.String, Vintagestory.API.MathTools.BlockPos, Vintagestory.API.MathTools.BlockFacing, System.Int64, Vintagestory.API.Common.BlockPatchAttributes)` | `Ticks | Random | Background` |  |
 | `Zaldaryon.Pharos.Server.ServerWorldgenDriver` | `Zaldaryon.Pharos.Server.ServerWorldgenDriver` | `System.Boolean TryPlaceBlockForWorldGenUnderwater(System.String, Vintagestory.API.MathTools.BlockPos, Vintagestory.API.MathTools.BlockFacing, System.Int32, System.Int32, System.Int64, Vintagestory.API.Common.BlockPatchAttributes)` | `Ticks | Random | Background` |  |
 | `Zaldaryon.Pharos.Server.ServerWorldgenDriver` | `Zaldaryon.Pharos.Server.ServerWorldgenDriver` | `System.Threading.Tasks.Task GenerateAsync(System.Int32, System.Int32, System.Int32, System.Int32, System.Int32, System.Boolean, System.Threading.CancellationToken)` | `Ticks | Random | Background` |  |

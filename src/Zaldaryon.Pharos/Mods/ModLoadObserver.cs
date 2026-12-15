@@ -86,6 +86,7 @@ internal static class ModLoadObserver
     private static readonly List<string> s_registryHookFailures = [];
     private static readonly List<string> s_extendedNotes = [];
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ModLoader, ModLoadTrace> s_traces = new();
+    internal static event Action<ModLoadTrace, SystemRunTrace>? SystemPhaseCompleted;
     private static bool s_installed;
     private static bool s_extended;
     private static FieldInfo? s_jsonPatchFile;
@@ -335,7 +336,16 @@ internal static class ModLoadObserver
         ModLoadTrace? trace = t_trace;
         if (trace == null) return;
         double elapsed = (Stopwatch.GetTimestamp() - __state.Started) * 1000.0 / Stopwatch.Frequency;
-        trace.RunLog.Add(new SystemRunTrace(trace.NextSequence++, __1, __3, elapsed, __result));
+        SystemRunTrace run = new(trace.NextSequence++, __1, __3, elapsed, __result);
+        trace.RunLog.Add(run);
+        try
+        {
+            SystemPhaseCompleted?.Invoke(trace, run);
+        }
+        catch (Exception exception)
+        {
+            trace.Notes.Add($"A lifecycle observer failed while recording mod system phase {__3}: {exception.GetType().Name}.");
+        }
     }
 
     private static Exception? FinallyTryRun(Exception? __exception, TryRunState __state)
