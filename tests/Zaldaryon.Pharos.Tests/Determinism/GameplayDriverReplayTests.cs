@@ -37,7 +37,7 @@ public sealed class GameplayDriverReplayTests
         ],
         ["world"] =
         [
-            Driver<BlockOutcomeDriver>(), Driver<BlockTickDriver>(), Driver<ClimateDriver>(), Driver<FarmingDriver>(),
+            Driver<BlockOutcomeDriver>(), Driver<BlockTickDriver>(), Driver<ClimateDriver>(), Driver<ClutterDriver>(), Driver<FarmingDriver>(),
             Driver<FireDriver>(), Driver<RegionSnapshotDriver>(), Driver<SnowDriver>(), Driver<TemporalDriver>(),
             Driver<WeatherDriver>(), Driver<WorldPhysicsDriver>(),
         ],
@@ -45,6 +45,7 @@ public sealed class GameplayDriverReplayTests
         [
             Driver<GearDriver>(), Driver<global::Zaldaryon.Pharos.Items.HeldDriver>(), Driver<global::Zaldaryon.Pharos.Items.ItemDriver>(), Driver<LiquidDriver>(),
             Driver<InventoryDriver>(), Driver<ProcessingDriver>(), Driver<MetallurgyDriver>(), Driver<ChiselDriver>(), Driver<RecipeDriver>(),
+            Driver<PlayerJournalDriver>(), Driver<TextDriver>(), Driver<SignTextDriver>(),
         ],
         ["entities"] =
         [
@@ -74,7 +75,7 @@ public sealed class GameplayDriverReplayTests
         string[] covered = DriversByGroup.Values.SelectMany(group => group).Order(StringComparer.Ordinal).ToArray();
 
         Assert.Equal(expected, covered);
-        Assert.Equal(42, covered.Length);
+        Assert.Equal(46, covered.Length);
     }
 
     [Theory]
@@ -286,6 +287,10 @@ public sealed class GameplayDriverReplayTests
             Observe<ClimateDriver>(observations, climate.Temperature.ToString("R", CultureInfo.InvariantCulture));
         }
 
+        ClutterType[] clutterTypes = host.Clutter.Types.ToArray();
+        Observe<ClutterDriver>(observations,
+            $"{clutterTypes.Length}|{string.Join(",", clutterTypes.Take(3).Select(type => type.Code))}");
+
         BlockPos field = origin.AddCopy(2, -1, 3);
         host.Farming.PlaceField(field, "game:farmland-moist-medium");
         host.RunOnGameThread(() =>
@@ -418,6 +423,26 @@ public sealed class GameplayDriverReplayTests
         });
         Assert.Equal(("game:firestarter", 1), match.Output);
         Observe<RecipeDriver>(observations, $"{match.Recipe}|{match.Output?.Code}|{match.Output?.Quantity}");
+
+        IReadOnlyList<PlayerJournalEntry> journalEntries = player.Journal.Entries;
+        IReadOnlyList<string> discoveredLore = player.Journal.DiscoveredLoreCodes;
+        Observe<PlayerJournalDriver>(observations,
+            $"{journalEntries.Count}|{discoveredLore.Count}|{player.Journal.DidDiscoverLore("return", 0)}");
+
+        Item book = host.RunOnGameThread(() => host.Api.World.Items.First(item =>
+            IsSurvivalType(item, "ItemBook") && item.Attributes["editable"].AsBool(false)));
+        string bookCode = book.Code.ToString();
+        player.GiveItem(bookCode);
+        int bookIndex = SlotOf(host, player, bookCode);
+        ItemSlot bookSlot = host.RunOnGameThread(() => player.Player!.InventoryManager.GetHotbarInventory()[bookIndex]!);
+        BookTextSnapshot bookText = host.Text.ReadBook(bookSlot);
+        Observe<TextDriver>(observations, $"{bookText.Title}|{bookText.Text}|{bookText.SignedBy}");
+
+        BlockPos signPos = origin.AddCopy(8, -1, 2);
+        Block signBlock = host.RunOnGameThread(() => host.Api.World.GetBlock(new AssetLocation("game:sign-ground-north"))!);
+        host.RunOnGameThread(() => host.Api.World.BlockAccessor.SetBlock(signBlock.BlockId, signPos));
+        SignTextSnapshot signText = host.Text.Sign(signPos).Read();
+        Observe<SignTextDriver>(observations, $"{signText.Text}|{signText.FontSize.ToString("R", CultureInfo.InvariantCulture)}");
     }
 
     private static async Task ExerciseEntitiesAsync(
@@ -563,6 +588,16 @@ public sealed class GameplayDriverReplayTests
         return Enumerable.Range(0, hotbar.Count)
             .First(index => hotbar[index]?.Itemstack?.Collectible?.Code.ToString() == code);
     });
+
+    private static bool IsSurvivalType(object instance, string name)
+    {
+        for (Type? type = instance.GetType(); type is not null; type = type.BaseType)
+        {
+            if (type.FullName == $"Vintagestory.GameContent.{name}" && type.Assembly.GetName().Name == "VSSurvivalMod") return true;
+        }
+
+        return false;
+    }
 
     private static string DropSummary(DropDistribution drops) =>
         $"{drops.Rolls}|" + string.Join(";", drops.Entries.OrderBy(entry => entry.Code, StringComparer.Ordinal)

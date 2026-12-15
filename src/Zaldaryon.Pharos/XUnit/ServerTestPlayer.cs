@@ -40,6 +40,7 @@ public sealed class ServerTestPlayer : IServerTestPlayer, IDisposable
     private HeadlessPlayerConnection? _connection;
     private string? _joinedName;
     private bool _disposed;
+    private Zaldaryon.Pharos.Server.PlayerJournalDriver? _journal;
 
     /// <summary>
     /// Creates a new test player with the specified UID.
@@ -315,6 +316,9 @@ public sealed class ServerTestPlayer : IServerTestPlayer, IDisposable
     public Zaldaryon.Pharos.Items.GearDriver Gear => _gear ??= new Zaldaryon.Pharos.Items.GearDriver(this);
 
     private Zaldaryon.Pharos.Items.GearDriver? _gear;
+
+    /// <summary>The journal and discovered lore that belong to this player.</summary>
+    public Zaldaryon.Pharos.Server.PlayerJournalDriver Journal => _journal ??= new Zaldaryon.Pharos.Server.PlayerJournalDriver(this);
 
     /// <inheritdoc />
     public bool HasItem(string itemCode, int quantity = 1)
