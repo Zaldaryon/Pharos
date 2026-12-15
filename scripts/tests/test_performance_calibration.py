@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import re
+import shlex
 import sys
 import unittest
 from pathlib import Path
@@ -93,6 +95,56 @@ class PerformanceCalibrationTests(unittest.TestCase):
         workflow = (REPO_ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
 
         self.assertIn("Category!=PerformanceGateSample", workflow)
+
+    def test_local_quick_lane_filters_match_ci(self) -> None:
+        workflow = (REPO_ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        contributing = (REPO_ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
+        headless_script = (REPO_ROOT / "scripts/run-headless-linux.sh").read_text(encoding="utf-8")
+        headless_commands = [shlex.split(line.strip()) for line in headless_script.splitlines()]
+        isolation = re.search(r'^\s*isolation_filter=([\'"])([^\'"]+)\1\s*$', workflow, re.MULTILINE)
+
+        self.assertIsNotNone(isolation, "Update the parity check if CI moves the shared isolation filter.")
+        isolation_filter = set(isolation.group(2).split("&"))
+        self.assertEqual(
+            {
+                "FullyQualifiedName!~TheSmokeCommand_FailsWhenAModCatchesBlockedNetworkAccess",
+                "Category!=PerformanceGate",
+                "Category!=PerformanceGateSample",
+            },
+            isolation_filter,
+        )
+        expected_filter = {
+            "Category!=Live",
+            "Category!=Benchmark",
+            "Category!=Soak",
+            *isolation_filter,
+        }
+        quick_lane_commands = [
+            line.strip()
+            for line in contributing.splitlines()
+            if "--filter" in line and "Category!=Live&Category!=Benchmark&Category!=Soak" in line
+        ]
+
+        self.assertEqual(
+            4,
+            len(quick_lane_commands),
+            "Update the parity check when adding or removing a documented quick-lane command.",
+        )
+        for command in quick_lane_commands:
+            match = re.search(r"--filter\s+['\"]([^'\"]+)['\"]", command)
+            self.assertIsNotNone(match, command)
+            self.assertEqual(expected_filter, set(match.group(1).split("&")), command)
+
+        self.assertIn(
+            ["xvfb-run", "-a", "-s", "-screen 0 1280x720x24", "dotnet", "test", "$REPO_DIR/Pharos.sln", "$@"],
+            headless_commands,
+            "The Xvfb branch of run-headless-linux.sh must forward arguments to dotnet test.",
+        )
+        self.assertIn(
+            ["dotnet", "test", "$REPO_DIR/Pharos.sln", "$@"],
+            headless_commands,
+            "The direct branch of run-headless-linux.sh must forward arguments to dotnet test.",
+        )
 
     def test_1x_release_requires_measured_09_evidence(self) -> None:
         self.baseline["guarantees"]["calibration"]["status"] = "pending"
