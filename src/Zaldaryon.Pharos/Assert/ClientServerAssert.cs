@@ -1,8 +1,11 @@
 using System.IO;
+using System.Reflection;
+using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
 using Vintagestory.API.Datastructures;
 using Vintagestory.API.MathTools;
 using Vintagestory.API.Server;
+using HarmonyLib;
 using Zaldaryon.Pharos.Player;
 using Zaldaryon.Pharos.Server;
 
@@ -201,6 +204,60 @@ public static class ClientServerAssert
                 $"Distance {distance:F4} exceeds maximum allowed {maxDistance:F4}.");
         }
     }
+
+    /// <summary>Asserts that the client's interpolated mechanical speed matches the server network.</summary>
+    /// <param name="session">The connected client-server session.</param>
+    /// <param name="pos">A node position in the network.</param>
+    /// <param name="tolerance">Maximum allowed difference between server speed and client speed.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="session"/> or <paramref name="pos"/> is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="tolerance"/> is negative or not finite.</exception>
+    /// <exception cref="InvalidOperationException">The session, API, world, or mechanical system is unavailable.</exception>
+    /// <exception cref="PharosAssertException">The network is missing or the client speed differs beyond tolerance.</exception>
+    public static void MechanicalSpeedSynced(ClientServerLoopbackSession session, BlockPos pos, float tolerance = 0.05f)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        ArgumentNullException.ThrowIfNull(pos);
+        if (!float.IsFinite(tolerance) || tolerance < 0)
+            throw new ArgumentOutOfRangeException(nameof(tolerance), tolerance, "Tolerance must be finite and non-negative.");
+        EnsureConnected(session);
+
+        EmbeddedServerHost host = session.NativeServer
+            ?? throw new InvalidOperationException("The session has no embedded server.");
+        MechanicalNetworkSnapshot server = host.Mechanics.NetworkAt(pos)
+            ?? throw new PharosAssertException($"No server mechanical network contains {pos}.");
+        BlockPos at = pos.Copy();
+        MechanicalClientReading? client = session.Client.RunOnClientThread<MechanicalClientReading?>(() =>
+        {
+            Type behaviorType = AccessTools.TypeByName(MechanicsNodeBehaviorType)
+                ?? throw new InvalidOperationException($"Client mechanical node type {MechanicsNodeBehaviorType} is unavailable.");
+            MethodInfo networkGetter = AccessTools.PropertyGetter(behaviorType, "Network")
+                ?? throw new InvalidOperationException($"Client mechanical node type {MechanicsNodeBehaviorType} has no Network property.");
+            var world = session.Client.Client.Api.World ?? throw new InvalidOperationException("Client world is not loaded.");
+            BlockEntity? blockEntity = world.BlockAccessor.GetBlockEntity(at);
+            object? behavior = blockEntity?.Behaviors?.FirstOrDefault(candidate => behaviorType.IsInstanceOfType(candidate));
+            if (behavior == null) return null;
+            object? network = networkGetter.Invoke(behavior, null);
+            if (network == null) return null;
+
+            return new MechanicalClientReading(
+                Convert.ToInt64(GameMembers.Get(network, "networkId"), System.Globalization.CultureInfo.InvariantCulture),
+                Convert.ToSingle(GameMembers.Get(network, "clientSpeed"), System.Globalization.CultureInfo.InvariantCulture));
+        });
+
+        if (client is not { } clientReading) throw new PharosAssertException($"No client mechanical network contains {at}.");
+        if (clientReading.NetworkId != server.NetworkId)
+            throw new PharosAssertException(
+                $"Mechanical network at {at} has server id {server.NetworkId} and client id {clientReading.NetworkId}.");
+        float expectedClientSpeed = MathF.Abs(server.Speed);
+        if (!float.IsFinite(expectedClientSpeed) || !float.IsFinite(clientReading.Speed)
+            || MathF.Abs(expectedClientSpeed - clientReading.Speed) > tolerance)
+            throw new PharosAssertException(
+                $"Mechanical speed at {at} is {expectedClientSpeed:F4} on the server and {clientReading.Speed:F4} on the client; tolerance is {tolerance:F4}.");
+    }
+
+    private const string MechanicsNodeBehaviorType = "Vintagestory.GameContent.Mechanics.BEBehaviorMPBase";
+
+    private readonly record struct MechanicalClientReading(long NetworkId, float Speed);
 
     /// <summary>
     /// Asserts that the specified inventory is synchronized between client and server.

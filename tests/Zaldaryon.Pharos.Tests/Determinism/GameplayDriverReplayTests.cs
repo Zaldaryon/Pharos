@@ -44,7 +44,7 @@ public sealed class GameplayDriverReplayTests
         ["items"] =
         [
             Driver<GearDriver>(), Driver<global::Zaldaryon.Pharos.Items.HeldDriver>(), Driver<global::Zaldaryon.Pharos.Items.ItemDriver>(), Driver<LiquidDriver>(),
-            Driver<InventoryDriver>(), Driver<ProcessingDriver>(), Driver<MetallurgyDriver>(), Driver<ChiselDriver>(), Driver<RecipeDriver>(),
+            Driver<InventoryDriver>(), Driver<ProcessingDriver>(), Driver<MechanicsDriver>(), Driver<MetallurgyDriver>(), Driver<ChiselDriver>(), Driver<RecipeDriver>(),
             Driver<PlayerJournalDriver>(), Driver<TextDriver>(), Driver<SignTextDriver>(),
         ],
         ["entities"] =
@@ -80,7 +80,7 @@ public sealed class GameplayDriverReplayTests
         string[] covered = DriversByGroup.Values.SelectMany(group => group).Order(StringComparer.Ordinal).ToArray();
 
         Assert.Equal(expected, covered);
-        Assert.Equal(50, covered.Length);
+        Assert.Equal(51, covered.Length);
     }
 
     [Theory]
@@ -406,6 +406,17 @@ public sealed class GameplayDriverReplayTests
         FirepitFacade firepit = host.Processing.Firepit(firepitPos).Fill(FirepitSlot.Fuel, "game:firewood", 3);
         Assert.Equal(3, firepit.FuelLeft);
         Observe<ProcessingDriver>(observations, $"{firepit.FuelLeft}|{firepit.State.Burning}");
+
+        BlockPos quern = origin.AddCopy(7, -1, 7);
+        host.SetBlock(quern, "game:quern-granite");
+        (Block block, BlockEntity? blockEntity) = host.RunOnGameThread(() => (host.GetBlock(quern), host.GetBlockEntity(quern)));
+        Assert.Equal("game:quern-granite", block.Code.ToString());
+        Assert.NotNull(blockEntity);
+        bool mechanicsAvailable = host.Mechanics.IsAvailable;
+        Assert.True(mechanicsAvailable);
+        MechanicalNetworkSnapshot? network = host.Mechanics.NetworkAt(quern);
+        Assert.Null(network);
+        Observe<MechanicsDriver>(observations, $"{mechanicsAvailable}|{network is null}");
 
         BlockPos cruciblePos = origin.AddCopy(5, -1, -5);
         host.SetBlock(cruciblePos, "game:firepit-extinct");

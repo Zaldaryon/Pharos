@@ -2819,3 +2819,32 @@ Zaldaryon.Pharos.Server.LifecycleEvent.PhysicsThreadStart = 16 -> Zaldaryon.Phar
 Zaldaryon.Pharos.Server.LifecycleEvent.SaveGameCreated = 14 -> Zaldaryon.Pharos.Server.LifecycleEvent
 Zaldaryon.Pharos.Server.LifecycleEvent.SaveGameLoaded = 13 -> Zaldaryon.Pharos.Server.LifecycleEvent
 Zaldaryon.Pharos.Server.LifecycleEvent.WorldgenStartup = 15 -> Zaldaryon.Pharos.Server.LifecycleEvent
+static Zaldaryon.Pharos.Assertions.ClientServerAssert.MechanicalSpeedSynced(Zaldaryon.Pharos.Server.ClientServerLoopbackSession! session, Vintagestory.API.MathTools.BlockPos! pos, float tolerance = 0.05) -> void
+Zaldaryon.Pharos.Server.EmbeddedServerHost.Mechanics.get -> Zaldaryon.Pharos.Server.MechanicsDriver!
+Zaldaryon.Pharos.Server.MechanicalNetworkSnapshot
+Zaldaryon.Pharos.Server.MechanicalNetworkSnapshot.AngleRadians.get -> float
+Zaldaryon.Pharos.Server.MechanicalNetworkSnapshot.FullyLoaded.get -> bool
+Zaldaryon.Pharos.Server.MechanicalNetworkSnapshot.MemberAt(Vintagestory.API.MathTools.BlockPos! pos) -> Zaldaryon.Pharos.Server.MechanicalNodeSnapshot?
+Zaldaryon.Pharos.Server.MechanicalNetworkSnapshot.Members.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.MechanicalNodeSnapshot!>!
+Zaldaryon.Pharos.Server.MechanicalNetworkSnapshot.NetworkId.get -> long
+Zaldaryon.Pharos.Server.MechanicalNetworkSnapshot.NetworkResistance.get -> float
+Zaldaryon.Pharos.Server.MechanicalNetworkSnapshot.NetworkTorque.get -> float
+Zaldaryon.Pharos.Server.MechanicalNetworkSnapshot.Speed.get -> float
+Zaldaryon.Pharos.Server.MechanicalNetworkSnapshot.TotalAvailableTorque.get -> float
+Zaldaryon.Pharos.Server.MechanicalNetworkSnapshot.TurnDirection.get -> int
+Zaldaryon.Pharos.Server.MechanicalNodeSnapshot
+Zaldaryon.Pharos.Server.MechanicalNodeSnapshot.DeviceType.get -> string!
+Zaldaryon.Pharos.Server.MechanicalNodeSnapshot.GearRatio.get -> float?
+Zaldaryon.Pharos.Server.MechanicalNodeSnapshot.Position.get -> Vintagestory.API.MathTools.BlockPos!
+Zaldaryon.Pharos.Server.MechanicalNodeSnapshot.Resistance.get -> float?
+Zaldaryon.Pharos.Server.MechanicalNodeSnapshot.SampleTick.get -> long?
+Zaldaryon.Pharos.Server.MechanicalNodeSnapshot.Torque.get -> float?
+Zaldaryon.Pharos.Server.MechanicsDriver
+Zaldaryon.Pharos.Server.MechanicsDriver.Break(Vintagestory.API.MathTools.BlockPos! pos) -> void
+Zaldaryon.Pharos.Server.MechanicsDriver.IsAvailable.get -> bool
+Zaldaryon.Pharos.Server.MechanicsDriver.NetworkAt(Vintagestory.API.MathTools.BlockPos! pos) -> Zaldaryon.Pharos.Server.MechanicalNetworkSnapshot?
+Zaldaryon.Pharos.Server.MechanicsDriver.Rebuild(Vintagestory.API.MathTools.BlockPos! pos) -> void
+Zaldaryon.Pharos.Server.MechanicsDriver.RecordConsumerWork(Vintagestory.API.MathTools.BlockPos! pos, long work) -> void
+Zaldaryon.Pharos.Server.MechanicsDriver.Rejoin(Vintagestory.API.MathTools.BlockPos! pos) -> void
+Zaldaryon.Pharos.Server.MechanicsDriver.SettleAsync(Vintagestory.API.MathTools.BlockPos! pos, int maxTicks = 600, float tolerance = 0.001, int stableTicks = 5, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.MechanicalNetworkSnapshot!>!
+Zaldaryon.Pharos.Server.MechanicsDriver.WaitForSpeedAsync(Vintagestory.API.MathTools.BlockPos! pos, System.Func<Zaldaryon.Pharos.Server.MechanicalNetworkSnapshot!, bool>! predicate, int maxTicks = 600, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.MechanicalNetworkSnapshot!>!

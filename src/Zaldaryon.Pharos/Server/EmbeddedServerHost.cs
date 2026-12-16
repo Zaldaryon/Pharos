@@ -62,6 +62,7 @@ public sealed partial class EmbeddedServerHost : IDisposable, IAsyncDisposable
     private ServerSimulation? _simulation;
     private ServerReplay? _replay;
     private StateHashRecorder? _stateHash;
+    private MechanicsDriver? _mechanics;
 
     /// <summary>The soak run this test made most recently, for a failure's soak.csv; cleared when the test ends.</summary>
     internal SoakReport? LastSoakReport { get; set; }
@@ -363,6 +364,9 @@ public sealed partial class EmbeddedServerHost : IDisposable, IAsyncDisposable
     public ProcessingDriver Processing => _processing ??= new ProcessingDriver(this);
 
     private ProcessingDriver? _processing;
+
+    /// <summary>Inspects, advances and rebuilds Vintage Story mechanical power networks.</summary>
+    public MechanicsDriver Mechanics => _mechanics ??= new MechanicsDriver(this);
 
     /// <summary>
     /// The metal chain: bloomeries, crucibles and their alloys, pouring into molds, forges, and anvils with a smithing
@@ -1431,6 +1435,7 @@ public sealed partial class EmbeddedServerHost : IDisposable, IAsyncDisposable
 
     private void DrainAndDisposeCore()
     {
+        _mechanics?.ReleaseObserver();
         try { ReleaseSessionPauseCore(); }
         catch (Exception ex) { ServerMain.Logger?.Warning("Resuming the session-paused server before teardown failed: {0}", ex.Message); }
 

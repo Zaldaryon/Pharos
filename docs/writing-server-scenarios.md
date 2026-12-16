@@ -1018,6 +1018,43 @@ Host.Weather.StopChanges();                        // no new patterns, winds or 
 
 A rollback puts the calendar and the weather back as they were after boot.
 
+## Mechanical networks
+
+`Host.Mechanics.NetworkAt(pos)` returns a copy of the loaded network values and its nodes. Node torque, resistance and
+gear ratio are sampled from the game's own network integration call. These values are null until the node takes part in
+an integration; reading the snapshot does not call a device's torque method a second time.
+
+The speed waiters advance server ticks and honor cancellation and a maximum tick budget. `SettleAsync` requires the
+network to be fully loaded and counts consecutive server-tick samples within the supplied tolerance. Use a virtual
+clock when the elapsed game time must be exact:
+
+```csharp
+using VirtualClock clock = Host!.UseVirtualClock(tickMs: 50);
+
+MechanicalNetworkSnapshot running = await Host.Mechanics.WaitForSpeedAsync(
+    quernPos, network => network.Speed > 0.1f, maxTicks: 600);
+MechanicalNetworkSnapshot settled = await Host.Mechanics.SettleAsync(
+    quernPos, maxTicks: 600, tolerance: 0.01f, stableTicks: 5);
+
+MechanicalNodeSnapshot? gearbox = settled.MemberAt(gearboxPos);
+Assert.NotNull(gearbox?.GearRatio);
+Assert.NotNull(gearbox?.Torque);
+Assert.NotNull(gearbox?.Resistance);
+
+Host.Mechanics.Rebuild(quernPos);
+Host.Mechanics.Break(axlePos);   // Removes and saves the block and its entity data.
+Host.Mechanics.Rejoin(axlePos);  // Restores the block and rebuilds adjacent networks.
+Host.Mechanics.RecordConsumerWork(quernPos, unitsCompleted);
+```
+
+`Break` and `Rejoin` use the server block accessor, so the game's node lifecycle handles network splits and merges.
+`RecordConsumerWork` records the count supplied by the scenario under the consumer block code. The driver publishes
+`mechanics.speed.reached`, `mechanics.speed.wait-ticks`, `mechanics.speed.settled`, `mechanics.settle.ticks`, and
+`mechanics.consumer.work` through the scenario metrics collector.
+
+For a connected client, `ClientServerAssert.MechanicalSpeedSynced(session, pos, tolerance)` checks the client network
+identifier and its interpolated speed against the server network.
+
 ## Tick Listeners and Fast-Forward
 
 `Host.TickListeners` lists the server's game tick listeners and delayed callbacks, the ones block entities do their work in, and runs the ones at a block position on simulated time:

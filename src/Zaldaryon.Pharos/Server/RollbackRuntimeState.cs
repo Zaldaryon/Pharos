@@ -789,6 +789,7 @@ internal sealed class RollbackRuntimeState
             foreach (NetworkSnapshot network in _networks.Values) network.Restore();
             if (_allNetworksFullyLoaded is { } all) GameMembers.Set(_system, "allNetworksFullyLoaded", all);
             if (_nowFullyLoaded != null) GameMembers.Set(_system, "nowFullyLoaded", CloneMember(_nowFullyLoaded));
+            MechanicalPowerObserver.Clear(_system);
         }
 
         public void Finish(EmbeddedServerHost host)
