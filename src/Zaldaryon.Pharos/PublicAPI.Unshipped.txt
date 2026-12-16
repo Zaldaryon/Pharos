@@ -2820,7 +2820,10 @@ Zaldaryon.Pharos.Server.LifecycleEvent.SaveGameCreated = 14 -> Zaldaryon.Pharos.
 Zaldaryon.Pharos.Server.LifecycleEvent.SaveGameLoaded = 13 -> Zaldaryon.Pharos.Server.LifecycleEvent
 Zaldaryon.Pharos.Server.LifecycleEvent.WorldgenStartup = 15 -> Zaldaryon.Pharos.Server.LifecycleEvent
 static Zaldaryon.Pharos.Assertions.ClientServerAssert.MechanicalSpeedSynced(Zaldaryon.Pharos.Server.ClientServerLoopbackSession! session, Vintagestory.API.MathTools.BlockPos! pos, float tolerance = 0.05) -> void
+static Zaldaryon.Pharos.Assertions.PharosAssert.MultiblockForwards(Zaldaryon.Pharos.Server.EmbeddedServerHost! host, Vintagestory.API.MathTools.BlockPos! blockMultiblockPos) -> void
+Zaldaryon.Pharos.Server.EmbeddedServerHost.Firing.get -> Zaldaryon.Pharos.Server.FiringDriver!
 Zaldaryon.Pharos.Server.EmbeddedServerHost.Mechanics.get -> Zaldaryon.Pharos.Server.MechanicsDriver!
+Zaldaryon.Pharos.Server.EmbeddedServerHost.Multiblocks.get -> Zaldaryon.Pharos.Server.MultiblockDriver!
 Zaldaryon.Pharos.Server.MechanicalNetworkSnapshot
 Zaldaryon.Pharos.Server.MechanicalNetworkSnapshot.AngleRadians.get -> float
 Zaldaryon.Pharos.Server.MechanicalNetworkSnapshot.FullyLoaded.get -> bool
@@ -2905,6 +2908,10 @@ Zaldaryon.Pharos.Server.LoadTickBudget
 Zaldaryon.Pharos.Server.LoadTickBudget.P99.get -> Zaldaryon.Pharos.Server.LoadTickPercentileBudget!
 Zaldaryon.Pharos.Server.LoadTickPercentileBudget
 Zaldaryon.Pharos.Server.LoadTickPercentileBudget.Below(double milliseconds) -> Zaldaryon.Pharos.Server.LoadBudget!
+Zaldaryon.Pharos.Server.FiringDriver
+Zaldaryon.Pharos.Server.FiringDriver.PitKiln(Vintagestory.API.MathTools.BlockPos! pos) -> Zaldaryon.Pharos.Server.PitKilnFacade!
+Zaldaryon.Pharos.Server.MultiblockDriver
+Zaldaryon.Pharos.Server.MultiblockDriver.Check(Vintagestory.API.Common.MultiblockStructure! structure, Vintagestory.API.MathTools.BlockPos! controlPos, string! orientation) -> Zaldaryon.Pharos.Server.StructureCheck!
 Zaldaryon.Pharos.Server.PlayerCostCurve
 Zaldaryon.Pharos.Server.PlayerCostCurve.IsSublinear.get -> bool
 Zaldaryon.Pharos.Server.PlayerCostCurve.MeanMsPerPlayer.get -> System.Collections.Generic.IReadOnlyList<double>!
@@ -2914,3 +2921,37 @@ Zaldaryon.Pharos.Server.ScalingCurve
 Zaldaryon.Pharos.Server.ScalingCurve.CostPerPlayer(string! modId) -> Zaldaryon.Pharos.Server.PlayerCostCurve!
 Zaldaryon.Pharos.Server.ScalingCurve.Metrics() -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Metrics.MetricReading!>!
 Zaldaryon.Pharos.Server.ScalingCurve.Points.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.LoadReport!>!
+Zaldaryon.Pharos.Server.StructureCheck
+Zaldaryon.Pharos.Server.StructureCheck.StructureCheck(bool complete, System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.StructureMismatch!>! missing) -> void
+Zaldaryon.Pharos.Server.StructureCheck.Complete.get -> bool
+Zaldaryon.Pharos.Server.StructureCheck.Missing.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.StructureMismatch!>!
+Zaldaryon.Pharos.Server.StructureMismatch
+Zaldaryon.Pharos.Server.StructureMismatch.Actual.get -> string?
+Zaldaryon.Pharos.Server.StructureMismatch.Expected.get -> string!
+Zaldaryon.Pharos.Server.StructureMismatch.Pos.get -> Vintagestory.API.MathTools.BlockPos!
+Zaldaryon.Pharos.Server.StructureMismatch.StructureMismatch(Vintagestory.API.MathTools.BlockPos! pos, string! expected, string? actual) -> void
+Zaldaryon.Pharos.Server.PitKilnFacade
+Zaldaryon.Pharos.Server.PitKilnFacade.BuildAsync(Zaldaryon.Pharos.XUnit.ServerTestPlayer! player, System.Collections.Generic.IReadOnlyList<string!>! contents, int straw, int firewood, int sticks = 8, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Server.PitKilnFacade.CanIgnite.get -> bool
+Zaldaryon.Pharos.Server.PitKilnFacade.FireAsync(System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Vintagestory.API.Common.ItemStack!>!>!
+Zaldaryon.Pharos.Server.PitKilnFacade.Ignite() -> Zaldaryon.Pharos.Server.PitKilnFacade!
+Zaldaryon.Pharos.Server.PitKilnFacade.IsComplete.get -> bool
+Zaldaryon.Pharos.Server.PitKilnFacade.Lit.get -> bool
+Zaldaryon.Pharos.Server.PitKilnFacade.BurningUntilTotalHours.get -> double
+Zaldaryon.Pharos.Server.PitKilnFacade.Output.get -> System.Collections.Generic.IReadOnlyList<Vintagestory.API.Common.ItemStack!>!
+Zaldaryon.Pharos.Server.FiringDriver.BeehiveKiln(Vintagestory.API.MathTools.BlockPos! pos) -> Zaldaryon.Pharos.Server.BeehiveKilnFacade!
+Zaldaryon.Pharos.Server.BeehiveKilnFacade
+Zaldaryon.Pharos.Server.BeehiveKilnFacade.HeatAsync(System.TimeSpan gameTime, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<double>!
+Zaldaryon.Pharos.Server.BeehiveKilnFacade.Orientation.get -> string!
+Zaldaryon.Pharos.Server.BeehiveKilnFacade.Structure.get -> Zaldaryon.Pharos.Server.StructureCheck!
+Zaldaryon.Pharos.Server.BeehiveKilnFacade.TotalHoursHeatReceived.get -> double
+Zaldaryon.Pharos.Server.FiringDriver.CharcoalPit(Vintagestory.API.MathTools.BlockPos! pos) -> Zaldaryon.Pharos.Server.CharcoalPitFacade!
+Zaldaryon.Pharos.Server.CharcoalPitFacade
+Zaldaryon.Pharos.Server.CharcoalPitFacade.FinishAsync(System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.CharcoalPitResult!>!
+Zaldaryon.Pharos.Server.CharcoalPitFacade.Ignite() -> Zaldaryon.Pharos.Server.CharcoalPitFacade!
+Zaldaryon.Pharos.Server.CharcoalPitFacade.Lit.get -> bool
+Zaldaryon.Pharos.Server.CharcoalPitFacade.MaxSize.get -> int
+Zaldaryon.Pharos.Server.CharcoalPitResult
+Zaldaryon.Pharos.Server.CharcoalPitResult.Charcoal.get -> int
+Zaldaryon.Pharos.Server.CharcoalPitResult.CharcoalPerLog.get -> double
+Zaldaryon.Pharos.Server.CharcoalPitResult.FirewoodLogs.get -> int

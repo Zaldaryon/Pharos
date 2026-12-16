@@ -39,7 +39,7 @@ public sealed class GameplayDriverReplayTests
         [
             Driver<BlockOutcomeDriver>(), Driver<BlockTickDriver>(), Driver<ClimateDriver>(), Driver<ClutterDriver>(), Driver<FarmingDriver>(),
             Driver<FireDriver>(), Driver<RegionSnapshotDriver>(), Driver<SnowDriver>(), Driver<TemporalDriver>(),
-            Driver<WeatherDriver>(), Driver<WorldPhysicsDriver>(),
+            Driver<MultiblockDriver>(), Driver<FiringDriver>(), Driver<WeatherDriver>(), Driver<WorldPhysicsDriver>(),
         ],
         ["items"] =
         [
@@ -84,7 +84,7 @@ public sealed class GameplayDriverReplayTests
         string[] covered = DriversByGroup.Values.SelectMany(group => group).Order(StringComparer.Ordinal).ToArray();
 
         Assert.Equal(expected, covered);
-        Assert.Equal(52, covered.Length);
+        Assert.Equal(54, covered.Length);
     }
 
     [Theory]
@@ -346,6 +346,41 @@ public sealed class GameplayDriverReplayTests
         float stability = host.Temporal.StabilityAt(origin);
         Assert.InRange(stability, 0f, 2f);
         Observe<TemporalDriver>(observations, stability.ToString("R", CultureInfo.InvariantCulture));
+
+        BlockPos structurePos = origin.AddCopy(-7, -1, -6);
+        BlockPos missingPos = structurePos.AddCopy(1, 0, 0);
+        host.SetBlock(structurePos, "game:rock-granite");
+        host.SetBlock(missingPos, "game:air");
+        MultiblockStructure structure = new()
+        {
+            BlockNumbers = new Dictionary<AssetLocation, int> { [new AssetLocation("game:rock-*")] = 1 },
+            Offsets =
+            [
+                new BlockOffsetAndNumber { X = 0, Y = 0, Z = 0, W = 1 },
+                new BlockOffsetAndNumber { X = 1, Y = 0, Z = 0, W = 1 },
+            ],
+        };
+        StructureCheck structureCheck = host.Multiblocks.Check(structure, structurePos, "north");
+        StructureMismatch missing = Assert.Single(structureCheck.Missing);
+        Assert.False(structureCheck.Complete);
+        Assert.Equal(missingPos, missing.Pos);
+        Assert.Equal("game:rock-*", missing.Expected);
+        Observe<MultiblockDriver>(observations,
+            $"{structureCheck.Complete}|{missing.Expected}|{missing.Pos.X - origin.X},{missing.Pos.Y - origin.Y},{missing.Pos.Z - origin.Z}|{missing.Actual ?? "air"}");
+
+        FiringDriver firing = host.Firing;
+        BlockPos firingPos = origin.AddCopy(-5, 0, -4);
+        host.SetBlock(firingPos, "game:air");
+        host.SetBlock(firingPos.UpCopy(), "game:air");
+        host.SetBlock(firingPos.DownCopy(), "game:rock-granite");
+        foreach (BlockFacing face in BlockFacing.HORIZONTALS)
+            host.SetBlock(firingPos.AddCopy(face), "game:rock-granite");
+        PitKilnFacade pitKiln = firing.PitKiln(firingPos);
+        await pitKiln.BuildAsync(player, ["game:bowl-blue-raw"], straw: 10, firewood: 4);
+        BeehiveKilnFacade beehive = firing.BeehiveKiln(origin.AddCopy(-5, 0, -1));
+        CharcoalPitFacade charcoalPit = firing.CharcoalPit(origin.AddCopy(-5, -1, -1));
+        Observe<FiringDriver>(observations,
+            $"{host.GetBlock(firingPos).Code}|{pitKiln.IsComplete}|{pitKiln.CanIgnite}|{pitKiln.Lit}|{pitKiln.Output.Count}|{beehive.GetType().Name}|{charcoalPit.GetType().Name}");
 
         host.Weather.SetPrecipitation(1);
         float? precipitation = host.Weather.PrecipitationOverride;

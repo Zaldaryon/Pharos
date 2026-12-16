@@ -365,10 +365,20 @@ public sealed partial class EmbeddedServerHost : IDisposable, IAsyncDisposable
 
     private FarmingDriver? _farming;
 
+    /// <summary>Builds and runs pit kilns, beehive kilns and charcoal pits.</summary>
+    public FiringDriver Firing => _firing ??= new FiringDriver(this);
+
+    private FiringDriver? _firing;
+
     /// <summary>Firepits and barrels: filling them, reading their state, and running their processing for a span of game time.</summary>
     public ProcessingDriver Processing => _processing ??= new ProcessingDriver(this);
 
     private ProcessingDriver? _processing;
+
+    /// <summary>Checks multiblock structures and reports their missing or incorrect blocks.</summary>
+    public MultiblockDriver Multiblocks => _multiblocks ??= new MultiblockDriver(this);
+
+    private MultiblockDriver? _multiblocks;
 
     /// <summary>Inspects, advances and rebuilds Vintage Story mechanical power networks.</summary>
     public MechanicsDriver Mechanics => _mechanics ??= new MechanicsDriver(this);

@@ -2,7 +2,7 @@
 
 This matrix is generated from public methods declared on driver types and their nested types. PHAROS007 fails the build if a public driver method is missing a declaration; PHAROS006 rejects direct nondeterministic time and random sources; PHAROS008 validates flags and measurement rationales; PHAROS009 requires methods that directly advance ticks or frames to declare `Ticks`.
 
-Coverage: 412 public methods across 84 driver types, including nested public methods.
+Coverage: 416 public methods across 86 driver types, including nested public methods.
 
 | Driver | Declared on | Public method | Time domain | Wall-clock rationale |
 | --- | --- | --- | --- | --- |
@@ -185,6 +185,9 @@ Coverage: 412 public methods across 84 driver types, including nested public met
 | `Zaldaryon.Pharos.Server.FireDriver` | `Zaldaryon.Pharos.Server.FireDriver` | `System.Threading.Tasks.Task SpreadAsync(System.Int32, System.Threading.CancellationToken)` | `Ticks | Calendar` |  |
 | `Zaldaryon.Pharos.Server.FireDriver` | `Zaldaryon.Pharos.Server.FireDriver` | `System.Void Ignite(Vintagestory.API.MathTools.BlockPos, Vintagestory.API.MathTools.BlockFacing)` | `Ticks | Calendar` |  |
 | `Zaldaryon.Pharos.Server.FireDriver` | `Zaldaryon.Pharos.Server.FireDriver` | `Zaldaryon.Pharos.Server.FireState State(Vintagestory.API.MathTools.BlockPos)` | `Ticks | Calendar` |  |
+| `Zaldaryon.Pharos.Server.FiringDriver` | `Zaldaryon.Pharos.Server.FiringDriver` | `Zaldaryon.Pharos.Server.BeehiveKilnFacade BeehiveKiln(Vintagestory.API.MathTools.BlockPos)` | `None` |  |
+| `Zaldaryon.Pharos.Server.FiringDriver` | `Zaldaryon.Pharos.Server.FiringDriver` | `Zaldaryon.Pharos.Server.CharcoalPitFacade CharcoalPit(Vintagestory.API.MathTools.BlockPos)` | `None` |  |
+| `Zaldaryon.Pharos.Server.FiringDriver` | `Zaldaryon.Pharos.Server.FiringDriver` | `Zaldaryon.Pharos.Server.PitKilnFacade PitKiln(Vintagestory.API.MathTools.BlockPos)` | `None` |  |
 | `Zaldaryon.Pharos.Server.GroupDriver` | `Zaldaryon.Pharos.Server.GroupDriver` | `Vintagestory.API.Common.EnumPlayerGroupMemberShip Membership(Zaldaryon.Pharos.XUnit.ServerTestPlayer, Vintagestory.API.Server.PlayerGroup)` | `None` |  |
 | `Zaldaryon.Pharos.Server.GroupDriver` | `Zaldaryon.Pharos.Server.GroupDriver` | `Vintagestory.API.Server.PlayerGroup Create(System.String, Zaldaryon.Pharos.XUnit.ServerTestPlayer, Zaldaryon.Pharos.XUnit.ServerTestPlayer[])` | `Calendar` |  |
 | `Zaldaryon.Pharos.Server.GroupDriver` | `Zaldaryon.Pharos.Server.GroupDriver` | `Vintagestory.API.Server.PlayerGroup Find(System.String)` | `None` |  |
@@ -215,6 +218,7 @@ Coverage: 412 public methods across 84 driver types, including nested public met
 | `Zaldaryon.Pharos.Server.MetallurgyDriver` | `Zaldaryon.Pharos.Server.MetallurgyDriver` | `Zaldaryon.Pharos.Server.ForgeFacade Forge(Vintagestory.API.MathTools.BlockPos)` | `Ticks | Calendar | Random` |  |
 | `Zaldaryon.Pharos.Server.MetallurgyDriver` | `Zaldaryon.Pharos.Server.MetallurgyDriver` | `Zaldaryon.Pharos.Server.MoldFacade Mold(Vintagestory.API.MathTools.BlockPos)` | `Ticks | Calendar` |  |
 | `Zaldaryon.Pharos.Server.ModConfigDriver` | `Zaldaryon.Pharos.Server.ModConfigDriver` | `System.Void Write(System.String, T)` | `None` |  |
+| `Zaldaryon.Pharos.Server.MultiblockDriver` | `Zaldaryon.Pharos.Server.MultiblockDriver` | `Zaldaryon.Pharos.Server.StructureCheck Check(Vintagestory.API.Common.MultiblockStructure, Vintagestory.API.MathTools.BlockPos, System.String)` | `None` |  |
 | `Zaldaryon.Pharos.Server.PlayerDataDriver` | `Zaldaryon.Pharos.Server.PlayerDataDriver` | `Vintagestory.API.Server.IServerPlayerData Of(System.String)` | `None` |  |
 | `Zaldaryon.Pharos.Server.PlayerDataDriver` | `Zaldaryon.Pharos.Server.PlayerDataDriver` | `Vintagestory.API.Server.IServerPlayerData Of(Zaldaryon.Pharos.XUnit.ServerTestPlayer)` | `None` |  |
 | `Zaldaryon.Pharos.Server.PlayerJournalDriver` | `Zaldaryon.Pharos.Server.PlayerJournalDriver` | `System.Boolean DidDiscoverLore(System.String, System.Int32)` | `None` |  |
