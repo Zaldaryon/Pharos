@@ -2630,6 +2630,35 @@
     },
     {
       "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.Mechanics.BEBehaviorMPBase",
+      "kind": "Property",
+      "memberName": "Network",
+      "signatures": [
+        "public instance Vintagestory.GameContent.Mechanics.MechanicalNetwork Network { get public; }"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Assertions.ClientServerAssert.MechanicalSpeedSynced"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.Mechanics.IMechanicalPowerNode",
+      "kind": "Property",
+      "memberName": "GearedRatio",
+      "signatures": [
+        "public instance System.Single GearedRatio { get public; set public; }"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.MechanicalPowerObserver.CaptureTorqueCalls",
+        "Zaldaryon.Pharos.Server.MechanicalPowerObserver.EnsurePatched"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
       "typeName": "Vintagestory.GameContent.Mechanics.MechPowerData",
       "kind": "Field",
       "memberName": "networksById",
@@ -2654,7 +2683,8 @@
         "Zaldaryon.Pharos.Server.RollbackRuntimeState+MechanicalNetworkSnapshot..ctor",
         "Zaldaryon.Pharos.Server.RollbackRuntimeState+MechanicalNetworkSnapshot.CurrentFingerprint",
         "Zaldaryon.Pharos.Server.RollbackRuntimeState+MechanicalNetworkSnapshot.Finish",
-        "Zaldaryon.Pharos.Server.RollbackRuntimeState+MechanicalNetworkSnapshot.Prepare"
+        "Zaldaryon.Pharos.Server.RollbackRuntimeState+MechanicalNetworkSnapshot.Prepare",
+        "Zaldaryon.Pharos.Server.MechanicsDriver.NetworkAt"
       ],
       "required": true,
       "exactOverload": false
@@ -2744,7 +2774,8 @@
       ],
       "drivers": [
         "Zaldaryon.Pharos.Server.RollbackRuntimeState+MechanicalNetworkSnapshot+NetworkSnapshot..ctor",
-        "Zaldaryon.Pharos.Server.RollbackRuntimeState+MechanicalNetworkSnapshot+NetworkSnapshot.Restore"
+        "Zaldaryon.Pharos.Server.RollbackRuntimeState+MechanicalNetworkSnapshot+NetworkSnapshot.Restore",
+        "Zaldaryon.Pharos.Server.MechanicsDriver.Snapshot"
       ],
       "required": true,
       "exactOverload": false
@@ -2774,7 +2805,8 @@
       ],
       "drivers": [
         "Zaldaryon.Pharos.Server.RollbackRuntimeState+MechanicalNetworkSnapshot+NetworkSnapshot..ctor",
-        "Zaldaryon.Pharos.Server.RollbackRuntimeState+MechanicalNetworkSnapshot+NetworkSnapshot.Restore"
+        "Zaldaryon.Pharos.Server.RollbackRuntimeState+MechanicalNetworkSnapshot+NetworkSnapshot.Restore",
+        "Zaldaryon.Pharos.Server.MechanicsDriver.Snapshot"
       ],
       "required": true,
       "exactOverload": false
@@ -2803,7 +2835,8 @@
       ],
       "drivers": [
         "Zaldaryon.Pharos.Server.RollbackRuntimeState+MechanicalNetworkSnapshot+NetworkSnapshot..ctor",
-        "Zaldaryon.Pharos.Server.RollbackRuntimeState+MechanicalNetworkSnapshot+NetworkSnapshot.Restore"
+        "Zaldaryon.Pharos.Server.RollbackRuntimeState+MechanicalNetworkSnapshot+NetworkSnapshot.Restore",
+        "Zaldaryon.Pharos.Assertions.ClientServerAssert.MechanicalSpeedSynced"
       ],
       "required": true,
       "exactOverload": false
@@ -2833,7 +2866,8 @@
       ],
       "drivers": [
         "Zaldaryon.Pharos.Server.RollbackRuntimeState+MechanicalNetworkSnapshot+NetworkSnapshot..ctor",
-        "Zaldaryon.Pharos.Server.RollbackRuntimeState+MechanicalNetworkSnapshot+NetworkSnapshot.Restore"
+        "Zaldaryon.Pharos.Server.RollbackRuntimeState+MechanicalNetworkSnapshot+NetworkSnapshot.Restore",
+        "Zaldaryon.Pharos.Server.MechanicsDriver.Snapshot"
       ],
       "required": true,
       "exactOverload": false
@@ -2857,6 +2891,21 @@
       "assemblyName": "VSSurvivalMod",
       "typeName": "Vintagestory.GameContent.Mechanics.MechanicalNetwork",
       "kind": "Field",
+      "memberName": "mechanicalPowerMod",
+      "signatures": [
+        "internal instance Vintagestory.GameContent.Mechanics.MechanicalPowerMod mechanicalPowerMod"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.MechanicalPowerObserver.CaptureTorqueCalls",
+        "Zaldaryon.Pharos.Server.MechanicalPowerObserver.EnsurePatched"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.Mechanics.MechanicalNetwork",
+      "kind": "Field",
       "memberName": "networkId",
       "signatures": [
         "public instance System.Int64 networkId"
@@ -2864,7 +2913,9 @@
       "drivers": [
         "Zaldaryon.Pharos.Server.RollbackRuntimeState+MechanicalNetworkSnapshot+NetworkSnapshot..ctor",
         "Zaldaryon.Pharos.Server.RollbackRuntimeState+MechanicalNetworkSnapshot+NetworkSnapshot.Restore",
-        "Zaldaryon.Pharos.Server.RollbackRuntimeState+MechanicalNetworkSnapshot.FullyLoadedFingerprint"
+        "Zaldaryon.Pharos.Server.RollbackRuntimeState+MechanicalNetworkSnapshot.FullyLoadedFingerprint",
+        "Zaldaryon.Pharos.Server.MechanicsDriver.Snapshot",
+        "Zaldaryon.Pharos.Assertions.ClientServerAssert.MechanicalSpeedSynced"
       ],
       "required": true,
       "exactOverload": false
@@ -2879,7 +2930,8 @@
       ],
       "drivers": [
         "Zaldaryon.Pharos.Server.RollbackRuntimeState+MechanicalNetworkSnapshot+NetworkSnapshot..ctor",
-        "Zaldaryon.Pharos.Server.RollbackRuntimeState+MechanicalNetworkSnapshot+NetworkSnapshot.Restore"
+        "Zaldaryon.Pharos.Server.RollbackRuntimeState+MechanicalNetworkSnapshot+NetworkSnapshot.Restore",
+        "Zaldaryon.Pharos.Server.MechanicsDriver.Snapshot"
       ],
       "required": true,
       "exactOverload": false
@@ -2894,7 +2946,8 @@
       ],
       "drivers": [
         "Zaldaryon.Pharos.Server.RollbackRuntimeState+MechanicalNetworkSnapshot+NetworkSnapshot..ctor",
-        "Zaldaryon.Pharos.Server.RollbackRuntimeState+MechanicalNetworkSnapshot+NetworkSnapshot.Restore"
+        "Zaldaryon.Pharos.Server.RollbackRuntimeState+MechanicalNetworkSnapshot+NetworkSnapshot.Restore",
+        "Zaldaryon.Pharos.Server.MechanicsDriver.Snapshot"
       ],
       "required": true,
       "exactOverload": false
@@ -2909,7 +2962,9 @@
       ],
       "drivers": [
         "Zaldaryon.Pharos.Server.RollbackRuntimeState+MechanicalNetworkSnapshot+NetworkSnapshot..ctor",
-        "Zaldaryon.Pharos.Server.RollbackRuntimeState+MechanicalNetworkSnapshot+NetworkSnapshot.Restore"
+        "Zaldaryon.Pharos.Server.RollbackRuntimeState+MechanicalNetworkSnapshot+NetworkSnapshot.Restore",
+        "Zaldaryon.Pharos.Server.MechanicsDriver.NetworkAt",
+        "Zaldaryon.Pharos.Server.MechanicsDriver.Snapshot"
       ],
       "required": true,
       "exactOverload": false
@@ -2939,7 +2994,8 @@
       ],
       "drivers": [
         "Zaldaryon.Pharos.Server.RollbackRuntimeState+MechanicalNetworkSnapshot+NetworkSnapshot..ctor",
-        "Zaldaryon.Pharos.Server.RollbackRuntimeState+MechanicalNetworkSnapshot+NetworkSnapshot.Restore"
+        "Zaldaryon.Pharos.Server.RollbackRuntimeState+MechanicalNetworkSnapshot+NetworkSnapshot.Restore",
+        "Zaldaryon.Pharos.Server.MechanicsDriver.Snapshot"
       ],
       "required": true,
       "exactOverload": false
@@ -2954,7 +3010,37 @@
       ],
       "drivers": [
         "Zaldaryon.Pharos.Server.RollbackRuntimeState+MechanicalNetworkSnapshot+NetworkSnapshot..ctor",
-        "Zaldaryon.Pharos.Server.RollbackRuntimeState+MechanicalNetworkSnapshot+NetworkSnapshot.Restore"
+        "Zaldaryon.Pharos.Server.RollbackRuntimeState+MechanicalNetworkSnapshot+NetworkSnapshot.Restore",
+        "Zaldaryon.Pharos.Server.MechanicsDriver.Snapshot"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.Mechanics.MechanicalNetwork",
+      "kind": "Method",
+      "memberName": "updateNetwork",
+      "signatures": [
+        "public instance System.Void updateNetwork(System.Int64)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.MechanicalPowerObserver.EnsurePatched"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.Mechanics.MechanicalPowerMod",
+      "kind": "Method",
+      "memberName": "RebuildNetwork",
+      "signatures": [
+        "public instance System.Void RebuildNetwork(Vintagestory.GameContent.Mechanics.MechanicalNetwork, Vintagestory.GameContent.Mechanics.IMechanicalPowerDevice)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.MechanicsDriver.Rebuild",
+        "Zaldaryon.Pharos.Server.MechanicsDriver.RebuildAdjacentNetworks"
       ],
       "required": true,
       "exactOverload": false
@@ -2987,6 +3073,20 @@
         "Zaldaryon.Pharos.Server.RollbackRuntimeState+MechanicalNetworkSnapshot.Capture",
         "Zaldaryon.Pharos.Server.RollbackRuntimeState+MechanicalNetworkSnapshot.CurrentFingerprint",
         "Zaldaryon.Pharos.Server.RollbackRuntimeState+MechanicalNetworkSnapshot.Prepare"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.Mechanics.MechanicalPowerMod",
+      "kind": "FieldOrProperty",
+      "memberName": "data",
+      "signatures": [
+        "private instance Vintagestory.GameContent.Mechanics.MechPowerData data"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.MechanicsDriver.NetworkAt"
       ],
       "required": true,
       "exactOverload": false
@@ -8462,6 +8562,54 @@
   ],
   "coveredDynamicLookups": [
     {
+      "site": "Zaldaryon.Pharos.Assertions.ClientServerAssert.MechanicalSpeedSynced|Network",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.Mechanics.BEBehaviorMPBase",
+          "kind": "Property",
+          "memberName": "Network",
+          "driver": "Zaldaryon.Pharos.Assertions.ClientServerAssert.MechanicalSpeedSynced",
+          "signatures": [
+            "public instance Vintagestory.GameContent.Mechanics.MechanicalNetwork Network { get public; }"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Assertions.ClientServerAssert.MechanicalSpeedSynced|clientSpeed",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.Mechanics.MechanicalNetwork",
+          "kind": "Field",
+          "memberName": "clientSpeed",
+          "driver": "Zaldaryon.Pharos.Assertions.ClientServerAssert.MechanicalSpeedSynced",
+          "signatures": [
+            "public instance System.Single clientSpeed"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Assertions.ClientServerAssert.MechanicalSpeedSynced|networkId",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.Mechanics.MechanicalNetwork",
+          "kind": "Field",
+          "memberName": "networkId",
+          "driver": "Zaldaryon.Pharos.Assertions.ClientServerAssert.MechanicalSpeedSynced",
+          "signatures": [
+            "public instance System.Int64 networkId"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
       "site": "Zaldaryon.Pharos.Assertions.PharosAssert.SmithingRecipesSolvable|SmithingRecipes",
       "contracts": [
         {
@@ -10517,6 +10665,310 @@
           "driver": "Zaldaryon.Pharos.Server.LoopbackHandshake.ResolveShortGameVersion",
           "signatures": [
             "public static System.String ShortGameVersion"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.MechanicalPowerObserver.CaptureTorqueCalls|GearedRatio",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.Mechanics.IMechanicalPowerNode",
+          "kind": "Property",
+          "memberName": "GearedRatio",
+          "driver": "Zaldaryon.Pharos.Server.MechanicalPowerObserver.CaptureTorqueCalls",
+          "signatures": [
+            "public instance System.Single GearedRatio { get public; set public; }"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.MechanicalPowerObserver.CaptureTorqueCalls|mechanicalPowerMod",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.Mechanics.MechanicalNetwork",
+          "kind": "Field",
+          "memberName": "mechanicalPowerMod",
+          "driver": "Zaldaryon.Pharos.Server.MechanicalPowerObserver.CaptureTorqueCalls",
+          "signatures": [
+            "internal instance Vintagestory.GameContent.Mechanics.MechanicalPowerMod mechanicalPowerMod"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.MechanicalPowerObserver.EnsurePatched|GearedRatio",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.Mechanics.IMechanicalPowerNode",
+          "kind": "Property",
+          "memberName": "GearedRatio",
+          "driver": "Zaldaryon.Pharos.Server.MechanicalPowerObserver.EnsurePatched",
+          "signatures": [
+            "public instance System.Single GearedRatio { get public; set public; }"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.MechanicalPowerObserver.EnsurePatched|mechanicalPowerMod",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.Mechanics.MechanicalNetwork",
+          "kind": "Field",
+          "memberName": "mechanicalPowerMod",
+          "driver": "Zaldaryon.Pharos.Server.MechanicalPowerObserver.EnsurePatched",
+          "signatures": [
+            "internal instance Vintagestory.GameContent.Mechanics.MechanicalPowerMod mechanicalPowerMod"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.MechanicalPowerObserver.EnsurePatched|updateNetwork",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.Mechanics.MechanicalNetwork",
+          "kind": "Method",
+          "memberName": "updateNetwork",
+          "driver": "Zaldaryon.Pharos.Server.MechanicalPowerObserver.EnsurePatched",
+          "signatures": [
+            "public instance System.Void updateNetwork(System.Int64)"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.MechanicsDriver.NetworkAt|data",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.Mechanics.MechanicalPowerMod",
+          "kind": "FieldOrProperty",
+          "memberName": "data",
+          "driver": "Zaldaryon.Pharos.Server.MechanicsDriver.NetworkAt",
+          "signatures": [
+            "private instance Vintagestory.GameContent.Mechanics.MechPowerData data"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.MechanicsDriver.NetworkAt|networksById",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.Mechanics.MechPowerData",
+          "kind": "FieldOrProperty",
+          "memberName": "networksById",
+          "driver": "Zaldaryon.Pharos.Server.MechanicsDriver.NetworkAt",
+          "signatures": [
+            "public instance System.Collections.Generic.Dictionary`2[[System.Int64, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[Vintagestory.GameContent.Mechanics.MechanicalNetwork, VSSurvivalMod, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] networksById"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.MechanicsDriver.NetworkAt|nodes",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.Mechanics.MechanicalNetwork",
+          "kind": "Field",
+          "memberName": "nodes",
+          "driver": "Zaldaryon.Pharos.Server.MechanicsDriver.NetworkAt",
+          "signatures": [
+            "public instance System.Collections.Generic.Dictionary`2[[Vintagestory.API.MathTools.BlockPos, VintagestoryAPI, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null],[Vintagestory.GameContent.Mechanics.IMechanicalPowerNode, VSSurvivalMod, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] nodes"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.MechanicsDriver.RebuildAdjacentNetworks|RebuildNetwork",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.Mechanics.MechanicalPowerMod",
+          "kind": "Method",
+          "memberName": "RebuildNetwork",
+          "driver": "Zaldaryon.Pharos.Server.MechanicsDriver.RebuildAdjacentNetworks",
+          "signatures": [
+            "public instance System.Void RebuildNetwork(Vintagestory.GameContent.Mechanics.MechanicalNetwork, Vintagestory.GameContent.Mechanics.IMechanicalPowerDevice)"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.MechanicsDriver.Rebuild|RebuildNetwork",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.Mechanics.MechanicalPowerMod",
+          "kind": "Method",
+          "memberName": "RebuildNetwork",
+          "driver": "Zaldaryon.Pharos.Server.MechanicsDriver.Rebuild",
+          "signatures": [
+            "public instance System.Void RebuildNetwork(Vintagestory.GameContent.Mechanics.MechanicalNetwork, Vintagestory.GameContent.Mechanics.IMechanicalPowerDevice)"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.MechanicsDriver.Snapshot|TurnDir",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.Mechanics.MechanicalNetwork",
+          "kind": "Property",
+          "memberName": "TurnDir",
+          "driver": "Zaldaryon.Pharos.Server.MechanicsDriver.Snapshot",
+          "signatures": [
+            "public instance Vintagestory.GameContent.Mechanics.EnumRotDirection TurnDir { get public; set public; }"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.MechanicsDriver.Snapshot|angle",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.Mechanics.MechanicalNetwork",
+          "kind": "Field",
+          "memberName": "angle",
+          "driver": "Zaldaryon.Pharos.Server.MechanicsDriver.Snapshot",
+          "signatures": [
+            "protected instance System.Single angle"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.MechanicsDriver.Snapshot|fullyLoaded",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.Mechanics.MechanicalNetwork",
+          "kind": "Field",
+          "memberName": "fullyLoaded",
+          "driver": "Zaldaryon.Pharos.Server.MechanicsDriver.Snapshot",
+          "signatures": [
+            "public instance System.Boolean fullyLoaded"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.MechanicsDriver.Snapshot|networkId",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.Mechanics.MechanicalNetwork",
+          "kind": "Field",
+          "memberName": "networkId",
+          "driver": "Zaldaryon.Pharos.Server.MechanicsDriver.Snapshot",
+          "signatures": [
+            "public instance System.Int64 networkId"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.MechanicsDriver.Snapshot|networkResistance",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.Mechanics.MechanicalNetwork",
+          "kind": "Field",
+          "memberName": "networkResistance",
+          "driver": "Zaldaryon.Pharos.Server.MechanicsDriver.Snapshot",
+          "signatures": [
+            "protected instance System.Single networkResistance"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.MechanicsDriver.Snapshot|networkTorque",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.Mechanics.MechanicalNetwork",
+          "kind": "Field",
+          "memberName": "networkTorque",
+          "driver": "Zaldaryon.Pharos.Server.MechanicsDriver.Snapshot",
+          "signatures": [
+            "private instance System.Single networkTorque"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.MechanicsDriver.Snapshot|nodes",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.Mechanics.MechanicalNetwork",
+          "kind": "Field",
+          "memberName": "nodes",
+          "driver": "Zaldaryon.Pharos.Server.MechanicsDriver.Snapshot",
+          "signatures": [
+            "public instance System.Collections.Generic.Dictionary`2[[Vintagestory.API.MathTools.BlockPos, VintagestoryAPI, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null],[Vintagestory.GameContent.Mechanics.IMechanicalPowerNode, VSSurvivalMod, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] nodes"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.MechanicsDriver.Snapshot|speed",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.Mechanics.MechanicalNetwork",
+          "kind": "Field",
+          "memberName": "speed",
+          "driver": "Zaldaryon.Pharos.Server.MechanicsDriver.Snapshot",
+          "signatures": [
+            "protected instance System.Single speed"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.MechanicsDriver.Snapshot|totalAvailableTorque",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.Mechanics.MechanicalNetwork",
+          "kind": "Field",
+          "memberName": "totalAvailableTorque",
+          "driver": "Zaldaryon.Pharos.Server.MechanicsDriver.Snapshot",
+          "signatures": [
+            "protected instance System.Single totalAvailableTorque"
           ],
           "exactOverload": false
         }

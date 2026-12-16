@@ -2,7 +2,7 @@
 
 This matrix is generated from public methods declared on driver types and their nested types. PHAROS007 fails the build if a public driver method is missing a declaration; PHAROS006 rejects direct nondeterministic time and random sources; PHAROS008 validates flags and measurement rationales; PHAROS009 requires methods that directly advance ticks or frames to declare `Ticks`.
 
-Coverage: 403 public methods across 82 driver types, including nested public methods.
+Coverage: 410 public methods across 83 driver types, including nested public methods.
 
 | Driver | Declared on | Public method | Time domain | Wall-clock rationale |
 | --- | --- | --- | --- | --- |
@@ -199,6 +199,13 @@ Coverage: 403 public methods across 82 driver types, including nested public met
 | `Zaldaryon.Pharos.Server.LandClaimDriver` | `Zaldaryon.Pharos.Server.LandClaimDriver` | `Vintagestory.API.Common.LandClaim Add(Zaldaryon.Pharos.XUnit.ServerTestPlayer, Vintagestory.API.MathTools.Cuboidi)` | `None` |  |
 | `Zaldaryon.Pharos.Server.LandClaimDriver` | `Zaldaryon.Pharos.Server.LandClaimDriver` | `Vintagestory.API.Common.LandClaim[] At(Vintagestory.API.MathTools.BlockPos)` | `None` |  |
 | `Zaldaryon.Pharos.Server.LandClaimDriver` | `Zaldaryon.Pharos.Server.LandClaimDriver+LandClaimBaseline` | `System.Int32 Restore()` | `None` |  |
+| `Zaldaryon.Pharos.Server.MechanicsDriver` | `Zaldaryon.Pharos.Server.MechanicsDriver` | `System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.MechanicalNetworkSnapshot> SettleAsync(Vintagestory.API.MathTools.BlockPos, System.Int32, System.Single, System.Int32, System.Threading.CancellationToken)` | `Ticks` |  |
+| `Zaldaryon.Pharos.Server.MechanicsDriver` | `Zaldaryon.Pharos.Server.MechanicsDriver` | `System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.MechanicalNetworkSnapshot> WaitForSpeedAsync(Vintagestory.API.MathTools.BlockPos, System.Func<Zaldaryon.Pharos.Server.MechanicalNetworkSnapshot, System.Boolean>, System.Int32, System.Threading.CancellationToken)` | `Ticks` |  |
+| `Zaldaryon.Pharos.Server.MechanicsDriver` | `Zaldaryon.Pharos.Server.MechanicsDriver` | `System.Void Break(Vintagestory.API.MathTools.BlockPos)` | `Ticks` |  |
+| `Zaldaryon.Pharos.Server.MechanicsDriver` | `Zaldaryon.Pharos.Server.MechanicsDriver` | `System.Void Rebuild(Vintagestory.API.MathTools.BlockPos)` | `Ticks` |  |
+| `Zaldaryon.Pharos.Server.MechanicsDriver` | `Zaldaryon.Pharos.Server.MechanicsDriver` | `System.Void RecordConsumerWork(Vintagestory.API.MathTools.BlockPos, System.Int64)` | `Ticks` |  |
+| `Zaldaryon.Pharos.Server.MechanicsDriver` | `Zaldaryon.Pharos.Server.MechanicsDriver` | `System.Void Rejoin(Vintagestory.API.MathTools.BlockPos)` | `Ticks` |  |
+| `Zaldaryon.Pharos.Server.MechanicsDriver` | `Zaldaryon.Pharos.Server.MechanicsDriver` | `Zaldaryon.Pharos.Server.MechanicalNetworkSnapshot NetworkAt(Vintagestory.API.MathTools.BlockPos)` | `Ticks` |  |
 | `Zaldaryon.Pharos.Server.MetallurgyDriver` | `Zaldaryon.Pharos.Server.MetallurgyDriver` | `System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.PourResult> PourAsync(Zaldaryon.Pharos.XUnit.ServerTestPlayer, Vintagestory.API.MathTools.BlockPos, System.Int32, System.Threading.CancellationToken)` | `Ticks | Calendar` |  |
 | `Zaldaryon.Pharos.Server.MetallurgyDriver` | `Zaldaryon.Pharos.Server.MetallurgyDriver` | `Zaldaryon.Pharos.Server.AnvilFacade Anvil(Vintagestory.API.MathTools.BlockPos)` | `Ticks | Calendar` |  |
 | `Zaldaryon.Pharos.Server.MetallurgyDriver` | `Zaldaryon.Pharos.Server.MetallurgyDriver` | `Zaldaryon.Pharos.Server.BloomeryFacade Bloomery(Vintagestory.API.MathTools.BlockPos)` | `Ticks | Calendar` |  |
