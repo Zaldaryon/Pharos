@@ -88,6 +88,7 @@ public sealed record WorldSnapshot : IWorldSnapshot
     /// out where they sit. See <see cref="TrackChunksLoadedLater"/>.
     /// </summary>
     private readonly List<(ServerChunk Chunk, byte[] Saved, MapChunkState? Map)> _loadedLater = [];
+    private readonly object _loadedLaterLock = new();
 
     /// <summary>Each map region's mod data, keyed by its region index.</summary>
     private readonly Dictionary<long, Dictionary<string, byte[]>> _mapRegions = [];
@@ -331,7 +332,11 @@ public sealed record WorldSnapshot : IWorldSnapshot
 
             foreach (IWorldChunk chunk in chunks)
             {
-                if (chunk is ServerChunk serverChunk) _loadedLater.Add((serverChunk, serverChunk.ToBytes(), map));
+                if (chunk is ServerChunk serverChunk)
+                {
+                    byte[] saved = serverChunk.ToBytes();
+                    lock (_loadedLaterLock) _loadedLater.Add((serverChunk, saved, map));
+                }
             }
         };
 
@@ -360,7 +365,13 @@ public sealed record WorldSnapshot : IWorldSnapshot
             _regionsLoadedLater.Clear();
         }
 
-        if (_loadedLater.Count == 0) return;
+        List<(ServerChunk Chunk, byte[] Saved, MapChunkState? Map)> loadedLater;
+        lock (_loadedLaterLock)
+        {
+            if (_loadedLater.Count == 0) return;
+            loadedLater = [.. _loadedLater];
+            _loadedLater.Clear();
+        }
 
         Dictionary<ServerChunk, long> indexOf = new(ReferenceEqualityComparer.Instance);
         foreach (long index in server.LoadedChunkIndices)
@@ -368,7 +379,7 @@ public sealed record WorldSnapshot : IWorldSnapshot
             if (server.GetLoadedChunk(index) is { } chunk) indexOf[chunk] = index;
         }
 
-        foreach ((ServerChunk chunk, byte[] saved, MapChunkState? map) in _loadedLater)
+        foreach ((ServerChunk chunk, byte[] saved, MapChunkState? map) in loadedLater)
         {
             if (!indexOf.TryGetValue(chunk, out long index) || _chunks.ContainsKey(index)) continue;
 
@@ -376,8 +387,6 @@ public sealed record WorldSnapshot : IWorldSnapshot
             long mapIndex = server.WorldMap.ChunkIndex3dToIndex2d(index);
             if (map != null) _mapChunks.TryAdd(mapIndex, map);
         }
-
-        _loadedLater.Clear();
     }
 
     /// <summary>Restores only the captured chunk and map chunk data on the server's game thread.</summary>

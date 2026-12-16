@@ -2848,3 +2848,69 @@ Zaldaryon.Pharos.Server.MechanicsDriver.RecordConsumerWork(Vintagestory.API.Math
 Zaldaryon.Pharos.Server.MechanicsDriver.Rejoin(Vintagestory.API.MathTools.BlockPos! pos) -> void
 Zaldaryon.Pharos.Server.MechanicsDriver.SettleAsync(Vintagestory.API.MathTools.BlockPos! pos, int maxTicks = 600, float tolerance = 0.001, int stableTicks = 5, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.MechanicalNetworkSnapshot!>!
 Zaldaryon.Pharos.Server.MechanicsDriver.WaitForSpeedAsync(Vintagestory.API.MathTools.BlockPos! pos, System.Func<Zaldaryon.Pharos.Server.MechanicalNetworkSnapshot!, bool>! predicate, int maxTicks = 600, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.MechanicalNetworkSnapshot!>!
+static Zaldaryon.Pharos.Server.BotBehaviour.AttackMobs(Zaldaryon.Pharos.Server.LoadArea! area, int seed = 0) -> Zaldaryon.Pharos.Server.BotBehaviour!
+static Zaldaryon.Pharos.Server.BotBehaviour.Builders(Zaldaryon.Pharos.Server.LoadArea! area, string! blockCode = "game:rock-granite", int seed = 0) -> Zaldaryon.Pharos.Server.BotBehaviour!
+static Zaldaryon.Pharos.Server.BotBehaviour.Chat(Zaldaryon.Pharos.Server.LoadArea! area, string! message, int seed = 0) -> Zaldaryon.Pharos.Server.BotBehaviour!
+static Zaldaryon.Pharos.Server.BotBehaviour.Miners(Zaldaryon.Pharos.Server.LoadArea! area, int seed = 0) -> Zaldaryon.Pharos.Server.BotBehaviour!
+static Zaldaryon.Pharos.Server.BotBehaviour.OpenContainers(Zaldaryon.Pharos.Server.LoadArea! area, int seed = 0) -> Zaldaryon.Pharos.Server.BotBehaviour!
+static Zaldaryon.Pharos.Server.BotBehaviour.Wander(Zaldaryon.Pharos.Server.LoadArea! area, int seed = 0) -> Zaldaryon.Pharos.Server.BotBehaviour!
+Zaldaryon.Pharos.Server.BotBehaviour
+Zaldaryon.Pharos.Server.EmbeddedServerHost.Load.get -> Zaldaryon.Pharos.Server.LoadDriver!
+Zaldaryon.Pharos.Server.LoadArea
+Zaldaryon.Pharos.Server.LoadArea.LoadArea(Vintagestory.API.MathTools.BlockPos! min, Vintagestory.API.MathTools.BlockPos! max) -> void
+Zaldaryon.Pharos.Server.LoadArea.Max.get -> Vintagestory.API.MathTools.BlockPos!
+Zaldaryon.Pharos.Server.LoadArea.Min.get -> Vintagestory.API.MathTools.BlockPos!
+Zaldaryon.Pharos.Server.LoadAttributionBudget
+Zaldaryon.Pharos.Server.LoadAttributionBudget.MeanMsPerTick.get -> Zaldaryon.Pharos.Server.LoadMillisecondsLimit!
+Zaldaryon.Pharos.Server.LoadBudget
+Zaldaryon.Pharos.Server.LoadBudgetBreach
+Zaldaryon.Pharos.Server.LoadBudgetBreach.Budget.get -> string!
+Zaldaryon.Pharos.Server.LoadBudgetBreach.Diagnostic.get -> string!
+Zaldaryon.Pharos.Server.LoadBudgetBreach.Limit.get -> double?
+Zaldaryon.Pharos.Server.LoadBudgetBreach.Observed.get -> double?
+Zaldaryon.Pharos.Server.LoadBudgetBreach.Population.get -> int
+Zaldaryon.Pharos.Server.LoadBudgetBreach.Ticks.get -> int
+Zaldaryon.Pharos.Server.LoadBudgetBreach.Unit.get -> string!
+Zaldaryon.Pharos.Server.LoadBudget.EntitiesBelow(int count) -> Zaldaryon.Pharos.Server.LoadBudget!
+Zaldaryon.Pharos.Server.LoadBudgetException
+Zaldaryon.Pharos.Server.LoadBudgetException.Report.get -> Zaldaryon.Pharos.Server.LoadReport!
+Zaldaryon.Pharos.Server.LoadBudget.LoadedChunksBelow(int count) -> Zaldaryon.Pharos.Server.LoadBudget!
+Zaldaryon.Pharos.Server.LoadBudget.Mod(string! id) -> Zaldaryon.Pharos.Server.LoadAttributionBudget!
+Zaldaryon.Pharos.Server.LoadBudget.ServerTick.get -> Zaldaryon.Pharos.Server.LoadTickBudget!
+Zaldaryon.Pharos.Server.LoadBudget.System(string! name) -> Zaldaryon.Pharos.Server.LoadAttributionBudget!
+Zaldaryon.Pharos.Server.LoadBudget.TickListenersBelow(int count) -> Zaldaryon.Pharos.Server.LoadBudget!
+Zaldaryon.Pharos.Server.LoadDriver
+Zaldaryon.Pharos.Server.LoadDriver.Crowd(int players, Zaldaryon.Pharos.Server.BotBehaviour! behaviour) -> Zaldaryon.Pharos.Server.LoadScript!
+Zaldaryon.Pharos.Server.LoadDriver.Herd(string! code, int count, Zaldaryon.Pharos.Server.LoadArea! area, int seed = 0) -> Zaldaryon.Pharos.Server.LoadScript!
+Zaldaryon.Pharos.Server.LoadMillisecondsLimit
+Zaldaryon.Pharos.Server.LoadMillisecondsLimit.Below(double milliseconds) -> Zaldaryon.Pharos.Server.LoadBudget!
+Zaldaryon.Pharos.Server.LoadReport
+Zaldaryon.Pharos.Server.LoadReport.ActionsSent.get -> int
+Zaldaryon.Pharos.Server.LoadReport.ActionsSkipped.get -> int
+Zaldaryon.Pharos.Server.LoadReport.Breaches.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.LoadBudgetBreach!>!
+Zaldaryon.Pharos.Server.LoadReport.Metrics() -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Metrics.MetricReading!>!
+Zaldaryon.Pharos.Server.LoadReport.Passed.get -> bool
+Zaldaryon.Pharos.Server.LoadReport.Players.get -> int
+Zaldaryon.Pharos.Server.LoadReport.Profile.get -> Zaldaryon.Pharos.Server.ServerProfile!
+Zaldaryon.Pharos.Server.LoadReport.Samples.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.SoakSample!>!
+Zaldaryon.Pharos.Server.LoadReport.SpawnedEntities.get -> int
+Zaldaryon.Pharos.Server.LoadReport.Ticks.get -> int
+Zaldaryon.Pharos.Server.LoadReport.WarmupTicks.get -> int
+Zaldaryon.Pharos.Server.LoadScript
+Zaldaryon.Pharos.Server.LoadScript.Crowd(int players, Zaldaryon.Pharos.Server.BotBehaviour! behaviour) -> Zaldaryon.Pharos.Server.LoadScript!
+Zaldaryon.Pharos.Server.LoadScript.Herd(string! code, int count, Zaldaryon.Pharos.Server.LoadArea! area, int seed = 0) -> Zaldaryon.Pharos.Server.LoadScript!
+Zaldaryon.Pharos.Server.LoadScript.RunAsync(int ticks, System.Action<Zaldaryon.Pharos.Server.LoadBudget!>? budget = null, int warmupTicks = 100, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.LoadReport!>!
+Zaldaryon.Pharos.Server.LoadScript.ScaleAsync(System.Collections.Generic.IReadOnlyList<int>! players, int ticks, System.Action<Zaldaryon.Pharos.Server.LoadBudget!>? budget = null, int warmupTicks = 100, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.ScalingCurve!>!
+Zaldaryon.Pharos.Server.LoadTickBudget
+Zaldaryon.Pharos.Server.LoadTickBudget.P99.get -> Zaldaryon.Pharos.Server.LoadTickPercentileBudget!
+Zaldaryon.Pharos.Server.LoadTickPercentileBudget
+Zaldaryon.Pharos.Server.LoadTickPercentileBudget.Below(double milliseconds) -> Zaldaryon.Pharos.Server.LoadBudget!
+Zaldaryon.Pharos.Server.PlayerCostCurve
+Zaldaryon.Pharos.Server.PlayerCostCurve.IsSublinear.get -> bool
+Zaldaryon.Pharos.Server.PlayerCostCurve.MeanMsPerPlayer.get -> System.Collections.Generic.IReadOnlyList<double>!
+Zaldaryon.Pharos.Server.PlayerCostCurve.ModId.get -> string!
+Zaldaryon.Pharos.Server.PlayerCostCurve.Populations.get -> System.Collections.Generic.IReadOnlyList<int>!
+Zaldaryon.Pharos.Server.ScalingCurve
+Zaldaryon.Pharos.Server.ScalingCurve.CostPerPlayer(string! modId) -> Zaldaryon.Pharos.Server.PlayerCostCurve!
+Zaldaryon.Pharos.Server.ScalingCurve.Metrics() -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Metrics.MetricReading!>!
+Zaldaryon.Pharos.Server.ScalingCurve.Points.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.LoadReport!>!

@@ -285,7 +285,7 @@ Both Windows and Linux produce identical rendering behavior and report OpenGL 4.
 | `PacketTracer` | Assert that specific packet IDs cross the loopback boundary |
 | `NetworkDegradationSimulator` | Inject latency, packet drop, and jitter |
 | `Server.ModNetwork`, `Server.Visibility` | Record per-player mod messages and inspect actual chunk/entity tracking |
-| `PlayerLayout`, `Server.SameTick` | Join player crowds and queue reproducible same-tick bot actions |
+| `PlayerLayout`, `Server.SameTick`, `Host.Load` | Join crowds, queue same-tick actions, and measure bots and entity herds |
 
 ### Assertions
 
@@ -316,7 +316,7 @@ See the [inspection API reference](docs/inspection-api.md) for method signatures
 - [Visual capture](docs/visual-capture.md): deterministic frame sequences, vanilla screenshots and video, and cinematic camera paths
 - [Metrics](docs/metrics.md): Named per-test metrics, automatic frame/tick/memory/GL/network/world collectors, and the `result.json` schema
 - [Comparing Before and After](docs/compare.md): `pharos compare`, which runs the same tests against a baseline and reports each metric's delta, verdict and budget
-- [Server Profiling](docs/server-profiling.md): `Server.Profile.MeasureAsync`, which breaks a measured stretch of ticks down by system, mod, block entity, entity, behavior, AI task and player traffic
+- [Server Profiling](docs/server-profiling.md): `Server.Profile.MeasureAsync` and `Host.Load`, for per-system timing, player traffic, seeded crowds, entity herds and scale curves
 - [Metric History](docs/metric-history.md): `pharos history`, `pharos dashboard`, budgets over recent runs and the pull request comment action
 - [World Metrics](docs/world-metrics.md): `Server.Worldgen`, `Server.Saves` and `Server.WorldStats`, which attribute generation by pass and handler, split a save by category and mod data key, and count the loaded world
 - [Mod Loading](docs/mod-loading.md): `Server.Mods` and `Client.Mods`, plus [mod-pack conflict analysis](docs/mod-packs.md) for Harmony, asset patches, registries, restore, smoke and bisect

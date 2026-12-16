@@ -2,7 +2,7 @@
 
 This matrix is generated from public methods declared on driver types and their nested types. PHAROS007 fails the build if a public driver method is missing a declaration; PHAROS006 rejects direct nondeterministic time and random sources; PHAROS008 validates flags and measurement rationales; PHAROS009 requires methods that directly advance ticks or frames to declare `Ticks`.
 
-Coverage: 410 public methods across 83 driver types, including nested public methods.
+Coverage: 412 public methods across 84 driver types, including nested public methods.
 
 | Driver | Declared on | Public method | Time domain | Wall-clock rationale |
 | --- | --- | --- | --- | --- |
@@ -199,6 +199,8 @@ Coverage: 410 public methods across 83 driver types, including nested public met
 | `Zaldaryon.Pharos.Server.LandClaimDriver` | `Zaldaryon.Pharos.Server.LandClaimDriver` | `Vintagestory.API.Common.LandClaim Add(Zaldaryon.Pharos.XUnit.ServerTestPlayer, Vintagestory.API.MathTools.Cuboidi)` | `None` |  |
 | `Zaldaryon.Pharos.Server.LandClaimDriver` | `Zaldaryon.Pharos.Server.LandClaimDriver` | `Vintagestory.API.Common.LandClaim[] At(Vintagestory.API.MathTools.BlockPos)` | `None` |  |
 | `Zaldaryon.Pharos.Server.LandClaimDriver` | `Zaldaryon.Pharos.Server.LandClaimDriver+LandClaimBaseline` | `System.Int32 Restore()` | `None` |  |
+| `Zaldaryon.Pharos.Server.LoadDriver` | `Zaldaryon.Pharos.Server.LoadDriver` | `Zaldaryon.Pharos.Server.LoadScript Crowd(System.Int32, Zaldaryon.Pharos.Server.BotBehaviour)` | `None` |  |
+| `Zaldaryon.Pharos.Server.LoadDriver` | `Zaldaryon.Pharos.Server.LoadDriver` | `Zaldaryon.Pharos.Server.LoadScript Herd(System.String, System.Int32, Zaldaryon.Pharos.Server.LoadArea, System.Int32)` | `None` |  |
 | `Zaldaryon.Pharos.Server.MechanicsDriver` | `Zaldaryon.Pharos.Server.MechanicsDriver` | `System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.MechanicalNetworkSnapshot> SettleAsync(Vintagestory.API.MathTools.BlockPos, System.Int32, System.Single, System.Int32, System.Threading.CancellationToken)` | `Ticks` |  |
 | `Zaldaryon.Pharos.Server.MechanicsDriver` | `Zaldaryon.Pharos.Server.MechanicsDriver` | `System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.MechanicalNetworkSnapshot> WaitForSpeedAsync(Vintagestory.API.MathTools.BlockPos, System.Func<Zaldaryon.Pharos.Server.MechanicalNetworkSnapshot, System.Boolean>, System.Int32, System.Threading.CancellationToken)` | `Ticks` |  |
 | `Zaldaryon.Pharos.Server.MechanicsDriver` | `Zaldaryon.Pharos.Server.MechanicsDriver` | `System.Void Break(Vintagestory.API.MathTools.BlockPos)` | `Ticks` |  |

@@ -10,6 +10,7 @@ public sealed partial class EmbeddedServerHost
 {
     private List<BatchPacket>? _batch;
     [ThreadStatic] private static EmbeddedServerHost? t_batchHost;
+    [ThreadStatic] private static bool t_allowBatchPosition;
     private long _crowdSequence;
 
     /// <summary>Server-side mod channel recording, including real client and bot traffic.</summary>
@@ -28,6 +29,12 @@ public sealed partial class EmbeddedServerHost
     /// are not rolled back. Other clients' already queued packets are not reordered. Do not tick, nest or await in the callback.
     /// </remarks>
     public Task SameTick(Action actions)
+        => SameTickCore(actions, allowPosition: false);
+
+    internal Task LoadTick(Action actions)
+        => SameTickCore(actions, allowPosition: true);
+
+    private Task SameTickCore(Action actions, bool allowPosition)
     {
         RequireOutsideBatch();
         ArgumentNullException.ThrowIfNull(actions);
@@ -41,12 +48,18 @@ public sealed partial class EmbeddedServerHost
                 var packets = new List<BatchPacket>();
                 _batch = packets;
                 t_batchHost = this;
+                t_allowBatchPosition = allowPosition;
                 try
                 {
                     actions();
                     foreach (var packet in packets) ValidateBatchPlayer(packet.Player);
                 }
-                finally { _batch = null; t_batchHost = null; }
+                finally
+                {
+                    _batch = null;
+                    t_batchHost = null;
+                    t_allowBatchPosition = false;
+                }
 
                 foreach (var packet in packets)
                 {
@@ -71,7 +84,8 @@ public sealed partial class EmbeddedServerHost
         if (!ReferenceEquals(t_batchHost, this) || _batch == null)
             throw new InvalidOperationException("SameTick bots must belong to its host.");
         ValidateBatchPlayer(player);
-        if (packet.Id == 35) throw new InvalidOperationException("SameTick only supports TCP bot actions.");
+        if (packet.Id == 35 && (!t_allowBatchPosition || packet.UdpPacket is not { Id: 2, EntityPosition: not null }))
+            throw new InvalidOperationException("SameTick only supports TCP bot actions.");
         CitoMemoryStream stream = new();
         Packet_ClientSerializer.Serialize(stream, packet);
         var bytes = new byte[stream.Position()];

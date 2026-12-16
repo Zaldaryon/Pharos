@@ -182,7 +182,7 @@ public sealed class ServerSimulation
     /// Reads the run's state. At a checkpoint the background work is idle and the heap is collected
     /// first, so the counts and the heap are stable when they are read.
     /// </summary>
-    private async Task<SoakSample> TakeSampleAsync(long tick, TimeSpan wall, List<long> timings, bool checkpoint, CancellationToken ct)
+    internal async Task<SoakSample> TakeSampleAsync(long tick, TimeSpan wall, List<long> timings, bool checkpoint, CancellationToken ct)
     {
         long? heapAfterGc = null;
         if (checkpoint)

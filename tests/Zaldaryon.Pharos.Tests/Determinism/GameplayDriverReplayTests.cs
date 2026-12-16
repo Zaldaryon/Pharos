@@ -60,6 +60,10 @@ public sealed class GameplayDriverReplayTests
         [
             Driver<ServerProfileDriver>(), Driver<ServerSavesDriver>(), Driver<ServerWorldgenDriver>(),
         ],
+        ["load"] =
+        [
+            Driver<LoadDriver>(),
+        ],
         ["lifecycle"] =
         [
             Driver<ServerLifecycleDriver>(), Driver<ServerThreadDriver>(),
@@ -80,7 +84,7 @@ public sealed class GameplayDriverReplayTests
         string[] covered = DriversByGroup.Values.SelectMany(group => group).Order(StringComparer.Ordinal).ToArray();
 
         Assert.Equal(expected, covered);
-        Assert.Equal(51, covered.Length);
+        Assert.Equal(52, covered.Length);
     }
 
     [Theory]
@@ -90,6 +94,7 @@ public sealed class GameplayDriverReplayTests
     [InlineData("entities")]
     [InlineData("communication")]
     [InlineData("measurement")]
+    [InlineData("load")]
     [InlineData("lifecycle")]
     public async Task GameplayDrivers_ReplayTheSameStateAndEvents(string group)
     {
@@ -140,6 +145,13 @@ public sealed class GameplayDriverReplayTests
             host.Random.Seed(Seed, typeof(GameplayDriverReplayTests).Assembly);
 
             BlockPos origin = host.RunOnGameThread(() => host.Server.DefaultSpawnPosition.AsBlockPos);
+            List<string> observations = [];
+            if (group == "load")
+            {
+                await ExerciseLoadAsync(host, origin, observations);
+                host.Random.Seed(Seed, typeof(GameplayDriverReplayTests).Assembly);
+            }
+
             Cuboidi region = new(origin.X - 8, origin.Y - 2, origin.Z - 8, origin.X + 8, origin.Y + 8, origin.Z + 8);
             using ServerEventLog events = host.Events.Record(RecordedEvents);
             long eventStartTick = host.TickCount;
@@ -148,7 +160,6 @@ public sealed class GameplayDriverReplayTests
                 Parts = StateHashParts.Blocks | StateHashParts.Entities | StateHashParts.Players,
             });
 
-            List<string> observations = [];
             await ExerciseAsync(group, host, sandbox, player, origin, observations);
 
             // A real bot packet gives every replay a structured gameplay event at a fixed tick.
@@ -212,6 +223,8 @@ public sealed class GameplayDriverReplayTests
                 break;
             case "measurement":
                 await ExerciseMeasurementAsync(host, origin, observations);
+                break;
+            case "load":
                 break;
             case "lifecycle":
                 await ExerciseLifecycleAsync(host, observations);
@@ -572,6 +585,60 @@ public sealed class GameplayDriverReplayTests
         Assert.True(callsAfter > callsBefore, "ServerWorldgenDriver did not invoke the target block's worldgen hook.");
         Observe<ServerWorldgenDriver>(observations, $"{placed}|{callsAfter - callsBefore}|{BlockCode(host, worldgen)}");
     }
+
+    private static async Task ExerciseLoadAsync(EmbeddedServerHost host, BlockPos origin, List<string> observations)
+    {
+        LoadArea area = new(origin.AddCopy(-12, -1, -12), origin.AddCopy(12, 4, 12));
+        List<BotPositionSample[]> trajectories = [];
+        void CapturePositions()
+        {
+            if (ServerProfiler.Active is not { IsGameThread: true }) return;
+            ServerTestPlayer[] bots = host.TestPlayers
+                .Where(bot => bot.PlayerName?.StartsWith("PharosLoad", StringComparison.Ordinal) == true)
+                .OrderBy(bot => bot.PlayerUID, StringComparer.Ordinal)
+                .ToArray();
+            trajectories.Add(bots.Select(bot =>
+            {
+                EntityPlayer entity = bot.Entity ?? throw new InvalidOperationException($"Load bot {bot.PlayerUID} has no entity during a measured tick.");
+                return new BotPositionSample(bot.PlayerUID, entity.Pos.X, entity.Pos.Z);
+            }).ToArray());
+        }
+
+        host.TickProcessed += CapturePositions;
+        LoadReport report;
+        try
+        {
+            report = await host.Load.Crowd(2, BotBehaviour.Wander(area, seed: Seed))
+                .RunAsync(ticks: 10, warmupTicks: 2);
+        }
+        finally
+        {
+            host.TickProcessed -= CapturePositions;
+        }
+
+        Assert.Equal(2, report.Players);
+        Assert.Equal(10, report.Ticks);
+        Assert.Equal(10, trajectories.Count);
+        string[] botUids = trajectories[0].Select(bot => bot.PlayerUid).ToArray();
+        Assert.Equal(2, botUids.Distinct(StringComparer.Ordinal).Count());
+        Assert.All(trajectories, sample => Assert.Equal(botUids, sample.Select(bot => bot.PlayerUid)));
+        foreach (string uid in botUids)
+        {
+            int distinctPositions = trajectories
+                .Select(sample => sample.Single(bot => bot.PlayerUid == uid))
+                .Select(bot => (bot.X, bot.Z))
+                .Distinct()
+                .Count();
+            Assert.True(distinctPositions > 1, $"Load bot {uid} did not move horizontally during measured ticks.");
+        }
+
+        string trajectory = string.Join("/", trajectories.Select(sample => string.Join(";", sample.Select(bot =>
+            string.Create(CultureInfo.InvariantCulture, $"{bot.PlayerUid}:{bot.X:R},{bot.Z:R}")))));
+        Observe<LoadDriver>(observations,
+            $"{report.Players}|{report.SpawnedEntities}|{report.Ticks}|{report.ActionsSent}|{report.ActionsSkipped}|{trajectory}");
+    }
+
+    private sealed record BotPositionSample(string PlayerUid, double X, double Z);
 
     private static async Task ExerciseLifecycleAsync(EmbeddedServerHost host, List<string> observations)
     {
