@@ -299,7 +299,7 @@ See the [inspection API reference](docs/inspection-api.md) for method signatures
 ## Documentation
 
 - [Writing Client Scenarios](docs/writing-scenarios.md): `[ClientScenario]`, `[ClientTheory]`, `[PharosMods]`, and isolation modes
-- [Writing Server Scenarios](docs/writing-server-scenarios.md): `[ServerScenario]`, `ServerScenarioBase`, `IServerTestPlayer`, and world helpers
+- [Writing Server Scenarios](docs/writing-server-scenarios.md): `[ServerScenario]`, `ServerScenarioBase`, server lifecycle and task drivers, `IServerTestPlayer`, and world helpers
 - [Engine Mode](docs/engine-mode.md): Booting a client that joins a real server offline, with character creation and the vanilla render pipeline
 - [Smoke Testing a Mod](docs/smoke-test.md): `pharos smoke` and `ModSmokeTest`, in a terminal or in CI
 - [Mod Packs](docs/mod-packs.md): exact offline pack manifests, conflict reports, smoke runs and test bisect

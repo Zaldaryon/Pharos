@@ -7059,6 +7059,20 @@
     },
     {
       "assemblyName": "VintagestoryLib",
+      "typeName": "Vintagestory.Server.CoreServerEventManager",
+      "kind": "Method",
+      "memberName": "TriggerGameWorldBeingSaved",
+      "signatures": [
+        "public instance System.Void TriggerGameWorldBeingSaved()"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.ServerLifecycleObserver.Install"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryLib",
       "typeName": "Vintagestory.Server.DummyTcpNetServer",
       "kind": "Field",
       "memberName": "connectedClient",
@@ -7290,12 +7304,96 @@
       "assemblyName": "VintagestoryLib",
       "typeName": "Vintagestory.Server.ServerEventAPI",
       "kind": "Method",
+      "memberName": "EnqueueMainThreadTask",
+      "signatures": [
+        "public instance System.Void EnqueueMainThreadTask(System.Action, System.String)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.ServerLifecycleObserver.Install"
+      ],
+      "required": true,
+      "exactOverload": true
+    },
+    {
+      "assemblyName": "VintagestoryLib",
+      "typeName": "Vintagestory.Server.ServerEventAPI",
+      "kind": "Method",
+      "memberName": "ServerRunPhase",
+      "signatures": [
+        "public instance System.Void ServerRunPhase(Vintagestory.API.Server.EnumServerRunPhase, System.Action)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.ServerLifecycleObserver.Install"
+      ],
+      "required": true,
+      "exactOverload": true
+    },
+    {
+      "assemblyName": "VintagestoryLib",
+      "typeName": "Vintagestory.Server.ServerEventAPI",
+      "kind": "Method",
+      "memberName": "Timer",
+      "signatures": [
+        "public instance System.Void Timer(System.Action, System.Double)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.ServerLifecycleObserver.Install"
+      ],
+      "required": true,
+      "exactOverload": true
+    },
+    {
+      "assemblyName": "VintagestoryLib",
+      "typeName": "Vintagestory.Server.ServerEventAPI",
+      "kind": "Method",
       "memberName": "TriggerChunkDirty",
       "signatures": [
         "public instance System.Void TriggerChunkDirty(Vintagestory.API.MathTools.Vec3i, Vintagestory.API.Common.IWorldChunk, Vintagestory.API.Common.EnumChunkDirtyReason)"
       ],
       "drivers": [
         "Zaldaryon.Pharos.Server.WorldSnapshot+ServerInternals.TriggerChunkDirty"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryLib",
+      "typeName": "Vintagestory.Server.ServerEventAPI",
+      "kind": "Field",
+      "memberName": "server",
+      "signatures": [
+        "internal instance Vintagestory.Server.ServerMain server"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.ServerLifecycleObserver..cctor"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryLib",
+      "typeName": "Vintagestory.Server.ServerEventManager",
+      "kind": "Field",
+      "memberName": "AssetsFinalizer",
+      "signatures": [
+        "private instance System.Action AssetsFinalizer"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.ServerLifecycleObserver..cctor"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryLib",
+      "typeName": "Vintagestory.Server.ServerEventManager",
+      "kind": "Field",
+      "memberName": "OnGameWorldBeingSaved",
+      "signatures": [
+        "private instance System.Action OnGameWorldBeingSaved"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.ServerLifecycleObserver..cctor"
       ],
       "required": true,
       "exactOverload": false
@@ -7310,6 +7408,146 @@
       ],
       "drivers": [
         "Zaldaryon.Pharos.Server.ChatEventInternals.FieldOf"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryLib",
+      "typeName": "Vintagestory.Server.ServerEventManager",
+      "kind": "Field",
+      "memberName": "OnSaveGameCreated",
+      "signatures": [
+        "private instance System.Action OnSaveGameCreated"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.ServerLifecycleObserver..cctor"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryLib",
+      "typeName": "Vintagestory.Server.ServerEventManager",
+      "kind": "Field",
+      "memberName": "OnSaveGameLoaded",
+      "signatures": [
+        "private instance System.Action OnSaveGameLoaded"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.ServerLifecycleObserver..cctor"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryLib",
+      "typeName": "Vintagestory.Server.ServerEventManager",
+      "kind": "Field",
+      "memberName": "OnStartPhysicsThread",
+      "signatures": [
+        "private instance System.Action OnStartPhysicsThread"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.ServerLifecycleObserver..cctor"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryLib",
+      "typeName": "Vintagestory.Server.ServerEventManager",
+      "kind": "Field",
+      "memberName": "OnWorldgenStartup",
+      "signatures": [
+        "private instance System.Action OnWorldgenStartup"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.ServerLifecycleObserver..cctor"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryLib",
+      "typeName": "Vintagestory.Server.ServerEventManager",
+      "kind": "Method",
+      "memberName": "TriggerFinalizeAssets",
+      "signatures": [
+        "public instance System.Void TriggerFinalizeAssets()"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.ServerLifecycleObserver..cctor"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryLib",
+      "typeName": "Vintagestory.Server.ServerEventManager",
+      "kind": "Method",
+      "memberName": "TriggerPhysicsThreadStart",
+      "signatures": [
+        "public instance System.Void TriggerPhysicsThreadStart()"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.ServerLifecycleObserver..cctor"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryLib",
+      "typeName": "Vintagestory.Server.ServerEventManager",
+      "kind": "Method",
+      "memberName": "TriggerSaveGameCreated",
+      "signatures": [
+        "public instance System.Void TriggerSaveGameCreated()"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.ServerLifecycleObserver..cctor"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryLib",
+      "typeName": "Vintagestory.Server.ServerEventManager",
+      "kind": "Method",
+      "memberName": "TriggerSaveGameLoaded",
+      "signatures": [
+        "public instance System.Void TriggerSaveGameLoaded()"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.ServerLifecycleObserver..cctor"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryLib",
+      "typeName": "Vintagestory.Server.ServerEventManager",
+      "kind": "Method",
+      "memberName": "TriggerWorldgenStartup",
+      "signatures": [
+        "public instance System.Void TriggerWorldgenStartup()"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.ServerLifecycleObserver..cctor"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryLib",
+      "typeName": "Vintagestory.Server.ServerEventManager",
+      "kind": "Field",
+      "memberName": "server",
+      "signatures": [
+        "internal instance Vintagestory.Server.ServerMain server"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.ServerLifecycleObserver..cctor"
       ],
       "required": true,
       "exactOverload": false
@@ -7355,6 +7593,20 @@
       ],
       "required": true,
       "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryLib",
+      "typeName": "Vintagestory.Server.ServerMain",
+      "kind": "Method",
+      "memberName": "EnterRunPhase",
+      "signatures": [
+        "internal instance System.Void EnterRunPhase(Vintagestory.API.Server.EnumServerRunPhase)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.ServerLifecycleObserver.Install"
+      ],
+      "required": true,
+      "exactOverload": true
     },
     {
       "assemblyName": "VintagestoryLib",
@@ -7483,7 +7735,8 @@
         "Zaldaryon.Pharos.Server.BackgroundWork.ThreadAlive",
         "Zaldaryon.Pharos.Server.EmbeddedServerHost.WaitForServerThreadsToShutDown",
         "Zaldaryon.Pharos.Server.LightingThread.Find",
-        "Zaldaryon.Pharos.Server.LockstepBackground.FindThread"
+        "Zaldaryon.Pharos.Server.LockstepBackground.FindThread",
+        "Zaldaryon.Pharos.Server.ServerThreadDriver.ReadCore"
       ],
       "required": true,
       "exactOverload": false
@@ -7501,6 +7754,20 @@
       ],
       "required": true,
       "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryLib",
+      "typeName": "Vintagestory.Server.ServerMain",
+      "kind": "Method",
+      "memberName": "Suspend",
+      "signatures": [
+        "public instance System.Boolean Suspend(System.Boolean, System.Int32)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.ServerLifecycleObserver.Install"
+      ],
+      "required": true,
+      "exactOverload": true
     },
     {
       "assemblyName": "VintagestoryLib",
@@ -7992,7 +8259,8 @@
         "public instance System.Boolean Alive { get public; }"
       ],
       "drivers": [
-        "Zaldaryon.Pharos.Server.EmbeddedServerHost.WaitForServerThreadsToShutDown"
+        "Zaldaryon.Pharos.Server.EmbeddedServerHost.WaitForServerThreadsToShutDown",
+        "Zaldaryon.Pharos.Server.ServerThreadDriver.ReadCore"
       ],
       "required": true,
       "exactOverload": false
@@ -8008,7 +8276,8 @@
       "drivers": [
         "Zaldaryon.Pharos.Server.BackgroundWork.PausedThreads",
         "Zaldaryon.Pharos.Server.LightingThread..cctor",
-        "Zaldaryon.Pharos.Server.LockstepBackground..cctor"
+        "Zaldaryon.Pharos.Server.LockstepBackground..cctor",
+        "Zaldaryon.Pharos.Server.ServerThreadDriver.ReadCore"
       ],
       "required": true,
       "exactOverload": false
@@ -8025,7 +8294,8 @@
         "Zaldaryon.Pharos.Server.BackgroundWork.PausedThreads",
         "Zaldaryon.Pharos.Server.BackgroundWork.ThreadAlive",
         "Zaldaryon.Pharos.Server.LightingThread..cctor",
-        "Zaldaryon.Pharos.Server.LockstepBackground..cctor"
+        "Zaldaryon.Pharos.Server.LockstepBackground..cctor",
+        "Zaldaryon.Pharos.Server.ServerThreadDriver.ReadCore"
       ],
       "required": true,
       "exactOverload": false
@@ -12396,6 +12666,70 @@
             "public static System.Collections.Generic.Dictionary`2[[System.Type, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]] TaskCodes"
           ],
           "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.ServerLifecycleObserver..cctor|server",
+      "contracts": [
+        {
+          "assemblyName": "VintagestoryLib",
+          "typeName": "Vintagestory.Server.ServerEventAPI",
+          "kind": "Field",
+          "memberName": "server",
+          "driver": "Zaldaryon.Pharos.Server.ServerLifecycleObserver..cctor",
+          "signatures": [
+            "internal instance Vintagestory.Server.ServerMain server"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.ServerLifecycleObserver.Install|EnqueueMainThreadTask",
+      "contracts": [
+        {
+          "assemblyName": "VintagestoryLib",
+          "typeName": "Vintagestory.Server.ServerEventAPI",
+          "kind": "Method",
+          "memberName": "EnqueueMainThreadTask",
+          "driver": "Zaldaryon.Pharos.Server.ServerLifecycleObserver.Install",
+          "signatures": [
+            "public instance System.Void EnqueueMainThreadTask(System.Action, System.String)"
+          ],
+          "exactOverload": true
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.ServerLifecycleObserver.Install|ServerRunPhase",
+      "contracts": [
+        {
+          "assemblyName": "VintagestoryLib",
+          "typeName": "Vintagestory.Server.ServerEventAPI",
+          "kind": "Method",
+          "memberName": "ServerRunPhase",
+          "driver": "Zaldaryon.Pharos.Server.ServerLifecycleObserver.Install",
+          "signatures": [
+            "public instance System.Void ServerRunPhase(Vintagestory.API.Server.EnumServerRunPhase, System.Action)"
+          ],
+          "exactOverload": true
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.ServerLifecycleObserver.Install|Timer",
+      "contracts": [
+        {
+          "assemblyName": "VintagestoryLib",
+          "typeName": "Vintagestory.Server.ServerEventAPI",
+          "kind": "Method",
+          "memberName": "Timer",
+          "driver": "Zaldaryon.Pharos.Server.ServerLifecycleObserver.Install",
+          "signatures": [
+            "public instance System.Void Timer(System.Action, System.Double)"
+          ],
+          "exactOverload": true
         }
       ]
     },

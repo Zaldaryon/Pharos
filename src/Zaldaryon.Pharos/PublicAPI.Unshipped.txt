@@ -2610,3 +2610,212 @@ static Zaldaryon.Pharos.Server.PlayerJournalEntry.operator !=(Zaldaryon.Pharos.S
 static Zaldaryon.Pharos.Server.PlayerJournalEntry.operator ==(Zaldaryon.Pharos.Server.PlayerJournalEntry? left, Zaldaryon.Pharos.Server.PlayerJournalEntry? right) -> bool
 static Zaldaryon.Pharos.Server.SignTextSnapshot.operator !=(Zaldaryon.Pharos.Server.SignTextSnapshot? left, Zaldaryon.Pharos.Server.SignTextSnapshot? right) -> bool
 static Zaldaryon.Pharos.Server.SignTextSnapshot.operator ==(Zaldaryon.Pharos.Server.SignTextSnapshot? left, Zaldaryon.Pharos.Server.SignTextSnapshot? right) -> bool
+Zaldaryon.Pharos.Server.EmbeddedServerHost.Lifecycle.get -> Zaldaryon.Pharos.Server.ServerLifecycleDriver!
+Zaldaryon.Pharos.Server.EmbeddedServerHost.MainThreadTasks.get -> Zaldaryon.Pharos.Server.ServerMainThreadTaskDriver!
+Zaldaryon.Pharos.Server.EmbeddedServerHost.Threads.get -> Zaldaryon.Pharos.Server.ServerThreadDriver!
+Zaldaryon.Pharos.Server.EmbeddedServerHost.Timers.get -> Zaldaryon.Pharos.Server.ServerTimerDriver!
+Zaldaryon.Pharos.Server.GracefulOptions
+Zaldaryon.Pharos.Server.GracefulOptions.<Clone>$() -> Zaldaryon.Pharos.Server.GracefulOptions!
+Zaldaryon.Pharos.Server.GracefulOptions.Equals(Zaldaryon.Pharos.Server.GracefulOptions? other) -> bool
+Zaldaryon.Pharos.Server.GracefulOptions.GracefulOptions() -> void
+Zaldaryon.Pharos.Server.GracefulOptions.SaveBeforeShutdown.get -> bool
+Zaldaryon.Pharos.Server.GracefulOptions.SaveBeforeShutdown.init -> void
+Zaldaryon.Pharos.Server.LifecycleEvent
+Zaldaryon.Pharos.Server.LifecycleEvent.GameWorldSave = 4 -> Zaldaryon.Pharos.Server.LifecycleEvent
+Zaldaryon.Pharos.Server.LifecycleEvent.MainThreadTaskCompleted = 9 -> Zaldaryon.Pharos.Server.LifecycleEvent
+Zaldaryon.Pharos.Server.LifecycleEvent.MainThreadTaskFailed = 10 -> Zaldaryon.Pharos.Server.LifecycleEvent
+Zaldaryon.Pharos.Server.LifecycleEvent.MainThreadTaskQueued = 7 -> Zaldaryon.Pharos.Server.LifecycleEvent
+Zaldaryon.Pharos.Server.LifecycleEvent.MainThreadTaskStarted = 8 -> Zaldaryon.Pharos.Server.LifecycleEvent
+Zaldaryon.Pharos.Server.LifecycleEvent.ModSystemDispose = 6 -> Zaldaryon.Pharos.Server.LifecycleEvent
+Zaldaryon.Pharos.Server.LifecycleEvent.PlayerDisconnect = 18 -> Zaldaryon.Pharos.Server.LifecycleEvent
+Zaldaryon.Pharos.Server.LifecycleEvent.PlayerLeave = 5 -> Zaldaryon.Pharos.Server.LifecycleEvent
+Zaldaryon.Pharos.Server.LifecycleEvent.ServerResume = 3 -> Zaldaryon.Pharos.Server.LifecycleEvent
+Zaldaryon.Pharos.Server.LifecycleEvent.ServerRunPhase = 0 -> Zaldaryon.Pharos.Server.LifecycleEvent
+Zaldaryon.Pharos.Server.LifecycleEvent.ServerRunPhaseHandler = 1 -> Zaldaryon.Pharos.Server.LifecycleEvent
+Zaldaryon.Pharos.Server.LifecycleEvent.ServerSuspend = 2 -> Zaldaryon.Pharos.Server.LifecycleEvent
+Zaldaryon.Pharos.Server.LifecycleEvent.TimerFired = 12 -> Zaldaryon.Pharos.Server.LifecycleEvent
+Zaldaryon.Pharos.Server.LifecycleEvent.TimerRegistered = 11 -> Zaldaryon.Pharos.Server.LifecycleEvent
+Zaldaryon.Pharos.Server.LifecycleEventRecord
+Zaldaryon.Pharos.Server.LifecycleEventRecord.<Clone>$() -> Zaldaryon.Pharos.Server.LifecycleEventRecord!
+Zaldaryon.Pharos.Server.LifecycleEventRecord.Code.get -> string?
+Zaldaryon.Pharos.Server.LifecycleEventRecord.Code.init -> void
+Zaldaryon.Pharos.Server.LifecycleEventRecord.Deconstruct(out long Sequence, out Zaldaryon.Pharos.Server.LifecycleEvent Kind, out string! Name, out string? Handler, out string? Code, out long? Id, out long ElapsedMilliseconds, out bool? Succeeded, out string? Error) -> void
+Zaldaryon.Pharos.Server.LifecycleEventRecord.ElapsedMilliseconds.get -> long
+Zaldaryon.Pharos.Server.LifecycleEventRecord.ElapsedMilliseconds.init -> void
+Zaldaryon.Pharos.Server.LifecycleEventRecord.Equals(Zaldaryon.Pharos.Server.LifecycleEventRecord? other) -> bool
+Zaldaryon.Pharos.Server.LifecycleEventRecord.Error.get -> string?
+Zaldaryon.Pharos.Server.LifecycleEventRecord.Error.init -> void
+Zaldaryon.Pharos.Server.LifecycleEventRecord.Handler.get -> string?
+Zaldaryon.Pharos.Server.LifecycleEventRecord.Handler.init -> void
+Zaldaryon.Pharos.Server.LifecycleEventRecord.Id.get -> long?
+Zaldaryon.Pharos.Server.LifecycleEventRecord.Id.init -> void
+Zaldaryon.Pharos.Server.LifecycleEventRecord.Kind.get -> Zaldaryon.Pharos.Server.LifecycleEvent
+Zaldaryon.Pharos.Server.LifecycleEventRecord.Kind.init -> void
+Zaldaryon.Pharos.Server.LifecycleEventRecord.LifecycleEventRecord(long Sequence, Zaldaryon.Pharos.Server.LifecycleEvent Kind, string! Name, string? Handler, string? Code, long? Id, long ElapsedMilliseconds, bool? Succeeded, string? Error) -> void
+Zaldaryon.Pharos.Server.LifecycleEventRecord.Name.get -> string!
+Zaldaryon.Pharos.Server.LifecycleEventRecord.Name.init -> void
+Zaldaryon.Pharos.Server.LifecycleEventRecord.Sequence.get -> long
+Zaldaryon.Pharos.Server.LifecycleEventRecord.Sequence.init -> void
+Zaldaryon.Pharos.Server.LifecycleEventRecord.Succeeded.get -> bool?
+Zaldaryon.Pharos.Server.LifecycleEventRecord.Succeeded.init -> void
+Zaldaryon.Pharos.Server.LifecycleLog
+Zaldaryon.Pharos.Server.LifecycleLog.Dispose() -> void
+Zaldaryon.Pharos.Server.LifecycleLog.Events.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.LifecycleEventRecord!>!
+Zaldaryon.Pharos.Server.MainThreadTaskDrainReport
+Zaldaryon.Pharos.Server.MainThreadTaskDrainReport.<Clone>$() -> Zaldaryon.Pharos.Server.MainThreadTaskDrainReport!
+Zaldaryon.Pharos.Server.MainThreadTaskDrainReport.Deconstruct(out int Ticks, out System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.ServerMainThreadTaskRecord!>! Tasks) -> void
+Zaldaryon.Pharos.Server.MainThreadTaskDrainReport.Equals(Zaldaryon.Pharos.Server.MainThreadTaskDrainReport? other) -> bool
+Zaldaryon.Pharos.Server.MainThreadTaskDrainReport.MainThreadTaskDrainReport(int Ticks, System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.ServerMainThreadTaskRecord!>! Tasks) -> void
+Zaldaryon.Pharos.Server.MainThreadTaskDrainReport.Tasks.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.ServerMainThreadTaskRecord!>!
+Zaldaryon.Pharos.Server.MainThreadTaskDrainReport.Tasks.init -> void
+Zaldaryon.Pharos.Server.MainThreadTaskDrainReport.Ticks.get -> int
+Zaldaryon.Pharos.Server.MainThreadTaskDrainReport.Ticks.init -> void
+Zaldaryon.Pharos.Server.ServerLifecycleDriver
+Zaldaryon.Pharos.Server.ServerLifecycleDriver.AutosaveNowAsync(System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Server.ServerLifecycleDriver.CurrentRunPhase.get -> Vintagestory.API.Server.EnumServerRunPhase
+Zaldaryon.Pharos.Server.ServerLifecycleDriver.History.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.LifecycleEventRecord!>!
+Zaldaryon.Pharos.Server.ServerLifecycleDriver.IsSuspended.get -> bool
+Zaldaryon.Pharos.Server.ServerLifecycleDriver.IsShuttingDown.get -> bool
+Zaldaryon.Pharos.Server.ServerLifecycleDriver.Phases.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.ServerRunPhaseRecord!>!
+Zaldaryon.Pharos.Server.ServerLifecycleDriver.Record() -> Zaldaryon.Pharos.Server.LifecycleLog!
+Zaldaryon.Pharos.Server.ServerLifecycleDriver.ResumeAsync(System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Server.ServerLifecycleDriver.ShutdownAsync(Zaldaryon.Pharos.Server.GracefulOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.ShutdownReport!>!
+Zaldaryon.Pharos.Server.ServerLifecycleDriver.SuspendAsync(int maxWaitMilliseconds = 10000, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Zaldaryon.Pharos.Server.ServerMainThreadTaskDriver
+Zaldaryon.Pharos.Server.ServerMainThreadTaskDriver.All.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.ServerMainThreadTaskRecord!>!
+Zaldaryon.Pharos.Server.ServerMainThreadTaskDriver.DrainAsync(int maxTicks = 600, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.MainThreadTaskDrainReport!>!
+Zaldaryon.Pharos.Server.ServerMainThreadTaskRecord
+Zaldaryon.Pharos.Server.ServerMainThreadTaskRecord.<Clone>$() -> Zaldaryon.Pharos.Server.ServerMainThreadTaskRecord!
+Zaldaryon.Pharos.Server.ServerMainThreadTaskRecord.Code.get -> string!
+Zaldaryon.Pharos.Server.ServerMainThreadTaskRecord.Code.init -> void
+Zaldaryon.Pharos.Server.ServerMainThreadTaskRecord.Deconstruct(out long Id, out string! Code, out string! Handler, out Zaldaryon.Pharos.Server.ServerMainThreadTaskState State, out string? Error) -> void
+Zaldaryon.Pharos.Server.ServerMainThreadTaskRecord.Equals(Zaldaryon.Pharos.Server.ServerMainThreadTaskRecord? other) -> bool
+Zaldaryon.Pharos.Server.ServerMainThreadTaskRecord.Error.get -> string?
+Zaldaryon.Pharos.Server.ServerMainThreadTaskRecord.Error.init -> void
+Zaldaryon.Pharos.Server.ServerMainThreadTaskRecord.Handler.get -> string!
+Zaldaryon.Pharos.Server.ServerMainThreadTaskRecord.Handler.init -> void
+Zaldaryon.Pharos.Server.ServerMainThreadTaskRecord.Id.get -> long
+Zaldaryon.Pharos.Server.ServerMainThreadTaskRecord.Id.init -> void
+Zaldaryon.Pharos.Server.ServerMainThreadTaskRecord.ServerMainThreadTaskRecord(long Id, string! Code, string! Handler, Zaldaryon.Pharos.Server.ServerMainThreadTaskState State, string? Error) -> void
+Zaldaryon.Pharos.Server.ServerMainThreadTaskRecord.State.get -> Zaldaryon.Pharos.Server.ServerMainThreadTaskState
+Zaldaryon.Pharos.Server.ServerMainThreadTaskRecord.State.init -> void
+Zaldaryon.Pharos.Server.ServerMainThreadTaskState
+Zaldaryon.Pharos.Server.ServerMainThreadTaskState.Completed = 2 -> Zaldaryon.Pharos.Server.ServerMainThreadTaskState
+Zaldaryon.Pharos.Server.ServerMainThreadTaskState.Failed = 3 -> Zaldaryon.Pharos.Server.ServerMainThreadTaskState
+Zaldaryon.Pharos.Server.ServerMainThreadTaskState.Queued = 0 -> Zaldaryon.Pharos.Server.ServerMainThreadTaskState
+Zaldaryon.Pharos.Server.ServerMainThreadTaskState.Running = 1 -> Zaldaryon.Pharos.Server.ServerMainThreadTaskState
+Zaldaryon.Pharos.Server.ServerRunPhaseHandlerRecord
+Zaldaryon.Pharos.Server.ServerRunPhaseHandlerRecord.<Clone>$() -> Zaldaryon.Pharos.Server.ServerRunPhaseHandlerRecord!
+Zaldaryon.Pharos.Server.ServerRunPhaseHandlerRecord.Deconstruct(out long Sequence, out string! Handler, out bool Succeeded, out string? Error) -> void
+Zaldaryon.Pharos.Server.ServerRunPhaseHandlerRecord.Equals(Zaldaryon.Pharos.Server.ServerRunPhaseHandlerRecord? other) -> bool
+Zaldaryon.Pharos.Server.ServerRunPhaseHandlerRecord.Error.get -> string?
+Zaldaryon.Pharos.Server.ServerRunPhaseHandlerRecord.Error.init -> void
+Zaldaryon.Pharos.Server.ServerRunPhaseHandlerRecord.Handler.get -> string!
+Zaldaryon.Pharos.Server.ServerRunPhaseHandlerRecord.Handler.init -> void
+Zaldaryon.Pharos.Server.ServerRunPhaseHandlerRecord.Sequence.get -> long
+Zaldaryon.Pharos.Server.ServerRunPhaseHandlerRecord.Sequence.init -> void
+Zaldaryon.Pharos.Server.ServerRunPhaseHandlerRecord.ServerRunPhaseHandlerRecord(long Sequence, string! Handler, bool Succeeded, string? Error) -> void
+Zaldaryon.Pharos.Server.ServerRunPhaseHandlerRecord.Succeeded.get -> bool
+Zaldaryon.Pharos.Server.ServerRunPhaseHandlerRecord.Succeeded.init -> void
+Zaldaryon.Pharos.Server.ServerRunPhaseRecord
+Zaldaryon.Pharos.Server.ServerRunPhaseRecord.<Clone>$() -> Zaldaryon.Pharos.Server.ServerRunPhaseRecord!
+Zaldaryon.Pharos.Server.ServerRunPhaseRecord.Deconstruct(out Vintagestory.API.Server.EnumServerRunPhase Phase, out long Sequence, out long ElapsedMilliseconds, out System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.ServerRunPhaseHandlerRecord!>! Handlers) -> void
+Zaldaryon.Pharos.Server.ServerRunPhaseRecord.ElapsedMilliseconds.get -> long
+Zaldaryon.Pharos.Server.ServerRunPhaseRecord.ElapsedMilliseconds.init -> void
+Zaldaryon.Pharos.Server.ServerRunPhaseRecord.Equals(Zaldaryon.Pharos.Server.ServerRunPhaseRecord? other) -> bool
+Zaldaryon.Pharos.Server.ServerRunPhaseRecord.Handlers.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.ServerRunPhaseHandlerRecord!>!
+Zaldaryon.Pharos.Server.ServerRunPhaseRecord.Handlers.init -> void
+Zaldaryon.Pharos.Server.ServerRunPhaseRecord.Phase.get -> Vintagestory.API.Server.EnumServerRunPhase
+Zaldaryon.Pharos.Server.ServerRunPhaseRecord.Phase.init -> void
+Zaldaryon.Pharos.Server.ServerRunPhaseRecord.Sequence.get -> long
+Zaldaryon.Pharos.Server.ServerRunPhaseRecord.Sequence.init -> void
+Zaldaryon.Pharos.Server.ServerRunPhaseRecord.ServerRunPhaseRecord(Vintagestory.API.Server.EnumServerRunPhase Phase, long Sequence, long ElapsedMilliseconds, System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.ServerRunPhaseHandlerRecord!>! Handlers) -> void
+Zaldaryon.Pharos.Server.ServerThreadDriver
+Zaldaryon.Pharos.Server.ServerThreadDriver.All.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.ServerThreadRecord!>!
+Zaldaryon.Pharos.Server.ServerThreadDriver.PauseAsync(string! name, int timeoutMilliseconds = 1000, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Zaldaryon.Pharos.Server.ServerThreadDriver.ResumeAsync(string! name, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Server.ServerThreadRecord
+Zaldaryon.Pharos.Server.ServerThreadRecord.<Clone>$() -> Zaldaryon.Pharos.Server.ServerThreadRecord!
+Zaldaryon.Pharos.Server.ServerThreadRecord.Deconstruct(out string! Name, out bool IsAlive, out bool IsPaused) -> void
+Zaldaryon.Pharos.Server.ServerThreadRecord.Equals(Zaldaryon.Pharos.Server.ServerThreadRecord? other) -> bool
+Zaldaryon.Pharos.Server.ServerThreadRecord.IsAlive.get -> bool
+Zaldaryon.Pharos.Server.ServerThreadRecord.IsAlive.init -> void
+Zaldaryon.Pharos.Server.ServerThreadRecord.IsPaused.get -> bool
+Zaldaryon.Pharos.Server.ServerThreadRecord.IsPaused.init -> void
+Zaldaryon.Pharos.Server.ServerThreadRecord.Name.get -> string!
+Zaldaryon.Pharos.Server.ServerThreadRecord.Name.init -> void
+Zaldaryon.Pharos.Server.ServerThreadRecord.ServerThreadRecord(string! Name, bool IsAlive, bool IsPaused) -> void
+Zaldaryon.Pharos.Server.ServerTimerDriver
+Zaldaryon.Pharos.Server.ServerTimerDriver.All.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.ServerTimerRecord!>!
+Zaldaryon.Pharos.Server.ServerTimerDriver.FireAsync(long id, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Zaldaryon.Pharos.Server.ServerTimerRecord
+Zaldaryon.Pharos.Server.ServerTimerRecord.<Clone>$() -> Zaldaryon.Pharos.Server.ServerTimerRecord!
+Zaldaryon.Pharos.Server.ServerTimerRecord.Deconstruct(out long Id, out double IntervalSeconds, out string! Handler, out bool IsRegistered) -> void
+Zaldaryon.Pharos.Server.ServerTimerRecord.Equals(Zaldaryon.Pharos.Server.ServerTimerRecord? other) -> bool
+Zaldaryon.Pharos.Server.ServerTimerRecord.Handler.get -> string!
+Zaldaryon.Pharos.Server.ServerTimerRecord.Handler.init -> void
+Zaldaryon.Pharos.Server.ServerTimerRecord.Id.get -> long
+Zaldaryon.Pharos.Server.ServerTimerRecord.Id.init -> void
+Zaldaryon.Pharos.Server.ServerTimerRecord.IntervalSeconds.get -> double
+Zaldaryon.Pharos.Server.ServerTimerRecord.IntervalSeconds.init -> void
+Zaldaryon.Pharos.Server.ServerTimerRecord.IsRegistered.get -> bool
+Zaldaryon.Pharos.Server.ServerTimerRecord.IsRegistered.init -> void
+Zaldaryon.Pharos.Server.ServerTimerRecord.ServerTimerRecord(long Id, double IntervalSeconds, string! Handler, bool IsRegistered) -> void
+Zaldaryon.Pharos.Server.ShutdownReport
+Zaldaryon.Pharos.Server.ShutdownReport.<Clone>$() -> Zaldaryon.Pharos.Server.ShutdownReport!
+Zaldaryon.Pharos.Server.ShutdownReport.Deconstruct(out System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.LifecycleEventRecord!>! Events) -> void
+Zaldaryon.Pharos.Server.ShutdownReport.Equals(Zaldaryon.Pharos.Server.ShutdownReport? other) -> bool
+Zaldaryon.Pharos.Server.ShutdownReport.Events.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.LifecycleEventRecord!>!
+Zaldaryon.Pharos.Server.ShutdownReport.Events.init -> void
+Zaldaryon.Pharos.Server.ShutdownReport.Order.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.Server.ShutdownReport.ShutdownReport(System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.LifecycleEventRecord!>! Events) -> void
+override Zaldaryon.Pharos.Server.GracefulOptions.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.GracefulOptions.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.GracefulOptions.ToString() -> string!
+override Zaldaryon.Pharos.Server.LifecycleEventRecord.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.LifecycleEventRecord.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.LifecycleEventRecord.ToString() -> string!
+override Zaldaryon.Pharos.Server.MainThreadTaskDrainReport.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.MainThreadTaskDrainReport.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.MainThreadTaskDrainReport.ToString() -> string!
+override Zaldaryon.Pharos.Server.ServerMainThreadTaskRecord.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.ServerMainThreadTaskRecord.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.ServerMainThreadTaskRecord.ToString() -> string!
+override Zaldaryon.Pharos.Server.ServerRunPhaseHandlerRecord.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.ServerRunPhaseHandlerRecord.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.ServerRunPhaseHandlerRecord.ToString() -> string!
+override Zaldaryon.Pharos.Server.ServerRunPhaseRecord.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.ServerRunPhaseRecord.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.ServerRunPhaseRecord.ToString() -> string!
+override Zaldaryon.Pharos.Server.ServerThreadRecord.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.ServerThreadRecord.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.ServerThreadRecord.ToString() -> string!
+override Zaldaryon.Pharos.Server.ServerTimerRecord.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.ServerTimerRecord.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.ServerTimerRecord.ToString() -> string!
+override Zaldaryon.Pharos.Server.ShutdownReport.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.ShutdownReport.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.ShutdownReport.ToString() -> string!
+static Zaldaryon.Pharos.Server.GracefulOptions.operator !=(Zaldaryon.Pharos.Server.GracefulOptions? left, Zaldaryon.Pharos.Server.GracefulOptions? right) -> bool
+static Zaldaryon.Pharos.Server.GracefulOptions.operator ==(Zaldaryon.Pharos.Server.GracefulOptions? left, Zaldaryon.Pharos.Server.GracefulOptions? right) -> bool
+static Zaldaryon.Pharos.Server.LifecycleEventRecord.operator !=(Zaldaryon.Pharos.Server.LifecycleEventRecord? left, Zaldaryon.Pharos.Server.LifecycleEventRecord? right) -> bool
+static Zaldaryon.Pharos.Server.LifecycleEventRecord.operator ==(Zaldaryon.Pharos.Server.LifecycleEventRecord? left, Zaldaryon.Pharos.Server.LifecycleEventRecord? right) -> bool
+static Zaldaryon.Pharos.Server.MainThreadTaskDrainReport.operator !=(Zaldaryon.Pharos.Server.MainThreadTaskDrainReport? left, Zaldaryon.Pharos.Server.MainThreadTaskDrainReport? right) -> bool
+static Zaldaryon.Pharos.Server.MainThreadTaskDrainReport.operator ==(Zaldaryon.Pharos.Server.MainThreadTaskDrainReport? left, Zaldaryon.Pharos.Server.MainThreadTaskDrainReport? right) -> bool
+static Zaldaryon.Pharos.Server.ServerMainThreadTaskRecord.operator !=(Zaldaryon.Pharos.Server.ServerMainThreadTaskRecord? left, Zaldaryon.Pharos.Server.ServerMainThreadTaskRecord? right) -> bool
+static Zaldaryon.Pharos.Server.ServerMainThreadTaskRecord.operator ==(Zaldaryon.Pharos.Server.ServerMainThreadTaskRecord? left, Zaldaryon.Pharos.Server.ServerMainThreadTaskRecord? right) -> bool
+static Zaldaryon.Pharos.Server.ServerRunPhaseHandlerRecord.operator !=(Zaldaryon.Pharos.Server.ServerRunPhaseHandlerRecord? left, Zaldaryon.Pharos.Server.ServerRunPhaseHandlerRecord? right) -> bool
+static Zaldaryon.Pharos.Server.ServerRunPhaseHandlerRecord.operator ==(Zaldaryon.Pharos.Server.ServerRunPhaseHandlerRecord? left, Zaldaryon.Pharos.Server.ServerRunPhaseHandlerRecord? right) -> bool
+static Zaldaryon.Pharos.Server.ServerRunPhaseRecord.operator !=(Zaldaryon.Pharos.Server.ServerRunPhaseRecord? left, Zaldaryon.Pharos.Server.ServerRunPhaseRecord? right) -> bool
+static Zaldaryon.Pharos.Server.ServerRunPhaseRecord.operator ==(Zaldaryon.Pharos.Server.ServerRunPhaseRecord? left, Zaldaryon.Pharos.Server.ServerRunPhaseRecord? right) -> bool
+static Zaldaryon.Pharos.Server.ServerThreadRecord.operator !=(Zaldaryon.Pharos.Server.ServerThreadRecord? left, Zaldaryon.Pharos.Server.ServerThreadRecord? right) -> bool
+static Zaldaryon.Pharos.Server.ServerThreadRecord.operator ==(Zaldaryon.Pharos.Server.ServerThreadRecord? left, Zaldaryon.Pharos.Server.ServerThreadRecord? right) -> bool
+static Zaldaryon.Pharos.Server.ServerTimerRecord.operator !=(Zaldaryon.Pharos.Server.ServerTimerRecord? left, Zaldaryon.Pharos.Server.ServerTimerRecord? right) -> bool
+static Zaldaryon.Pharos.Server.ServerTimerRecord.operator ==(Zaldaryon.Pharos.Server.ServerTimerRecord? left, Zaldaryon.Pharos.Server.ServerTimerRecord? right) -> bool
+static Zaldaryon.Pharos.Server.ShutdownReport.operator !=(Zaldaryon.Pharos.Server.ShutdownReport? left, Zaldaryon.Pharos.Server.ShutdownReport? right) -> bool
+static Zaldaryon.Pharos.Server.ShutdownReport.operator ==(Zaldaryon.Pharos.Server.ShutdownReport? left, Zaldaryon.Pharos.Server.ShutdownReport? right) -> bool
+Zaldaryon.Pharos.Server.LifecycleEvent.AssetsFinalizers = 17 -> Zaldaryon.Pharos.Server.LifecycleEvent
+Zaldaryon.Pharos.Server.LifecycleEvent.PhysicsThreadStart = 16 -> Zaldaryon.Pharos.Server.LifecycleEvent
+Zaldaryon.Pharos.Server.LifecycleEvent.SaveGameCreated = 14 -> Zaldaryon.Pharos.Server.LifecycleEvent
+Zaldaryon.Pharos.Server.LifecycleEvent.SaveGameLoaded = 13 -> Zaldaryon.Pharos.Server.LifecycleEvent
+Zaldaryon.Pharos.Server.LifecycleEvent.WorldgenStartup = 15 -> Zaldaryon.Pharos.Server.LifecycleEvent

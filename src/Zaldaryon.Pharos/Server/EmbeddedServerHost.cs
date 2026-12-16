@@ -393,6 +393,28 @@ public sealed partial class EmbeddedServerHost : IDisposable, IAsyncDisposable
 
     private global::Zaldaryon.Pharos.Events.ServerEventRecorder? _events;
 
+    /// <summary>The server's startup phases, suspend/resume, autosave and orderly shutdown observations.</summary>
+    public ServerLifecycleDriver Lifecycle => _lifecycle ??= new ServerLifecycleDriver(this, LifecycleTrace);
+
+    private ServerLifecycleDriver? _lifecycle;
+
+    /// <summary>The server threads, including mod-registered threads, and their pause state.</summary>
+    public ServerThreadDriver Threads => _threads ??= new ServerThreadDriver(this);
+
+    private ServerThreadDriver? _threads;
+
+    /// <summary>Tasks queued through the server event API, with their profiler category and completion state.</summary>
+    public ServerMainThreadTaskDriver MainThreadTasks => _mainThreadTasks ??= new ServerMainThreadTaskDriver(this, LifecycleTrace);
+
+    private ServerMainThreadTaskDriver? _mainThreadTasks;
+
+    /// <summary>Timers registered through the server event API, which tests can inspect and fire explicitly.</summary>
+    public ServerTimerDriver Timers => _timers ??= new ServerTimerDriver(this, LifecycleTrace);
+
+    private ServerTimerDriver? _timers;
+
+    internal ServerLifecycleTrace? LifecycleTrace { get; init; }
+
     /// <summary>
     /// Steps one frame of the <see cref="ClientServerLoopbackSession"/> the server is in, so a wait
     /// on the server keeps the client going too; null outside a session. With several sessions on
@@ -657,8 +679,10 @@ public sealed partial class EmbeddedServerHost : IDisposable, IAsyncDisposable
         ModSafetyCheck.Disable();
         SideDataPaths.Patch();
         Performance.MeasurementHooks.InstallServer();
+        ServerLifecycleObserver.Install();
         SideDataPaths.UseServerDataPath(dataPath);
         ServerMain server = new(startArgs, new[] { "--dataPath", dataPath }, progArgs, isDedicatedServer: false);
+        ServerLifecycleTrace lifecycleTrace = ServerLifecycleObserver.Begin(server);
 
         // CRITICAL: Assign exitState BEFORE PreLaunch() to prevent NRE in packet parser threads
         server.exitState = new GameExitState();
@@ -670,6 +694,8 @@ public sealed partial class EmbeddedServerHost : IDisposable, IAsyncDisposable
         CommandRegistry.Install();
         server.PreLaunch();
         server.Launch();
+        lifecycleTrace.AttachEvents();
+        ServerLifecycleObserver.AttachModLoadTrace(server, lifecycleTrace);
 
         int? port = ConfigureNetwork(server, options);
 
@@ -693,7 +719,8 @@ public sealed partial class EmbeddedServerHost : IDisposable, IAsyncDisposable
             Logs = logs,
             Port = port,
             ModsProfile = mods,
-            AssetInspector = assets
+            AssetInspector = assets,
+            LifecycleTrace = lifecycleTrace
         };
     }
 
@@ -767,8 +794,10 @@ public sealed partial class EmbeddedServerHost : IDisposable, IAsyncDisposable
         ModSafetyCheck.Disable();
         SideDataPaths.Patch();
         Performance.MeasurementHooks.InstallServer();
+        ServerLifecycleObserver.Install();
         SideDataPaths.UseServerDataPath(dataPath);
         ServerMain server = new(startArgs, new[] { "--dataPath", dataPath }, progArgs, isDedicatedServer: false);
+        ServerLifecycleTrace lifecycleTrace = ServerLifecycleObserver.Begin(server);
 
         // CRITICAL: Assign exitState BEFORE PreLaunch() to prevent NRE in packet parser threads
         server.exitState = new GameExitState();
@@ -780,6 +809,8 @@ public sealed partial class EmbeddedServerHost : IDisposable, IAsyncDisposable
         CommandRegistry.Install();
         server.PreLaunch();
         server.Launch();
+        lifecycleTrace.AttachEvents();
+        ServerLifecycleObserver.AttachModLoadTrace(server, lifecycleTrace);
 
         int? port = ConfigureNetwork(server, options);
 
@@ -803,7 +834,8 @@ public sealed partial class EmbeddedServerHost : IDisposable, IAsyncDisposable
             Logs = logs,
             Port = port,
             ModsProfile = mods,
-            AssetInspector = assets
+            AssetInspector = assets,
+            LifecycleTrace = lifecycleTrace
         };
     }
 
@@ -1493,6 +1525,7 @@ public sealed partial class EmbeddedServerHost : IDisposable, IAsyncDisposable
         }
         finally
         {
+            LifecycleTrace?.DetachEvents();
             logger?.ClearWatchers();
         }
     }

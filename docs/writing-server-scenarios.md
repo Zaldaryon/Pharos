@@ -178,6 +178,36 @@ Task<CommandResult> ExecuteCommandAsPlayer(IServerTestPlayer player, string comm
 Task ExecuteSuccessAsPlayer(IServerTestPlayer player, string command);
 ```
 
+## Server lifecycle, threads, timers and tasks
+
+`Host.Lifecycle.History` contains startup events recorded from server construction onward. Call `Record()` to create a disposable view that captures later events. `Phases` lists every server run phase and the callbacks registered through `IServerEventAPI.ServerRunPhase` that ran in that phase.
+
+```csharp
+using LifecycleLog log = Host!.Lifecycle.Record();
+
+Assert.NotEmpty(Host.Lifecycle.Phases);
+await Host.Lifecycle.AutosaveNowAsync();
+Assert.Contains(log.Events, item =>
+    item.Kind == LifecycleEvent.GameWorldSave && item.Handler?.Contains("MyBankSystem") == true);
+
+Assert.True(await Host.Lifecycle.SuspendAsync());
+Assert.True(Host.Lifecycle.IsSuspended);
+await Host.Lifecycle.ResumeAsync();
+Assert.False(Host.Lifecycle.IsSuspended);
+```
+
+`AutosaveNowAsync` runs the game's `autosavenow` command and fails if the command declines the save or no `GameWorldSave` event runs. `ShutdownAsync()` saves by default, stops and disposes the host, and returns the observed player, save, and mod-system-disposal events. `ShutdownReport.Events` distinguishes an intentional `PlayerLeave` from a forced `PlayerDisconnect`; `ShutdownReport.Order` presents either as `PlayerLeave` and omits the preliminary save so it shows the engine's shutdown sequence. Vintage Story runs mod `Dispose` before its final shutdown save. After shutdown, that host cannot run more scenarios. A sandboxed host can instead be replaced with `RestartAsync()` when the caller needs to keep working.
+
+Lifecycle history and the task and timer inventories retain their entries for the host's lifetime. Use restart isolation when a long-running scenario would accumulate too many observations.
+
+`Host.Threads.All` snapshots the server's registered threads. `PauseAsync(name)` and `ResumeAsync(name)` use the game's server thread APIs. A scenario can register its own `IAsyncServerSystem` with `Host.Api.Server.AddServerThread` and inspect or pause it through this driver.
+
+`Host.MainThreadTasks.All` lists calls made through `IEventAPI.EnqueueMainThreadTask`, including the profiler code, handler and completion state. `DrainAsync(maxTicks)` advances at most that many ticks to finish the tasks that were pending when it started. Tasks queued by those callbacks remain visible and can be drained in a later call.
+
+`Host.Timers.All` lists callbacks registered through `IServerEventAPI.Timer`. `FireAsync(id)` invokes a still-registered callback once on the game thread. Vintage Story schedules these timers with UTC time, so the virtual clock does not advance their normal wall-clock intervals. `FireAsync` provides an explicit deterministic trigger for tests. Lifecycle timestamps use the server's elapsed-time value and therefore follow its virtual clock when active.
+
+For delayed callbacks registered with `Host.Api.Event.RegisterCallback`, the virtual clock advances the server elapsed time used by the game callback queue. This lets a scenario register the callback, step a known number of ticks, and assert when it runs.
+
 ### Event Waiters
 
 All waiters advance simulation ticks deterministically, not real-time delays:
