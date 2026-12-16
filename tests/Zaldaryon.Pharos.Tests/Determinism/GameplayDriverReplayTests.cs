@@ -405,13 +405,14 @@ public sealed class GameplayDriverReplayTests
         BerryBushReading bush = host.Ecology.Bush(bushPos).Read();
         Observe<EcologyDriver>(observations, $"{bush.BlockCode}|{bush.State}|{bush.HoursUntilNextStage.ToString("R", CultureInfo.InvariantCulture)}");
 
-        BlockPos water = origin.AddCopy(0, -1, 5);
+        BlockPos pondOrigin = host.RunOnGameThread(() => player.Entity!.Pos.AsBlockPos);
+        BlockPos water = pondOrigin.AddCopy(0, -1, 5);
         host.RunOnGameThread(() =>
         {
             int waterId = host.Api.World.GetBlock(new AssetLocation("game:water-still-7"))!.BlockId;
             for (int x = -20; x <= 20; x++)
             for (int z = 2; z <= 31; z++)
-                host.Api.World.BlockAccessor.SetBlock(waterId, origin.AddCopy(x, -1, z));
+                host.Api.World.BlockAccessor.SetBlock(waterId, pondOrigin.AddCopy(x, -1, z));
         });
         player.GiveItem(FishingPole, 1);
         player.GiveItem(FishingBait, 1);
@@ -424,7 +425,7 @@ public sealed class GameplayDriverReplayTests
             FishingResult fishing = await host.Ecology.Fishing.CastAsync(player, poleSlot, water, FishingBait, maxTicks: 10);
             string fishingDrops = string.Join(";", fishing.Drops.OrderBy(drop => drop.Code, StringComparer.Ordinal).Select(drop => $"{drop.Code}={drop.Quantity}"));
             Observe<EcologyFishingDriver>(observations,
-                $"{fishing.Outcome}|{fishingDrops}|{fishing.LandingPosition.X - origin.X},{fishing.LandingPosition.Y - origin.Y},{fishing.LandingPosition.Z - origin.Z}|{fishing.TicksWaited}|{fishing.SimulatedHours.ToString("R", CultureInfo.InvariantCulture)}|{fishing.DepletionBefore.ToString("R", CultureInfo.InvariantCulture)}|{fishing.DepletionAfter.ToString("R", CultureInfo.InvariantCulture)}");
+                $"{fishing.Outcome}|{fishingDrops}|{fishing.LandingPosition.X - pondOrigin.X},{fishing.LandingPosition.Y - pondOrigin.Y},{fishing.LandingPosition.Z - pondOrigin.Z}|{fishing.TicksWaited}|{fishing.SimulatedHours.ToString("R", CultureInfo.InvariantCulture)}|{fishing.DepletionBefore.ToString("R", CultureInfo.InvariantCulture)}|{fishing.DepletionAfter.ToString("R", CultureInfo.InvariantCulture)}");
         }
         finally
         {

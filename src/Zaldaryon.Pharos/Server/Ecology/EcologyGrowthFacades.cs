@@ -284,11 +284,14 @@ public sealed class FruitTreeFacade
     /// <param name="player">The player who harvests the fruit.</param>
     /// <param name="maxTicks">Maximum server ticks to accept and finish the native harvest interaction.</param>
     /// <param name="ct">Cancels the interaction.</param>
-    [TimeDomain(TimeDomain.Ticks | TimeDomain.Random)]
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Dt | TimeDomain.Random)]
     public async Task<int> HarvestAsync(ServerTestPlayer player, int maxTicks = 200, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(player);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxTicks);
+        using VirtualClock? harvestClock = _host.VirtualClock is null
+            ? _host.UseVirtualClock(tickMs: 50, followCalendar: false)
+            : null;
         BlockPos rootPos = RootPosition();
         int fruit = await HarvestPartAsync(player, _at, rootPos, maxTicks, ct).ConfigureAwait(false);
         global::Zaldaryon.Pharos.Metrics.Metrics.Count("ecology.fruit", fruit);
@@ -303,7 +306,7 @@ public sealed class FruitTreeFacade
     /// <remarks>
     /// The driver loads a bounded canopy area and a one-chunk boundary halo, then reads native block entities in those chunks. Parts outside or at the search boundary are rejected so a truncated tree cannot produce a partial per-tree sample. If a pick fails after earlier parts were harvested, those native harvests remain and no per-tree sample is recorded.
     /// </remarks>
-    [TimeDomain(TimeDomain.Ticks | TimeDomain.Random | TimeDomain.Background)]
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Dt | TimeDomain.Random | TimeDomain.Background)]
     public async Task<int> HarvestTreeAsync(
         ServerTestPlayer player,
         System.Func<BlockPos, CancellationToken, Task>? approach = null,
@@ -327,6 +330,9 @@ public sealed class FruitTreeFacade
                 throw new InvalidOperationException($"The ripe part at {unreachable.Position} is outside the player's picking range. Move the player or provide an approach callback.");
         }
 
+        using VirtualClock? harvestClock = _host.VirtualClock is null
+            ? _host.UseVirtualClock(tickMs: 50, followCalendar: false)
+            : null;
         int totalFruit = 0;
         foreach (TreePart part in ripeParts)
         {
@@ -376,7 +382,8 @@ public sealed class FruitTreeFacade
         });
         string stateAfter = string.Empty;
         string? interactionFailure = null;
-        int tickMilliseconds = _host.VirtualClock?.TickMs ?? 50;
+        int tickMilliseconds = _host.VirtualClock?.TickMs
+            ?? throw new InvalidOperationException("Fruit-tree harvesting requires an active virtual clock.");
         if (tickMilliseconds <= 0) throw new InvalidOperationException($"The server tick duration must be positive, found {tickMilliseconds} ms.");
         int holdTicks = Math.Max(1, (int)Math.Ceiling((double)HarvestHoldMilliseconds / tickMilliseconds));
         try

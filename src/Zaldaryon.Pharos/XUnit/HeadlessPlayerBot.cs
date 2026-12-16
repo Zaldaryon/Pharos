@@ -356,6 +356,7 @@ public sealed partial class HeadlessPlayerBot
         Id = 25,
         HandInteraction = new Packet_ClientHandInteraction
         {
+            SlotId = _owner.RunBotOnGameThread(() => RequirePlayer().InventoryManager.ActiveHotbarSlotNumber),
             UseType = (int)useType,
             MouseButton = (int)EnumMouseButton.Right,
             X = position.X,

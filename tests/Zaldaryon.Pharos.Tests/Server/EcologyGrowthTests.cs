@@ -171,6 +171,15 @@ public sealed class EcologyGrowthTests : ServerScenarioBase
         Assert.True(ripeParts.Length > 1, $"Expected multiple ripe fruit tree parts, found {ripeParts.Length}.");
 
         player.Player!.WorldData.CurrentGameMode = EnumGameMode.Survival;
+        using (VirtualClock callerClock = Server.UseVirtualClock(tickMs: 20, followCalendar: false))
+        {
+            int singlePartHarvest = await tree.HarvestAsync(player);
+
+            Assert.True(singlePartHarvest > 0);
+            Assert.Same(callerClock, Server.VirtualClock);
+        }
+        Assert.Null(Server.VirtualClock);
+
         int before = CountInventory(player, "game:fruit-orange");
         Vec3d currentPosition = player.Position;
         Vec3d originalPosition = new(currentPosition.X, currentPosition.Y, currentPosition.Z);
@@ -192,6 +201,7 @@ public sealed class EcologyGrowthTests : ServerScenarioBase
         }
 
         Assert.True(harvested > 0);
+        Assert.Null(Server.VirtualClock);
         Assert.Equal(harvested, CountInventory(player, "game:fruit-orange") - before);
         foreach (BlockPos partPos in ripeParts)
             Assert.Equal("Plain", Server.Ecology.FruitTree(partPos).Read().FoliageState);

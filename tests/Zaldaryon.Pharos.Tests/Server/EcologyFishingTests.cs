@@ -28,9 +28,11 @@ public sealed class EcologyFishingTests : ServerScenarioBase
     public async Task Fishing_CatchesANativeFishAndUpdatesLocalDepletion()
     {
         ServerTestPlayer player = await CreateTestPlayerAsync(PlayerNames.Next());
+        player.GiveItem("game:stick", 1);
         player.GiveItem(FishingPole, 1);
         player.GiveItem(Bait, 1);
         int poleSlot = SlotOf(player, FishingPole);
+        Assert.NotEqual(0, poleSlot);
         BlockPos water = CreatePond(player);
         FishMapFixture fixture = InstallFishMap(water);
 
@@ -57,7 +59,7 @@ public sealed class EcologyFishingTests : ServerScenarioBase
             ItemStack pole = Server.RunOnGameThread(() => player.Player!.InventoryManager.GetHotbarInventory()[poleSlot]!.Itemstack!);
             Assert.Equal(0L, pole.Attributes.GetLong("bobberEntityId"));
             Assert.Null(pole.Attributes.GetItemstack("fishingBait"));
-            Assert.Equal(FishingPole, Server.RunOnGameThread(() => player.Player!.InventoryManager.ActiveHotbarSlot.Itemstack?.Collectible?.Code.ToString()));
+            Assert.Equal("game:stick", Server.RunOnGameThread(() => player.Player!.InventoryManager.ActiveHotbarSlot.Itemstack?.Collectible?.Code.ToString()));
         }
         finally
         {
