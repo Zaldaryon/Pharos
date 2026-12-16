@@ -2955,3 +2955,150 @@ Zaldaryon.Pharos.Server.CharcoalPitResult
 Zaldaryon.Pharos.Server.CharcoalPitResult.Charcoal.get -> int
 Zaldaryon.Pharos.Server.CharcoalPitResult.CharcoalPerLog.get -> double
 Zaldaryon.Pharos.Server.CharcoalPitResult.FirewoodLogs.get -> int
+~override Zaldaryon.Pharos.Server.BerryBushReading.Equals(object obj) -> bool
+~override Zaldaryon.Pharos.Server.BerryBushReading.ToString() -> string
+~override Zaldaryon.Pharos.Server.FishingDrop.Equals(object obj) -> bool
+~override Zaldaryon.Pharos.Server.FishingDrop.ToString() -> string
+~override Zaldaryon.Pharos.Server.FruitTreeReading.Equals(object obj) -> bool
+~override Zaldaryon.Pharos.Server.FruitTreeReading.ToString() -> string
+~override Zaldaryon.Pharos.Server.HiveReading.Equals(object obj) -> bool
+~override Zaldaryon.Pharos.Server.HiveReading.ToString() -> string
+~override Zaldaryon.Pharos.Server.SaplingReading.Equals(object obj) -> bool
+~override Zaldaryon.Pharos.Server.SaplingReading.ToString() -> string
+override Zaldaryon.Pharos.Server.BerryBushReading.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.FishingDrop.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.FishingResult.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.FishingResult.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.FishingResult.ToString() -> string!
+override Zaldaryon.Pharos.Server.FruitTreeReading.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.HiveReading.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.SaplingReading.GetHashCode() -> int
+static Zaldaryon.Pharos.Server.BerryBushReading.operator ==(Zaldaryon.Pharos.Server.BerryBushReading left, Zaldaryon.Pharos.Server.BerryBushReading right) -> bool
+static Zaldaryon.Pharos.Server.BerryBushReading.operator !=(Zaldaryon.Pharos.Server.BerryBushReading left, Zaldaryon.Pharos.Server.BerryBushReading right) -> bool
+static Zaldaryon.Pharos.Server.FishingDrop.operator ==(Zaldaryon.Pharos.Server.FishingDrop left, Zaldaryon.Pharos.Server.FishingDrop right) -> bool
+static Zaldaryon.Pharos.Server.FishingDrop.operator !=(Zaldaryon.Pharos.Server.FishingDrop left, Zaldaryon.Pharos.Server.FishingDrop right) -> bool
+static Zaldaryon.Pharos.Server.FishingResult.operator ==(Zaldaryon.Pharos.Server.FishingResult? left, Zaldaryon.Pharos.Server.FishingResult? right) -> bool
+static Zaldaryon.Pharos.Server.FishingResult.operator !=(Zaldaryon.Pharos.Server.FishingResult? left, Zaldaryon.Pharos.Server.FishingResult? right) -> bool
+static Zaldaryon.Pharos.Server.FruitTreeReading.operator ==(Zaldaryon.Pharos.Server.FruitTreeReading left, Zaldaryon.Pharos.Server.FruitTreeReading right) -> bool
+static Zaldaryon.Pharos.Server.FruitTreeReading.operator !=(Zaldaryon.Pharos.Server.FruitTreeReading left, Zaldaryon.Pharos.Server.FruitTreeReading right) -> bool
+static Zaldaryon.Pharos.Server.HiveReading.operator ==(Zaldaryon.Pharos.Server.HiveReading left, Zaldaryon.Pharos.Server.HiveReading right) -> bool
+static Zaldaryon.Pharos.Server.HiveReading.operator !=(Zaldaryon.Pharos.Server.HiveReading left, Zaldaryon.Pharos.Server.HiveReading right) -> bool
+static Zaldaryon.Pharos.Server.SaplingReading.operator ==(Zaldaryon.Pharos.Server.SaplingReading left, Zaldaryon.Pharos.Server.SaplingReading right) -> bool
+static Zaldaryon.Pharos.Server.SaplingReading.operator !=(Zaldaryon.Pharos.Server.SaplingReading left, Zaldaryon.Pharos.Server.SaplingReading right) -> bool
+Zaldaryon.Pharos.Server.BerryBushFacade
+Zaldaryon.Pharos.Server.BerryBushFacade.GrowAsync(int maxDays = 365, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<(Zaldaryon.Pharos.Server.BerryBushReading State, double DaysPlayed)>!
+Zaldaryon.Pharos.Server.BerryBushFacade.Read() -> Zaldaryon.Pharos.Server.BerryBushReading
+Zaldaryon.Pharos.Server.BerryBushReading
+Zaldaryon.Pharos.Server.BerryBushReading.BerryBushReading() -> void
+Zaldaryon.Pharos.Server.BerryBushReading.BerryBushReading(string! BlockCode, string! State, bool Pruned, double HoursUntilNextStage) -> void
+Zaldaryon.Pharos.Server.BerryBushReading.BlockCode.get -> string!
+Zaldaryon.Pharos.Server.BerryBushReading.BlockCode.init -> void
+Zaldaryon.Pharos.Server.BerryBushReading.Deconstruct(out string! BlockCode, out string! State, out bool Pruned, out double HoursUntilNextStage) -> void
+Zaldaryon.Pharos.Server.BerryBushReading.Equals(Zaldaryon.Pharos.Server.BerryBushReading other) -> bool
+Zaldaryon.Pharos.Server.BerryBushReading.HoursUntilNextStage.get -> double
+Zaldaryon.Pharos.Server.BerryBushReading.HoursUntilNextStage.init -> void
+Zaldaryon.Pharos.Server.BerryBushReading.Pruned.get -> bool
+Zaldaryon.Pharos.Server.BerryBushReading.Pruned.init -> void
+Zaldaryon.Pharos.Server.BerryBushReading.State.get -> string!
+Zaldaryon.Pharos.Server.BerryBushReading.State.init -> void
+Zaldaryon.Pharos.Server.EcologyDriver
+Zaldaryon.Pharos.Server.EcologyDriver.Bush(Vintagestory.API.MathTools.BlockPos! pos) -> Zaldaryon.Pharos.Server.BerryBushFacade!
+Zaldaryon.Pharos.Server.EcologyDriver.Fishing.get -> Zaldaryon.Pharos.Server.EcologyFishingDriver!
+Zaldaryon.Pharos.Server.EcologyDriver.FruitTree(Vintagestory.API.MathTools.BlockPos! pos) -> Zaldaryon.Pharos.Server.FruitTreeFacade!
+Zaldaryon.Pharos.Server.EcologyDriver.Hive(Vintagestory.API.MathTools.BlockPos! pos) -> Zaldaryon.Pharos.Server.HiveFacade!
+Zaldaryon.Pharos.Server.EcologyDriver.Sapling(Vintagestory.API.MathTools.BlockPos! pos) -> Zaldaryon.Pharos.Server.SaplingFacade!
+Zaldaryon.Pharos.Server.EcologyFishingDriver
+Zaldaryon.Pharos.Server.EcologyFishingDriver.CastAsync(Zaldaryon.Pharos.XUnit.ServerTestPlayer! player, int poleSlot, Vintagestory.API.MathTools.BlockPos! water, string! baitCode, int maxTicks = 3600, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.FishingResult!>!
+Zaldaryon.Pharos.Server.EcologyFishingDriver.Depletion(Vintagestory.API.MathTools.BlockPos! pos) -> float
+Zaldaryon.Pharos.Server.EmbeddedServerHost.Ecology.get -> Zaldaryon.Pharos.Server.EcologyDriver!
+Zaldaryon.Pharos.Server.FishingDrop
+Zaldaryon.Pharos.Server.FishingDrop.Code.get -> string!
+Zaldaryon.Pharos.Server.FishingDrop.Code.init -> void
+Zaldaryon.Pharos.Server.FishingDrop.Deconstruct(out string! Code, out int Quantity) -> void
+Zaldaryon.Pharos.Server.FishingDrop.Equals(Zaldaryon.Pharos.Server.FishingDrop other) -> bool
+Zaldaryon.Pharos.Server.FishingDrop.FishingDrop() -> void
+Zaldaryon.Pharos.Server.FishingDrop.FishingDrop(string! Code, int Quantity) -> void
+Zaldaryon.Pharos.Server.FishingDrop.Quantity.get -> int
+Zaldaryon.Pharos.Server.FishingDrop.Quantity.init -> void
+Zaldaryon.Pharos.Server.FishingOutcome
+Zaldaryon.Pharos.Server.FishingOutcome.Fish = 1 -> Zaldaryon.Pharos.Server.FishingOutcome
+Zaldaryon.Pharos.Server.FishingOutcome.Junk = 2 -> Zaldaryon.Pharos.Server.FishingOutcome
+Zaldaryon.Pharos.Server.FishingOutcome.LivingFish = 3 -> Zaldaryon.Pharos.Server.FishingOutcome
+Zaldaryon.Pharos.Server.FishingOutcome.NoBite = 0 -> Zaldaryon.Pharos.Server.FishingOutcome
+Zaldaryon.Pharos.Server.FishingResult
+Zaldaryon.Pharos.Server.FishingResult.<Clone>$() -> Zaldaryon.Pharos.Server.FishingResult!
+Zaldaryon.Pharos.Server.FishingResult.Deconstruct(out Zaldaryon.Pharos.Server.FishingOutcome Outcome, out System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.FishingDrop>! Drops, out Vintagestory.API.MathTools.BlockPos! LandingPosition, out int TicksWaited, out double SimulatedHours, out float DepletionBefore, out float DepletionAfter) -> void
+Zaldaryon.Pharos.Server.FishingResult.DepletionAfter.get -> float
+Zaldaryon.Pharos.Server.FishingResult.DepletionAfter.init -> void
+Zaldaryon.Pharos.Server.FishingResult.DepletionBefore.get -> float
+Zaldaryon.Pharos.Server.FishingResult.DepletionBefore.init -> void
+Zaldaryon.Pharos.Server.FishingResult.Drops.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.FishingDrop>!
+Zaldaryon.Pharos.Server.FishingResult.Drops.init -> void
+Zaldaryon.Pharos.Server.FishingResult.Equals(Zaldaryon.Pharos.Server.FishingResult? other) -> bool
+Zaldaryon.Pharos.Server.FishingResult.FishingResult(Zaldaryon.Pharos.Server.FishingOutcome Outcome, System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.FishingDrop>! Drops, Vintagestory.API.MathTools.BlockPos! LandingPosition, int TicksWaited, double SimulatedHours, float DepletionBefore, float DepletionAfter) -> void
+Zaldaryon.Pharos.Server.FishingResult.LandingPosition.get -> Vintagestory.API.MathTools.BlockPos!
+Zaldaryon.Pharos.Server.FishingResult.LandingPosition.init -> void
+Zaldaryon.Pharos.Server.FishingResult.Outcome.get -> Zaldaryon.Pharos.Server.FishingOutcome
+Zaldaryon.Pharos.Server.FishingResult.Outcome.init -> void
+Zaldaryon.Pharos.Server.FishingResult.SimulatedHours.get -> double
+Zaldaryon.Pharos.Server.FishingResult.SimulatedHours.init -> void
+Zaldaryon.Pharos.Server.FishingResult.TicksWaited.get -> int
+Zaldaryon.Pharos.Server.FishingResult.TicksWaited.init -> void
+Zaldaryon.Pharos.Server.FruitTreeFacade
+Zaldaryon.Pharos.Server.FruitTreeFacade.AdvanceToAsync(string! state = "Ripe", int maxDays = 365, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.FruitTreeReading>!
+Zaldaryon.Pharos.Server.FruitTreeFacade.HarvestAsync(Zaldaryon.Pharos.XUnit.ServerTestPlayer! player, int maxTicks = 200, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+Zaldaryon.Pharos.Server.FruitTreeFacade.HarvestTreeAsync(Zaldaryon.Pharos.XUnit.ServerTestPlayer! player, System.Func<Vintagestory.API.MathTools.BlockPos!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>? approach = null, int maxTicks = 200, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+Zaldaryon.Pharos.Server.FruitTreeFacade.Read() -> Zaldaryon.Pharos.Server.FruitTreeReading
+Zaldaryon.Pharos.Server.FruitTreeReading
+Zaldaryon.Pharos.Server.FruitTreeReading.Deconstruct(out Vintagestory.API.MathTools.BlockPos! Root, out string! TreeType, out string! State, out string! FoliageState, out string! PartType, out double Progress) -> void
+Zaldaryon.Pharos.Server.FruitTreeReading.Equals(Zaldaryon.Pharos.Server.FruitTreeReading other) -> bool
+Zaldaryon.Pharos.Server.FruitTreeReading.FruitTreeReading() -> void
+Zaldaryon.Pharos.Server.FruitTreeReading.FruitTreeReading(Vintagestory.API.MathTools.BlockPos! Root, string! TreeType, string! State, string! FoliageState, string! PartType, double Progress) -> void
+Zaldaryon.Pharos.Server.FruitTreeReading.FoliageState.get -> string!
+Zaldaryon.Pharos.Server.FruitTreeReading.FoliageState.init -> void
+Zaldaryon.Pharos.Server.FruitTreeReading.PartType.get -> string!
+Zaldaryon.Pharos.Server.FruitTreeReading.PartType.init -> void
+Zaldaryon.Pharos.Server.FruitTreeReading.Progress.get -> double
+Zaldaryon.Pharos.Server.FruitTreeReading.Progress.init -> void
+Zaldaryon.Pharos.Server.FruitTreeReading.Root.get -> Vintagestory.API.MathTools.BlockPos!
+Zaldaryon.Pharos.Server.FruitTreeReading.Root.init -> void
+Zaldaryon.Pharos.Server.FruitTreeReading.State.get -> string!
+Zaldaryon.Pharos.Server.FruitTreeReading.State.init -> void
+Zaldaryon.Pharos.Server.FruitTreeReading.TreeType.get -> string!
+Zaldaryon.Pharos.Server.FruitTreeReading.TreeType.init -> void
+Zaldaryon.Pharos.Server.HiveFacade
+Zaldaryon.Pharos.Server.HiveFacade.AdvanceAsync(double days, int maxDays = 365, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.HiveReading>!
+Zaldaryon.Pharos.Server.HiveFacade.HarvestAsync(Zaldaryon.Pharos.XUnit.ServerTestPlayer! player, int maxTicks = 200, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+Zaldaryon.Pharos.Server.HiveFacade.Position.get -> Vintagestory.API.MathTools.BlockPos!
+Zaldaryon.Pharos.Server.HiveFacade.Read() -> Zaldaryon.Pharos.Server.HiveReading
+Zaldaryon.Pharos.Server.HiveReading
+Zaldaryon.Pharos.Server.HiveReading.BlockCode.get -> string!
+Zaldaryon.Pharos.Server.HiveReading.BlockCode.init -> void
+Zaldaryon.Pharos.Server.HiveReading.Deconstruct(out string! BlockCode, out string! Population, out int NearbyFlowers, out int NearbyHives, out bool Harvestable, out double HarvestableAtHours) -> void
+Zaldaryon.Pharos.Server.HiveReading.Equals(Zaldaryon.Pharos.Server.HiveReading other) -> bool
+Zaldaryon.Pharos.Server.HiveReading.HarvestableAtHours.get -> double
+Zaldaryon.Pharos.Server.HiveReading.HarvestableAtHours.init -> void
+Zaldaryon.Pharos.Server.HiveReading.Harvestable.get -> bool
+Zaldaryon.Pharos.Server.HiveReading.Harvestable.init -> void
+Zaldaryon.Pharos.Server.HiveReading.HiveReading() -> void
+Zaldaryon.Pharos.Server.HiveReading.HiveReading(string! BlockCode, string! Population, int NearbyFlowers, int NearbyHives, bool Harvestable, double HarvestableAtHours) -> void
+Zaldaryon.Pharos.Server.HiveReading.NearbyFlowers.get -> int
+Zaldaryon.Pharos.Server.HiveReading.NearbyFlowers.init -> void
+Zaldaryon.Pharos.Server.HiveReading.NearbyHives.get -> int
+Zaldaryon.Pharos.Server.HiveReading.NearbyHives.init -> void
+Zaldaryon.Pharos.Server.HiveReading.Population.get -> string!
+Zaldaryon.Pharos.Server.HiveReading.Population.init -> void
+Zaldaryon.Pharos.Server.SaplingFacade
+Zaldaryon.Pharos.Server.SaplingFacade.GrowAsync(int maxDays = 365, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<(string! BlockCode, double DaysPlayed)>!
+Zaldaryon.Pharos.Server.SaplingFacade.Read() -> Zaldaryon.Pharos.Server.SaplingReading
+Zaldaryon.Pharos.Server.SaplingReading
+Zaldaryon.Pharos.Server.SaplingReading.BlockCode.get -> string!
+Zaldaryon.Pharos.Server.SaplingReading.BlockCode.init -> void
+Zaldaryon.Pharos.Server.SaplingReading.Deconstruct(out string! BlockCode, out string! Stage, out double GrowthAtHours) -> void
+Zaldaryon.Pharos.Server.SaplingReading.Equals(Zaldaryon.Pharos.Server.SaplingReading other) -> bool
+Zaldaryon.Pharos.Server.SaplingReading.GrowthAtHours.get -> double
+Zaldaryon.Pharos.Server.SaplingReading.GrowthAtHours.init -> void
+Zaldaryon.Pharos.Server.SaplingReading.SaplingReading() -> void
+Zaldaryon.Pharos.Server.SaplingReading.SaplingReading(string! BlockCode, string! Stage, double GrowthAtHours) -> void
+Zaldaryon.Pharos.Server.SaplingReading.Stage.get -> string!
+Zaldaryon.Pharos.Server.SaplingReading.Stage.init -> void

@@ -333,6 +333,7 @@ See the [inspection API reference](docs/inspection-api.md) for method signatures
 - [Block outcomes](docs/block-outcomes.md): the drops of a block, an explosion and the hooks a block calls
 - [Block ticks and snow](docs/block-ticks.md): ticking a block on demand, and the snow that lies on it
 - [Animals](docs/animals.md): what an animal breeds, how it grows and what a hen box holds
+- [Ecology](docs/ecology.md): native bee hives, fishing, fruit trees, berry bushes and saplings
 - [Traders and villagers](docs/traders.md): what a trader offers, what a trade did and what a villager says
 - [Temporal stability](docs/temporal.md): the stability of a place, storms, rifts, rift wards and temporal gears
 - [Multiplayer](docs/multiplayer.md): player crowds, server mod channels, per-player visibility and same-tick inventory contention

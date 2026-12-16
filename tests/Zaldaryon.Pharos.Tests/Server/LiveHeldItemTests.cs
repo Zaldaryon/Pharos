@@ -1,3 +1,4 @@
+using System.Reflection;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
 using Vintagestory.API.MathTools;
@@ -37,6 +38,75 @@ public class LiveHeldItemTests : ServerScenarioBase
         Assert.Contains(scope.Trace.Calls, call => call.Hook == HeldHook.InteractStep);
         Assert.All(scope.Trace.Calls, call => Assert.Equal(EnumAppSide.Server, call.Side));
         Assert.Contains(scope.Trace.Calls, call => call.ItemCode.StartsWith("game:bread", StringComparison.Ordinal));
+    }
+
+    [ServerScenario]
+    public async Task FishingPole_CastsAndReelsThroughServerPackets()
+    {
+        const string poleCode = "game:fishingpole-simple-wood";
+        ServerTestPlayer player = await CreateTestPlayerAsync(PlayerNames.Next());
+        player.GiveItem(poleCode, 1);
+        int poleSlot = SlotOf(player, poleCode);
+        Assert.True((await player.Bot.SelectSlotAsync(poleSlot)).Accepted);
+
+        ItemStack pole = Server.RunOnGameThread(() => player.Player!.InventoryManager.GetHotbarInventory()[poleSlot]!.Itemstack!);
+        BlockPos origin = player.Entity!.Pos.AsBlockPos;
+        BlockPos target = origin.AddCopy(0, -1, 5);
+        EntityPlayer entity = player.Entity!;
+        (float Yaw, float Pitch) originalAim = Server.RunOnGameThread(() =>
+        {
+            float yaw = entity.Pos.Yaw;
+            float pitch = entity.Pos.Pitch;
+            int water = Server.Api.World.GetBlock(new AssetLocation("game:water-still-7"))!.BlockId;
+            for (int x = -5; x <= 5; x++)
+            for (int z = 2; z <= 11; z++)
+                Server.Api.World.BlockAccessor.SetBlock(water, origin.AddCopy(x, -1, z));
+
+            double dx = target.X + 0.5 - entity.Pos.X;
+            double dz = target.Z + 0.5 - entity.Pos.Z;
+            double dy = target.Y + 0.5 - (entity.Pos.Y + entity.LocalEyePos.Y);
+            double horizontal = Math.Sqrt(dx * dx + dz * dz);
+            entity.Pos.Yaw = (float)Math.Atan2(-dx, -dz);
+            entity.Pos.Pitch = (float)Math.Atan2(dy, Math.Max(0.001, horizontal));
+            return (yaw, pitch);
+        });
+
+        try
+        {
+            using HeldTraceScope scope = Server.Held.Trace();
+            BotResult cast = await player.Bot.UseHeldAsync(100, target);
+
+            Assert.True(cast.Accepted, cast.Reason ?? cast.Error?.Code);
+            long bobberId = Server.RunOnGameThread(() => pole.Attributes.GetLong("bobberEntityId"));
+            Assert.True(bobberId > 0, "The server-side fishing animation did not create a bobber.");
+            Entity bobber = Server.RunOnGameThread(() => Server.Api.World.GetEntityById(bobberId)
+                ?? throw new InvalidOperationException($"The fishing pole recorded missing bobber {bobberId}."));
+            Assert.Equal("Vintagestory.GameContent.EntityBobber", bobber.GetType().FullName);
+            Assert.True(Server.RunOnGameThread(() => Server.Api.World.BlockAccessor.GetBlock(bobber.Pos.AsBlockPos, BlockLayersAccess.Fluid).IsLiquid()),
+                $"The fishing bobber landed outside the water at {bobber.Pos.AsBlockPos}.");
+            double swimmingSeconds = Server.RunOnGameThread(() => Convert.ToDouble(
+                bobber.GetType().GetField("swimmingAccum", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(bobber)));
+            Assert.True(swimmingSeconds > 0, "The bobber did not enter its native swimming state in the pond.");
+
+            BotResult reel = await player.Bot.UseHeldAsync(1, target);
+
+            Assert.True(reel.Accepted, reel.Reason ?? reel.Error?.Code);
+            Assert.Equal(0L, Server.RunOnGameThread(() => pole.Attributes.GetLong("bobberEntityId")));
+            Assert.False(Server.RunOnGameThread(() => bobber.Alive), "The native reel path did not remove the bobber.");
+            Assert.Contains(scope.Trace.Calls, call => call.Hook == HeldHook.InteractStart && call.ItemCode == poleCode);
+            Assert.All(scope.Trace.Calls, call => Assert.Equal(EnumAppSide.Server, call.Side));
+        }
+        finally
+        {
+            Server.RunOnGameThread(() =>
+            {
+                if (player.IsConnected && ReferenceEquals(player.Entity, entity))
+                {
+                    entity.Pos.Yaw = originalAim.Yaw;
+                    entity.Pos.Pitch = originalAim.Pitch;
+                }
+            });
+        }
     }
 
     [ServerScenario]
