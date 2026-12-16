@@ -139,3 +139,40 @@ long busiestCount = playerTraffic.PacketsSentById.Values.Max(); // keyed by pack
 ChannelTraffic mod = playerTraffic.Channel("mymod");             // empty when unused
 long largestMessage = mod.MessagesSent.Keys.Max();               // the channel's message ids
 ```
+
+## Crowd load scenarios
+
+`Host.Load` runs connected headless players and spawned entities together while it measures the
+server. Each bot uses a seeded action stream; herd positions are seeded too. The game may use its
+own random sources while entity AI runs, so seeded placement does not make all vanilla AI decisions
+replayable. Load areas are inclusive block bounds in dimension zero. Pharos loads their chunks
+before it captures a baseline and restores the world after each run; the area should contain every
+bot destination and entity position.
+
+```csharp
+LoadArea area = new(spawn.AddCopy(-12, -1, -12), spawn.AddCopy(12, 4, 12));
+LoadReport report = await Host!.Load.Crowd(20, BotBehaviour.Miners(area, seed: 3))
+    .Herd("game:chicken-hen", count: 200, area, seed: 9)
+    .RunAsync(ticks: 300, warmupTicks: 100, budget: budget => budget
+        .System("ServerSystemEntitySimulation").MeanMsPerTick.Below(2)
+        .ServerTick.P99.Below(50));
+
+ScalingCurve curve = await Host.Load.Crowd(1, BotBehaviour.Wander(area, seed: 3))
+    .ScaleAsync(players: [1, 5, 10, 20], ticks: 300, warmupTicks: 100);
+```
+
+`Crowd` and `Herd` compose a script. Available bot actions are `Wander`, `Miners`, `Builders`,
+`Chat`, `OpenContainers` and `AttackMobs`. `RunAsync` joins the bots, warms up for the same number
+of ticks each time, measures the requested ticks, evaluates optional strict count/timing limits,
+then disconnects its players and restores the world. It borrows an active virtual clock or opens
+one for the run; a borrowed clock stays active and its monotonic time continues forward.
+
+Timing budgets can target a mod's or system's mean milliseconds per tick, or the server tick P99.
+Missing attribution fails a requested timing budget with a diagnostic and top observed entries; it
+is not treated as zero. P99 needs at least 100 measured ticks. Count budgets reuse the soak limits
+for loaded entities, chunks and tick listeners. A failed limit throws `LoadBudgetException`, whose
+`Report` retains the profile, samples and breaches. `ScaleAsync` restores the same world baseline
+between increasing populations and keeps the clock active across all points. `CostPerPlayer(modId)`
+requires an attributed mod entry at every point; `IsSublinear` is true only when its mean cost per
+player strictly decreases at each adjacent population. This is a comparison result, not a general
+performance guarantee.

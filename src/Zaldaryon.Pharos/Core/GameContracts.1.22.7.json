@@ -7760,7 +7760,7 @@
         "private instance System.Void ParseClientPacket_offthread(Vintagestory.Server.ConnectedClient, System.Byte[], System.Int32)"
       ],
       "drivers": [
-        "Zaldaryon.Pharos.Server.EmbeddedServerHost.SameTick"
+        "Zaldaryon.Pharos.Server.EmbeddedServerHost.SameTickCore"
       ],
       "required": true,
       "exactOverload": true

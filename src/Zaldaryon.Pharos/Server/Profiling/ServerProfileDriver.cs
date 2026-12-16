@@ -35,8 +35,12 @@ public sealed class ServerProfileDriver
     /// </remarks>
     [TimeDomain(TimeDomain.Ticks | TimeDomain.WallClockMeasurement, "Measures elapsed CPU time while driving server ticks.")]
     public async Task<ServerProfile> MeasureAsync(int ticks, CancellationToken ct = default)
+        => await MeasureWithAsync(ticks, _ => _host.Tick(), ct).ConfigureAwait(false);
+
+    internal async Task<ServerProfile> MeasureWithAsync(int ticks, Action<int> advance, CancellationToken ct = default)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(ticks);
+        ArgumentNullException.ThrowIfNull(advance);
         ct.ThrowIfCancellationRequested();
 
         ServerProfiler profiler = _host.RunOnGameThread(() => ServerProfiler.Open(_host, ticks));
@@ -47,7 +51,7 @@ public sealed class ServerProfileDriver
                 for (int i = 0; i < ticks; i++)
                 {
                     ct.ThrowIfCancellationRequested();
-                    _host.Tick();
+                    advance(i);
                 }
             }, ct).ConfigureAwait(false);
         }

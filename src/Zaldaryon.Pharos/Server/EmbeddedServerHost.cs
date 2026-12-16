@@ -280,6 +280,11 @@ public sealed partial class EmbeddedServerHost : IDisposable, IAsyncDisposable
 
     private ServerProfileDriver? _profile;
 
+    /// <summary>Builds seeded bot crowds and entity herds, then measures server tick cost.</summary>
+    public LoadDriver Load => _load ??= new LoadDriver(this);
+
+    private LoadDriver? _load;
+
     /// <summary>
     /// Generates a fresh chunk area and reports what each world generator cost, by pass, mod and
     /// handler. See <see cref="ServerWorldgenDriver"/>.
