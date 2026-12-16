@@ -171,6 +171,16 @@ public sealed partial class HeadlessPlayerBot
         return HandUseAsync(position, face, EnumHandInteract.BlockInteract, EnumHandInteractNw.StartBlockUse, EnumHandInteractNw.StopBlockUse, "block use", maxTicks, ct);
     }
 
+    internal Task<BotResult> UseBlockForAsync(BlockPos position, int ticks, BlockFacing? face = null, int maxTicks = 10, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(position);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(ticks);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxTicks);
+        if (ticks > maxTicks)
+            throw new ArgumentOutOfRangeException(nameof(ticks), ticks, $"Timed block use needs {ticks} ticks, which exceeds the {maxTicks}-tick interaction limit.");
+        return HandUseAsync(position, face, EnumHandInteract.BlockInteract, EnumHandInteractNw.StartBlockUse, EnumHandInteractNw.StopBlockUse, "block use", maxTicks, ct, ticks, EnumHandInteractNw.StepBlockUse);
+    }
+
     /// <summary>
     /// Uses the item in the active hotbar slot on a block, the way a right click with a held item does: a plantable
     /// seed on farmland, for example. The server runs the item's held interaction and the bot waits for it to finish.
@@ -244,7 +254,7 @@ public sealed partial class HeadlessPlayerBot
 
     private static string Capitalize(string text) => char.ToUpperInvariant(text[0]) + text[1..];
 
-    private async Task<BotResult> HandUseAsync(BlockPos position, BlockFacing? face, EnumHandInteract useType, EnumHandInteractNw start, EnumHandInteractNw stop, string what, int maxTicks, CancellationToken ct)
+    private async Task<BotResult> HandUseAsync(BlockPos position, BlockFacing? face, EnumHandInteract useType, EnumHandInteractNw start, EnumHandInteractNw stop, string what, int maxTicks, CancellationToken ct, int holdTicks = 0, EnumHandInteractNw? step = null)
     {
         ArgumentNullException.ThrowIfNull(position);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxTicks);
@@ -271,6 +281,23 @@ public sealed partial class HeadlessPlayerBot
                     errorsBefore,
                     $"The server did not accept {what} at {position}.",
                     ct).ConfigureAwait(false);
+
+                if (operation.Accepted && holdTicks > 0)
+                {
+                    EmbeddedServerHost host = _owner.RequireBotHost();
+                    for (int tick = 0; tick < holdTicks; tick++)
+                    {
+                        ct.ThrowIfCancellationRequested();
+                        SendHandUsePacket(position, hitFace, useType, step ?? throw new InvalidOperationException("A timed hand use needs a step packet."));
+                        host.Tick();
+                        await Task.Delay(1, ct).ConfigureAwait(false);
+                        if (FindNewError(errorsBefore) is { } error)
+                        {
+                            operation = error;
+                            break;
+                        }
+                    }
+                }
             }
             catch (Exception ex)
             {
@@ -329,6 +356,7 @@ public sealed partial class HeadlessPlayerBot
         Id = 25,
         HandInteraction = new Packet_ClientHandInteraction
         {
+            SlotId = _owner.RunBotOnGameThread(() => RequirePlayer().InventoryManager.ActiveHotbarSlotNumber),
             UseType = (int)useType,
             MouseButton = (int)EnumMouseButton.Right,
             X = position.X,

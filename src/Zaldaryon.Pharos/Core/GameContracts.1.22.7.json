@@ -8816,6 +8816,391 @@
       ],
       "required": true,
       "exactOverload": true
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityBeehive",
+      "kind": "Field",
+      "memberName": "hivePopSize",
+      "signatures": [
+        "private instance Vintagestory.GameContent.EnumHivePopSize hivePopSize"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.HiveFacade.Read"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityBeehive",
+      "kind": "Field",
+      "memberName": "quantityNearbyFlowers",
+      "signatures": [
+        "private instance System.Int32 quantityNearbyFlowers"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.HiveFacade.Read"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityBeehive",
+      "kind": "Field",
+      "memberName": "quantityNearbyHives",
+      "signatures": [
+        "private instance System.Int32 quantityNearbyHives"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.HiveFacade.Read"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityBeehive",
+      "kind": "Field",
+      "memberName": "Harvestable",
+      "signatures": [
+        "public instance System.Boolean Harvestable"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.HiveFacade.Read"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityBeehive",
+      "kind": "Field",
+      "memberName": "harvestableAtTotalHours",
+      "signatures": [
+        "private instance System.Double harvestableAtTotalHours"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.HiveFacade.Read"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityBerryBush",
+      "kind": "Field",
+      "memberName": "Pruned",
+      "signatures": [
+        "public instance System.Boolean Pruned"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.BerryBushFacade.Read"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityBerryBush",
+      "kind": "Field",
+      "memberName": "transitionHoursLeft",
+      "signatures": [
+        "private instance System.Double transitionHoursLeft"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.BerryBushFacade.Read"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntitySapling",
+      "kind": "Field",
+      "memberName": "stage",
+      "signatures": [
+        "public instance Vintagestory.GameContent.EnumTreeGrowthStage stage"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.SaplingFacade.Read"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntitySapling",
+      "kind": "Field",
+      "memberName": "totalHoursTillGrowth",
+      "signatures": [
+        "private instance System.Double totalHoursTillGrowth"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.SaplingFacade.Read"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.ModSystemFishDepletion",
+      "kind": "Method",
+      "memberName": "GetHarvestAmount",
+      "signatures": [
+        "public instance System.Single GetHarvestAmount(Vintagestory.API.MathTools.BlockPos)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.EcologyFishingDriver.Depletion"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.ItemFishingPole",
+      "kind": "Method",
+      "memberName": "StopFishing",
+      "signatures": [
+        "public instance System.Boolean StopFishing(Vintagestory.API.Common.ItemStack, Vintagestory.API.Common.EntityAgent)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.EcologyFishingDriver.ForceNativeCleanup"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.EntityBobber",
+      "kind": "Field",
+      "memberName": "bobberState",
+      "signatures": [
+        "protected instance Vintagestory.GameContent.EnumBobberState bobberState"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.EcologyFishingDriver.Observe"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.EntityBobber",
+      "kind": "Field",
+      "memberName": "caughtFish",
+      "signatures": [
+        "public instance Vintagestory.GameContent.EntityFish caughtFish"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.EcologyFishingDriver.Observe"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityFruitTreePart",
+      "kind": "Field",
+      "memberName": "FoliageState",
+      "signatures": [
+        "public instance Vintagestory.GameContent.EnumFoliageState FoliageState"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.FruitTreeFacade.FindRipeParts",
+        "Zaldaryon.Pharos.Server.FruitTreeFacade.HarvestPartAsync",
+        "Zaldaryon.Pharos.Server.FruitTreeFacade.Read"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityFruitTreePart",
+      "kind": "Field",
+      "memberName": "PartType",
+      "signatures": [
+        "public instance Vintagestory.GameContent.EnumTreePartType PartType"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.FruitTreeFacade.FindRipeParts",
+        "Zaldaryon.Pharos.Server.FruitTreeFacade.HarvestPartAsync",
+        "Zaldaryon.Pharos.Server.FruitTreeFacade.Read"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityFruitTreePart",
+      "kind": "Field",
+      "memberName": "RootOff",
+      "signatures": [
+        "public instance Vintagestory.API.MathTools.Vec3i RootOff"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.FruitTreeFacade.FindRipeParts",
+        "Zaldaryon.Pharos.Server.FruitTreeFacade.RequirePartForRootOnGameThread",
+        "Zaldaryon.Pharos.Server.FruitTreeFacade.RootOnGameThread"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityFruitTreePart",
+      "kind": "Field",
+      "memberName": "TreeType",
+      "signatures": [
+        "public instance System.String TreeType"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.FruitTreeFacade.ReadFruitCodes",
+        "Zaldaryon.Pharos.Server.FruitTreeFacade.RootOnGameThread"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.FruitTreeProperties",
+      "kind": "Property",
+      "memberName": "State",
+      "signatures": [
+        "public instance Vintagestory.GameContent.EnumFruitTreeState State { get public; set public; }"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.FruitTreeFacade.Read"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.FruitTreeRootBH",
+      "kind": "Method",
+      "memberName": "GetCurrentStateProgress",
+      "signatures": [
+        "public instance System.Double GetCurrentStateProgress(System.String)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.FruitTreeFacade.Read"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.FruitTreeRootBH",
+      "kind": "Field",
+      "memberName": "propsByType",
+      "signatures": [
+        "public instance System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[Vintagestory.GameContent.FruitTreeProperties, VSSurvivalMod, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] propsByType"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.FruitTreeFacade.Properties"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockFruitTreeBranch",
+      "kind": "Field",
+      "memberName": "TypeProps",
+      "signatures": [
+        "public instance System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[Vintagestory.GameContent.FruitTreeTypeProperties, VSSurvivalMod, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] TypeProps"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.FruitTreeFacade.ReadFruitCodes"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.FruitTreeTypeProperties",
+      "kind": "Field",
+      "memberName": "FruitStacks",
+      "signatures": [
+        "public instance Vintagestory.API.Common.BlockDropItemStack[] FruitStacks"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.FruitTreeFacade.ReadFruitCodes"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryAPI",
+      "typeName": "Vintagestory.API.Common.BlockEntity",
+      "kind": "Field",
+      "memberName": "Behaviors",
+      "signatures": [
+        "public instance System.Collections.Generic.List`1[[Vintagestory.API.Common.BlockEntityBehavior, VintagestoryAPI, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] Behaviors"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.FruitTreeFacade.RootOnGameThread"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryAPI",
+      "typeName": "Vintagestory.API.Common.BlockEntity",
+      "kind": "Property",
+      "memberName": "Block",
+      "signatures": [
+        "public instance Vintagestory.API.Common.Block Block { get public; set public; }"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.FruitTreeFacade.ReadFruitCodes"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryAPI",
+      "typeName": "Vintagestory.API.Common.BlockDropItemStack",
+      "kind": "Field",
+      "memberName": "ResolvedItemstack",
+      "signatures": [
+        "public instance Vintagestory.API.Common.ItemStack ResolvedItemstack"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.FruitTreeFacade.ReadFruitCodes"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryAPI",
+      "typeName": "Vintagestory.API.Common.ItemStack",
+      "kind": "Property",
+      "memberName": "Collectible",
+      "signatures": [
+        "public instance Vintagestory.API.Common.CollectibleObject Collectible { get public; }"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.FruitTreeFacade.ReadFruitCodes"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryAPI",
+      "typeName": "Vintagestory.API.Common.RegistryObject",
+      "kind": "Field",
+      "memberName": "Code",
+      "signatures": [
+        "public instance Vintagestory.API.Common.AssetLocation Code"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.FruitTreeFacade.ReadFruitCodes"
+      ],
+      "required": true,
+      "exactOverload": false
     }
   ],
   "dynamicLookupSites": [
@@ -16065,6 +16450,535 @@
           "signatures": [
             "public instance System.Boolean Lit"
           ]
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.BerryBushFacade.Read|Pruned",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityBerryBush",
+          "kind": "Field",
+          "memberName": "Pruned",
+          "driver": "Zaldaryon.Pharos.Server.BerryBushFacade.Read",
+          "signatures": [
+            "public instance System.Boolean Pruned"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.BerryBushFacade.Read|transitionHoursLeft",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityBerryBush",
+          "kind": "Field",
+          "memberName": "transitionHoursLeft",
+          "driver": "Zaldaryon.Pharos.Server.BerryBushFacade.Read",
+          "signatures": [
+            "private instance System.Double transitionHoursLeft"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.EcologyFishingDriver.Depletion|GetHarvestAmount",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.ModSystemFishDepletion",
+          "kind": "Method",
+          "memberName": "GetHarvestAmount",
+          "driver": "Zaldaryon.Pharos.Server.EcologyFishingDriver.Depletion",
+          "signatures": [
+            "public instance System.Single GetHarvestAmount(Vintagestory.API.MathTools.BlockPos)"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.EcologyFishingDriver.ForceNativeCleanup|<dynamic>",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.ItemFishingPole",
+          "kind": "Method",
+          "memberName": "StopFishing",
+          "driver": "Zaldaryon.Pharos.Server.EcologyFishingDriver.ForceNativeCleanup",
+          "signatures": [
+            "public instance System.Boolean StopFishing(Vintagestory.API.Common.ItemStack, Vintagestory.API.Common.EntityAgent)"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.EcologyFishingDriver.Observe|<dynamic>",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.EntityBobber",
+          "kind": "Field",
+          "memberName": "bobberState",
+          "driver": "Zaldaryon.Pharos.Server.EcologyFishingDriver.Observe",
+          "signatures": [
+            "protected instance Vintagestory.GameContent.EnumBobberState bobberState"
+          ],
+          "exactOverload": false
+        },
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.EntityBobber",
+          "kind": "Field",
+          "memberName": "caughtFish",
+          "driver": "Zaldaryon.Pharos.Server.EcologyFishingDriver.Observe",
+          "signatures": [
+            "public instance Vintagestory.GameContent.EntityFish caughtFish"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.FruitTreeFacade.FindRipeParts|<dynamic>",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityFruitTreePart",
+          "kind": "Field",
+          "memberName": "RootOff",
+          "driver": "Zaldaryon.Pharos.Server.FruitTreeFacade.FindRipeParts",
+          "signatures": [
+            "public instance Vintagestory.API.MathTools.Vec3i RootOff"
+          ],
+          "exactOverload": false
+        },
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityFruitTreePart",
+          "kind": "Field",
+          "memberName": "FoliageState",
+          "driver": "Zaldaryon.Pharos.Server.FruitTreeFacade.FindRipeParts",
+          "signatures": [
+            "public instance Vintagestory.GameContent.EnumFoliageState FoliageState"
+          ],
+          "exactOverload": false
+        },
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityFruitTreePart",
+          "kind": "Field",
+          "memberName": "PartType",
+          "driver": "Zaldaryon.Pharos.Server.FruitTreeFacade.FindRipeParts",
+          "signatures": [
+            "public instance Vintagestory.GameContent.EnumTreePartType PartType"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.FruitTreeFacade.HarvestPartAsync|FoliageState",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityFruitTreePart",
+          "kind": "Field",
+          "memberName": "FoliageState",
+          "driver": "Zaldaryon.Pharos.Server.FruitTreeFacade.HarvestPartAsync",
+          "signatures": [
+            "public instance Vintagestory.GameContent.EnumFoliageState FoliageState"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.FruitTreeFacade.HarvestPartAsync|PartType",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityFruitTreePart",
+          "kind": "Field",
+          "memberName": "PartType",
+          "driver": "Zaldaryon.Pharos.Server.FruitTreeFacade.HarvestPartAsync",
+          "signatures": [
+            "public instance Vintagestory.GameContent.EnumTreePartType PartType"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.FruitTreeFacade.Properties|propsByType",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.FruitTreeRootBH",
+          "kind": "Field",
+          "memberName": "propsByType",
+          "driver": "Zaldaryon.Pharos.Server.FruitTreeFacade.Properties",
+          "signatures": [
+            "public instance System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[Vintagestory.GameContent.FruitTreeProperties, VSSurvivalMod, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] propsByType"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.FruitTreeFacade.ReadFruitCodes|<dynamic>",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockFruitTreeBranch",
+          "kind": "Field",
+          "memberName": "TypeProps",
+          "driver": "Zaldaryon.Pharos.Server.FruitTreeFacade.ReadFruitCodes",
+          "signatures": [
+            "public instance System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[Vintagestory.GameContent.FruitTreeTypeProperties, VSSurvivalMod, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] TypeProps"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.FruitTreeFacade.ReadFruitCodes|Block",
+      "contracts": [
+        {
+          "assemblyName": "VintagestoryAPI",
+          "typeName": "Vintagestory.API.Common.BlockEntity",
+          "kind": "Property",
+          "memberName": "Block",
+          "driver": "Zaldaryon.Pharos.Server.FruitTreeFacade.ReadFruitCodes",
+          "signatures": [
+            "public instance Vintagestory.API.Common.Block Block { get public; set public; }"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.FruitTreeFacade.ReadFruitCodes|Code",
+      "contracts": [
+        {
+          "assemblyName": "VintagestoryAPI",
+          "typeName": "Vintagestory.API.Common.RegistryObject",
+          "kind": "Field",
+          "memberName": "Code",
+          "driver": "Zaldaryon.Pharos.Server.FruitTreeFacade.ReadFruitCodes",
+          "signatures": [
+            "public instance Vintagestory.API.Common.AssetLocation Code"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.FruitTreeFacade.ReadFruitCodes|Collectible",
+      "contracts": [
+        {
+          "assemblyName": "VintagestoryAPI",
+          "typeName": "Vintagestory.API.Common.ItemStack",
+          "kind": "Property",
+          "memberName": "Collectible",
+          "driver": "Zaldaryon.Pharos.Server.FruitTreeFacade.ReadFruitCodes",
+          "signatures": [
+            "public instance Vintagestory.API.Common.CollectibleObject Collectible { get public; }"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.FruitTreeFacade.ReadFruitCodes|FruitStacks",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.FruitTreeTypeProperties",
+          "kind": "Field",
+          "memberName": "FruitStacks",
+          "driver": "Zaldaryon.Pharos.Server.FruitTreeFacade.ReadFruitCodes",
+          "signatures": [
+            "public instance Vintagestory.API.Common.BlockDropItemStack[] FruitStacks"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.FruitTreeFacade.ReadFruitCodes|ResolvedItemstack",
+      "contracts": [
+        {
+          "assemblyName": "VintagestoryAPI",
+          "typeName": "Vintagestory.API.Common.BlockDropItemStack",
+          "kind": "Field",
+          "memberName": "ResolvedItemstack",
+          "driver": "Zaldaryon.Pharos.Server.FruitTreeFacade.ReadFruitCodes",
+          "signatures": [
+            "public instance Vintagestory.API.Common.ItemStack ResolvedItemstack"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.FruitTreeFacade.ReadFruitCodes|TreeType",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityFruitTreePart",
+          "kind": "Field",
+          "memberName": "TreeType",
+          "driver": "Zaldaryon.Pharos.Server.FruitTreeFacade.ReadFruitCodes",
+          "signatures": [
+            "public instance System.String TreeType"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.FruitTreeFacade.Read|<dynamic>",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.FruitTreeRootBH",
+          "kind": "Method",
+          "memberName": "GetCurrentStateProgress",
+          "driver": "Zaldaryon.Pharos.Server.FruitTreeFacade.Read",
+          "signatures": [
+            "public instance System.Double GetCurrentStateProgress(System.String)"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.FruitTreeFacade.Read|FoliageState",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityFruitTreePart",
+          "kind": "Field",
+          "memberName": "FoliageState",
+          "driver": "Zaldaryon.Pharos.Server.FruitTreeFacade.Read",
+          "signatures": [
+            "public instance Vintagestory.GameContent.EnumFoliageState FoliageState"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.FruitTreeFacade.Read|PartType",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityFruitTreePart",
+          "kind": "Field",
+          "memberName": "PartType",
+          "driver": "Zaldaryon.Pharos.Server.FruitTreeFacade.Read",
+          "signatures": [
+            "public instance Vintagestory.GameContent.EnumTreePartType PartType"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.FruitTreeFacade.Read|State",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.FruitTreeProperties",
+          "kind": "Property",
+          "memberName": "State",
+          "driver": "Zaldaryon.Pharos.Server.FruitTreeFacade.Read",
+          "signatures": [
+            "public instance Vintagestory.GameContent.EnumFruitTreeState State { get public; set public; }"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.FruitTreeFacade.RequirePartForRootOnGameThread|RootOff",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityFruitTreePart",
+          "kind": "Field",
+          "memberName": "RootOff",
+          "driver": "Zaldaryon.Pharos.Server.FruitTreeFacade.RequirePartForRootOnGameThread",
+          "signatures": [
+            "public instance Vintagestory.API.MathTools.Vec3i RootOff"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.FruitTreeFacade.RootOnGameThread|Behaviors",
+      "contracts": [
+        {
+          "assemblyName": "VintagestoryAPI",
+          "typeName": "Vintagestory.API.Common.BlockEntity",
+          "kind": "Field",
+          "memberName": "Behaviors",
+          "driver": "Zaldaryon.Pharos.Server.FruitTreeFacade.RootOnGameThread",
+          "signatures": [
+            "public instance System.Collections.Generic.List`1[[Vintagestory.API.Common.BlockEntityBehavior, VintagestoryAPI, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] Behaviors"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.FruitTreeFacade.RootOnGameThread|RootOff",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityFruitTreePart",
+          "kind": "Field",
+          "memberName": "RootOff",
+          "driver": "Zaldaryon.Pharos.Server.FruitTreeFacade.RootOnGameThread",
+          "signatures": [
+            "public instance Vintagestory.API.MathTools.Vec3i RootOff"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.FruitTreeFacade.RootOnGameThread|TreeType",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityFruitTreePart",
+          "kind": "Field",
+          "memberName": "TreeType",
+          "driver": "Zaldaryon.Pharos.Server.FruitTreeFacade.RootOnGameThread",
+          "signatures": [
+            "public instance System.String TreeType"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.HiveFacade.Read|hivePopSize",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityBeehive",
+          "kind": "Field",
+          "memberName": "hivePopSize",
+          "driver": "Zaldaryon.Pharos.Server.HiveFacade.Read",
+          "signatures": [
+            "private instance Vintagestory.GameContent.EnumHivePopSize hivePopSize"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.HiveFacade.Read|quantityNearbyFlowers",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityBeehive",
+          "kind": "Field",
+          "memberName": "quantityNearbyFlowers",
+          "driver": "Zaldaryon.Pharos.Server.HiveFacade.Read",
+          "signatures": [
+            "private instance System.Int32 quantityNearbyFlowers"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.HiveFacade.Read|quantityNearbyHives",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityBeehive",
+          "kind": "Field",
+          "memberName": "quantityNearbyHives",
+          "driver": "Zaldaryon.Pharos.Server.HiveFacade.Read",
+          "signatures": [
+            "private instance System.Int32 quantityNearbyHives"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.HiveFacade.Read|Harvestable",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityBeehive",
+          "kind": "Field",
+          "memberName": "Harvestable",
+          "driver": "Zaldaryon.Pharos.Server.HiveFacade.Read",
+          "signatures": [
+            "public instance System.Boolean Harvestable"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.HiveFacade.Read|harvestableAtTotalHours",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityBeehive",
+          "kind": "Field",
+          "memberName": "harvestableAtTotalHours",
+          "driver": "Zaldaryon.Pharos.Server.HiveFacade.Read",
+          "signatures": [
+            "private instance System.Double harvestableAtTotalHours"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.SaplingFacade.Read|stage",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntitySapling",
+          "kind": "Field",
+          "memberName": "stage",
+          "driver": "Zaldaryon.Pharos.Server.SaplingFacade.Read",
+          "signatures": [
+            "public instance Vintagestory.GameContent.EnumTreeGrowthStage stage"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.SaplingFacade.Read|totalHoursTillGrowth",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntitySapling",
+          "kind": "Field",
+          "memberName": "totalHoursTillGrowth",
+          "driver": "Zaldaryon.Pharos.Server.SaplingFacade.Read",
+          "signatures": [
+            "private instance System.Double totalHoursTillGrowth"
+          ],
+          "exactOverload": false
         }
       ]
     }

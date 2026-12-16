@@ -365,6 +365,11 @@ public sealed partial class EmbeddedServerHost : IDisposable, IAsyncDisposable
 
     private FarmingDriver? _farming;
 
+    /// <summary>Bee hives, fishing, berry bushes, saplings and fruit trees.</summary>
+    public EcologyDriver Ecology => _ecology ??= new EcologyDriver(this);
+
+    private EcologyDriver? _ecology;
+
     /// <summary>Builds and runs pit kilns, beehive kilns and charcoal pits.</summary>
     public FiringDriver Firing => _firing ??= new FiringDriver(this);
 

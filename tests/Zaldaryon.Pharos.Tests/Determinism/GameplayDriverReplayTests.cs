@@ -25,6 +25,8 @@ public sealed class GameplayDriverReplayTests
 {
     private const int Seed = 342;
     private const string PlayerName = "DriverProof";
+    private const string FishingPole = "game:fishingpole-simple-wood";
+    private const string FishingBait = "game:creature-earthworm";
     private const ServerEvents RecordedEvents = ServerEvents.Blocks | ServerEvents.Players | ServerEvents.Entities | ServerEvents.WorldSaved;
 
     private static readonly IReadOnlyDictionary<string, string[]> DriversByGroup = new Dictionary<string, string[]>(StringComparer.Ordinal)
@@ -40,6 +42,7 @@ public sealed class GameplayDriverReplayTests
             Driver<BlockOutcomeDriver>(), Driver<BlockTickDriver>(), Driver<ClimateDriver>(), Driver<ClutterDriver>(), Driver<FarmingDriver>(),
             Driver<FireDriver>(), Driver<RegionSnapshotDriver>(), Driver<SnowDriver>(), Driver<TemporalDriver>(),
             Driver<MultiblockDriver>(), Driver<FiringDriver>(), Driver<WeatherDriver>(), Driver<WorldPhysicsDriver>(),
+            Driver<EcologyDriver>(), Driver<EcologyFishingDriver>(),
         ],
         ["items"] =
         [
@@ -84,7 +87,7 @@ public sealed class GameplayDriverReplayTests
         string[] covered = DriversByGroup.Values.SelectMany(group => group).Order(StringComparer.Ordinal).ToArray();
 
         Assert.Equal(expected, covered);
-        Assert.Equal(54, covered.Length);
+        Assert.Equal(56, covered.Length);
     }
 
     [Theory]
@@ -394,6 +397,61 @@ public sealed class GameplayDriverReplayTests
         LightReading light = host.World.Light(beside);
         Assert.True(light.Block > 0, $"Expected block light beside the torch, got {light.Block}.");
         Observe<WorldPhysicsDriver>(observations, $"{light.Block}|{light.Sun}");
+
+        BlockPos bushSoil = origin.AddCopy(8, -2, 6);
+        BlockPos bushPos = bushSoil.UpCopy();
+        host.SetBlock(bushSoil, "game:soil-medium-normal");
+        host.SetBlock(bushPos, "game:smallberrybush-blueberry-empty");
+        BerryBushReading bush = host.Ecology.Bush(bushPos).Read();
+        Observe<EcologyDriver>(observations, $"{bush.BlockCode}|{bush.State}|{bush.HoursUntilNextStage.ToString("R", CultureInfo.InvariantCulture)}");
+
+        BlockPos pondOrigin = host.RunOnGameThread(() => player.Entity!.Pos.AsBlockPos);
+        BlockPos water = pondOrigin.AddCopy(0, -1, 5);
+        host.RunOnGameThread(() =>
+        {
+            int waterId = host.Api.World.GetBlock(new AssetLocation("game:water-still-7"))!.BlockId;
+            for (int x = -20; x <= 20; x++)
+            for (int z = 2; z <= 31; z++)
+                host.Api.World.BlockAccessor.SetBlock(waterId, pondOrigin.AddCopy(x, -1, z));
+        });
+        player.GiveItem(FishingPole, 1);
+        player.GiveItem(FishingBait, 1);
+        int poleSlot = host.RunOnGameThread(() => Enumerable.Range(0, player.Player!.InventoryManager.GetHotbarInventory().Count)
+            .First(index => player.Player.InventoryManager.GetHotbarInventory()[index]?.Itemstack?.Collectible?.Code.ToString() == FishingPole));
+        FishMapFixture fishMap = InstallEmptyFishMap(host, water);
+        try
+        {
+            host.Random.Seed(Seed, typeof(GameplayDriverReplayTests).Assembly);
+            FishingResult fishing = await host.Ecology.Fishing.CastAsync(player, poleSlot, water, FishingBait, maxTicks: 10);
+            string fishingDrops = string.Join(";", fishing.Drops.OrderBy(drop => drop.Code, StringComparer.Ordinal).Select(drop => $"{drop.Code}={drop.Quantity}"));
+            Observe<EcologyFishingDriver>(observations,
+                $"{fishing.Outcome}|{fishingDrops}|{fishing.LandingPosition.X - pondOrigin.X},{fishing.LandingPosition.Y - pondOrigin.Y},{fishing.LandingPosition.Z - pondOrigin.Z}|{fishing.TicksWaited}|{fishing.SimulatedHours.ToString("R", CultureInfo.InvariantCulture)}|{fishing.DepletionBefore.ToString("R", CultureInfo.InvariantCulture)}|{fishing.DepletionAfter.ToString("R", CultureInfo.InvariantCulture)}");
+        }
+        finally
+        {
+            fishMap.Restore();
+        }
+    }
+
+    private static FishMapFixture InstallEmptyFishMap(EmbeddedServerHost host, BlockPos water) => host.RunOnGameThread(() =>
+    {
+        ICoreServerAPI api = (ICoreServerAPI)host.Server.Api;
+        int regionSize = api.World.BlockAccessor.RegionSize;
+        int regionX = (int)Math.Floor((double)water.X / regionSize);
+        int regionZ = (int)Math.Floor((double)water.Z / regionSize);
+        IMapRegion region = api.World.BlockAccessor.GetMapRegion(regionX, regionZ)
+            ?? throw new InvalidOperationException($"No map region is loaded for fishing pond {water}.");
+        Dictionary<string, ByteDataMap2D> oldMaps = region.AnimalSpawnMaps;
+        region.AnimalSpawnMaps = new Dictionary<string, ByteDataMap2D>(StringComparer.Ordinal);
+        return new FishMapFixture(host, region, oldMaps);
+    });
+
+    private sealed class FishMapFixture(
+        EmbeddedServerHost host,
+        IMapRegion region,
+        Dictionary<string, ByteDataMap2D> oldMaps)
+    {
+        public void Restore() => host.RunOnGameThread(() => region.AnimalSpawnMaps = oldMaps);
     }
 
     private static async Task ExerciseItemsAsync(
