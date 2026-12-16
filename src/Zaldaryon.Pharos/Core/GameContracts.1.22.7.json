@@ -4307,6 +4307,20 @@
       "assemblyName": "VintagestoryAPI",
       "typeName": "Vintagestory.API.Common.Block",
       "kind": "Method",
+      "memberName": "OnBlockInteractStart",
+      "signatures": [
+        "public instance System.Boolean OnBlockInteractStart(Vintagestory.API.Common.IWorldAccessor, Vintagestory.API.Common.IPlayer, Vintagestory.API.Common.BlockSelection)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Assertions.PharosAssert.AssertMultiblockForwardsOnGameThread"
+      ],
+      "required": true,
+      "exactOverload": true
+    },
+    {
+      "assemblyName": "VintagestoryAPI",
+      "typeName": "Vintagestory.API.Common.Block",
+      "kind": "Method",
       "memberName": "OnBlockInteractStep",
       "signatures": [
         "public instance System.Boolean OnBlockInteractStep(System.Single, Vintagestory.API.Common.IWorldAccessor, Vintagestory.API.Common.IPlayer, Vintagestory.API.Common.BlockSelection)"
@@ -8455,6 +8469,353 @@
       ],
       "required": true,
       "exactOverload": false
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.GameContent.BlockMultiblock",
+      "kind": "Field",
+      "memberName": "OffsetInv",
+      "signatures": [
+        "public instance Vintagestory.API.MathTools.Vec3i OffsetInv"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Assertions.PharosAssert.AssertMultiblockForwardsOnGameThread"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.GameContent.IMultiBlockInteract",
+      "kind": "Method",
+      "memberName": "MBOnBlockInteractStart",
+      "signatures": [
+        "public instance System.Boolean MBOnBlockInteractStart(Vintagestory.API.Common.IWorldAccessor, Vintagestory.API.Common.IPlayer, Vintagestory.API.Common.BlockSelection, Vintagestory.API.MathTools.Vec3i)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Assertions.PharosAssert.ResolveInterfaceMethod"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityBeeHiveKiln",
+      "kind": "Field",
+      "memberName": "Orientation",
+      "signatures": [
+        "public instance Vintagestory.API.MathTools.BlockFacing Orientation"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.BeehiveKilnFacade.get_Orientation"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityBeeHiveKiln",
+      "kind": "Field",
+      "memberName": "structure",
+      "signatures": [
+        "private instance Vintagestory.API.Common.MultiblockStructure structure"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.BeehiveKilnFacade.get_Structure"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityBeeHiveKiln",
+      "kind": "Field",
+      "memberName": "TotalHoursHeatReceived",
+      "signatures": [
+        "public instance System.Double TotalHoursHeatReceived"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.BeehiveKilnFacade.get_TotalHoursHeatReceived"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityGroundStorage",
+      "kind": "Property",
+      "memberName": "Inventory",
+      "signatures": [
+        "public instance Vintagestory.API.Common.InventoryBase Inventory { get public; }"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.CharcoalPitFacade.CountFirewood",
+        "Zaldaryon.Pharos.Server.PitKilnFacade.BuildOnGameThread",
+        "Zaldaryon.Pharos.Server.PitKilnFacade.ExpectedFiredOutput",
+        "Zaldaryon.Pharos.Server.PitKilnFacade.FireAsync"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityCharcoalPit",
+      "kind": "Property",
+      "memberName": "Lit",
+      "signatures": [
+        "public instance System.Boolean Lit { get public; set protected; }"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.CharcoalPitFacade.FinishAsync",
+        "Zaldaryon.Pharos.Server.CharcoalPitFacade.Ignite",
+        "Zaldaryon.Pharos.Server.CharcoalPitFacade.get_Lit"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityCharcoalPit",
+      "kind": "Field",
+      "memberName": "charcoalPileId",
+      "signatures": [
+        "public instance System.Int32[] charcoalPileId"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.CharcoalPitFacade.FinishAsync"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityCharcoalPit",
+      "kind": "Method",
+      "memberName": "IgniteNow",
+      "signatures": [
+        "public instance System.Void IgniteNow()"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.CharcoalPitFacade.Ignite"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityCharcoalPit",
+      "kind": "Method",
+      "memberName": "FindHolesInPit",
+      "signatures": [
+        "protected instance System.Collections.Generic.HashSet`1[[Vintagestory.API.MathTools.BlockPos, VintagestoryAPI, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] FindHolesInPit()"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.CharcoalPitFacade.ScanPit"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityCharcoalPit",
+      "kind": "Method",
+      "memberName": "WalkPit",
+      "signatures": [
+        "protected instance System.Boolean WalkPit(System.Action`1[[Vintagestory.API.MathTools.BlockPos, VintagestoryAPI, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]], Vintagestory.API.Common.ActionBoolReturn`4[[Vintagestory.API.MathTools.BlockPos, VintagestoryAPI, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null],[Vintagestory.API.MathTools.BlockPos, VintagestoryAPI, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null],[Vintagestory.API.MathTools.BlockFacing, VintagestoryAPI, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null],[Vintagestory.API.Common.IWorldChunk, VintagestoryAPI, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]])"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.CharcoalPitFacade.ScanPit"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityCharcoalPit",
+      "kind": "Field",
+      "memberName": "defaultCheckAction",
+      "signatures": [
+        "protected instance Vintagestory.API.Common.ActionBoolReturn`4[[Vintagestory.API.MathTools.BlockPos, VintagestoryAPI, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null],[Vintagestory.API.MathTools.BlockPos, VintagestoryAPI, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null],[Vintagestory.API.MathTools.BlockFacing, VintagestoryAPI, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null],[Vintagestory.API.Common.IWorldChunk, VintagestoryAPI, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] defaultCheckAction"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.CharcoalPitFacade.ScanPit"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityCharcoalPit",
+      "kind": "Method",
+      "memberName": "ToTreeAttributes",
+      "signatures": [
+        "public instance System.Void ToTreeAttributes(Vintagestory.API.Datastructures.ITreeAttribute)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.CharcoalPitFacade.Timers"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityCharcoalPit",
+      "kind": "Property",
+      "memberName": "MaxSize",
+      "signatures": [
+        "public instance System.Int32 MaxSize { get public; set public; }"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.CharcoalPitFacade.get_MaxSize"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityGroundStorage",
+      "kind": "Method",
+      "memberName": "DetermineStorageProperties",
+      "signatures": [
+        "public instance System.Void DetermineStorageProperties(Vintagestory.API.Common.ItemSlot)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.PitKilnFacade.BuildOnGameThread"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockPitkiln",
+      "kind": "Method",
+      "memberName": "TryCreateKiln",
+      "signatures": [
+        "public instance System.Boolean TryCreateKiln(Vintagestory.API.Common.IWorldAccessor, Vintagestory.API.Common.IPlayer, Vintagestory.API.MathTools.BlockPos)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.PitKilnFacade.BuildOnGameThread"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityPitKiln",
+      "kind": "Property",
+      "memberName": "IsComplete",
+      "signatures": [
+        "public instance System.Boolean IsComplete { get public; }"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.PitKilnFacade.BuildOnGameThread",
+        "Zaldaryon.Pharos.Server.PitKilnFacade.get_IsComplete"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityPitKiln",
+      "kind": "Property",
+      "memberName": "NextBuildStage",
+      "signatures": [
+        "public instance Vintagestory.GameContent.BuildStage NextBuildStage { get public; }"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.PitKilnFacade.BuildOnGameThread"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BuildStage",
+      "kind": "Field",
+      "memberName": "Materials",
+      "signatures": [
+        "public instance Vintagestory.GameContent.BuildStageMaterial[] Materials"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.PitKilnFacade.BuildOnGameThread"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BuildStageMaterial",
+      "kind": "Field",
+      "memberName": "ItemStack",
+      "signatures": [
+        "public instance Vintagestory.API.Common.ItemStack ItemStack"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.PitKilnFacade.BuildOnGameThread"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityPitKiln",
+      "kind": "Field",
+      "memberName": "BurningUntilTotalHours",
+      "signatures": [
+        "public instance System.Double BurningUntilTotalHours"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.PitKilnFacade.FireAsync",
+        "Zaldaryon.Pharos.Server.PitKilnFacade.get_BurningUntilTotalHours"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityPitKiln",
+      "kind": "Field",
+      "memberName": "Lit",
+      "signatures": [
+        "public instance System.Boolean Lit"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.PitKilnFacade.FireAsync",
+        "Zaldaryon.Pharos.Server.PitKilnFacade.get_BurningUntilTotalHours",
+        "Zaldaryon.Pharos.Server.PitKilnFacade.Ignite",
+        "Zaldaryon.Pharos.Server.PitKilnFacade.get_Lit"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityPitKiln",
+      "kind": "Property",
+      "memberName": "CanIgnite",
+      "signatures": [
+        "public instance System.Boolean CanIgnite { get public; }"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.PitKilnFacade.Ignite",
+        "Zaldaryon.Pharos.Server.PitKilnFacade.get_CanIgnite"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityPitKiln",
+      "kind": "Method",
+      "memberName": "TryIgnite",
+      "signatures": [
+        "public instance System.Void TryIgnite(Vintagestory.API.Common.IPlayer)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.PitKilnFacade.Ignite"
+      ],
+      "required": true,
+      "exactOverload": true
     }
   ],
   "dynamicLookupSites": [
@@ -15154,6 +15515,556 @@
             "public instance System.Double distance"
           ],
           "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Assertions.PharosAssert.AssertMultiblockForwardsOnGameThread|<dynamic>",
+      "contracts": [
+        {
+          "kind": "Field",
+          "driver": "Zaldaryon.Pharos.Assertions.PharosAssert.AssertMultiblockForwardsOnGameThread",
+          "exactOverload": false,
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.GameContent.BlockMultiblock",
+          "memberName": "OffsetInv",
+          "signatures": [
+            "public instance Vintagestory.API.MathTools.Vec3i OffsetInv"
+          ]
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Assertions.PharosAssert.ResolveInterfaceMethod|MBOnBlockInteractStart",
+      "contracts": [
+        {
+          "kind": "Method",
+          "driver": "Zaldaryon.Pharos.Assertions.PharosAssert.ResolveInterfaceMethod",
+          "exactOverload": false,
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.GameContent.IMultiBlockInteract",
+          "memberName": "MBOnBlockInteractStart",
+          "signatures": [
+            "public instance System.Boolean MBOnBlockInteractStart(Vintagestory.API.Common.IWorldAccessor, Vintagestory.API.Common.IPlayer, Vintagestory.API.Common.BlockSelection, Vintagestory.API.MathTools.Vec3i)"
+          ]
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.BeehiveKilnFacade.get_Orientation|<dynamic>",
+      "contracts": [
+        {
+          "kind": "Field",
+          "driver": "Zaldaryon.Pharos.Server.BeehiveKilnFacade.get_Orientation",
+          "exactOverload": false,
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityBeeHiveKiln",
+          "memberName": "Orientation",
+          "signatures": [
+            "public instance Vintagestory.API.MathTools.BlockFacing Orientation"
+          ]
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.BeehiveKilnFacade.get_Structure|<dynamic>",
+      "contracts": [
+        {
+          "kind": "Field",
+          "driver": "Zaldaryon.Pharos.Server.BeehiveKilnFacade.get_Structure",
+          "exactOverload": false,
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityBeeHiveKiln",
+          "memberName": "structure",
+          "signatures": [
+            "private instance Vintagestory.API.Common.MultiblockStructure structure"
+          ]
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.BeehiveKilnFacade.get_TotalHoursHeatReceived|<dynamic>",
+      "contracts": [
+        {
+          "kind": "Field",
+          "driver": "Zaldaryon.Pharos.Server.BeehiveKilnFacade.get_TotalHoursHeatReceived",
+          "exactOverload": false,
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityBeeHiveKiln",
+          "memberName": "TotalHoursHeatReceived",
+          "signatures": [
+            "public instance System.Double TotalHoursHeatReceived"
+          ]
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.CharcoalPitFacade.CountFirewood|<dynamic>",
+      "contracts": [
+        {
+          "kind": "Property",
+          "driver": "Zaldaryon.Pharos.Server.CharcoalPitFacade.CountFirewood",
+          "exactOverload": false,
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityGroundStorage",
+          "memberName": "Inventory",
+          "signatures": [
+            "public instance Vintagestory.API.Common.InventoryBase Inventory { get public; }"
+          ]
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.CharcoalPitFacade.FinishAsync|Lit",
+      "contracts": [
+        {
+          "kind": "Property",
+          "driver": "Zaldaryon.Pharos.Server.CharcoalPitFacade.FinishAsync",
+          "exactOverload": false,
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityCharcoalPit",
+          "memberName": "Lit",
+          "signatures": [
+            "public instance System.Boolean Lit { get public; set protected; }"
+          ]
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.CharcoalPitFacade.FinishAsync|charcoalPileId",
+      "contracts": [
+        {
+          "kind": "Field",
+          "driver": "Zaldaryon.Pharos.Server.CharcoalPitFacade.FinishAsync",
+          "exactOverload": false,
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityCharcoalPit",
+          "memberName": "charcoalPileId",
+          "signatures": [
+            "public instance System.Int32[] charcoalPileId"
+          ]
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.CharcoalPitFacade.Ignite|<dynamic>",
+      "contracts": [
+        {
+          "kind": "Method",
+          "driver": "Zaldaryon.Pharos.Server.CharcoalPitFacade.Ignite",
+          "exactOverload": false,
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityCharcoalPit",
+          "memberName": "IgniteNow",
+          "signatures": [
+            "public instance System.Void IgniteNow()"
+          ]
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.CharcoalPitFacade.Ignite|Lit",
+      "contracts": [
+        {
+          "kind": "Property",
+          "driver": "Zaldaryon.Pharos.Server.CharcoalPitFacade.Ignite",
+          "exactOverload": false,
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityCharcoalPit",
+          "memberName": "Lit",
+          "signatures": [
+            "public instance System.Boolean Lit { get public; set protected; }"
+          ]
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.CharcoalPitFacade.ScanPit|<dynamic>",
+      "contracts": [
+        {
+          "kind": "Method",
+          "driver": "Zaldaryon.Pharos.Server.CharcoalPitFacade.ScanPit",
+          "exactOverload": false,
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityCharcoalPit",
+          "memberName": "FindHolesInPit",
+          "signatures": [
+            "protected instance System.Collections.Generic.HashSet`1[[Vintagestory.API.MathTools.BlockPos, VintagestoryAPI, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] FindHolesInPit()"
+          ]
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.CharcoalPitFacade.ScanPit|WalkPit",
+      "contracts": [
+        {
+          "kind": "Method",
+          "driver": "Zaldaryon.Pharos.Server.CharcoalPitFacade.ScanPit",
+          "exactOverload": false,
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityCharcoalPit",
+          "memberName": "WalkPit",
+          "signatures": [
+            "protected instance System.Boolean WalkPit(System.Action`1[[Vintagestory.API.MathTools.BlockPos, VintagestoryAPI, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]], Vintagestory.API.Common.ActionBoolReturn`4[[Vintagestory.API.MathTools.BlockPos, VintagestoryAPI, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null],[Vintagestory.API.MathTools.BlockPos, VintagestoryAPI, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null],[Vintagestory.API.MathTools.BlockFacing, VintagestoryAPI, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null],[Vintagestory.API.Common.IWorldChunk, VintagestoryAPI, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]])"
+          ]
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.CharcoalPitFacade.ScanPit|defaultCheckAction",
+      "contracts": [
+        {
+          "kind": "Field",
+          "driver": "Zaldaryon.Pharos.Server.CharcoalPitFacade.ScanPit",
+          "exactOverload": false,
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityCharcoalPit",
+          "memberName": "defaultCheckAction",
+          "signatures": [
+            "protected instance Vintagestory.API.Common.ActionBoolReturn`4[[Vintagestory.API.MathTools.BlockPos, VintagestoryAPI, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null],[Vintagestory.API.MathTools.BlockPos, VintagestoryAPI, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null],[Vintagestory.API.MathTools.BlockFacing, VintagestoryAPI, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null],[Vintagestory.API.Common.IWorldChunk, VintagestoryAPI, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] defaultCheckAction"
+          ]
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.CharcoalPitFacade.Timers|ToTreeAttributes",
+      "contracts": [
+        {
+          "kind": "Method",
+          "driver": "Zaldaryon.Pharos.Server.CharcoalPitFacade.Timers",
+          "exactOverload": false,
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityCharcoalPit",
+          "memberName": "ToTreeAttributes",
+          "signatures": [
+            "public instance System.Void ToTreeAttributes(Vintagestory.API.Datastructures.ITreeAttribute)"
+          ]
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.CharcoalPitFacade.get_Lit|Lit",
+      "contracts": [
+        {
+          "kind": "Property",
+          "driver": "Zaldaryon.Pharos.Server.CharcoalPitFacade.get_Lit",
+          "exactOverload": false,
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityCharcoalPit",
+          "memberName": "Lit",
+          "signatures": [
+            "public instance System.Boolean Lit { get public; set protected; }"
+          ]
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.CharcoalPitFacade.get_MaxSize|MaxSize",
+      "contracts": [
+        {
+          "kind": "Property",
+          "driver": "Zaldaryon.Pharos.Server.CharcoalPitFacade.get_MaxSize",
+          "exactOverload": false,
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityCharcoalPit",
+          "memberName": "MaxSize",
+          "signatures": [
+            "public instance System.Int32 MaxSize { get public; set public; }"
+          ]
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.PitKilnFacade.BuildOnGameThread|<dynamic>",
+      "contracts": [
+        {
+          "kind": "Property",
+          "driver": "Zaldaryon.Pharos.Server.PitKilnFacade.BuildOnGameThread",
+          "exactOverload": false,
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityGroundStorage",
+          "memberName": "Inventory",
+          "signatures": [
+            "public instance Vintagestory.API.Common.InventoryBase Inventory { get public; }"
+          ]
+        },
+        {
+          "kind": "Method",
+          "driver": "Zaldaryon.Pharos.Server.PitKilnFacade.BuildOnGameThread",
+          "exactOverload": false,
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityGroundStorage",
+          "memberName": "DetermineStorageProperties",
+          "signatures": [
+            "public instance System.Void DetermineStorageProperties(Vintagestory.API.Common.ItemSlot)"
+          ]
+        },
+        {
+          "kind": "Method",
+          "driver": "Zaldaryon.Pharos.Server.PitKilnFacade.BuildOnGameThread",
+          "exactOverload": false,
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockPitkiln",
+          "memberName": "TryCreateKiln",
+          "signatures": [
+            "public instance System.Boolean TryCreateKiln(Vintagestory.API.Common.IWorldAccessor, Vintagestory.API.Common.IPlayer, Vintagestory.API.MathTools.BlockPos)"
+          ]
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.PitKilnFacade.BuildOnGameThread|IsComplete",
+      "contracts": [
+        {
+          "kind": "Property",
+          "driver": "Zaldaryon.Pharos.Server.PitKilnFacade.BuildOnGameThread",
+          "exactOverload": false,
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityPitKiln",
+          "memberName": "IsComplete",
+          "signatures": [
+            "public instance System.Boolean IsComplete { get public; }"
+          ]
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.PitKilnFacade.BuildOnGameThread|NextBuildStage",
+      "contracts": [
+        {
+          "kind": "Property",
+          "driver": "Zaldaryon.Pharos.Server.PitKilnFacade.BuildOnGameThread",
+          "exactOverload": false,
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityPitKiln",
+          "memberName": "NextBuildStage",
+          "signatures": [
+            "public instance Vintagestory.GameContent.BuildStage NextBuildStage { get public; }"
+          ]
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.PitKilnFacade.BuildOnGameThread|Materials",
+      "contracts": [
+        {
+          "kind": "Field",
+          "driver": "Zaldaryon.Pharos.Server.PitKilnFacade.BuildOnGameThread",
+          "exactOverload": false,
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BuildStage",
+          "memberName": "Materials",
+          "signatures": [
+            "public instance Vintagestory.GameContent.BuildStageMaterial[] Materials"
+          ]
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.PitKilnFacade.BuildOnGameThread|ItemStack",
+      "contracts": [
+        {
+          "kind": "Field",
+          "driver": "Zaldaryon.Pharos.Server.PitKilnFacade.BuildOnGameThread",
+          "exactOverload": false,
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BuildStageMaterial",
+          "memberName": "ItemStack",
+          "signatures": [
+            "public instance Vintagestory.API.Common.ItemStack ItemStack"
+          ]
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.PitKilnFacade.ExpectedFiredOutput|Inventory",
+      "contracts": [
+        {
+          "kind": "Property",
+          "driver": "Zaldaryon.Pharos.Server.PitKilnFacade.ExpectedFiredOutput",
+          "exactOverload": false,
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityGroundStorage",
+          "memberName": "Inventory",
+          "signatures": [
+            "public instance Vintagestory.API.Common.InventoryBase Inventory { get public; }"
+          ]
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.PitKilnFacade.FireAsync|<dynamic>",
+      "contracts": [
+        {
+          "kind": "Property",
+          "driver": "Zaldaryon.Pharos.Server.PitKilnFacade.FireAsync",
+          "exactOverload": false,
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityGroundStorage",
+          "memberName": "Inventory",
+          "signatures": [
+            "public instance Vintagestory.API.Common.InventoryBase Inventory { get public; }"
+          ]
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.PitKilnFacade.FireAsync|BurningUntilTotalHours",
+      "contracts": [
+        {
+          "kind": "Field",
+          "driver": "Zaldaryon.Pharos.Server.PitKilnFacade.FireAsync",
+          "exactOverload": false,
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityPitKiln",
+          "memberName": "BurningUntilTotalHours",
+          "signatures": [
+            "public instance System.Double BurningUntilTotalHours"
+          ]
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.PitKilnFacade.FireAsync|Lit",
+      "contracts": [
+        {
+          "kind": "Field",
+          "driver": "Zaldaryon.Pharos.Server.PitKilnFacade.FireAsync",
+          "exactOverload": false,
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityPitKiln",
+          "memberName": "Lit",
+          "signatures": [
+            "public instance System.Boolean Lit"
+          ]
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.PitKilnFacade.get_BurningUntilTotalHours|BurningUntilTotalHours",
+      "contracts": [
+        {
+          "kind": "Field",
+          "driver": "Zaldaryon.Pharos.Server.PitKilnFacade.get_BurningUntilTotalHours",
+          "exactOverload": false,
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityPitKiln",
+          "memberName": "BurningUntilTotalHours",
+          "signatures": [
+            "public instance System.Double BurningUntilTotalHours"
+          ]
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.PitKilnFacade.get_BurningUntilTotalHours|Lit",
+      "contracts": [
+        {
+          "kind": "Field",
+          "driver": "Zaldaryon.Pharos.Server.PitKilnFacade.get_BurningUntilTotalHours",
+          "exactOverload": false,
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityPitKiln",
+          "memberName": "Lit",
+          "signatures": [
+            "public instance System.Boolean Lit"
+          ]
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.PitKilnFacade.Ignite|CanIgnite",
+      "contracts": [
+        {
+          "kind": "Property",
+          "driver": "Zaldaryon.Pharos.Server.PitKilnFacade.Ignite",
+          "exactOverload": false,
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityPitKiln",
+          "memberName": "CanIgnite",
+          "signatures": [
+            "public instance System.Boolean CanIgnite { get public; }"
+          ]
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.PitKilnFacade.Ignite|Lit",
+      "contracts": [
+        {
+          "kind": "Field",
+          "driver": "Zaldaryon.Pharos.Server.PitKilnFacade.Ignite",
+          "exactOverload": false,
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityPitKiln",
+          "memberName": "Lit",
+          "signatures": [
+            "public instance System.Boolean Lit"
+          ]
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.PitKilnFacade.Ignite|TryIgnite",
+      "contracts": [
+        {
+          "kind": "Method",
+          "driver": "Zaldaryon.Pharos.Server.PitKilnFacade.Ignite",
+          "exactOverload": true,
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityPitKiln",
+          "memberName": "TryIgnite",
+          "signatures": [
+            "public instance System.Void TryIgnite(Vintagestory.API.Common.IPlayer)"
+          ]
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.PitKilnFacade.get_CanIgnite|CanIgnite",
+      "contracts": [
+        {
+          "kind": "Property",
+          "driver": "Zaldaryon.Pharos.Server.PitKilnFacade.get_CanIgnite",
+          "exactOverload": false,
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityPitKiln",
+          "memberName": "CanIgnite",
+          "signatures": [
+            "public instance System.Boolean CanIgnite { get public; }"
+          ]
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.PitKilnFacade.get_IsComplete|IsComplete",
+      "contracts": [
+        {
+          "kind": "Property",
+          "driver": "Zaldaryon.Pharos.Server.PitKilnFacade.get_IsComplete",
+          "exactOverload": false,
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityPitKiln",
+          "memberName": "IsComplete",
+          "signatures": [
+            "public instance System.Boolean IsComplete { get public; }"
+          ]
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.PitKilnFacade.get_Lit|Lit",
+      "contracts": [
+        {
+          "kind": "Field",
+          "driver": "Zaldaryon.Pharos.Server.PitKilnFacade.get_Lit",
+          "exactOverload": false,
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityPitKiln",
+          "memberName": "Lit",
+          "signatures": [
+            "public instance System.Boolean Lit"
+          ]
         }
       ]
     }
