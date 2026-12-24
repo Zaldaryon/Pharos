@@ -67,6 +67,9 @@ public static class GameContractAvailability
 
     /// <summary>The recorded per-driver coverage matrix, ordered by game version and driver.</summary>
     public static IReadOnlyList<GameContractSurfaceAvailability> CoverageMatrix => s_surfaces
+        // LINQ's ordered materialization can read Count and CopyTo separately on a live dictionary.
+        // Take the ConcurrentDictionary's thread-safe snapshot before sorting.
+        .ToArray()
         .OrderBy(pair => pair.Key.GameVersion, StringComparer.Ordinal)
         .ThenBy(pair => pair.Key.Driver, StringComparer.Ordinal)
         .Select(pair =>
