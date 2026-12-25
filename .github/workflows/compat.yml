@@ -11,9 +11,9 @@ on:
   workflow_dispatch:
     inputs:
       versions:
-        description: Game versions to test, as a JSON array.
+        description: auto, or a JSON array of game versions to test.
         required: false
-        default: '["1.22.0","1.22.7"]'
+        default: 'auto'
 
 env:
   DOTNET_NOLOGO: true
@@ -35,17 +35,13 @@ jobs:
       - name: Choose the versions
         id: plan
         env:
-          VERSIONS: ${{ github.event.inputs.versions || '["1.22.0","1.22.7"]' }}
+          VERSIONS: ${{ github.event.inputs.versions || 'auto' }}
         run: |
-          echo "$VERSIONS" | jq -e 'type == "array" and length > 0 and all(type == "string" and test("^[0-9]+\\.[0-9]+\\.[0-9]+(-[A-Za-z0-9.]+)?$")) and length == (unique | length)' > /dev/null \
-            || { echo "::error::versions must be a nonempty JSON array of unique game-version strings."; exit 1; }
-          versions=$(echo "$VERSIONS" | jq -c .)
-          required=$(jq -c '.requiredVersions' scripts/compatibility-supported-versions.json)
-          baseline=$(jq -r '.contractBaselineVersion' scripts/compatibility-supported-versions.json)
-          jq -e -n --argjson versions "$versions" --argjson required "$required" '$required | all(.[]; . as $version | $versions | index($version) != null)' > /dev/null \
-            || { echo "::error::the requested matrix must include every required supported game version: $required"; exit 1; }
-          jq -e -n --argjson versions "$versions" --arg baseline "$baseline" '$versions | index($baseline) != null' > /dev/null \
-            || { echo "::error::the requested matrix must include the contract baseline version: $baseline"; exit 1; }
+          set -euo pipefail
+          config=scripts/compatibility-supported-versions.json
+          versions=$(python3 scripts/plan_game_versions.py --config "$config" --mode compatibility --selection "$VERSIONS")
+          required=$(jq -c '.requiredVersions' "$config")
+          baseline=$(jq -r '.contractBaselineVersion' "$config")
           echo "versions=$versions" >> "$GITHUB_OUTPUT"
           echo "required_versions=$required" >> "$GITHUB_OUTPUT"
           echo "contract_baseline_version=$baseline" >> "$GITHUB_OUTPUT"

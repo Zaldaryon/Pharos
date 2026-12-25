@@ -72,12 +72,13 @@ jobs:
       os: '["ubuntu-latest", "windows-latest"]'
 ```
 
-Each runner in `os` gets a job. It installs .NET and the game with the [`setup-vintage-story`](ci-and-cloud.md#using-pharos-in-your-mods-ci) action of the same commit as the workflow, builds the test project, installs the `pharos` tool, optionally smoke-tests the mod, and runs the tests with `pharos run --parallel` (see [Parallel Runs](parallel-runs.md)). The run's Markdown report goes to the job summary.
+Each runner in `os` gets a job per selected game version. It installs .NET and the game with the [`setup-vintage-story`](ci-and-cloud.md#using-pharos-in-your-mods-ci) action of the same commit as the workflow, builds the test project, installs the `pharos` tool, optionally smoke-tests the mod, and runs the tests with `pharos run --parallel` (see [Parallel Runs](parallel-runs.md)). The run's Markdown report goes to the job summary.
 
 | Input | Default | |
 |---|---|---|
 | `test-project` | (required) | The test project, relative to the repository root. |
-| `game-version` | `1.22.7` | The Vintage Story version to install. |
+| `game-version` | `1.22.7` | The Vintage Story version to install when `game-versions` is empty. |
+| `game-versions` | (none) | A JSON array of unique game versions, or `auto`. Auto selects supported stable versions from the Pharos revision and the latest active pre-release, if available. Overrides `game-version`. |
 | `os` | `'["ubuntu-latest"]'` | A JSON list of runners. |
 | `parallel` | `2` | How many test workers run at once. |
 | `filter` | (none) | A `dotnet test` filter, such as `Category=Live`. |
@@ -86,11 +87,25 @@ Each runner in `os` gets a job. It installs .NET and the game with the [`setup-v
 | `history` | `false` | Keep [metric history](metric-history.md) in the Actions cache, let tests check budgets against it, and add a dashboard to the results. History is separate per OS, game version, test project and `artifact-name`; a failed job saves none. |
 | `testbed` | `<os>-unknown` | The testbed key history is recorded under. |
 | `upload-artifacts` | `true` | Upload the results. |
-| `artifact-name` | `pharos` | The start of the artifact's name; the runner and the attempt are added. |
+| `artifact-name` | `pharos` | The start of the artifact's name; the runner, optional matrix version and attempt are added. |
 | `timeout-scale` | `1` on Linux, `2` on Windows | `PHAROS_TIMEOUT_SCALE` for the tests. |
 | `dotnet-version` | `10.0.x` | The .NET SDK to install. |
 | `pharos-version` | The `Zaldaryon.Pharos` the project restores | The version of the `pharos` tool. |
 | `packages` | (none) | An artifact of the calling run with Pharos packages of version `pharos-version`, which the project and the tool use instead of NuGet's. |
+
+To test a mod against multiple game versions, use:
+
+```yaml
+jobs:
+  pharos:
+    uses: Zaldaryon/Pharos/.github/workflows/mod-ci.yml@main
+    with:
+      test-project: MyMod.Tests/MyMod.Tests.csproj
+      game-versions: auto
+      os: '["ubuntu-latest", "windows-latest"]'
+```
+
+An explicit `game-versions: '["1.22.7","1.22.8-rc.1"]'` does not contact the version feeds. Game version is included in the result artifact name when `game-versions` is supplied to avoid collisions; existing single-version callers retain their current artifact name. History stays separate for each game version.
 
 The artifact holds the merged TRX, `pharos-run.json`, the report, the smoke test's output and the failure artifacts of each failing test (see [Failure Artifacts](failure-artifacts.md)). The job context the workflow reads to find its own commit is not available on GitHub Enterprise Server.
 

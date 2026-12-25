@@ -23,6 +23,10 @@ on:
         description: The Vintage Story version to install, such as 1.22.7.
         type: string
         default: "1.22.7"
+      game-versions:
+        description: An optional JSON array or auto (supported versions and latest prerelease). Overrides game-version.
+        type: string
+        default: ""
       os:
         description: A JSON list of runners, such as '["ubuntu-latest", "windows-latest"]'.
         type: string
@@ -82,14 +86,58 @@ on:
         default: ""
 
 jobs:
+  plan:
+    name: Plan game versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      versions: ${{ steps.versions.outputs.versions }}
+    steps:
+      - name: Require the reusable workflow's identity
+        env:
+          WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
+          WORKFLOW_SHA: ${{ job.workflow_sha }}
+        run: |
+          if [ -z "$WORKFLOW_REPOSITORY" ] || [ -z "$WORKFLOW_SHA" ]; then
+            echo "::error::This runner does not expose the reusable workflow identity."
+            exit 1
+          fi
+
+      - name: Checkout Pharos's version planner
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          sparse-checkout: |
+            scripts/plan_game_versions.py
+            scripts/compatibility-supported-versions.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Resolve game versions
+        id: versions
+        env:
+          GAME_VERSION: ${{ inputs.game-version }}
+          GAME_VERSIONS: ${{ inputs.game-versions }}
+        run: |
+          set -euo pipefail
+          selection="$GAME_VERSIONS"
+          if [ -z "$selection" ]; then
+            selection=$(jq -cn --arg version "$GAME_VERSION" '[$version]')
+          fi
+          versions=$(python3 scripts/plan_game_versions.py --config scripts/compatibility-supported-versions.json --mode mod --selection "$selection")
+          echo "versions=$versions" >> "$GITHUB_OUTPUT"
+
   test:
-    name: Pharos (${{ matrix.os }})
+    name: ${{ inputs.game-versions == '' && format('Pharos ({0})', matrix.os) || format('Pharos ({0}, {1})', matrix.os, matrix.vs) }}
+    needs: plan
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
         os: ${{ fromJSON(inputs.os) }}
+        vs: ${{ fromJSON(needs.plan.outputs.versions) }}
     defaults:
       run:
         shell: bash
@@ -135,7 +183,7 @@ jobs:
       - name: Set up Vintage Story
         uses: ./.pharos-ci/.github/actions/setup-vintage-story
         with:
-          version: ${{ inputs.game-version }}
+          version: ${{ matrix.vs }}
 
       - name: Download Pharos packages
         if: inputs.packages != ''
@@ -199,8 +247,8 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ github.workspace }}/pharos-history
-          key: pharos-history-${{ matrix.os }}-${{ inputs.game-version }}-${{ inputs.test-project }}-${{ inputs.artifact-name }}#${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: pharos-history-${{ matrix.os }}-${{ inputs.game-version }}-${{ inputs.test-project }}-${{ inputs.artifact-name }}#
+          key: pharos-history-${{ matrix.os }}-${{ matrix.vs }}-${{ inputs.test-project }}-${{ inputs.artifact-name }}#${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: pharos-history-${{ matrix.os }}-${{ matrix.vs }}-${{ inputs.test-project }}-${{ inputs.artifact-name }}#
 
       - name: Test
         env:
@@ -237,7 +285,7 @@ jobs:
         if: always() && inputs.upload-artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ inputs.artifact-name }}-${{ matrix.os }}-${{ github.run_attempt }}
+          name: ${{ inputs.artifact-name }}-${{ matrix.os }}-${{ inputs.game-versions != '' && format('{0}-', matrix.vs) || '' }}${{ github.run_attempt }}
           path: ${{ github.workspace }}/pharos-results
           if-no-files-found: ignore
           retention-days: 14

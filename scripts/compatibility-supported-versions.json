@@ -1,4 +1,5 @@
 {
   "contractBaselineVersion": "1.22.7",
-  "requiredVersions": ["1.22.7"]
+  "requiredVersions": ["1.22.7"],
+  "diagnosticVersions": ["1.22.0"]
 }
