@@ -130,6 +130,24 @@ public sealed class GameMembersTests
     }
 
     [Fact]
+    public void CoverageMatrix_CanBeReadWhileDriversAreRecorded()
+    {
+        string version = $"concurrent-{Guid.NewGuid():N}";
+
+        Parallel.For(0, 128, index =>
+        {
+            string driver = $"ConcurrentFixture.{index}";
+            GameContractAvailability.MarkUnavailable(driver, version, "fixture failure");
+
+            GameContractSurfaceAvailability entry = Assert.Single(
+                GameContractAvailability.CoverageMatrix,
+                surface => surface.Driver == driver && surface.GameVersion == version);
+            Assert.Equal(GameContractAvailabilityStatus.Unavailable, entry.Status);
+            Assert.Contains("fixture failure", entry.Failures);
+        });
+    }
+
+    [Fact]
     public void Set_WhenNameMatchesHiddenProperties_ReportsAmbiguousContract()
     {
         GameContractException exception = Assert.Throws<GameContractException>(() => GameMembers.Set(new HiddenPropertyTarget(), "Value", "next"));
