@@ -116,3 +116,23 @@ The artifact holds the merged TRX, `pharos-run.json`, the report, the smoke test
 - `pharos-ci` writes a workflow for GitHub Actions only.
 - The game install is downloaded from the official CDN; private or modified installs need their
   own setup step.
+
+
+### Game build matrix
+
+Use `builds: '["vanilla","optimum"]'` together with `game-versions: auto` to run a mod on several distributions. Each non-vanilla build needs a checksum-pinned ZIP overlay configured through the `build-sources` JSON input. For example, the mapping has this shape (replace the URL and digest with the actual overlay):
+
+```json
+{
+  "optimum": {
+    "1.22.7": {
+      "Linux": {
+        "url": "https://example.invalid/optimum-1.22.7.zip",
+        "sha256": "REPLACE_WITH_64_HEX_DIGITS"
+      }
+    }
+  }
+}
+```
+
+Use `Windows` for Windows runners and supply each requested version. The ZIP is extracted over a separate base game install after its digest and paths are checked. Test artifacts and metric history are isolated by build. A missing overlay fails that job rather than testing vanilla under the wrong build name.

@@ -72,6 +72,22 @@ def read_feed(channel: str, fixture: Path | None) -> Any:
     return json.loads(payload)
 
 
+def read_update_version(channel: str) -> str:
+    with urlopen(f"{FEED_ROOT}/latest{channel}.txt", timeout=20) as response:
+        version = response.read(256).decode("utf-8").strip()
+    version_key(version)
+    return version
+
+
+def verify_update_versions(stable: Any, unstable: Any) -> None:
+    known_stable = feed_versions(stable, "stable")
+    known_unstable = feed_versions(unstable, "unstable")
+    for channel, known in (("stable", known_stable), ("unstable", known_stable | known_unstable)):
+        latest = read_update_version(channel)
+        if latest not in known:
+            raise ValueError(f"latest {channel} update {latest} is missing from the CDN listings")
+
+
 def discovered_versions(stable_feed: Any, unstable_feed: Any) -> tuple[str, str | None]:
     stable = [version for version in feed_versions(stable_feed, "stable") if "-" not in version]
     if not stable:
@@ -120,6 +136,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--mode", choices=["compatibility", "mod"], required=True)
     parser.add_argument("--selection", default="auto", help="auto or an explicit JSON version array")
+    parser.add_argument("--details", action="store_true", help="include predecessor versions for compatibility")
     parser.add_argument("--stable-feed", type=Path, help="offline stable feed fixture")
     parser.add_argument("--unstable-feed", type=Path, help="offline unstable feed fixture")
     args = parser.parse_args(argv)
@@ -127,10 +144,35 @@ def main(argv: list[str] | None = None) -> int:
         config = json.loads(args.config.read_text(encoding="utf-8"))
         discovery = None
         if args.selection == "auto":
-            discovery = discovered_versions(read_feed("stable", args.stable_feed),
-                                            read_feed("unstable", args.unstable_feed))
+            stable_feed = read_feed("stable", args.stable_feed)
+            unstable_feed = read_feed("unstable", args.unstable_feed)
+            discovery = discovered_versions(stable_feed, unstable_feed)
+            # Offline fixtures deliberately never touch the network. Live discovery checks the
+            # game's lightweight update endpoints against the full download listings.
+            if args.stable_feed is None and args.unstable_feed is None:
+                verify_update_versions(stable_feed, unstable_feed)
         versions = plan_versions(config, args.selection, args.mode, discovery)
-        print(json.dumps(versions, separators=(",", ":")))
+        if args.details:
+            available = set(versions)
+            if args.selection == "auto":
+                available |= feed_versions(stable_feed, "stable") | feed_versions(unstable_feed, "unstable")
+                latest_stable = discovery[0]
+                active = [v for v in available if "-" in v and version_key(v) > version_key(latest_stable)]
+                if args.mode == "compatibility":
+                    # Cover every newly available final release since the latest required version,
+                    # plus the latest build from each active unstable release line.
+                    floor = max(config["requiredVersions"], key=version_key)
+                    versions.extend(v for v in available if "-" not in v and version_key(v) > version_key(floor))
+                    for core in {v.split("-")[0] for v in active}:
+                        versions.append(max((v for v in active if v.split("-")[0] == core), key=version_key))
+                    versions = sorted(set(versions), key=version_key)
+                elif active:
+                    versions = sorted(set(versions + [max(active, key=version_key)]), key=version_key)
+            previous = {v: max((old for old in available if version_key(old) < version_key(v)),
+                               key=version_key, default=None) for v in versions}
+            print(json.dumps({"versions": versions, "previous": previous}, separators=(",", ":")))
+        else:
+            print(json.dumps(versions, separators=(",", ":")))
     except (OSError, KeyError, TypeError, ValueError) as error:
         print(f"Cannot plan game versions: {error}", file=sys.stderr)
         return 1

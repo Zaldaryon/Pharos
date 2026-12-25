@@ -225,7 +225,8 @@ internal static class GameVersionSkip
             if (type == null || method == null) return null;
             // The Optimum gate first, so contradicting attributes fail even on a version that skips.
             string? optimum = OptimumGate.SkipReasonFor(type, method, OptimumInstall.Loaded);
-            return RequireGameVersionAttribute.SkipReasonFor(type, method, InstalledGame.ParsedVersion) ?? optimum;
+            string? build = GameBuildGate.SkipReasonFor(type, method, GameBuildGate.Loaded);
+            return RequireGameVersionAttribute.SkipReasonFor(type, method, InstalledGame.ParsedVersion) ?? optimum ?? build;
         }
         catch (FormatException ex)
         {

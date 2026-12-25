@@ -46,7 +46,8 @@ public static class ScenarioGate
         {
             // Optimum gate first, so conflicting attributes fail even on a version that skips.
             string? optimum = OptimumGate.SkipReasonFor(testClass, method, OptimumInstall.Loaded);
-            if (optimum != null) return ScenarioGateResult.Skip(optimum);
+            string? build = GameBuildGate.SkipReasonFor(testClass, method, GameBuildGate.Loaded);
+            if (optimum != null || build != null) return ScenarioGateResult.Skip(optimum ?? build!);
 
             string? gameVersion = EvaluateGameVersion(testClass, method);
             if (gameVersion != null) return ScenarioGateResult.Skip(gameVersion);

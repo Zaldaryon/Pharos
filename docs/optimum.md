@@ -51,4 +51,4 @@ public async Task Moving_TessellatesChunks()
 
 ## In CI
 
-Optimum is not downloadable from a fixed address, so the weekly compatibility run covers vanilla versions only. To test on Optimum in a mod's CI, extract the Optimum build over a copy of the game set up by the `setup-vintage-story` action (see "Using Pharos in your mod's CI" in `ci-and-cloud.md`), then build and run the tests against it.
+Optimum is not downloadable from a fixed address. Configure a checksum-pinned ZIP overlay for each version and runner OS to add Optimum to the weekly compatibility matrix or to a mod's reusable CI. See [Compatibility](compatibility.md) and [Templates](templates.md). Manual installs and the Optimum-specific scenario attributes continue to work.

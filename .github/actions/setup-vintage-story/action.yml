@@ -8,6 +8,14 @@ inputs:
   version:
     description: The game version, such as 1.22.7 or 1.22.0-rc.3.
     required: true
+  build:
+    description: Game build identifier (vanilla, optimum, or a custom identifier).
+    required: false
+    default: "vanilla"
+  build-sources:
+    description: JSON mapping build/version/runner OS to HTTPS ZIP URL and SHA-256.
+    required: false
+    default: "{}"
   cache:
     description: Whether to cache the install between runs.
     required: false
@@ -48,16 +56,22 @@ runs:
       env:
         VS_VERSION: ${{ inputs.version }}
         VS_CHANNEL: ${{ inputs.channel }}
+        GAME_BUILD: ${{ inputs.build }}
       run: |
         if ! [[ "$VS_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
           echo "::error::'$VS_VERSION' is not a Vintage Story version such as 1.22.7."
           exit 1
         fi
+        if ! [[ "$GAME_BUILD" =~ ^[a-z0-9][a-z0-9_-]{0,63}$ ]]; then
+          echo "::error::Invalid game build identifier."
+          exit 1
+        fi
         channel="$VS_CHANNEL"
         if [ -z "$channel" ]; then
-          case "$VS_VERSION" in *-rc*|*-pre*) channel=unstable ;; *) channel=stable ;; esac
+          case "$VS_VERSION" in *-*) channel=unstable ;; *) channel=stable ;; esac
         fi
-        echo "path=$RUNNER_TEMP/vintagestory/$VS_VERSION" >> "$GITHUB_OUTPUT"
+        suffix=""; [ "$GAME_BUILD" = vanilla ] || suffix="/$GAME_BUILD"
+        echo "path=$RUNNER_TEMP/vintagestory/$VS_VERSION$suffix" >> "$GITHUB_OUTPUT"
         echo "channel=$channel" >> "$GITHUB_OUTPUT"
 
     - name: Choose the world preset cache folder
@@ -65,17 +79,21 @@ runs:
       shell: bash
       env:
         VS_VERSION: ${{ inputs.version }}
-      run: echo "path=$RUNNER_TEMP/pharos-cache/$VS_VERSION" >> "$GITHUB_OUTPUT"
+        GAME_BUILD: ${{ inputs.build }}
+      run: |
+        suffix=""; [ "$GAME_BUILD" = vanilla ] || suffix="/$GAME_BUILD"
+        echo "path=$RUNNER_TEMP/pharos-cache/$VS_VERSION$suffix" >> "$GITHUB_OUTPUT"
 
     - name: Cache Pharos world presets
       uses: actions/cache@v4
+      if: inputs.build == 'vanilla'
       with:
         path: ${{ steps.preset-cache-root.outputs.path }}
         key: pharos-world-presets-${{ runner.os }}-${{ inputs.version }}-schema1
 
     - name: Cache Vintage Story
       id: cache
-      if: inputs.cache == 'true'
+      if: inputs.cache == 'true' && inputs.build == 'vanilla'
       uses: actions/cache@v4
       with:
         path: ${{ steps.where.outputs.path }}
@@ -113,6 +131,18 @@ runs:
         Copy-Item -Path "$source\*" -Destination $env:VS_DIR -Recurse -Force
         Remove-Item -Recurse -Force $stage, "$env:RUNNER_TEMP\vs_setup.exe", "$env:RUNNER_TEMP\innoextract.exe" -ErrorAction SilentlyContinue
 
+    - name: Apply the game build overlay
+      if: inputs.build != 'vanilla'
+      shell: bash
+      env:
+        GAME_BUILD: ${{ inputs.build }}
+        BUILD_SOURCES: ${{ inputs.build-sources }}
+        VS_DIR: ${{ steps.where.outputs.path }}
+        VS_VERSION: ${{ inputs.version }}
+      run: |
+        python "$GITHUB_ACTION_PATH/../../../scripts/game_builds.py" --build "$GAME_BUILD" \
+          --version "$VS_VERSION" --os "$RUNNER_OS" --install "$VS_DIR" --sources "$BUILD_SOURCES"
+
     - name: Check the install
       shell: bash
       env:
@@ -123,6 +153,9 @@ runs:
           exit 1
         fi
         echo "VINTAGE_STORY=$VS_DIR" >> "$GITHUB_ENV"
+        if [ "${{ inputs.build }}" != vanilla ]; then
+          echo "PHAROS_GAME_BUILD=${{ inputs.build }}" >> "$GITHUB_ENV"
+        fi
         echo "PHAROS_CACHE=${{ steps.preset-cache-root.outputs.path }}" >> "$GITHUB_ENV"
         if [ "$RUNNER_OS" = "Linux" ]; then
           echo "LD_LIBRARY_PATH=$VS_DIR/Lib:$VS_DIR${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" >> "$GITHUB_ENV"

@@ -27,6 +27,14 @@ on:
         description: An optional JSON array or auto (supported versions and latest prerelease). Overrides game-version.
         type: string
         default: ""
+      builds:
+        description: JSON list of game build identifiers.
+        type: string
+        default: '["vanilla"]'
+      build-sources:
+        description: JSON mapping build/version/runner OS to checksum-pinned ZIP overlays.
+        type: string
+        default: '{}'
       os:
         description: A JSON list of runners, such as '["ubuntu-latest", "windows-latest"]'.
         type: string
@@ -92,6 +100,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       versions: ${{ steps.versions.outputs.versions }}
+      builds: ${{ steps.versions.outputs.builds }}
     steps:
       - name: Require the reusable workflow's identity
         env:
@@ -110,6 +119,7 @@ jobs:
           ref: ${{ job.workflow_sha }}
           sparse-checkout: |
             scripts/plan_game_versions.py
+            scripts/game_builds.py
             scripts/compatibility-supported-versions.json
           sparse-checkout-cone-mode: false
           persist-credentials: false
@@ -119,17 +129,19 @@ jobs:
         env:
           GAME_VERSION: ${{ inputs.game-version }}
           GAME_VERSIONS: ${{ inputs.game-versions }}
+          BUILDS: ${{ inputs.builds }}
         run: |
           set -euo pipefail
           selection="$GAME_VERSIONS"
           if [ -z "$selection" ]; then
             selection=$(jq -cn --arg version "$GAME_VERSION" '[$version]')
           fi
-          versions=$(python3 scripts/plan_game_versions.py --config scripts/compatibility-supported-versions.json --mode mod --selection "$selection")
+          versions=$(python3 scripts/plan_game_versions.py --config scripts/compatibility-supported-versions.json --mode mod --selection "$selection" --details | jq -c .versions)
+          echo "builds=$(python3 scripts/game_builds.py --builds "$BUILDS")" >> "$GITHUB_OUTPUT"
           echo "versions=$versions" >> "$GITHUB_OUTPUT"
 
   test:
-    name: ${{ inputs.game-versions == '' && format('Pharos ({0})', matrix.os) || format('Pharos ({0}, {1})', matrix.os, matrix.vs) }}
+    name: ${{ inputs.game-versions == '' && matrix.build == 'vanilla' && format('Pharos ({0})', matrix.os) || format('Pharos ({0}, {1}, {2})', matrix.os, matrix.vs, matrix.build) }}
     needs: plan
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
@@ -138,6 +150,7 @@ jobs:
       matrix:
         os: ${{ fromJSON(inputs.os) }}
         vs: ${{ fromJSON(needs.plan.outputs.versions) }}
+        build: ${{ fromJSON(needs.plan.outputs.builds) }}
     defaults:
       run:
         shell: bash
@@ -172,7 +185,9 @@ jobs:
           repository: ${{ job.workflow_repository }}
           ref: ${{ job.workflow_sha }}
           path: .pharos-ci
-          sparse-checkout: .github/actions
+          sparse-checkout: |
+            .github/actions
+            scripts
           persist-credentials: false
 
       - name: Setup .NET
@@ -184,6 +199,8 @@ jobs:
         uses: ./.pharos-ci/.github/actions/setup-vintage-story
         with:
           version: ${{ matrix.vs }}
+          build: ${{ matrix.build }}
+          build-sources: ${{ inputs.build-sources }}
 
       - name: Download Pharos packages
         if: inputs.packages != ''
@@ -247,8 +264,8 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ github.workspace }}/pharos-history
-          key: pharos-history-${{ matrix.os }}-${{ matrix.vs }}-${{ inputs.test-project }}-${{ inputs.artifact-name }}#${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: pharos-history-${{ matrix.os }}-${{ matrix.vs }}-${{ inputs.test-project }}-${{ inputs.artifact-name }}#
+          key: pharos-history-${{ matrix.os }}-${{ matrix.vs }}-${{ matrix.build }}-${{ inputs.test-project }}-${{ inputs.artifact-name }}#${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: pharos-history-${{ matrix.os }}-${{ matrix.vs }}-${{ matrix.build }}-${{ inputs.test-project }}-${{ inputs.artifact-name }}#
 
       - name: Test
         env:
@@ -285,7 +302,7 @@ jobs:
         if: always() && inputs.upload-artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ inputs.artifact-name }}-${{ matrix.os }}-${{ inputs.game-versions != '' && format('{0}-', matrix.vs) || '' }}${{ github.run_attempt }}
+          name: ${{ inputs.artifact-name }}-${{ matrix.os }}-${{ inputs.game-versions != '' && format('{0}-', matrix.vs) || '' }}${{ matrix.build != 'vanilla' && format('{0}-', matrix.build) || '' }}${{ github.run_attempt }}
           path: ${{ github.workspace }}/pharos-results
           if-no-files-found: ignore
           retention-days: 14
