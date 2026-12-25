@@ -61,14 +61,21 @@ public sealed class ScenarioEngineTests
     [Fact]
     public async Task CancellingTheRequest_ReachesTheBodyAndStopsItsWatchdog()
     {
-        // The engine pumps the body on the calling thread: the cancellation is armed before the call.
-        using CancellationTokenSource cancel = new(TimeSpan.FromMilliseconds(200));
+        using CancellationTokenSource cancel = new();
         Bodies.SawCancellation = false;
         Stopwatch watch = Stopwatch.StartNew();
         ScenarioExecutionResult result = await ScenarioEngine.ExecuteAsync(Request(nameof(Bodies.WaitsForCancellation)) with
         {
             TimeoutMs = 120_000,
             CancellationToken = cancel.Token,
+            BodyInvoker = instance =>
+            {
+                // Cancel only after the body has registered its wait. A timer armed before
+                // execution depends on runner scheduling and can cancel before the body starts.
+                Task body = ((Bodies)instance).WaitsForCancellation();
+                cancel.Cancel();
+                return body;
+            },
         });
 
         // Before the request's token reached the body, it waited for the two-minute watchdog.
