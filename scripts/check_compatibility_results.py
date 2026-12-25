@@ -60,7 +60,7 @@ def validate_coverage(
 
 
 def main(args: list[str]) -> int:
-    if len(args) != 3:
+    if len(args) not in (3, 4):
         print(
             "Usage: check_compatibility_results.py <expected-versions.json> "
             "<required-versions.json> <results-directory>",
@@ -75,11 +75,25 @@ def main(args: list[str]) -> int:
             raise ValueError("expected versions must be a nonempty JSON string array")
         if not isinstance(required, list) or not all(isinstance(item, str) for item in required) or not required:
             raise ValueError("required versions must be a nonempty JSON string array")
-        paths = sorted(Path(args[2]).glob("result-*.json"))
+        paths = sorted(Path(args[2]).rglob("result-*.json"))
         if not paths:
             raise ValueError("no compatibility result files were found")
         results = read_results(str(path) for path in paths)
-        failures, _ = validate_coverage(results, expected, required)
+        if len(args) == 4:
+            from game_builds import builds_list
+            builds = builds_list(args[3])
+            if "vanilla" not in builds:
+                raise ValueError("compatibility requires vanilla")
+            unexpected_builds = {result.get("game_build", "vanilla") for result in results} - set(builds)
+            if unexpected_builds:
+                raise ValueError(f"unexpected builds: {unexpected_builds}")
+            for build in builds:
+                validate_coverage([r for r in results if r.get("game_build", "vanilla") == build],
+                                  expected, required if build == "vanilla" else [])
+            vanilla = [r for r in results if r.get("game_build", "vanilla") == "vanilla"]
+            failures, _ = validate_coverage(vanilla, expected, required)
+        else:
+            failures, _ = validate_coverage(results, expected, required)
     except (OSError, json.JSONDecodeError, ValueError) as error:
         print(f"Invalid compatibility result: {error}", file=sys.stderr)
         return 2
@@ -100,7 +114,7 @@ def main(args: list[str]) -> int:
     optional_failures = [
         result
         for result in results
-        if result["version"] not in required
+        if (result["version"] not in required or result.get("game_build", "vanilla") != "vanilla")
         and (result["status"] != "pass" or result["contracts_status"] != "pass" or result["required_unverified_count"] > 0)
     ]
     for result in optional_failures:

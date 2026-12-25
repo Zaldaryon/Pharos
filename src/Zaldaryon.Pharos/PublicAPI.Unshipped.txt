@@ -3102,3 +3102,34 @@ Zaldaryon.Pharos.Server.SaplingReading.SaplingReading() -> void
 Zaldaryon.Pharos.Server.SaplingReading.SaplingReading(string! BlockCode, string! Stage, double GrowthAtHours) -> void
 Zaldaryon.Pharos.Server.SaplingReading.Stage.get -> string!
 Zaldaryon.Pharos.Server.SaplingReading.Stage.init -> void
+Zaldaryon.Pharos.Platform.ReflectedMember
+Zaldaryon.Pharos.Platform.ReflectedMember.<Clone>$() -> Zaldaryon.Pharos.Platform.ReflectedMember!
+Zaldaryon.Pharos.Platform.ReflectedMember.Assembly.get -> string!
+Zaldaryon.Pharos.Platform.ReflectedMember.Assembly.init -> void
+Zaldaryon.Pharos.Platform.ReflectedMember.Deconstruct(out string! Assembly, out string! Type, out string! Member, out System.Collections.Generic.IReadOnlyList<string!>! Drivers) -> void
+Zaldaryon.Pharos.Platform.ReflectedMember.Drivers.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.Platform.ReflectedMember.Drivers.init -> void
+Zaldaryon.Pharos.Platform.ReflectedMember.Equals(Zaldaryon.Pharos.Platform.ReflectedMember? other) -> bool
+Zaldaryon.Pharos.Platform.ReflectedMember.Member.get -> string!
+Zaldaryon.Pharos.Platform.ReflectedMember.Member.init -> void
+Zaldaryon.Pharos.Platform.ReflectedMember.ReflectedMember(string! Assembly, string! Type, string! Member, System.Collections.Generic.IReadOnlyList<string!>! Drivers) -> void
+Zaldaryon.Pharos.Platform.ReflectedMember.Type.get -> string!
+Zaldaryon.Pharos.Platform.ReflectedMember.Type.init -> void
+Zaldaryon.Pharos.Platform.ReflectedMembers
+Zaldaryon.Pharos.XUnit.GameBuild
+Zaldaryon.Pharos.XUnit.GameBuild.Optimum = 2 -> Zaldaryon.Pharos.XUnit.GameBuild
+Zaldaryon.Pharos.XUnit.GameBuild.Vanilla = 1 -> Zaldaryon.Pharos.XUnit.GameBuild
+Zaldaryon.Pharos.XUnit.GameBuildGate
+Zaldaryon.Pharos.XUnit.RequireBuildAttribute
+Zaldaryon.Pharos.XUnit.RequireBuildAttribute.Reason.get -> string?
+Zaldaryon.Pharos.XUnit.RequireBuildAttribute.Reason.set -> void
+Zaldaryon.Pharos.XUnit.RequireBuildAttribute.RequireBuildAttribute(Zaldaryon.Pharos.XUnit.GameBuild builds, params string![]! alternatives) -> void
+Zaldaryon.Pharos.XUnit.RequireBuildAttribute.RequireBuildAttribute(string! build, params string![]! alternatives) -> void
+override Zaldaryon.Pharos.Platform.ReflectedMember.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Platform.ReflectedMember.GetHashCode() -> int
+override Zaldaryon.Pharos.Platform.ReflectedMember.ToString() -> string!
+static Zaldaryon.Pharos.Platform.ReflectedMember.operator !=(Zaldaryon.Pharos.Platform.ReflectedMember? left, Zaldaryon.Pharos.Platform.ReflectedMember? right) -> bool
+static Zaldaryon.Pharos.Platform.ReflectedMember.operator ==(Zaldaryon.Pharos.Platform.ReflectedMember? left, Zaldaryon.Pharos.Platform.ReflectedMember? right) -> bool
+static Zaldaryon.Pharos.Platform.ReflectedMembers.All.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Platform.ReflectedMember!>!
+static Zaldaryon.Pharos.XUnit.GameBuildGate.Loaded.get -> string!
+static Zaldaryon.Pharos.XUnit.GameBuildGate.SkipReasonFor(System.Type! testClass, System.Reflection.MethodInfo! method, string! build) -> string?

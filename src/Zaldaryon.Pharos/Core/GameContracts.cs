@@ -190,6 +190,8 @@ internal static class GameContractInspector
         return manifest;
     }
 
+    internal static IReadOnlyList<GameContract> ReflectedMembers => ToContracts(s_manifest.Value);
+
     private static List<GameContract> ToContracts(GameContractManifest manifest) => manifest.Contracts
         .Select(entry => new GameContract(
             entry.AssemblyName,

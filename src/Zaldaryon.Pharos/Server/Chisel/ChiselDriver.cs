@@ -22,7 +22,8 @@ public sealed record ChiselState(VoxelShape Voxels, IReadOnlyList<ChiselMaterial
 
 /// <summary>
 /// Chiseled blocks: converts a block, carves and adds voxels with the packets a player's chisel sends, so the server
-/// checks access, pick range, tool mode and material quantities, and rotates a block as a schematic does.
+/// checks access, tool mode and material quantities. Pharos checks picking range before sending edits. Rotation uses
+/// the game's schematic transform.
 /// </summary>
 public sealed class ChiselDriver
 {
@@ -147,6 +148,7 @@ public sealed class ChiselDriver
         {
             IServerPlayer byPlayer = RequirePlayer(player);
             ItemSlot chisel = RequireChisel(byPlayer);
+            RequirePickingRange(byPlayer, at);
             IInventory inventory = byPlayer.InventoryManager.GetHotbarInventory();
             int found = -1;
             for (int i = 0; i < inventory.Count; i++)
@@ -163,6 +165,7 @@ public sealed class ChiselDriver
         ChiselState state = before;
         try
         {
+            _host.RunOnGameThread(() => RequirePickingRange(RequirePlayer(player), at));
             player.Bot.SendToolMode(mode, at);
             for (int tick = 0; tick < MaxTicksPerBatch; tick++)
             {
@@ -233,7 +236,9 @@ public sealed class ChiselDriver
 
         (ChiselState state, int mode) = _host.RunOnGameThread(() =>
         {
-            ItemSlot chisel = RequireChisel(RequirePlayer(player));
+            IServerPlayer byPlayer = RequirePlayer(player);
+            ItemSlot chisel = RequireChisel(byPlayer);
+            RequirePickingRange(byPlayer, at);
             return (ReadOnGameThread(Api.World, at), ToolMode(chisel, size));
         });
 
@@ -265,6 +270,7 @@ public sealed class ChiselDriver
             {
                 IServerPlayer byPlayer = RequirePlayer(player);
                 ItemSlot chisel = RequireChisel(byPlayer);
+                RequirePickingRange(byPlayer, at);
                 if (byPlayer.WorldData.CurrentGameMode == EnumGameMode.Creative) return MaxEditsPerBatch;
                 int durability = chisel.Itemstack!.Collectible.GetRemainingDurability(chisel.Itemstack);
                 return durability > 0 ? durability : MaxEditsPerBatch;
@@ -353,6 +359,23 @@ public sealed class ChiselDriver
 
     private static IServerPlayer RequirePlayer(ServerTestPlayer player) =>
         player.Player ?? throw new InvalidOperationException($"{player.PlayerUID} has not joined the server.");
+
+    // Vintage Story 1.22.0 accepts chisel edits even when no part of the block is within reach.
+    // Leave precise hit validation to the server; reject a block whose nearest point is too far away.
+    private static void RequirePickingRange(IServerPlayer player, BlockPos position)
+    {
+        var entity = player.Entity;
+        double eyeX = entity.Pos.X + entity.LocalEyePos.X;
+        double eyeY = entity.Pos.Y + entity.LocalEyePos.Y;
+        double eyeZ = entity.Pos.Z + entity.LocalEyePos.Z;
+        double dx = eyeX - Math.Clamp(eyeX, position.X, position.X + 1.0);
+        double dy = eyeY - Math.Clamp(eyeY, position.Y, position.Y + 1.0);
+        double dz = eyeZ - Math.Clamp(eyeZ, position.Z, position.Z + 1.0);
+        double range = player.WorldData.PickingRange;
+        if (entity.Pos.Dimension != position.dimension || !double.IsFinite(range) || range < 0 ||
+            !(dx * dx + dy * dy + dz * dz <= range * range))
+            throw new InvalidOperationException($"The chiseled block at {position} is outside the player's picking range.");
+    }
 
     // What the client checks before it sends a chisel packet: the server's packet handler does not.
     private static ItemSlot RequireChisel(IServerPlayer player)
