@@ -20,7 +20,8 @@ public sealed class EntitySurfaceInventoryTests : ServerScenarioBase
     {
         JObject manifest = JObject.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "entity-surface-manifest.json")));
         string gameVersion = manifest["gameVersion"]!.Value<string>()!;
-        Assert.Equal(GameVersion.ShortGameVersion, gameVersion);
+        // The manifest records the reference game version. Compare the actual runtime surface on every tested version.
+        Assert.False(string.IsNullOrWhiteSpace(gameVersion));
 
         EnsureSpecialTaskRegistrationsLoaded();
 
@@ -133,7 +134,7 @@ public sealed class EntitySurfaceInventoryTests : ServerScenarioBase
         string[] missing = expected.Except(actual, StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();
         string[] added = actual.Except(expected, StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();
         Assert.True(missing.Length == 0 && added.Length == 0,
-            $"{label} differs from the Vintage Story {expectedGameVersion} manifest. Missing: [{string.Join("; ", missing)}]. Added: [{string.Join("; ", added)}].");
+            $"{label} in Vintage Story {GameVersion.ShortGameVersion} differs from the {expectedGameVersion} manifest. Missing: [{string.Join("; ", missing)}]. Added: [{string.Join("; ", added)}].");
     }
 
     private static void AssertDictionary(string label, IReadOnlyDictionary<string, string> expected, IReadOnlyDictionary<string, string> actual, string expectedGameVersion)
@@ -146,7 +147,7 @@ public sealed class EntitySurfaceInventoryTests : ServerScenarioBase
             .Select(key => $"{key}: expected {expected[key]}, actual {actual[key]}")
             .ToArray();
         Assert.True(missing.Length == 0 && added.Length == 0 && changed.Length == 0,
-            $"{label} differs from the Vintage Story {expectedGameVersion} manifest. Missing: [{string.Join("; ", missing)}]. Added: [{string.Join("; ", added)}]. Changed: [{string.Join("; ", changed)}].");
+            $"{label} in Vintage Story {GameVersion.ShortGameVersion} differs from the {expectedGameVersion} manifest. Missing: [{string.Join("; ", missing)}]. Added: [{string.Join("; ", added)}]. Changed: [{string.Join("; ", changed)}].");
     }
 
     private static InvalidOperationException RuntimeApiMismatch(string detail) =>

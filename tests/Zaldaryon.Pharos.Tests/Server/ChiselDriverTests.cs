@@ -103,7 +103,7 @@ public sealed class ChiselDriverTests : ServerScenarioBase
     }
 
     [ServerScenario]
-    public async Task CarveAsync_ReportsTheServersRefusalOutOfReach()
+    public async Task CarveAsync_RefusesAnOutOfReachBlock()
     {
         ServerTestPlayer player = await Chiseler();
         BlockPos pos = Near(player).AddCopy(12, 0, 0);
@@ -112,8 +112,25 @@ public sealed class ChiselDriverTests : ServerScenarioBase
         InvalidOperationException refused = await Assert.ThrowsAsync<InvalidOperationException>(
             () => Server.Chisel.CarveAsync(player, pos, VoxelShape.Box(0, 0, 0, 0, 0, 0)));
 
-        Assert.Contains("did not make the edit", refused.Message, StringComparison.Ordinal);
+        Assert.Contains("outside the player's picking range", refused.Message, StringComparison.Ordinal);
         Assert.Equal(4096, Server.Chisel.Read(pos).Voxels.Count);
+    }
+
+    [ServerScenario]
+    public async Task AddMaterialAsync_RefusesAnOutOfReachBlockWithoutTakingTheMaterial()
+    {
+        ServerTestPlayer player = await Chiseler();
+        BlockPos pos = Near(player).AddCopy(12, 0, 0);
+        Server.Chisel.Make(pos, Granite);
+        Put(player, p => p.InventoryManager.GetHotbarInventory()[1]!, Basalt, 2);
+
+        InvalidOperationException refused = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => Server.Chisel.AddMaterialAsync(player, pos, Basalt));
+
+        Assert.Contains("outside the player's picking range", refused.Message, StringComparison.Ordinal);
+        Assert.Single(Server.Chisel.Read(pos).Materials);
+        Assert.Equal(2, Server.RunOnGameThread(() => player.Player!.InventoryManager.GetHotbarInventory()[1]!.StackSize));
+        Assert.True(Server.RunOnGameThread(() => player.Player!.InventoryManager.MouseItemSlot.Empty));
     }
 
     [ServerScenario]

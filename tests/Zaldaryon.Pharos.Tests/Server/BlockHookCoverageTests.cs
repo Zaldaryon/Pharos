@@ -78,7 +78,8 @@ public sealed class BlockHookCoverageTests : ServerScenarioBase
     {
         JObject manifest = JObject.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "block-hook-manifest.json")));
         string gameVersion = manifest["gameVersion"]!.Value<string>()!;
-        Assert.Equal(GameVersion.ShortGameVersion, gameVersion);
+        // The manifest records the reference game version. Compare the actual runtime surface on every tested version.
+        Assert.False(string.IsNullOrWhiteSpace(gameVersion));
 
         JArray members = manifest["blockMembers"]!.Value<JArray>()!;
         AssertSet("Block virtual members", members.Where(row => row!["declaringType"]!.Value<string>() == "Block").Select(row => row!["signature"]!.Value<string>()!), VirtualMemberSignatures(typeof(Block)), gameVersion);
@@ -509,7 +510,7 @@ public sealed class BlockHookCoverageTests : ServerScenarioBase
         string[] missing = expected.Except(actual, StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();
         string[] added = actual.Except(expected, StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();
         Assert.True(missing.Length == 0 && added.Length == 0,
-            $"{label} differs from the Vintage Story {expectedGameVersion} manifest. Missing: [{string.Join("; ", missing)}]. Added: [{string.Join("; ", added)}].");
+            $"{label} in Vintage Story {GameVersion.ShortGameVersion} differs from the {expectedGameVersion} manifest. Missing: [{string.Join("; ", missing)}]. Added: [{string.Join("; ", added)}].");
     }
 
     private static long CallCount(object probe, string signature)
