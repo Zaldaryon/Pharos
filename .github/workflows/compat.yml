@@ -183,9 +183,17 @@ jobs:
           mkdir -p out
           dotnet "$RUNNER_TEMP/contract-cli/Zaldaryon.Pharos.Cli.dll" doctor --contracts-reference "$RUNNER_TEMP/contract-reference" --game "$VINTAGE_STORY" --contracts-only --json > "contract-${{ matrix.vs }}-${{ matrix.build }}.json"
 
+      - name: Warm cached survival world presets
+        id: fixtures
+        if: steps.build.outcome == 'success' && steps.cli.outcome == 'success'
+        continue-on-error: true
+        run: |
+          pharos fixture --preset survival-flat --game "$VINTAGE_STORY"
+          pharos fixture --preset survival-standard-small --game "$VINTAGE_STORY"
+
       - name: Live suite
         id: test
-        if: steps.build.outcome == 'success' && steps.cli.outcome == 'success'
+        if: steps.build.outcome == 'success' && steps.cli.outcome == 'success' && steps.fixtures.outcome == 'success'
         continue-on-error: true
         run: |
           mkdir -p out
@@ -200,7 +208,7 @@ jobs:
           API_OUTCOME: ${{ steps.api.outcome }}
           BUILD: ${{ steps.build.outcome }}
           CONTRACTS: ${{ steps.contracts.outcome }}
-          TEST: ${{ steps.cli.outcome == 'failure' && 'failure' || steps.test.outcome }}
+          TEST: ${{ (steps.cli.outcome == 'failure' || steps.fixtures.outcome == 'failure') && 'failure' || steps.test.outcome }}
         run: |
           passed=0; failed=0; skipped=0; failures="[]"
           contracts_status="not run"; contract_summary=""; contract_reference_version="unknown"; contract_failures=""; required_unverified_count=0
@@ -247,6 +255,7 @@ jobs:
             api-${{ matrix.vs }}-${{ matrix.build }}.json
             contract-${{ matrix.vs }}-${{ matrix.build }}.json
             out/live.trx
+            tests/Snapshots/Baselines/live/*.received.*
           if-no-files-found: ignore
           retention-days: 30
 
