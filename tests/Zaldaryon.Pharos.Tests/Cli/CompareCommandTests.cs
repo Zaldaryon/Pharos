@@ -45,6 +45,67 @@ public class CompareCommandTests : IDisposable
     private static MetricComparison Row(ComparisonResult result, string name) =>
         result.Metrics.Single(metric => metric.Name == name);
 
+    [Fact]
+    public void Model_SeededMetricsCompareTrialsWithoutCountingIdenticalRepeatsTwice()
+    {
+        const string name = "balance.bakery.items_per_hour";
+        MetricSummary low = S("seeded", "neutral", 2) with { SeedIds = [1, 2, 3, 4, 5, 6], SeedSamples = [1, 2, 3, 4, 5, 6] };
+        MetricSummary high = S("seeded", "neutral", 20) with { SeedIds = [1, 2, 3, 4, 5, 6], SeedSamples = [20, 21, 22, 23, 24, 25] };
+        ScenarioRunManifest baseline = M(T("Bakery", metrics: (name, low)));
+        ScenarioRunManifest candidate = M(T("Bakery", metrics: (name, high)));
+        MetricComparison row = Row(Build([baseline, baseline], [candidate, candidate]), name);
+        Assert.Equal(6, row.BaselineSamples);
+        Assert.Equal(6, row.CandidateSamples);
+        Assert.Equal(3.5, row.Baseline);
+        Assert.Equal(22.5, row.Candidate);
+        Assert.Equal(MetricVerdict.Changed, row.Verdict);
+        Assert.Equal(MetricVerdict.Unchanged, Row(Build([baseline], [baseline]), name).Verdict);
+    }
+
+    [Fact]
+    public void Model_PairedSeedsDetectConsistentShiftDespiteBetweenSeedVariation()
+    {
+        const string name = "balance.paired.production.items_per_hour.game:bread";
+        MetricSummary baseline = S("seeded", "neutral", 0) with
+        {
+            Unit = "items/game-hour", SeedIds = [1, 2, 3, 4, 5, 6],
+            SeedSamples = [10, 100, 200, 300, 400, 500]
+        };
+        MetricSummary candidate = baseline with { SeedSamples = [15, 105, 205, 305, 405, 505] };
+        ScenarioRunManifest a = M(T("Pair", metrics: (name, baseline)));
+        ScenarioRunManifest b = M(T("Pair", metrics: (name, candidate)));
+        MetricComparison row = Row(Build([a, a], [b, b]), name);
+        Assert.Equal(MetricVerdict.Changed, row.Verdict);
+        Assert.Equal(5, row.Delta);
+        Assert.Equal(0.03125, row.PValue);
+        Assert.Equal(5, row.ConfidenceLow);
+        Assert.Equal(5, row.ConfidenceHigh);
+        Assert.Equal(6, row.BaselineSamples);
+    }
+
+    [Fact]
+    public void Model_SeededMetricsWithoutIdentitiesAreInconclusive()
+    {
+        const string name = "balance.unknown.crop";
+        MetricSummary a = S("seeded", "neutral", 0) with { SeedSamples = [1, 2, 3, 4, 5, 6] };
+        MetricSummary b = a with { SeedSamples = [20, 21, 22, 23, 24, 25] };
+        MetricComparison row = Row(Build([M(T("Crop", metrics: (name, a)))], [M(T("Crop", metrics: (name, b)))]), name);
+        Assert.Equal(MetricVerdict.Inconclusive, row.Verdict);
+        Assert.Null(row.PValue);
+    }
+
+    [Fact]
+    public void Model_RejectsMismatchedSeedIdentityAcrossRepeats()
+    {
+        const string name = "balance.paired.crop";
+        MetricSummary baseline = S("seeded", "neutral", 0) with { SeedIds = [1, 2], SeedSamples = [1, 2] };
+        MetricSummary candidate = baseline with { SeedIds = [2, 3] };
+        ScenarioRunManifest a = M(T("Pair", metrics: (name, baseline)));
+        ScenarioRunManifest b = M(T("Pair", metrics: (name, candidate)));
+        Assert.Throws<InvalidDataException>(() => Build([a, b], [a]));
+        Assert.Equal(MetricVerdict.Inconclusive, Row(Build([a], [b]), name).Verdict);
+    }
+
     // ---- options ----
 
     [Fact]

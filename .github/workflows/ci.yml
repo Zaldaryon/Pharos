@@ -76,8 +76,8 @@ jobs:
             if ! git diff --name-only "$BASE_SHA" "$HEAD_SHA" | grep -qvE '(\.md$|^docs/|^LICENSE$)'; then run=false; fi
           fi
           isolation_filter="FullyQualifiedName!~TheSmokeCommand_FailsWhenAModCatchesBlockedNetworkAccess&Category!=PerformanceGate&Category!=PerformanceGateSample"
-          filter="Category!=Soak&$isolation_filter"
-          [ "$full" = "true" ] || filter="Category!=Live&Category!=Benchmark&Category!=Soak&$isolation_filter"
+          filter="Category!=Soak&Category!=Balance&$isolation_filter"
+          [ "$full" = "true" ] || filter="Category!=Live&Category!=Benchmark&Category!=Soak&Category!=Balance&$isolation_filter"
           echo "run=$run" >> "$GITHUB_OUTPUT"
           echo "full=$full" >> "$GITHUB_OUTPUT"
           echo "filter=$filter" >> "$GITHUB_OUTPUT"
@@ -187,6 +187,14 @@ jobs:
           if [ "$FULL_CI" = "true" ]; then parallel=2; fi
           pharos run tests/Zaldaryon.Pharos.Tests --no-build --parallel "$parallel" --shard ${{ matrix.shard }}/${{ matrix.total }} $filter_arg --json artifacts/pharos/run-${{ matrix.shard }}.json --trx artifacts/pharos/shard-${{ matrix.shard }}.trx
 
+      - name: Run balance scenarios
+        if: needs.plan.outputs.full == 'true' && matrix.shard == 1
+        shell: bash
+        env:
+          VINTAGE_STORY: ${{ steps.vs.outputs.path }}
+          PHAROS_ARTIFACTS: ${{ github.workspace }}/artifacts/pharos
+        run: pharos run tests/Zaldaryon.Pharos.Tests --no-build --parallel 1 --filter "Category=Balance" --json artifacts/pharos/run-balance.json --trx artifacts/pharos/balance.trx
+
       - name: Run end-to-end performance gates
         if: needs.plan.outputs.full == 'true' && matrix.shard == 1
         env:
@@ -259,6 +267,8 @@ jobs:
           path: |
             ${{ github.workspace }}/artifacts/pharos/run-${{ matrix.shard }}.json
             ${{ github.workspace }}/artifacts/pharos/shard-${{ matrix.shard }}.trx
+            ${{ github.workspace }}/artifacts/pharos/run-balance.json
+            ${{ github.workspace }}/artifacts/pharos/balance.trx
           if-no-files-found: ignore
           retention-days: 7
 
@@ -463,6 +473,14 @@ jobs:
           if [ -n "$TEST_FILTER" ]; then filter_arg="--filter $TEST_FILTER"; fi
           pharos run tests/Zaldaryon.Pharos.Tests --no-build --parallel 2 --shard ${{ matrix.shard }}/${{ matrix.total }} $filter_arg --json artifacts/pharos/run-${{ matrix.shard }}.json --trx artifacts/pharos/shard-${{ matrix.shard }}.trx
 
+      - name: Run balance scenarios
+        if: needs.plan.outputs.full == 'true' && matrix.shard == 1
+        shell: bash
+        env:
+          VINTAGE_STORY: ${{ steps.vs.outputs.path }}
+          PHAROS_ARTIFACTS: ${{ github.workspace }}/artifacts/pharos
+        run: pharos run tests/Zaldaryon.Pharos.Tests --no-build --parallel 1 --filter "Category=Balance" --json artifacts/pharos/run-balance.json --trx artifacts/pharos/balance.trx
+
       - name: Upload shard results
         if: always()
         uses: actions/upload-artifact@v4
@@ -471,6 +489,8 @@ jobs:
           path: |
             ${{ github.workspace }}/artifacts/pharos/run-${{ matrix.shard }}.json
             ${{ github.workspace }}/artifacts/pharos/shard-${{ matrix.shard }}.trx
+            ${{ github.workspace }}/artifacts/pharos/run-balance.json
+            ${{ github.workspace }}/artifacts/pharos/balance.trx
           if-no-files-found: ignore
           retention-days: 7
 

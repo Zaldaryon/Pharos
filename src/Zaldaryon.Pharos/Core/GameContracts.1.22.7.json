@@ -145,6 +145,48 @@
     },
     {
       "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.GameContent.EntityBehaviorHarvestable",
+      "kind": "Property",
+      "memberName": "DropsGenerated",
+      "signatures": [
+        "public instance System.Boolean DropsGenerated { get public; set public; }"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.Balance.HarvestRoll"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.GameContent.EntityBehaviorHarvestable",
+      "kind": "Method",
+      "memberName": "GenerateDrops",
+      "signatures": [
+        "public instance System.Void GenerateDrops(Vintagestory.API.Common.IPlayer)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.Balance.HarvestRoll"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.GameContent.EntityBehaviorHarvestable",
+      "kind": "Property",
+      "memberName": "Inventory",
+      "signatures": [
+        "public instance Vintagestory.API.Common.InventoryBase Inventory { get public; }"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.Balance.HarvestRoll"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSEssentials",
       "typeName": "Vintagestory.GameContent.EntityBehaviorHealth",
       "kind": "Property",
       "memberName": "ActiveDoTEffects",
@@ -167,6 +209,20 @@
       ],
       "drivers": [
         "Zaldaryon.Pharos.Server.PlayerEntityState+HealthInternals.Restore"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.GameContent.EntityBehaviorHealth",
+      "kind": "Property",
+      "memberName": "Health",
+      "signatures": [
+        "public instance System.Single Health { get public; set public; }"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.Balance.Health"
       ],
       "required": true,
       "exactOverload": false

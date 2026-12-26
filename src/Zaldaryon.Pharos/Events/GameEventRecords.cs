@@ -265,6 +265,9 @@ public sealed record WorldSaved : GameEventRecord
 /// <param name="Entity">The entity, a live object.</param>
 public sealed record EntitySpawned(Entity Entity) : EntityEventRecord(Entity)
 {
+    /// <summary>The position at the moment of the spawn, not the entity's later position.</summary>
+    public Vec3d Position { get; } = Entity.Pos.XYZ.Clone();
+
     /// <inheritdoc/>
     public override string ToString() => $"{Prefix} EntitySpawned {Code} ({EntityId})";
 }

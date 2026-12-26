@@ -30,3 +30,6 @@ Zaldaryon.Pharos.XUnit.V3.VariantsAttribute.VariantsAttribute(System.Type! varia
 Zaldaryon.Pharos.XUnit.V3.VariantsAttribute.VariantsAttribute(params string![]! names) -> void
 override Zaldaryon.Pharos.XUnit.V3.VariantsAttribute.GetData(System.Reflection.MethodInfo! testMethod, Xunit.Sdk.DisposalTracker! disposalTracker) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyCollection<Xunit.ITheoryDataRow!>!>
 override Zaldaryon.Pharos.XUnit.V3.VariantsAttribute.SupportsDiscoveryEnumeration() -> bool
+Zaldaryon.Pharos.XUnit.V3.BalanceScenarioAttribute
+Zaldaryon.Pharos.XUnit.V3.BalanceScenarioAttribute.BalanceScenarioAttribute() -> void
+Zaldaryon.Pharos.XUnit.V3.BalanceScenarioAttribute.GetTraits() -> System.Collections.Generic.IReadOnlyCollection<System.Collections.Generic.KeyValuePair<string!, string!>>!
