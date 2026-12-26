@@ -49,9 +49,22 @@ public sealed class PharosRenderModSystem : ModSystem
             .HandleWith(_ =>
             {
                 _budgetTexture?.Dispose();
-                LoadedTexture texture = new LoadedTexture(api);
-                api.Render.LoadOrUpdateTextureFromBgra(new int[64 * 64], false, 0, ref texture);
-                _budgetTexture = texture;
+                _budgetTexture = null;
+                const int size = 64;
+                // This API takes its dimensions from the target LoadedTexture, not the array.
+                LoadedTexture texture = new LoadedTexture(api) { Width = size, Height = size };
+                try
+                {
+                    api.Render.LoadOrUpdateTextureFromBgra(new int[size * size], false, 0, ref texture);
+                    if (texture.TextureId == 0)
+                        throw new System.InvalidOperationException("The budget test texture was not allocated.");
+                    _budgetTexture = texture;
+                }
+                catch
+                {
+                    texture.Dispose();
+                    throw;
+                }
                 return TextCommandResult.Success();
             })
             .EndSubCommand();

@@ -132,14 +132,25 @@ public sealed class LiveClientBudgetTests : ClientServerScenarioBase
     [ClientServerScenario]
     public async Task Vram_AttributesARealModTextureToItsOwner()
     {
-        long baseline = Client!.Memory.Vram().BytesByMod.GetValueOrDefault("pharosrendermod");
-        await Client.Commands.ExecuteSuccessAsync(".pharosfx gpualloc");
+        const string mod = "pharosrendermod";
+        const long expectedBytes = 64 * 64 * 4;
+        VramSnapshot before = Client!.Memory.Vram();
+        long baseline = before.BytesByMod.GetValueOrDefault(mod);
         try
         {
-            Assert.True(Client.Memory.Vram().BytesByMod.GetValueOrDefault("pharosrendermod") >= baseline + 64 * 64 * 4);
+            await Client.Commands.ExecuteSuccessAsync(".pharosfx gpualloc");
+            VramSnapshot after = Client.Memory.Vram();
+            long ownedDelta = after.BytesByMod.GetValueOrDefault(mod) - baseline;
+            long textureDelta = after.BytesByKind[GlResourceKind.Texture] - before.BytesByKind[GlResourceKind.Texture];
+            string ownerDeltas = string.Join(", ", after.BytesByMod.Select(pair =>
+                $"{pair.Key}={pair.Value - before.BytesByMod.GetValueOrDefault(pair.Key)}"));
+            Assert.True(ownedDelta >= expectedBytes,
+                $"Expected at least {expectedBytes} bytes attributed to {mod}; actual delta {ownedDelta}; " +
+                $"texture delta {textureDelta}; unmeasured objects {before.UnmeasuredObjects}->{after.UnmeasuredObjects}; " +
+                $"owner deltas: {ownerDeltas}");
         }
         finally { await Client.Commands.ExecuteSuccessAsync(".pharosfx gpufree"); }
-        Assert.Equal(baseline, Client.Memory.Vram().BytesByMod.GetValueOrDefault("pharosrendermod"));
+        Assert.Equal(baseline, Client.Memory.Vram().BytesByMod.GetValueOrDefault(mod));
     }
 
     [ClientServerScenario]
