@@ -201,6 +201,7 @@ internal sealed class ScenarioMetricsSession
             if (_automatic.HasFlag(Metric.Gl) && _client != null)
             {
                 CollectGl();
+                if (!timedOut && _client.IsEngineMode && !_client.IsDisposed) CollectGlStorage();
             }
 
             if (_automatic.HasFlag(Metric.Network) && _client is { IsEngineMode: true })
@@ -300,6 +301,20 @@ internal sealed class ScenarioMetricsSession
         _collector.Count("gl.textures.deleted", now.TextureDeletions - start.TextureDeletions, MetricDirection.LowerIsBetter);
         _collector.Count("gl.framebuffers.created", now.FramebufferAllocations - start.FramebufferAllocations, MetricDirection.LowerIsBetter);
         _collector.Count("gl.errors", now.Errors - start.Errors, MetricDirection.LowerIsBetter);
+    }
+
+    private void CollectGlStorage()
+    {
+        try
+        {
+            _collector.Publish(_client!.Atlases.Snapshot().Metrics());
+            _collector.Publish(_client.Memory.Vram().Metrics());
+        }
+        catch (InvalidOperationException ex)
+        {
+            _collector.Count("gl.storage.unavailable", 1, MetricDirection.LowerIsBetter);
+            Trace.TraceWarning($"Pharos could not collect GL storage: {ex.Message}");
+        }
     }
 
     private void CollectNetwork()

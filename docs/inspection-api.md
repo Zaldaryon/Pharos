@@ -318,6 +318,74 @@ FrameBaseline.Assert(measured, "pharos-baselines.json", "mymod.village.median", 
 - **Choosing a stat.** Allocations per frame hardly vary between machines, so they suit a tight tolerance. Times need a generous one, and a baseline written on a machine like the one that checks it.
 - **Several writers.** Updates take a lock other processes see, so parallel workers can update one file. `pharos benchmark --update-baselines` keeps the keys it does not own.
 
+## Client graphics budgets
+
+On an engine-mode client, `Client.Atlases.Snapshot()` reads the native block, item and
+entity atlas managers on the client thread. Each class reports `Pages`, `PageDetails`,
+`FillRatio`, `BytesByDomain` and `TexturesByDomain`. Page fill is the union of the
+texture rectangles reported by the game, divided by page pixels. It excludes packing gaps,
+mipmaps and driver overhead. Baked composites, variants and tiles have their baked asset codes;
+textures without a resolvable asset name are counted under `unattributed`. An aliased asset
+can appear under multiple domains, so do not add domain totals to estimate total page storage.
+`RuntimeAtlasesCreated` counts GL texture names created through the game's runtime atlas
+creation path since boot, including pages later discarded.
+
+`Client.Memory.Vram()` samples live GL object storage in the owning context. It reports
+`TotalBytes`, `BytesByKind` (buffers, textures and renderbuffers) and `BytesByMod`
+(the first loaded mod in the resource creation stack, otherwise `unattributed`). The
+tracker starts before the engine's first GL calls and follows creation, binding and deletion.
+The snapshot reads buffer sizes, texture mip and face dimensions, compression and component
+sizes, and renderbuffer sizes and samples; it restores the previous bindings. These are
+logical allocated bytes, not physical resident VRAM: driver padding, shared driver allocations
+and native calls outside the observed OpenTK bindings are not covered. Buffer textures alias
+buffer storage and are not double-counted. For resource names whose target cannot be identified,
+`UnmeasuredObjects` reports incomplete coverage rather than claiming zero bytes. A configured
+VRAM budget refuses incomplete measurements.
+
+Call `await Session.MeasureFramesAsync(300, gpu: true)` (or
+`Client.MeasureFramesAsync(300, gpu: true)`) for GPU timestamp pairs in addition to the
+existing CPU timing. `FrameMeasurement.Gpu` is null when not requested or when the driver does
+not provide timestamp counters. Its `Work`, `Stages` and `Renderers` use the same sample
+window as CPU timing. Stage intervals include their renderers; do not sum them with renderer
+intervals. Query names are allocated before the window, read after it and released even following
+cancellation. Very large windows are rejected rather than allocating unlimited queries. Timestamp
+intervals can include GPU queue/driver effects and are noisy, especially on software renderers.
+Do not use llvmpipe timings to infer hardware GPU throughput.
+
+`PharosAssert.WithinBudget(measurement, Client.Memory.Vram(), "mymod.village")`
+looks up a named limit in `pharos-baselines.json` using the measured testbed key.
+Use `PHAROS_TESTBED` to set an explicit identity consistently with metric history.
+There is no fallback from another testbed. Example configuration (illustrative thresholds,
+not calibrated project limits):
+
+```json
+{
+  "clientBudgets": {
+    "linux-x64-mesa-llvmpipe": {
+      "mymod.village": {
+        "atlasPages": 12,
+        "atlasFill": 0.95,
+        "vramMb": 512,
+        "gpuMsP95": 50
+      }
+    }
+  }
+}
+```
+
+`atlasPages` limits total pages, `atlasFill` the busiest page's occupied fraction,
+`vramMb` logical storage in MiB, and `gpuMsP95` the frame's GPU P95 in milliseconds.
+All limits are optional individually, but an empty budget is invalid. Supply
+`Client.Atlases.Snapshot()` explicitly to the assertion if using the CPU-only frame
+measurement and testing only atlas/storage limits. A missing required sample, invalid
+limit or mismatched testbed fails the assertion instead of silently passing.
+The repository starts with an empty client budget map until calibrated workloads supply limits.
+
+`Metric.Gl` records final atlas and storage metrics in scenario results. GPU timing is opt-in
+and automatically publishes its samples into the active metrics collector. The live
+`LiveClientBudgetTests` exercise native atlas allocation, GL storage allocation and resizing,
+mod ownership and real driver timestamp queries.
+
 ## GlCommandProxy
 
 

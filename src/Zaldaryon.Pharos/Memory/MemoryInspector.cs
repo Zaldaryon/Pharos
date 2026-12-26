@@ -79,6 +79,22 @@ public sealed class MemoryInspector
         return new GlResourceScope(owner, options ?? new GlResourceTrackingOptions());
     }
 
+    /// <summary>Samples storage of the engine client's live GL buffers, textures and renderbuffers.</summary>
+    /// <remarks>Logical storage, not physical VRAM residency. The query runs between frames on the client thread.</remarks>
+    public VramSnapshot Vram()
+    {
+        Core.HeadlessClient owner = Owner ?? throw new InvalidOperationException("This memory inspector belongs to no client.");
+        if (!owner.IsEngineMode) throw new InvalidOperationException("VRAM inspection requires an engine-mode client.");
+        return owner.RunOnClientThread(() =>
+        {
+            Graphics.GlMemoryTracker tracker = Graphics.GlMemoryTracker.Current
+                ?? throw new InvalidOperationException("The client's GL storage inventory is unavailable.");
+            string testbed = Environment.GetEnvironmentVariable("PHAROS_TESTBED") ?? owner.RendererInfo?.TestbedKey
+                ?? throw new InvalidOperationException("The client has no GL testbed identity.");
+            return tracker.Snapshot(testbed, Inspection.ModOwners.Of(owner.Client.api));
+        });
+    }
+
     private const string HarmonyId = "zaldaryon.pharos.memory";
 
     private readonly Harmony _harmony = new(HarmonyId);

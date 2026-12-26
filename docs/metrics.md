@@ -57,7 +57,7 @@ public void Forge_smelts_a_stack()
 | `Metric.Frame` | `frame.count`, `frame.time.ms` |
 | `Metric.Tick` | `server.ticks`, `server.tick.ms`, `tick.system.<ServerSystem>.ms`, `tick.listener.<target type>.ms` |
 | `Metric.Memory` | `memory.allocated.bytes`, `memory.heap.bytes`, `memory.gc0`, `memory.gc1`, `memory.gc2` |
-| `Metric.Gl` | `gl.drawcalls`, `gl.drawcalls.direct`, `gl.drawcalls.multi`, `gl.drawcalls.indirect`, `gl.buffers.created`, `gl.buffers.deleted`, `gl.textures.created`, `gl.textures.deleted`, `gl.framebuffers.created`, `gl.errors` |
+| `Metric.Gl` | Draw and resource counts; final `gl.atlas.*` and `gl.vram.*` snapshots; `gl.gpu.*.ms` samples when GPU timing is requested |
 | `Metric.Network` | `net.messages`, `net.bytes`, and `net.channel.<channel>.<direction>.packets` / `.bytes`, where direction is `sent` or `received` |
 | `Metric.World` | `world.chunks`, `world.mapchunks`, `world.regions`, `world.entities`, `world.blockentities`, `world.listeners`, and `world.entity.<code>` per entity code |
 | `Metric.Boot` | `boot.isolation.ms`, when the host was prepared or rolled back |
@@ -168,8 +168,10 @@ compact summaries, so `pharos run`, `pharos diff` and `pharos compare` read one 
 - Network metrics read the client's mod-channel log, on an engine-mode client. Fixture-mode
   clients have no mod network log and record no network metrics. Vanilla packet ids and
   server-side mod messages are not broken out by the automatic collector.
-- The GL collector reports command and resource counts; VRAM and texture-atlas pages are not part
-  of this schema yet.
+- The GL collector reports command and resource counts plus final engine-mode atlas and logical
+  VRAM storage snapshots. Request `MeasureFramesAsync(frames, gpu: true)` to record GPU timestamp
+  samples for the frame, stages and renderers. A missing GPU sample is not zero GPU time.
+  Compare GPU samples only within a matching testbed. See [client graphics budgets](inspection-api.md#client-graphics-budgets).
 - Per-system and per-listener tick times cover calls that happen while the scenario's tick
   collector is open. A scenario that also opens `MeasureFramesAsync` yields its tick collector to
   that measurement and records only custom metrics for that window.

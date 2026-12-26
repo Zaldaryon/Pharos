@@ -55,7 +55,7 @@ internal static class GlResourceHooks
                 foreach ((string family, GlResourceKind kind) in s_families)
                 {
                     foreach (MethodInfo method in gl.GetMethods(BindingFlags.Public | BindingFlags.Static)
-                        .Where(m => m.Name == "Gen" + family || m.Name == "Gen" + family + "s" || m.Name == "Delete" + family || m.Name == "Delete" + family + "s"))
+                        .Where(m => m.Name == "Gen" + family || m.Name == "Gen" + family + "s" || m.Name == "Delete" + family || m.Name == "Delete" + family + "s" || m.Name == "Create" + family || m.Name == "Create" + family + "s"))
                     {
                         if (Hook(method) is not { } hook)
                         {
@@ -89,7 +89,7 @@ internal static class GlResourceHooks
     // The patch for an overload's shape, or null for a shape left out.
     private static (HarmonyMethod? Prefix, HarmonyMethod? Postfix)? Hook(MethodInfo method)
     {
-        bool gen = method.Name.StartsWith("Gen", StringComparison.Ordinal);
+        bool gen = method.Name.StartsWith("Gen", StringComparison.Ordinal) || method.Name.StartsWith("Create", StringComparison.Ordinal);
         ParameterInfo[] parameters = method.GetParameters();
         string? name = (gen, parameters.Length) switch
         {
@@ -121,13 +121,14 @@ internal static class GlResourceHooks
         : type == typeof(uint*) ? "UIntPointer"
         : null;
 
-    private static bool Listening => GlResourceLedger.Live != null || GlCommandProxy.IsRecording;
+    private static bool Listening => GlResourceLedger.Live != null || GlCommandProxy.IsRecording || GlMemoryTracker.Current != null;
 
     private static void Created(MethodBase method, uint id)
     {
         GlResourceKind kind = s_kinds.GetValueOrDefault(method.Name);
         GlCommandProxy.OnResource(kind, created: true);
         GlResourceLedger.Live?.OnCreated(kind, id, Environment.CurrentManagedThreadId);
+        GlMemoryTracker.Current?.Created(kind, id);
     }
 
     private static void Deleted(MethodBase method, uint id)
@@ -135,6 +136,7 @@ internal static class GlResourceHooks
         GlResourceKind kind = s_kinds.GetValueOrDefault(method.Name);
         GlCommandProxy.OnResource(kind, created: false);
         GlResourceLedger.Live?.OnDeleted(kind, id, Environment.CurrentManagedThreadId);
+        GlMemoryTracker.Current?.Deleted(kind, id);
     }
 
     private static void GenOne(int __result, MethodBase __originalMethod)

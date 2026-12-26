@@ -15,6 +15,7 @@ public sealed class PharosRenderModSystem : ModSystem
 
     private ICoreClientAPI? _api;
     private CountingRenderer? _renderer;
+    private LoadedTexture? _budgetTexture;
     private int _ticks;
     private int _bareRenders;
 
@@ -40,6 +41,26 @@ public sealed class PharosRenderModSystem : ModSystem
             .HandleWith(args =>
             {
                 _renderer.Slow = (bool)args[0];
+                return TextCommandResult.Success();
+            })
+            .EndSubCommand();
+
+        command.BeginSubCommand("gpualloc")
+            .HandleWith(_ =>
+            {
+                _budgetTexture?.Dispose();
+                LoadedTexture texture = new LoadedTexture(api);
+                api.Render.LoadOrUpdateTextureFromBgra(new int[64 * 64], false, 0, ref texture);
+                _budgetTexture = texture;
+                return TextCommandResult.Success();
+            })
+            .EndSubCommand();
+
+        command.BeginSubCommand("gpufree")
+            .HandleWith(_ =>
+            {
+                _budgetTexture?.Dispose();
+                _budgetTexture = null;
                 return TextCommandResult.Success();
             })
             .EndSubCommand();
@@ -97,6 +118,13 @@ public sealed class PharosRenderModSystem : ModSystem
                 return TextCommandResult.Success();
             })
             .EndSubCommand();
+    }
+
+    public override void Dispose()
+    {
+        _budgetTexture?.Dispose();
+        _budgetTexture = null;
+        base.Dispose();
     }
 
     // The game compiles source mods without the reference assembly the API's List<T> comes from,

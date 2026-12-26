@@ -480,6 +480,10 @@ public sealed partial class ClientServerLoopbackSession : IDisposable
     public Task<Performance.FrameMeasurement> MeasureFramesAsync(int frames, float dt = 1f / 60f, int serverTicksPerFrame = 1, CancellationToken ct = default) =>
         Performance.FrameMeasurer.MeasureAsync(Client, NativeServer, frames, serverTicksPerFrame, token => StepAsync(dt, serverTicksPerFrame, token), ct);
 
+    /// <summary>Measures session frames and server ticks with optional GPU timestamps and a final atlas snapshot.</summary>
+    public Task<Performance.FrameMeasurement> MeasureFramesAsync(int frames, bool gpu, float dt = 1f / 60f, int serverTicksPerFrame = 1, CancellationToken ct = default) =>
+        Performance.FrameMeasurer.MeasureAsync(Client, NativeServer, frames, serverTicksPerFrame, token => StepAsync(dt, serverTicksPerFrame, token), ct, gpu);
+
     /// <summary>
     /// Steps until the client's calendar matches the server's: the same time, to the second when
     /// the calendar is frozen and within <paramref name="tolerance"/> while it runs, the same speed

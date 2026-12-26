@@ -141,6 +141,12 @@ public sealed class FrameMeasurement
     /// <summary>The rest of each frame's work: input, GUI, culling, what lies between stages.</summary>
     public TimingStats Other { get; }
 
+    /// <summary>GPU timestamp results, null if not requested or unavailable.</summary>
+    public GpuFrameTiming? Gpu { get; internal init; }
+
+    /// <summary>Native texture atlas snapshot after a GPU measurement; null for the CPU-only overload.</summary>
+    public AtlasSnapshot? Atlases { get; internal init; }
+
     /// <summary>The server's ticks when the measurement stepped one, else null.</summary>
     public ServerTickTiming? ServerTicks { get; }
 
@@ -165,6 +171,13 @@ public sealed class FrameMeasurement
             text.AppendLine(CultureInfo.InvariantCulture, $"  {renderer.Renderer.Stage} {renderer.Renderer.ProfilingName} ({renderer.Renderer.Mod ?? "engine"}): {renderer.PerFrame}");
         }
 
+        if (Gpu is { } gpu)
+        {
+            text.AppendLine(CultureInfo.InvariantCulture, $"GPU frame: {gpu.Work}");
+            foreach (StageTiming stage in gpu.Stages) text.AppendLine(CultureInfo.InvariantCulture, $"  GPU {stage.Stage}: {stage.PerFrame}");
+            foreach (RendererTiming renderer in gpu.Renderers.OrderByDescending(r => r.PerFrame.Total).Take(10))
+                text.AppendLine(CultureInfo.InvariantCulture, $"  GPU {renderer.Renderer.Stage} {renderer.Renderer.ProfilingName}: {renderer.PerFrame}");
+        }
         if (ServerTicks != null) text.AppendLine(CultureInfo.InvariantCulture, $"server ticks: {ServerTicks.Work}; allocated {ServerTicks.AllocatedBytes:N0} bytes");
         return text.ToString();
     }

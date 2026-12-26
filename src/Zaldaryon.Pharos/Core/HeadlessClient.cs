@@ -632,6 +632,11 @@ public sealed class HeadlessClient : IDisposable
 
     private Inspection.RendererInspector? _renderers;
 
+    /// <summary>Native block, item and entity texture atlas budgets. Engine mode only.</summary>
+    public AtlasInspector Atlases => _atlases ??= new AtlasInspector(this);
+
+    private AtlasInspector? _atlases;
+
     /// <summary>
     /// Steps <paramref name="frames"/> frames and measures them: each frame's work, its render
     /// stages and renderers, and what it allocated. Inside a client-server session the session is
@@ -640,6 +645,10 @@ public sealed class HeadlessClient : IDisposable
     /// </summary>
     public Task<Performance.FrameMeasurement> MeasureFramesAsync(int frames, CancellationToken ct = default) =>
         Performance.FrameMeasurer.MeasureAsync(this, null, frames, 1, StepAsync, ct);
+
+    /// <summary>Measures frames with optional GPU timestamps and a final atlas snapshot.</summary>
+    public Task<Performance.FrameMeasurement> MeasureFramesAsync(int frames, bool gpu, CancellationToken ct = default) =>
+        Performance.FrameMeasurer.MeasureAsync(this, null, frames, 1, StepAsync, ct, gpu);
 
     /// <summary>
     /// The client's game tick listeners and callbacks, with their mod, and how often listeners are
@@ -1792,6 +1801,7 @@ public sealed class HeadlessClient : IDisposable
         try
         {
             Window.Dispose();
+            if (IsEngineMode) GlMemoryTracker.Stop();
         }
         catch
         {
