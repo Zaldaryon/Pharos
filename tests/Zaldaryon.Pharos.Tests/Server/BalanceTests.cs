@@ -173,10 +173,12 @@ public sealed class BalanceLiveTests : ServerScenarioBase
 
     [ServerScenario(TimeoutMs = 240_000)]
     [BalanceScenario]
+    [ServerWorld(playStyle: "surviveandbuild")]
     public async Task NativeSpawner_ExecutesRealCyclesBeforeReportingRate()
     {
         var host = Host!;
         ServerTestPlayer player = await CreateTestPlayerAsync("BalanceSpawn");
+        host.RunOnGameThread(() => player.Player!.WorldData.CurrentGameMode = EnumGameMode.Survival);
         await host.WaitForBackgroundWorkAsync();
         using VirtualClock clock = host.UseVirtualClock(tickMs: 250);
         host.Random.Seed(47);

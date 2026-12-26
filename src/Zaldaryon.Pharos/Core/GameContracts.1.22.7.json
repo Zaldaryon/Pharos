@@ -10351,54 +10351,6 @@
       ]
     },
     {
-      "site": "Zaldaryon.Pharos.Server.Balance.HarvestRoll|DropsGenerated",
-      "contracts": [
-        {
-          "assemblyName": "VSEssentials",
-          "typeName": "Vintagestory.GameContent.EntityBehaviorHarvestable",
-          "kind": "Property",
-          "memberName": "DropsGenerated",
-          "driver": "Zaldaryon.Pharos.Server.Balance.HarvestRoll",
-          "signatures": [
-            "public instance System.Boolean DropsGenerated { get public; set public; }"
-          ],
-          "exactOverload": false
-        }
-      ]
-    },
-    {
-      "site": "Zaldaryon.Pharos.Server.Balance.HarvestRoll|GenerateDrops",
-      "contracts": [
-        {
-          "assemblyName": "VSEssentials",
-          "typeName": "Vintagestory.GameContent.EntityBehaviorHarvestable",
-          "kind": "Method",
-          "memberName": "GenerateDrops",
-          "driver": "Zaldaryon.Pharos.Server.Balance.HarvestRoll",
-          "signatures": [
-            "public instance System.Void GenerateDrops(Vintagestory.API.Common.IPlayer)"
-          ],
-          "exactOverload": false
-        }
-      ]
-    },
-    {
-      "site": "Zaldaryon.Pharos.Server.Balance.HarvestRoll|Inventory",
-      "contracts": [
-        {
-          "assemblyName": "VSEssentials",
-          "typeName": "Vintagestory.GameContent.EntityBehaviorHarvestable",
-          "kind": "Property",
-          "memberName": "Inventory",
-          "driver": "Zaldaryon.Pharos.Server.Balance.HarvestRoll",
-          "signatures": [
-            "public instance Vintagestory.API.Common.InventoryBase Inventory { get public; }"
-          ],
-          "exactOverload": false
-        }
-      ]
-    },
-    {
       "site": "Zaldaryon.Pharos.Server.Balance.Health|Health",
       "contracts": [
         {

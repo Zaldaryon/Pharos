@@ -304,6 +304,10 @@ public sealed class LockstepBackground : IDisposable
         _spawnerGate = gate;
         gate.Pause();
         _spawnerMultithreaded.SetValue(_spawner, false);
+        // The native pause flag was needed to drain the background worker. Once
+        // multithreading is disabled and the gate rejects all off-thread passes,
+        // keeping that flag set also suppresses the native game-thread spawner.
+        _spawnerPaused.SetValue(_spawner, false);
 
         _takenOver.Add("CreatureSpawning");
     }

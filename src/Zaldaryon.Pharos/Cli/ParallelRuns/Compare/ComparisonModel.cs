@@ -254,11 +254,12 @@ internal static class ComparisonModel
         {
             verdict = VerdictFor(delta, direction);
         }
-        else if (clock == "seeded" && (baseline.SeedIds != null || candidate.SeedIds != null))
+        else if (clock == "seeded")
         {
             // A contrast of matching seeds removes the between-seed variation rather than
             // pretending the repeated executions or the two sides are independent.
-            if (!SameSeeds(baseline.SeedIds, candidate.SeedIds) || baseline.Values.Count < 2 ||
+            if (baseline.SeedIds == null || candidate.SeedIds == null ||
+                !SameSeeds(baseline.SeedIds, candidate.SeedIds) || baseline.Values.Count < 2 ||
                 baseline.Unit != candidate.Unit || baseline.Clock != candidate.Clock)
             {
                 verdict = MetricVerdict.Inconclusive;
@@ -266,6 +267,10 @@ internal static class ComparisonModel
             else
             {
                 double[] differences = baseline.Values.Zip(candidate.Values, (b, c) => c - b).ToArray();
+                // Average the paired differences directly to avoid cancellation when the
+                // per-seed outcomes are large relative to the change.
+                delta = differences.Average();
+                ratio = baselineValue == 0 ? null : delta / baselineValue;
                 (pValue, low, high) = PairedMean(differences, options);
                 bool significant = pValue < options.Alpha;
                 bool bigEnough = baselineValue == 0 ? delta != 0 : Math.Abs(delta) / Math.Abs(baselineValue) >= options.MinEffect;

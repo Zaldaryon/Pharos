@@ -49,8 +49,8 @@ public class CompareCommandTests : IDisposable
     public void Model_SeededMetricsCompareTrialsWithoutCountingIdenticalRepeatsTwice()
     {
         const string name = "balance.bakery.items_per_hour";
-        MetricSummary low = S("seeded", "neutral", 2) with { SeedSamples = [1, 2, 3, 4, 5, 6] };
-        MetricSummary high = S("seeded", "neutral", 20) with { SeedSamples = [20, 21, 22, 23, 24, 25] };
+        MetricSummary low = S("seeded", "neutral", 2) with { SeedIds = [1, 2, 3, 4, 5, 6], SeedSamples = [1, 2, 3, 4, 5, 6] };
+        MetricSummary high = S("seeded", "neutral", 20) with { SeedIds = [1, 2, 3, 4, 5, 6], SeedSamples = [20, 21, 22, 23, 24, 25] };
         ScenarioRunManifest baseline = M(T("Bakery", metrics: (name, low)));
         ScenarioRunManifest candidate = M(T("Bakery", metrics: (name, high)));
         MetricComparison row = Row(Build([baseline, baseline], [candidate, candidate]), name);
@@ -81,6 +81,17 @@ public class CompareCommandTests : IDisposable
         Assert.Equal(5, row.ConfidenceLow);
         Assert.Equal(5, row.ConfidenceHigh);
         Assert.Equal(6, row.BaselineSamples);
+    }
+
+    [Fact]
+    public void Model_SeededMetricsWithoutIdentitiesAreInconclusive()
+    {
+        const string name = "balance.unknown.crop";
+        MetricSummary a = S("seeded", "neutral", 0) with { SeedSamples = [1, 2, 3, 4, 5, 6] };
+        MetricSummary b = a with { SeedSamples = [20, 21, 22, 23, 24, 25] };
+        MetricComparison row = Row(Build([M(T("Crop", metrics: (name, a)))], [M(T("Crop", metrics: (name, b)))]), name);
+        Assert.Equal(MetricVerdict.Inconclusive, row.Verdict);
+        Assert.Null(row.PValue);
     }
 
     [Fact]

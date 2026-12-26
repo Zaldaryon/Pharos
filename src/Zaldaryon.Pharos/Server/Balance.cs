@@ -1,4 +1,5 @@
 using System.Globalization;
+using HarmonyLib;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
 using Vintagestory.API.MathTools;
@@ -282,9 +283,13 @@ public static class Balance
     private static IReadOnlyDictionary<string, double> HarvestRoll(Entity entity, IPlayer player)
     {
         EntityBehavior harvest = entity.GetBehavior("harvestable") ?? throw new InvalidOperationException("The entity has no harvestable behavior.");
-        if (GameMembers.Get(harvest, "DropsGenerated") is true) throw new InvalidOperationException("The corpse was already rolled.");
-        GameMembers.Call(harvest, "GenerateDrops", player);
-        InventoryBase inventory = (InventoryBase)(GameMembers.Get(harvest, "Inventory") ?? throw new InvalidOperationException("Harvest inventory is missing."));
+        // Resolve against the declared game type, not the EntityBehavior base type, so
+        // the compatibility doctor can validate each required native member explicitly.
+        if (AccessTools.Property(AccessTools.TypeByName("Vintagestory.GameContent.EntityBehaviorHarvestable"), "DropsGenerated").GetValue(harvest) is true)
+            throw new InvalidOperationException("The corpse was already rolled.");
+        AccessTools.Method(AccessTools.TypeByName("Vintagestory.GameContent.EntityBehaviorHarvestable"), "GenerateDrops").Invoke(harvest, [player]);
+        InventoryBase inventory = (InventoryBase)(AccessTools.Property(AccessTools.TypeByName("Vintagestory.GameContent.EntityBehaviorHarvestable"), "Inventory")
+            .GetValue(harvest) ?? throw new InvalidOperationException("Harvest inventory is missing."));
         Dictionary<string, double> tally = new(StringComparer.Ordinal);
         for (int slot = 0; slot < inventory.Count; slot++)
             if (inventory[slot].Itemstack is { } stack)
