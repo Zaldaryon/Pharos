@@ -25,3 +25,8 @@ Zaldaryon.Pharos.XUnit.VariantsAttribute.VariantsAttribute(System.Type! variantS
 Zaldaryon.Pharos.XUnit.VariantsAttribute.VariantsAttribute(params string![]! names) -> void
 override Zaldaryon.Pharos.XUnit.VariantsAttribute.GetData(System.Reflection.MethodInfo! testMethod) -> System.Collections.Generic.IEnumerable<object![]!>!
 override Zaldaryon.Pharos.XUnit.Execution.ScenarioTheoryDiscoverer.Discover(Xunit.Abstractions.ITestFrameworkDiscoveryOptions! discoveryOptions, Xunit.Abstractions.ITestMethod! testMethod, Xunit.Abstractions.IAttributeInfo! theoryAttribute) -> System.Collections.Generic.IEnumerable<Xunit.Sdk.IXunitTestCase!>!
+Zaldaryon.Pharos.XUnit.BalanceScenarioAttribute
+Zaldaryon.Pharos.XUnit.BalanceScenarioAttribute.BalanceScenarioAttribute() -> void
+Zaldaryon.Pharos.XUnit.BalanceTraitDiscoverer
+Zaldaryon.Pharos.XUnit.BalanceTraitDiscoverer.BalanceTraitDiscoverer() -> void
+Zaldaryon.Pharos.XUnit.BalanceTraitDiscoverer.GetTraits(Xunit.Abstractions.IAttributeInfo! traitAttribute) -> System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, string!>>!

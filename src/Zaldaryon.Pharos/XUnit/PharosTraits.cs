@@ -16,4 +16,7 @@ public static class PharosTraits
 
     /// <summary>Tests that run game days of a real server, and run only in the nightly full lane.</summary>
     public const string Soak = "Soak";
+
+    /// <summary>Seeded gameplay outcome measurement scenarios.</summary>
+    public const string Balance = "Balance";
 }

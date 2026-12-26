@@ -45,6 +45,23 @@ public class CompareCommandTests : IDisposable
     private static MetricComparison Row(ComparisonResult result, string name) =>
         result.Metrics.Single(metric => metric.Name == name);
 
+    [Fact]
+    public void Model_SeededMetricsCompareTrialsWithoutCountingIdenticalRepeatsTwice()
+    {
+        const string name = "balance.bakery.items_per_hour";
+        MetricSummary low = S("seeded", "neutral", 2) with { SeedSamples = [1, 2, 3, 4, 5, 6] };
+        MetricSummary high = S("seeded", "neutral", 20) with { SeedSamples = [20, 21, 22, 23, 24, 25] };
+        ScenarioRunManifest baseline = M(T("Bakery", metrics: (name, low)));
+        ScenarioRunManifest candidate = M(T("Bakery", metrics: (name, high)));
+        MetricComparison row = Row(Build([baseline, baseline], [candidate, candidate]), name);
+        Assert.Equal(6, row.BaselineSamples);
+        Assert.Equal(6, row.CandidateSamples);
+        Assert.Equal(3.5, row.Baseline);
+        Assert.Equal(22.5, row.Candidate);
+        Assert.Equal(MetricVerdict.Changed, row.Verdict);
+        Assert.Equal(MetricVerdict.Unchanged, Row(Build([baseline], [baseline]), name).Verdict);
+    }
+
     // ---- options ----
 
     [Fact]

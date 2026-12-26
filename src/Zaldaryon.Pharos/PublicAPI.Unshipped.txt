@@ -3133,3 +3133,25 @@ static Zaldaryon.Pharos.Platform.ReflectedMember.operator ==(Zaldaryon.Pharos.Pl
 static Zaldaryon.Pharos.Platform.ReflectedMembers.All.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Platform.ReflectedMember!>!
 static Zaldaryon.Pharos.XUnit.GameBuildGate.Loaded.get -> string!
 static Zaldaryon.Pharos.XUnit.GameBuildGate.SkipReasonFor(System.Type! testClass, System.Reflection.MethodInfo! method, string! build) -> string?
+Zaldaryon.Pharos.Events.EntitySpawned.Position.get -> Vintagestory.API.MathTools.Vec3d!
+Zaldaryon.Pharos.Metrics.MetricClock.Seeded = 4 -> Zaldaryon.Pharos.Metrics.MetricClock
+Zaldaryon.Pharos.Metrics.MetricSummary.MeanConfidenceHigh.get -> double?
+Zaldaryon.Pharos.Metrics.MetricSummary.MeanConfidenceHigh.init -> void
+Zaldaryon.Pharos.Metrics.MetricSummary.MeanConfidenceLow.get -> double?
+Zaldaryon.Pharos.Metrics.MetricSummary.MeanConfidenceLow.init -> void
+Zaldaryon.Pharos.Metrics.MetricSummary.SeedSamples.get -> System.Collections.Generic.IReadOnlyList<double>?
+Zaldaryon.Pharos.Metrics.MetricSummary.SeedSamples.init -> void
+Zaldaryon.Pharos.Server.Balance
+Zaldaryon.Pharos.Server.BalanceTrial
+Zaldaryon.Pharos.Server.BalanceTrial.Seed.get -> int
+Zaldaryon.Pharos.Server.BalanceTrial.State.get -> Zaldaryon.Pharos.Server.StateHashTick
+Zaldaryon.Pharos.Server.BalanceTrial.Ticks.get -> long
+Zaldaryon.Pharos.Server.BalanceTrial.Values.get -> System.Collections.Generic.IReadOnlyDictionary<string!, double>!
+const Zaldaryon.Pharos.XUnit.PharosTraits.Balance = "Balance" -> string!
+static Zaldaryon.Pharos.Server.Balance.CropYield(Zaldaryon.Pharos.Server.EmbeddedServerHost! host, System.Collections.Generic.IReadOnlyList<Vintagestory.API.MathTools.BlockPos!>! plots, double maxHours, Vintagestory.API.Common.IPlayer? player = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyDictionary<string!, double>!>!
+static Zaldaryon.Pharos.Server.Balance.Damage(Zaldaryon.Pharos.Server.EmbeddedServerHost! host, Vintagestory.API.Common.Entities.Entity! attacker, Vintagestory.API.Common.Entities.Entity! target, int hits, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task!>! attack, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyDictionary<string!, double>!>!
+static Zaldaryon.Pharos.Server.Balance.Drops(Zaldaryon.Pharos.Server.EmbeddedServerHost! host, System.Func<int, System.Threading.CancellationToken, System.Threading.Tasks.Task<Vintagestory.API.Common.Entities.Entity!>!>! corpse, int rolls, Vintagestory.API.Common.IPlayer! player, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyDictionary<string!, double>!>!
+static Zaldaryon.Pharos.Server.Balance.Drops(Zaldaryon.Pharos.Server.EmbeddedServerHost! host, Vintagestory.API.MathTools.BlockPos! pos, int rolls, Vintagestory.API.Common.IPlayer? player = null, Vintagestory.API.Common.ItemStack? tool = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IReadOnlyDictionary<string!, double>!
+static Zaldaryon.Pharos.Server.Balance.Production(Zaldaryon.Pharos.Server.EmbeddedServerHost! host, double hours, System.Func<System.TimeSpan, System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyDictionary<string!, double>!>!>! chain, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyDictionary<string!, double>!>!
+static Zaldaryon.Pharos.Server.Balance.RunAsync(string! name, System.Collections.Generic.IEnumerable<int>! seeds, System.Func<Zaldaryon.Pharos.Server.EmbeddedServerHost!>! freshHost, System.Func<Zaldaryon.Pharos.Server.EmbeddedServerHost!, Vintagestory.API.MathTools.Cuboidi!>! region, System.Func<Zaldaryon.Pharos.Server.EmbeddedServerHost!, System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyDictionary<string!, double>!>!>! measure, bool deterministic = false, int tickMs = 50, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.BalanceTrial!>!>!
+static Zaldaryon.Pharos.Server.Balance.SpawnRate(Zaldaryon.Pharos.Server.EmbeddedServerHost! host, string! code, Vintagestory.API.MathTools.Cuboidi! area, double days, int maxTicks = 2000000, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IReadOnlyDictionary<string!, double>!

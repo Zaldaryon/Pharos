@@ -167,6 +167,10 @@ internal static class ComparisonModel
     private static Dictionary<string, SideSeries> Aggregate(IReadOnlyList<ScenarioRunManifest> manifests)
     {
         Dictionary<string, (string Unit, string Clock, string Direction, List<double> Values)> collected = new(StringComparer.Ordinal);
+        // Each balance scenario uses the same ordered set of seeds on every repeat.
+        // Collapse repeated observations of a given seed, rather than treating repeated
+        // executions of identical random streams as independent samples.
+        Dictionary<string, List<double[]>> seeded = new(StringComparer.Ordinal);
         foreach (ScenarioRunManifest manifest in manifests)
         {
             Dictionary<string, (string Unit, string Clock, string Direction, List<double> Samples, double Total)> perRun = new(StringComparer.Ordinal);
@@ -175,6 +179,17 @@ internal static class ComparisonModel
                 if (test.Metrics == null) continue;
                 foreach ((string name, MetricSummary summary) in test.Metrics)
                 {
+                    if (summary.Clock == "seeded")
+                    {
+                        if (summary.SeedSamples is not { Count: > 0 })
+                            throw new InvalidDataException($"Seeded metric {name} has no samples.");
+                        if (!seeded.TryGetValue(name, out List<double[]>? runs))
+                            seeded[name] = runs = [];
+                        runs.Add(summary.SeedSamples.ToArray());
+                        if (!collected.ContainsKey(name))
+                            collected[name] = (summary.Unit, summary.Clock, summary.Direction, []);
+                        continue;
+                    }
                     if (!perRun.TryGetValue(name, out var run))
                     {
                         run = (summary.Unit, summary.Clock, summary.Direction, [], 0);
@@ -196,6 +211,13 @@ internal static class ComparisonModel
             }
         }
 
+        foreach ((string name, List<double[]> runs) in seeded)
+        {
+            if (runs.Any(run => run.Length != runs[0].Length))
+                throw new InvalidDataException($"Seeded metric {name} changed its sample count across repeats.");
+            for (int i = 0; i < runs[0].Length; i++)
+                collected[name].Values.Add(runs.Average(run => run[i]));
+        }
         return collected.ToDictionary(entry => entry.Key, entry => new SideSeries(
             entry.Value.Unit, entry.Value.Clock, entry.Value.Direction, entry.Value.Values), StringComparer.Ordinal);
     }
@@ -206,8 +228,8 @@ internal static class ComparisonModel
         string unit = candidate.Unit;
         string direction = candidate.Direction;
         bool exact = clock == "exact";
-        double baselineValue = RankStatistics.Median(baseline.Values);
-        double candidateValue = RankStatistics.Median(candidate.Values);
+        double baselineValue = clock == "seeded" ? baseline.Values.Average() : RankStatistics.Median(baseline.Values);
+        double candidateValue = clock == "seeded" ? candidate.Values.Average() : RankStatistics.Median(candidate.Values);
         double delta = candidateValue - baselineValue;
         double? ratio = baselineValue == 0 ? null : delta / baselineValue;
 
@@ -243,7 +265,7 @@ internal static class ComparisonModel
 
     private static MetricComparison Missing(string name, SideSeries side, MetricVerdict verdict, CompareAnalysisOptions options)
     {
-        double value = RankStatistics.Median(side.Values);
+        double value = side.Clock == "seeded" ? side.Values.Average() : RankStatistics.Median(side.Values);
         return new MetricComparison(name, side.Unit, side.Clock, side.Direction,
             verdict == MetricVerdict.Removed ? value : null,
             verdict == MetricVerdict.Added ? value : null,

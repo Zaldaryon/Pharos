@@ -45,6 +45,9 @@ public enum MetricClock
 
     /// <summary>Wall-clock time: noisy, and only comparable with repeated samples and statistics.</summary>
     Stopwatch,
+
+    /// <summary>Independent seeded gameplay trials, not elapsed time.</summary>
+    Seeded,
 }
 
 /// <summary>Which automatic collectors run for a scenario.</summary>
@@ -120,6 +123,18 @@ public sealed record MetricSummary
     /// A series with no samples has a value of 0.
     /// </summary>
     public double Value { get; init; }
+
+    /// <summary>Ordered per-seed samples, present for seeded outcomes only.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<double>? SeedSamples { get; init; }
+
+    /// <summary>Lower 95% confidence bound on the mean of seeded outcomes.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double? MeanConfidenceLow { get; init; }
+
+    /// <summary>Upper 95% confidence bound on the mean of seeded outcomes.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double? MeanConfidenceHigh { get; init; }
 }
 
 /// <summary>One named metric and every value recorded for it during a test.</summary>
@@ -210,7 +225,22 @@ public sealed class MetricSeries
         P95 = P95,
         P99 = P99,
         Value = Value,
+        SeedSamples = Clock == MetricClock.Seeded ? Samples.ToArray() : null,
+        MeanConfidenceLow = Clock == MetricClock.Seeded && Count > 1 ? Mean - MeanError() : null,
+        MeanConfidenceHigh = Clock == MetricClock.Seeded && Count > 1 ? Mean + MeanError() : null,
     };
+
+    // Two-sided 95% Student t critical values. Beyond 30 degrees of freedom use the
+    // conservative df=30 value, rather than underestimating the interval.
+    private double MeanError()
+    {
+        double[] critical = [12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228,
+            2.201, 2.179, 2.160, 2.145, 2.131, 2.120, 2.110, 2.101, 2.093, 2.086,
+            2.080, 2.074, 2.069, 2.064, 2.060, 2.056, 2.052, 2.048, 2.045, 2.042];
+        double mean = Mean;
+        double variance = Samples.Sum(x => (x - mean) * (x - mean)) / (Count - 1);
+        return critical[Math.Min(Count - 2, critical.Length - 1)] * Math.Sqrt(variance / Count);
+    }
 
     /// <summary>
     /// The nearest-rank percentile: P95 of 20 samples is the 19th smallest. A sample set of one
@@ -260,6 +290,7 @@ public static class MetricFormat
         MetricClock.Frame => "frame",
         MetricClock.Tick => "tick",
         MetricClock.Stopwatch => "stopwatch",
+        MetricClock.Seeded => "seeded",
         _ => throw new ArgumentOutOfRangeException(nameof(clock), clock, null),
     };
 
@@ -297,6 +328,7 @@ public static class MetricFormat
             case "frame": clock = MetricClock.Frame; return true;
             case "tick": clock = MetricClock.Tick; return true;
             case "stopwatch" or "wall": clock = MetricClock.Stopwatch; return true;
+            case "seeded": clock = MetricClock.Seeded; return true;
             default: clock = MetricClock.Exact; return false;
         }
     }

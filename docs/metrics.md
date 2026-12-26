@@ -175,3 +175,12 @@ compact summaries, so `pharos run`, `pharos diff` and `pharos compare` read one 
   that measurement and records only custom metrics for that window.
 - Metrics never fail the test they measure. A session whose collectors cannot start, or a
   collector that fails while completing, is skipped and the test still reports its own outcome.
+
+
+## Balance scenarios
+
+Use the `Balance` server driver for gameplay outcomes. Mark live measurements with `[BalanceScenario]` alongside the test framework's scenario attribute and select them with `pharos run tests/MyMod.Tests --filter Category=Balance`. Full CI runs these separately.
+
+The driver requires a seeded virtual clock. Prepare equivalent worlds, players, stock, crop plots, season, climate and combat equipment before a measurement. Production callbacks advance the given calendar interval and return counted terminal outputs (not intermediate inventory or pre-existing items). Crop measurements read the native farmland and crop drops; plots that do not mature before the limit do not contribute to days to maturity. Block and entity drops report the mean and sample standard deviation, including rolls with zero of a particular output. Spawn rate runs the real creature spawner in lockstep and uses the position recorded at the spawn event. Combat uses native damage paths and reports actual health lost, not nominal weapon damage; hits to kill are absent for censored trials.
+
+`Balance.RunAsync` runs a fresh equivalent server per seed, records tick counts and final state hashes, and publishes `balance.<name>.*` metrics into an active scenario metrics collector. Hashes are stored as two 32-bit numbers per hash, so all 64 bits survive JSON. Seeded series include ordered raw trial samples, mean and 95% Student t confidence bounds. Use the same seed list and independent fixture inputs when comparing versions. The comparison command treats seeded outcome samples as statistical observations, not wall-clock timings. Deterministic outcomes use exact comparisons. Explicitly choose deterministic mode only when outcomes should be identical across seeds.
