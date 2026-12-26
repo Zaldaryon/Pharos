@@ -316,6 +316,7 @@ public static class Balance
         using LockstepBackground step = host.UseLockstepBackground(BackgroundSystems.CreatureSpawning);
         if (!step.TakenOver.Contains("CreatureSpawning")) throw new InvalidOperationException("The native spawner could not run in lockstep.");
         using ServerEventLog events = host.Events.Record(ServerEvents.EntitySpawned);
+        step.ScheduleCreatureSpawner();
         double start = host.Calendar.TotalDays;
         int ticks = 0;
         while (host.Calendar.TotalDays - start < days)
@@ -377,7 +378,7 @@ public static class Balance
     private static double Health(Entity entity)
     {
         EntityBehavior health = entity.GetBehavior("health") ?? throw new InvalidOperationException("The entity has no health behavior.");
-        return Math.Max(0, Convert.ToDouble(GameMembers.Get(health, "Health"), CultureInfo.InvariantCulture));
+        return Math.Max(0, Convert.ToDouble(AccessTools.Property(AccessTools.TypeByName("Vintagestory.GameContent.EntityBehaviorHealth"), "Health").GetValue(health), CultureInfo.InvariantCulture));
     }
 
     private static IReadOnlyDictionary<string, double> BlockRoll(EmbeddedServerHost host, BlockPos pos, IPlayer? player, ItemStack? tool) =>

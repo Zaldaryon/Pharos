@@ -102,6 +102,8 @@ public sealed class LockstepBackground : IDisposable
     private bool _spawnerStateOwned;
     private bool _spawnerGateInstalled;
     private SpawnerGate? _spawnerGate;
+    private bool _scheduleCreatureSpawner;
+    private long _spawnerLastPassMs;
     private bool _registered;
 
     internal LockstepBackground(EmbeddedServerHost host, BackgroundSystems systems)
@@ -304,10 +306,6 @@ public sealed class LockstepBackground : IDisposable
         _spawnerGate = gate;
         gate.Pause();
         _spawnerMultithreaded.SetValue(_spawner, false);
-        // The native pause flag was needed to drain the background worker. Once
-        // multithreading is disabled and the gate rejects all off-thread passes,
-        // keeping that flag set also suppresses the native game-thread spawner.
-        _spawnerPaused.SetValue(_spawner, false);
 
         _takenOver.Add("CreatureSpawning");
     }
@@ -424,6 +422,33 @@ public sealed class LockstepBackground : IDisposable
         _takenOver.Add("Pathfinding");
     }
 
+    // Balance measurements need actual native searches, not merely exclusion of
+    // off-thread work. Keep the native main-thread queue consumer active and
+    // admit searches solely through the virtual-clock scheduler.
+    internal void ScheduleCreatureSpawner()
+    {
+        _host.RunOnGameThread(() =>
+        {
+            if (_disposed || _spawnerGate == null)
+                throw new InvalidOperationException("The native spawner is not owned by this scope.");
+            _spawnerGate.EnableManual();
+            _spawnerMultithreaded!.SetValue(_spawner, true);
+            _spawnerPaused!.SetValue(_spawner, false);
+            _spawnerLastPassMs = _host.VirtualClock!.ElapsedMilliseconds;
+            _scheduleCreatureSpawner = true;
+        });
+    }
+
+    private void AdvanceCreatureSpawner()
+    {
+        long now = _host.VirtualClock!.ElapsedMilliseconds;
+        long elapsed = now - _spawnerLastPassMs;
+        int interval = Math.Max(0, _spawner!.GetUpdateInterval());
+        if (elapsed <= 0 || elapsed < interval) return;
+        _spawnerGate!.RunManual(() => LockstepBackgroundHooks.RunSpawnerPass(_spawner!, elapsed / 1000f));
+        _spawnerLastPassMs = now;
+    }
+
     internal void BeforeTick()
     {
         if (_disposed) return;
@@ -434,6 +459,7 @@ public sealed class LockstepBackground : IDisposable
     {
         if (_disposed) return;
         long tick = Interlocked.Increment(ref _ticks);
+        if (_scheduleCreatureSpawner) AdvanceCreatureSpawner();
         if (_lightingEnabled) _relight!.ProcessLightingQueue();
         if (_randomTicksEnabled) AdvanceRandomTicks(tick);
         if (_chunksEnabled) DrainChunkWork();
@@ -584,6 +610,8 @@ public sealed class LockstepBackground : IDisposable
     {
         private readonly object _sync = new();
         private bool _paused;
+        private bool _manualOnly;
+        private bool _manualPass;
         private int _active;
         private int _pass;
 
@@ -599,12 +627,26 @@ public sealed class LockstepBackground : IDisposable
             }
         }
 
+        internal void EnableManual()
+        {
+            lock (_sync) _manualOnly = true;
+        }
+
+        internal void RunManual(System.Action action)
+        {
+            if (Environment.CurrentManagedThreadId != gameThreadId)
+                throw new InvalidOperationException("A manual spawn search must run on the game thread.");
+            lock (_sync) _manualPass = true;
+            try { action(); }
+            finally { lock (_sync) _manualPass = false; }
+        }
+
         public bool TryEnter()
         {
             lock (_sync)
             {
                 bool isGameThread = Environment.CurrentManagedThreadId == gameThreadId;
-                if (_paused && !isGameThread) return false;
+                if ((_paused && !isGameThread) || (_manualOnly && (!isGameThread || !_manualPass))) return false;
                 _active++;
                 if (isGameThread)
                 {
@@ -646,6 +688,7 @@ internal static class LockstepBackgroundHooks
     private static readonly ConcurrentDictionary<object, LockstepBackground.SpawnerGate> s_spawners = new();
     private static readonly ConcurrentDictionary<object, byte> s_pathfinders = new();
     private static bool s_spawnerPatchInstalled;
+    private static MethodInfo? s_spawnerPass;
     private static bool s_pathfinderPatchInstalled;
 
     public static bool AttachSpawner(ServerSystemEntitySpawner spawner, LockstepBackground.SpawnerGate gate)
@@ -659,9 +702,20 @@ internal static class LockstepBackgroundHooks
                 s_harmony.Patch(method,
                     prefix: new HarmonyMethod(typeof(LockstepBackgroundHooks), nameof(SpawnerPrefix)),
                     finalizer: new HarmonyMethod(typeof(LockstepBackgroundHooks), nameof(SpawnerFinalizer)));
+                s_spawnerPass = method;
                 s_spawnerPatchInstalled = true;
             }
             return s_spawners.TryAdd(spawner, gate);
+        }
+    }
+
+    internal static void RunSpawnerPass(ServerSystemEntitySpawner spawner, float dt)
+    {
+        MethodInfo method = s_spawnerPass ?? throw new InvalidOperationException("The native spawn search is unavailable.");
+        try { method.Invoke(spawner, [dt]); }
+        catch (TargetInvocationException ex) when (ex.InnerException != null)
+        {
+            ExceptionDispatchInfo.Capture(ex.InnerException).Throw();
         }
     }
 

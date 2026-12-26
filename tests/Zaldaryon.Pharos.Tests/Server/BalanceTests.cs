@@ -183,9 +183,11 @@ public sealed class BalanceLiveTests : ServerScenarioBase
         using VirtualClock clock = host.UseVirtualClock(tickMs: 250);
         host.Random.Seed(47);
         BlockPos p = player.Entity!.Pos.AsBlockPos;
+        int startTick = host.TickCount;
         var result = Balance.SpawnRate(host, "game:chicken-hen",
             new Cuboidi(p.X - 64, p.Y - 32, p.Z - 64, p.X + 64, p.Y + 32, p.Z + 64), 0.05, maxTicks: 3000);
-        Assert.True(result["spawn.cycles"] > 0);
+        Assert.InRange(result["spawn.cycles"], 1d, (double)(host.TickCount - startTick));
+        Assert.True(double.IsFinite(result["spawn.per_day.game:chicken-hen"]));
         Assert.True(result["spawn.per_day.game:chicken-hen"] >= 0);
     }
 

@@ -10351,22 +10351,6 @@
       ]
     },
     {
-      "site": "Zaldaryon.Pharos.Server.Balance.Health|Health",
-      "contracts": [
-        {
-          "assemblyName": "VSEssentials",
-          "typeName": "Vintagestory.GameContent.EntityBehaviorHealth",
-          "kind": "Property",
-          "memberName": "Health",
-          "driver": "Zaldaryon.Pharos.Server.Balance.Health",
-          "signatures": [
-            "public instance System.Single Health { get public; set public; }"
-          ],
-          "exactOverload": false
-        }
-      ]
-    },
-    {
       "site": "Zaldaryon.Pharos.Server.BarrelFacade.Fill|Inventory",
       "contracts": [
         {
