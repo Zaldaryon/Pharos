@@ -76,6 +76,8 @@ public static class Balance
                     IReadOnlyDictionary<string, double> values = await measure(host, ct);
                     Cuboidi bounds = region(host);
                     ValidateRegion(bounds);
+                    if (host.Random.CurrentSeed != seed || !clock.IsActive)
+                        throw new InvalidOperationException("A balance trial must retain its original seeded clock.");
                     StateHashTick state = host.RunOnGameThread(() => StateHashing.Sample(host, bounds, StateHashParts.All, host.TickCount));
                     if (values.Count == 0 || values.Any(x => string.IsNullOrWhiteSpace(x.Key) || !double.IsFinite(x.Value)))
                         throw new InvalidOperationException("A balance trial must return finite named outcomes.");
@@ -94,6 +96,10 @@ public static class Balance
         string prefix = "balance." + name + ".";
         if (ScenarioMetrics.Current?.Snapshot().Keys.Any(key => key.StartsWith(prefix, StringComparison.Ordinal)) == true)
             throw new InvalidOperationException($"Balance scenario {name} was already published.");
+        Dictionary<string, string> seedTags = new(StringComparer.Ordinal)
+        {
+            ["balance.seeds"] = string.Join(",", trials.Select(t => t.Seed.ToString(CultureInfo.InvariantCulture)))
+        };
         foreach (string key in trials.SelectMany(t => t.Values.Keys).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal))
         {
             bool zeroWhenAbsent = key.StartsWith("production.items_per_hour.", StringComparison.Ordinal) ||
@@ -108,14 +114,14 @@ public static class Balance
             {
                 foreach (BalanceTrial trial in trials.Where(t => t.Values.ContainsKey(key)))
                     ScenarioMetrics.Record(prefix + "evidence." + trial.Seed.ToString(CultureInfo.InvariantCulture) + "." + key,
-                        trial.Values[key], MetricUnit.Ratio);
+                        trial.Values[key], OutcomeUnit(key));
                 continue;
             }
             if (deterministic)
-                ScenarioMetrics.Record(prefix + key, values[0], MetricUnit.Ratio);
+                ScenarioMetrics.Record(prefix + key, values[0], OutcomeUnit(key));
             else
                 foreach (double value in values)
-                    ScenarioMetrics.Record(prefix + key, value, MetricUnit.Ratio, clock: MetricClock.Seeded);
+                    ScenarioMetrics.Record(prefix + key, value, OutcomeUnit(key), clock: MetricClock.Seeded, tags: seedTags);
         }
         foreach (BalanceTrial trial in trials)
         {
@@ -125,6 +131,24 @@ public static class Balance
             Hash(seed + "entities", trial.State.Entities);
             Hash(seed + "players", trial.State.Players);
         }
+    }
+
+    internal static MetricUnit OutcomeUnit(string key)
+    {
+        if (key.StartsWith("production.", StringComparison.Ordinal)) return MetricUnit.ItemsPerGameHour;
+        if (key.StartsWith("crop.items_per_plot.", StringComparison.Ordinal)) return MetricUnit.ItemsPerPlot;
+        if (key.StartsWith("drops.mean.", StringComparison.Ordinal) || key.StartsWith("drops.stddev.", StringComparison.Ordinal)) return MetricUnit.ItemsPerRoll;
+        if (key.StartsWith("spawn.per_day.", StringComparison.Ordinal)) return MetricUnit.SpawnsPerGameDay;
+        return key switch
+        {
+            "crop.days_to_maturity" => MetricUnit.GameDays,
+            "drops.rolls" or "spawn.cycles" => MetricUnit.Count,
+            "damage.per_hit" => MetricUnit.HealthPointsPerHit,
+            "damage.taken" => MetricUnit.HealthPoints,
+            "damage.hits_to_kill" => MetricUnit.Hits,
+            "damage.ticks_to_kill" => MetricUnit.Ticks,
+            _ => MetricUnit.Ratio,
+        };
     }
 
     // Two 32-bit values retain every bit in the double-valued metrics format.
@@ -175,8 +199,10 @@ public static class Balance
         int[] stages = host.RunOnGameThread(() => fields.Select(p =>
         {
             Block block = host.GetBlock(p.UpCopy());
-            object props = GameMembers.Get(block, "CropProps") ?? throw new ArgumentException("The plot has no crop.", nameof(plots));
-            return Convert.ToInt32(GameMembers.Get(props, "GrowthStages"), CultureInfo.InvariantCulture);
+            BlockCropProperties props = block.CropProps ?? throw new ArgumentException("The plot has no crop.", nameof(plots));
+            int stageCount = props.GrowthStages;
+            if (stageCount <= 0) throw new ArgumentException("The crop has no positive growth stage count.", nameof(plots));
+            return stageCount;
         }).ToArray());
         bool[] settled = new bool[fields.Length];
         Dictionary<string, double> harvest = new(StringComparer.Ordinal);
@@ -246,21 +272,26 @@ public static class Balance
             samples.Add(host.RunOnGameThread(() =>
             {
                 if (entity.Alive || !seen.Add(entity.EntityId)) throw new InvalidOperationException("Each roll needs a fresh dead entity.");
-                EntityBehavior harvest = entity.GetBehavior("harvestable") ?? throw new InvalidOperationException("The entity has no harvestable behavior.");
-                if (GameMembers.Get(harvest, "DropsGenerated") is true) throw new InvalidOperationException("The corpse was already rolled.");
-                GameMembers.Call(harvest, "GenerateDrops", player);
-                InventoryBase inventory = (InventoryBase)(GameMembers.Get(harvest, "Inventory") ?? throw new InvalidOperationException("Harvest inventory is missing."));
-                Dictionary<string, double> tally = new(StringComparer.Ordinal);
-                for (int slot = 0; slot < inventory.Count; slot++)
-                    if (inventory[slot].Itemstack is { } stack)
-                    {
-                        string code = stack.Collectible.Code.ToString();
-                        tally[code] = tally.GetValueOrDefault(code) + stack.StackSize;
-                    }
-                return tally;
+                return HarvestRoll(entity, player);
             }));
         }
         return DropStatistics(samples);
+    }
+
+    private static IReadOnlyDictionary<string, double> HarvestRoll(Entity entity, IPlayer player)
+    {
+        EntityBehavior harvest = entity.GetBehavior("harvestable") ?? throw new InvalidOperationException("The entity has no harvestable behavior.");
+        if (GameMembers.Get(harvest, "DropsGenerated") is true) throw new InvalidOperationException("The corpse was already rolled.");
+        GameMembers.Call(harvest, "GenerateDrops", player);
+        InventoryBase inventory = (InventoryBase)(GameMembers.Get(harvest, "Inventory") ?? throw new InvalidOperationException("Harvest inventory is missing."));
+        Dictionary<string, double> tally = new(StringComparer.Ordinal);
+        for (int slot = 0; slot < inventory.Count; slot++)
+            if (inventory[slot].Itemstack is { } stack)
+            {
+                string code = stack.Collectible.Code.ToString();
+                tally[code] = tally.GetValueOrDefault(code) + stack.StackSize;
+            }
+        return tally;
     }
 
     /// <summary>Counts actual creature spawns inside an area over game days with the native lockstep spawner.</summary>
@@ -272,6 +303,8 @@ public static class Balance
         ArgumentException.ThrowIfNullOrWhiteSpace(code);
         ArgumentNullException.ThrowIfNull(area);
         Positive(days, nameof(days));
+        if (area.X2 < area.X1 || area.Y2 < area.Y1 || area.Z2 < area.Z1)
+            throw new ArgumentException("Spawn area must have ordered bounds.", nameof(area));
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxTicks);
         if (!host.VirtualClock!.FollowsCalendar || !host.Calendar.IsRunning) throw new InvalidOperationException("Spawn rate requires a running virtual calendar.");
         using LockstepBackground step = host.UseLockstepBackground(BackgroundSystems.CreatureSpawning);
@@ -285,8 +318,14 @@ public static class Balance
             if (ticks++ == maxTicks) throw new TimeoutException("The virtual calendar did not reach the requested number of days.");
             host.Tick();
         }
+        if (step.CreatureSpawnerPasses == 0)
+            throw new InvalidOperationException("No native creature spawner cycle ran during the measurement.");
         int count = events.EntitySpawned.Count(e => e.Code?.ToString() == code && Contains(area, e.Position));
-        return new Dictionary<string, double> { ["spawn.per_day." + code] = count / (host.Calendar.TotalDays - start) };
+        return new Dictionary<string, double>
+        {
+            ["spawn.per_day." + code] = count / (host.Calendar.TotalDays - start),
+            ["spawn.cycles"] = step.CreatureSpawnerPasses,
+        };
     }
 
     /// <summary>Measures loss of health through a supplied native attack, including damage suffered by the attacker.</summary>

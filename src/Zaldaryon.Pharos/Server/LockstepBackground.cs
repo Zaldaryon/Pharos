@@ -101,6 +101,7 @@ public sealed class LockstepBackground : IDisposable
     private bool _pathfindingEnabled;
     private bool _spawnerStateOwned;
     private bool _spawnerGateInstalled;
+    private SpawnerGate? _spawnerGate;
     private bool _registered;
 
     internal LockstepBackground(EmbeddedServerHost host, BackgroundSystems systems)
@@ -215,6 +216,8 @@ public sealed class LockstepBackground : IDisposable
     /// <summary>How many virtual ticks ran while this scope was active.</summary>
     public long Ticks => Interlocked.Read(ref _ticks);
 
+    internal int CreatureSpawnerPasses => _spawnerGate?.Passes ?? 0;
+
     internal LockstepBackgroundInfo Info =>
         new("lockstep", _tickMs, _seed, [.. _takenOver], [.. _skipped], Ticks);
 
@@ -298,6 +301,7 @@ public sealed class LockstepBackground : IDisposable
         }
 
         _spawnerGateInstalled = true;
+        _spawnerGate = gate;
         gate.Pause();
         _spawnerMultithreaded.SetValue(_spawner, false);
 
@@ -580,6 +584,7 @@ public sealed class LockstepBackground : IDisposable
         private int _pass;
 
         public int Active { get { lock (_sync) return _active; } }
+        internal int Passes { get { lock (_sync) return _pass; } }
 
         public void Pause()
         {

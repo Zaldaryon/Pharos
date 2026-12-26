@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using System.Globalization;
 
 namespace Zaldaryon.Pharos.Metrics;
 
@@ -16,6 +17,33 @@ public enum MetricUnit
 
     /// <summary>A ratio, such as bytes per tick or a percentage written as a fraction.</summary>
     Ratio,
+
+    /// <summary>Items per game calendar hour.</summary>
+    ItemsPerGameHour,
+
+    /// <summary>Items harvested per plot.</summary>
+    ItemsPerPlot,
+
+    /// <summary>Item quantity per drop roll.</summary>
+    ItemsPerRoll,
+
+    /// <summary>Creature spawns per game calendar day.</summary>
+    SpawnsPerGameDay,
+
+    /// <summary>Game calendar days.</summary>
+    GameDays,
+
+    /// <summary>Health points.</summary>
+    HealthPoints,
+
+    /// <summary>Health points lost per hit.</summary>
+    HealthPointsPerHit,
+
+    /// <summary>Combat hit attempts.</summary>
+    Hits,
+
+    /// <summary>Server ticks.</summary>
+    Ticks,
 }
 
 /// <summary>Which way a metric should move to be an improvement.</summary>
@@ -128,6 +156,10 @@ public sealed record MetricSummary
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<double>? SeedSamples { get; init; }
 
+    /// <summary>Game seeds associated with the ordered outcome samples, when supplied by a balance scenario.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<int>? SeedIds { get; init; }
+
     /// <summary>Lower 95% confidence bound on the mean of seeded outcomes.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public double? MeanConfidenceLow { get; init; }
@@ -199,7 +231,7 @@ public sealed class MetricSeries
     /// <summary>
     /// The representative value: the sum for counts and bytes, the mean for times and ratios.
     /// </summary>
-    public double Value => Unit is MetricUnit.Count or MetricUnit.Bytes ? Sum : Mean;
+    public double Value => Clock != MetricClock.Seeded && (Unit is MetricUnit.Count or MetricUnit.Bytes) ? Sum : Mean;
 
     /// <summary>The metric's unit as it is written to JSON.</summary>
     public string UnitName => MetricFormat.Unit(Unit);
@@ -226,9 +258,19 @@ public sealed class MetricSeries
         P99 = P99,
         Value = Value,
         SeedSamples = Clock == MetricClock.Seeded ? Samples.ToArray() : null,
+        SeedIds = Clock == MetricClock.Seeded ? ReadSeedIds() : null,
         MeanConfidenceLow = Clock == MetricClock.Seeded && Count > 1 ? Mean - MeanError() : null,
         MeanConfidenceHigh = Clock == MetricClock.Seeded && Count > 1 ? Mean + MeanError() : null,
     };
+
+    private IReadOnlyList<int>? ReadSeedIds()
+    {
+        if (!Tags.TryGetValue("balance.seeds", out string? encoded)) return null;
+        int[] ids = encoded.Split(',').Select(x => int.Parse(x, NumberStyles.Integer, CultureInfo.InvariantCulture)).ToArray();
+        if (ids.Length != Count || ids.Distinct().Count() != ids.Length)
+            throw new InvalidOperationException($"Seed ids do not match the samples of {Name}.");
+        return ids;
+    }
 
     // Two-sided 95% Student t critical values. Beyond 30 degrees of freedom use the
     // conservative df=30 value, rather than underestimating the interval.
@@ -271,6 +313,15 @@ public static class MetricFormat
         MetricUnit.Milliseconds => "ms",
         MetricUnit.Bytes => "bytes",
         MetricUnit.Ratio => "ratio",
+        MetricUnit.ItemsPerGameHour => "items/game-hour",
+        MetricUnit.ItemsPerPlot => "items/plot",
+        MetricUnit.ItemsPerRoll => "items/roll",
+        MetricUnit.SpawnsPerGameDay => "spawns/game-day",
+        MetricUnit.GameDays => "game-days",
+        MetricUnit.HealthPoints => "hp",
+        MetricUnit.HealthPointsPerHit => "hp/hit",
+        MetricUnit.Hits => "hits",
+        MetricUnit.Ticks => "ticks",
         _ => throw new ArgumentOutOfRangeException(nameof(unit), unit, null),
     };
 
@@ -303,6 +354,15 @@ public static class MetricFormat
             case "ms" or "milliseconds": unit = MetricUnit.Milliseconds; return true;
             case "bytes" or "b": unit = MetricUnit.Bytes; return true;
             case "ratio" or "%" or "percent": unit = MetricUnit.Ratio; return true;
+            case "items/game-hour": unit = MetricUnit.ItemsPerGameHour; return true;
+            case "items/plot": unit = MetricUnit.ItemsPerPlot; return true;
+            case "items/roll": unit = MetricUnit.ItemsPerRoll; return true;
+            case "spawns/game-day": unit = MetricUnit.SpawnsPerGameDay; return true;
+            case "game-days": unit = MetricUnit.GameDays; return true;
+            case "hp": unit = MetricUnit.HealthPoints; return true;
+            case "hp/hit": unit = MetricUnit.HealthPointsPerHit; return true;
+            case "hits": unit = MetricUnit.Hits; return true;
+            case "ticks": unit = MetricUnit.Ticks; return true;
             default: unit = MetricUnit.Count; return false;
         }
     }

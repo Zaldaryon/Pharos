@@ -4,6 +4,7 @@ using Vintagestory.API.MathTools;
 using Xunit;
 using Zaldaryon.Pharos.Metrics;
 using Zaldaryon.Pharos.Server;
+using Zaldaryon.Pharos.Scenarios;
 using Zaldaryon.Pharos.XUnit;
 
 namespace Zaldaryon.Pharos.Tests.Server;
@@ -27,14 +28,34 @@ public sealed class BalanceTests
     {
         MetricsCollector collector = new();
         foreach (double value in new double[] { 1, 2, 3 })
-            collector.Record("balance.crop", value, MetricUnit.Ratio, clock: MetricClock.Seeded);
+            collector.Record("balance.crop", value, MetricUnit.ItemsPerPlot, clock: MetricClock.Seeded,
+                tags: new Dictionary<string, string> { ["balance.seeds"] = "-3,4,5" });
         MetricSummary summary = collector.Summaries()["balance.crop"];
         Assert.Equal("seeded", summary.Clock);
+        Assert.Equal("items/plot", summary.Unit);
+        Assert.Equal(new[] { -3, 4, 5 }, summary.SeedIds);
         Assert.Equal(new double[] { 1, 2, 3 }, summary.SeedSamples);
         Assert.Equal(2, summary.Mean);
         Assert.True(summary.MeanConfidenceLow < 1);
         Assert.True(summary.MeanConfidenceHigh > 3);
     }
+    [Theory]
+    [InlineData("production.items_per_hour.game:bread", MetricUnit.ItemsPerGameHour)]
+    [InlineData("crop.items_per_plot.game:carrot", MetricUnit.ItemsPerPlot)]
+    [InlineData("crop.days_to_maturity", MetricUnit.GameDays)]
+    [InlineData("drops.mean.game:stone", MetricUnit.ItemsPerRoll)]
+    [InlineData("spawn.per_day.game:chicken-hen", MetricUnit.SpawnsPerGameDay)]
+    [InlineData("damage.per_hit", MetricUnit.HealthPointsPerHit)]
+    [InlineData("damage.taken", MetricUnit.HealthPoints)]
+    [InlineData("damage.hits_to_kill", MetricUnit.Hits)]
+    [InlineData("damage.ticks_to_kill", MetricUnit.Ticks)]
+    public void Outcomes_UseNamedGameplayUnits(string key, MetricUnit expected)
+    {
+        Assert.Equal(expected, Balance.OutcomeUnit(key));
+        Assert.True(MetricFormat.TryParseUnit(MetricFormat.Unit(expected), out MetricUnit parsed));
+        Assert.Equal(expected, parsed);
+    }
+
 }
 
 [Collection("Sequential")]
@@ -85,6 +106,80 @@ public sealed class BalanceLiveTests : ServerScenarioBase
         var result = await Balance.CropYield(host, [pos], 1, player.Player);
         Assert.Equal(0, result["crop.mature_fraction"]);
         Assert.False(result.ContainsKey("crop.days_to_maturity"));
+    }
+
+    [ServerScenario]
+    [BalanceScenario]
+    public async Task MaturePlot_ReportsActualCropYield()
+    {
+        var host = Host!;
+        ServerTestPlayer player = await CreateTestPlayerAsync("BalanceRipe");
+        using VirtualClock clock = host.UseVirtualClock();
+        host.Random.Seed(45);
+        BlockPos pos = player.Entity!.Pos.AsBlockPos.AddCopy(2, -1, 0);
+        host.RunOnGameThread(() => player.Player!.WorldData.CurrentGameMode = EnumGameMode.Creative);
+        host.Farming.PlaceField(pos, "game:farmland-moist-medium");
+        using var climate = host.Climate.Override(new Cuboidi(pos.X - 2, pos.Y - 2, pos.Z - 2, pos.X + 2, pos.Y + 2, pos.Z + 2), temperature: 20);
+        Assert.True(await host.Farming.PlantAsync(player, pos, "game:seeds-carrot"));
+        // Start at the final stage to test native yield separately from the long growth loop.
+        int finalStage = host.RunOnGameThread(() => host.GetBlock(pos.UpCopy()).CropProps.GrowthStages);
+        host.SetBlock(pos.UpCopy(), $"game:crop-carrot-{finalStage}");
+        var result = await Balance.CropYield(host, [pos], 1, player.Player);
+        Assert.Equal(1, result["crop.mature_fraction"]);
+        Assert.Equal(0, result["crop.days_to_maturity"]);
+        Assert.Contains(result, entry => entry.Key.StartsWith("crop.items_per_plot.", StringComparison.Ordinal) && entry.Value > 0);
+    }
+
+    [ServerScenario]
+    [BalanceScenario]
+    public async Task NativeLootVessel_ReportsItsLootTable()
+    {
+        var host = Host!;
+        ServerTestPlayer player = await CreateTestPlayerAsync("BalanceVessel");
+        using VirtualClock clock = host.UseVirtualClock();
+        host.Random.Seed(48);
+        BlockPos pos = player.Entity!.Pos.AsBlockPos.AddCopy(2, 0, 0);
+        string code = host.RunOnGameThread(() => host.Api.World.Blocks
+            .First(block => block?.GetType().Name == "BlockLootVessel").Code.ToString());
+        host.SetBlock(pos, code);
+        var result = Balance.Drops(host, pos, 50, player.Player);
+        Assert.Contains(result, entry => entry.Key.StartsWith("drops.mean.", StringComparison.Ordinal) && entry.Value > 0);
+        Assert.Equal(50, result["drops.rolls"]);
+    }
+
+    [ServerScenario]
+    [BalanceScenario]
+    public async Task NativeCorpseDrops_UseHarvestInventoryAndDistinctRolls()
+    {
+        var host = Host!;
+        ServerTestPlayer player = await CreateTestPlayerAsync("BalanceHarvest");
+        using VirtualClock clock = host.UseVirtualClock();
+        host.Random.Seed(46);
+        var result = await Balance.Drops(host, async (roll, _) =>
+        {
+            Entity hen = await host.Entities.SpawnAsync("game:chicken-hen", player.Entity!.Pos.XYZ.AddCopy(2 + roll, 0, 0));
+            host.RunOnGameThread(() => hen.Die(EnumDespawnReason.Death, new DamageSource { Source = EnumDamageSource.Void }));
+            Assert.False(hen.Alive);
+            return hen;
+        }, 3, player.Player!);
+        Assert.Equal(3, result["drops.rolls"]);
+        Assert.Contains(result, entry => entry.Key.StartsWith("drops.mean.", StringComparison.Ordinal) && entry.Value > 0);
+    }
+
+    [ServerScenario(TimeoutMs = 240_000)]
+    [BalanceScenario]
+    public async Task NativeSpawner_ExecutesRealCyclesBeforeReportingRate()
+    {
+        var host = Host!;
+        ServerTestPlayer player = await CreateTestPlayerAsync("BalanceSpawn");
+        await host.WaitForBackgroundWorkAsync();
+        using VirtualClock clock = host.UseVirtualClock(tickMs: 250);
+        host.Random.Seed(47);
+        BlockPos p = player.Entity!.Pos.AsBlockPos;
+        var result = Balance.SpawnRate(host, "game:chicken-hen",
+            new Cuboidi(p.X - 64, p.Y - 32, p.Z - 64, p.X + 64, p.Y + 32, p.Z + 64), 0.05, maxTicks: 3000);
+        Assert.True(result["spawn.cycles"] > 0);
+        Assert.True(result["spawn.per_day.game:chicken-hen"] >= 0);
     }
 
     [ServerScenario]
@@ -144,6 +239,10 @@ public sealed class BalanceRepeatTests
             return Balance.Drops(host, pos, 2, player.Player, ct: ct);
         });
         Assert.Equal(new[] { 41, 42 }, trials.Select(t => t.Seed));
+        var metrics = Assert.IsAssignableFrom<IReadOnlyDictionary<string, MetricSummary>>(ScenarioAttemptState.Current?.Metrics);
+        Assert.Equal(new[] { 41, 42 }, metrics["balance.stone.drops.rolls"].SeedIds);
+        Assert.Equal("count", metrics["balance.stone.drops.rolls"].Unit);
+        Assert.Equal(trials[0].Ticks, metrics["balance.stone.evidence.41.ticks"].Value);
         Assert.All(trials, trial =>
         {
             Assert.Equal(2, trial.Values["drops.rolls"]);
