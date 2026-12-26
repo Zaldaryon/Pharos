@@ -147,6 +147,7 @@ public static class Balance
             "damage.taken" => MetricUnit.HealthPoints,
             "damage.hits_to_kill" => MetricUnit.Hits,
             "damage.ticks_to_kill" => MetricUnit.Ticks,
+            "damage.ms_to_kill" => MetricUnit.Milliseconds,
             _ => MetricUnit.Ratio,
         };
     }
@@ -342,6 +343,7 @@ public static class Balance
         double dealt = 0, taken = 0;
         int attempts = 0;
         long start = host.TickCount;
+        long startMs = host.VirtualClock!.ElapsedMilliseconds;
         while (attempts < hits && attacker.Alive && target.Alive)
         {
             ct.ThrowIfCancellationRequested();
@@ -362,6 +364,7 @@ public static class Balance
         {
             outcome["damage.hits_to_kill"] = attempts;
             outcome["damage.ticks_to_kill"] = host.TickCount - start;
+            outcome["damage.ms_to_kill"] = host.VirtualClock!.ElapsedMilliseconds - startMs;
         }
         return outcome;
     }

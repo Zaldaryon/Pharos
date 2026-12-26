@@ -49,6 +49,7 @@ public sealed class BalanceTests
     [InlineData("damage.taken", MetricUnit.HealthPoints)]
     [InlineData("damage.hits_to_kill", MetricUnit.Hits)]
     [InlineData("damage.ticks_to_kill", MetricUnit.Ticks)]
+    [InlineData("damage.ms_to_kill", MetricUnit.Milliseconds)]
     public void Outcomes_UseNamedGameplayUnits(string key, MetricUnit expected)
     {
         Assert.Equal(expected, Balance.OutcomeUnit(key));
@@ -108,9 +109,9 @@ public sealed class BalanceLiveTests : ServerScenarioBase
         Assert.False(result.ContainsKey("crop.days_to_maturity"));
     }
 
-    [ServerScenario]
+    [ServerScenario(TimeoutMs = 240_000)]
     [BalanceScenario]
-    public async Task MaturePlot_ReportsActualCropYield()
+    public async Task MaturingPlot_ReportsActualCropYieldAndElapsedDays()
     {
         var host = Host!;
         ServerTestPlayer player = await CreateTestPlayerAsync("BalanceRipe");
@@ -121,12 +122,16 @@ public sealed class BalanceLiveTests : ServerScenarioBase
         host.Farming.PlaceField(pos, "game:farmland-moist-medium");
         using var climate = host.Climate.Override(new Cuboidi(pos.X - 2, pos.Y - 2, pos.Z - 2, pos.X + 2, pos.Y + 2, pos.Z + 2), temperature: 20);
         Assert.True(await host.Farming.PlantAsync(player, pos, "game:seeds-carrot"));
-        // Start at the final stage to test native yield separately from the long growth loop.
+        // Keep the planted field's real growth timer and let the game advance the final stage.
+        // Adjacent fresh water sustains the field over the growth interval.
+        host.SetBlock(pos.AddCopy(1, 0, 0), "game:water-still-7");
         int finalStage = host.RunOnGameThread(() => host.GetBlock(pos.UpCopy()).CropProps.GrowthStages);
-        host.SetBlock(pos.UpCopy(), $"game:crop-carrot-{finalStage}");
-        var result = await Balance.CropYield(host, [pos], 1, player.Player);
+        Assert.True(finalStage > 1);
+        host.SetBlock(pos.UpCopy(), $"game:crop-carrot-{finalStage - 1}");
+        var result = await Balance.CropYield(host, [pos], 1000, player.Player);
+        Assert.Equal(finalStage, host.Farming.Farmland(pos).CropStage);
         Assert.Equal(1, result["crop.mature_fraction"]);
-        Assert.Equal(0, result["crop.days_to_maturity"]);
+        Assert.InRange(result["crop.days_to_maturity"], 1d / host.Calendar.HoursPerDay, 1000d / host.Calendar.HoursPerDay);
         Assert.Contains(result, entry => entry.Key.StartsWith("crop.items_per_plot.", StringComparison.Ordinal) && entry.Value > 0);
     }
 
@@ -208,6 +213,27 @@ public sealed class BalanceLiveTests : ServerScenarioBase
             return Task.CompletedTask;
         });
         Assert.True(damage["damage.per_hit"] > 0);
+        Assert.Equal(0, damage["damage.killed"]);
+        Assert.False(damage.ContainsKey("damage.hits_to_kill"));
+        Assert.False(damage.ContainsKey("damage.ms_to_kill"));
+
+        Entity lethalTarget = await host.Entities.SpawnAsync("game:chicken-hen", player.Entity.Pos.XYZ.AddCopy(3, 0, 0));
+        var killed = await Balance.Damage(host, player.Entity, lethalTarget, 1, _ =>
+        {
+            clock.Advance(TimeSpan.FromMilliseconds(1000));
+            host.RunOnGameThread(() => lethalTarget.ReceiveDamage(new DamageSource
+            {
+                Source = EnumDamageSource.Void,
+                Type = EnumDamageType.BluntAttack,
+                SourceEntity = player.Entity
+            }, 1000f));
+            return Task.CompletedTask;
+        });
+        Assert.False(lethalTarget.Alive);
+        Assert.Equal(1, killed["damage.killed"]);
+        Assert.Equal(1, killed["damage.hits_to_kill"]);
+        Assert.True(killed["damage.ticks_to_kill"] > 0);
+        Assert.True(killed["damage.ms_to_kill"] >= 1000);
     }
 }
 
