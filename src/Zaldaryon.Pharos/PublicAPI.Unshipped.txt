@@ -3285,3 +3285,8 @@ Zaldaryon.Pharos.Server.BlockHistory.Redo(int steps = 1) -> void
 static Zaldaryon.Pharos.Server.AccessorContract.RunAsync(Zaldaryon.Pharos.Server.EmbeddedServerHost! host, Vintagestory.API.MathTools.BlockPos! min, Vintagestory.API.MathTools.BlockPos! max, System.Action<Vintagestory.API.Common.IBlockAccessor!>! edit, Zaldaryon.Pharos.Server.AccessorKind kinds = Zaldaryon.Pharos.Server.AccessorKind.All, Zaldaryon.Pharos.Server.ClientServerLoopbackSession? session = null, int maxFrames = 120, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.AccessorReport!>!
 Zaldaryon.Pharos.Server.BlockOutcomeDriver.Decors(Vintagestory.API.MathTools.BlockPos! pos) -> System.Collections.Generic.IReadOnlyDictionary<int, int>!
 static Zaldaryon.Pharos.Assertions.PharosAssert.NoOrphanDecors(Zaldaryon.Pharos.Server.EmbeddedServerHost! host, Vintagestory.API.MathTools.BlockPos! min, Vintagestory.API.MathTools.BlockPos! max) -> void
+Zaldaryon.Pharos.Server.AccessorOutcome.StagedBlockIds.get -> System.Collections.Generic.IReadOnlyDictionary<string!, int>!
+Zaldaryon.Pharos.Server.AccessorOutcome.CommittedUpdates.get -> int
+Zaldaryon.Pharos.Server.AccessorOutcome.HistoryStoreCalls.get -> int
+Zaldaryon.Pharos.Server.AccessorOutcome.HistoryRestoreCalls.get -> int
+Zaldaryon.Pharos.Server.WorldData.Snapshot(Vintagestory.API.MathTools.BlockPos! min, Vintagestory.API.MathTools.BlockPos! max, long maxBytes, int maxKeys) -> Zaldaryon.Pharos.Server.WorldDataSnapshot!

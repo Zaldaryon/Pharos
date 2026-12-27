@@ -19,7 +19,9 @@ public sealed class BlockHistory
     public int Current => _host.RunOnGameThread(() => Accessor.CurrentHistoryState);
 
     /// <summary>Commits a staged edit, then captures new block-entity trees for redo.</summary>
-    /// <remarks>The callback must only stage edits. Use afterCommit to initialize the new block entities.</remarks>
+    /// <remarks>The callback must only stage edits. Use afterCommit to initialize the new block entities.
+    /// An exception from afterCommit occurs after the native commit: the committed edit remains undoable,
+    /// and any initialized block-entity data is captured in its history even if the callback fails.</remarks>
     public void Edit(Action<IBlockAccessor> edit, Action<IBlockAccessor>? afterCommit = null)
     {
         ArgumentNullException.ThrowIfNull(edit);
@@ -30,15 +32,17 @@ public sealed class BlockHistory
             {
                 edit(access);
                 access.Commit();
-                afterCommit?.Invoke(access);
-                // A commit on this engine records a history state, even if it was empty.
-                if (access.AvailableHistoryStates > 0)
-                    access.CommitBlockEntityData();
             }
             catch
             {
                 access.Rollback();
                 throw;
+            }
+            try { afterCommit?.Invoke(access); }
+            finally
+            {
+                access.Rollback(); // Clears only pending stages, not the committed edit.
+                if (access.AvailableHistoryStates > 0) access.CommitBlockEntityData();
             }
         });
     }

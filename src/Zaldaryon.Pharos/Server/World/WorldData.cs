@@ -75,6 +75,8 @@ public sealed class WorldDataDiff
 }
 
 /// <summary>Access to one persistent data layer. Resolves its live object for every operation.</summary>
+/// <remarks>Operations run on the game thread. Quiesce world generation and external writers for
+/// consistent enumeration and snapshots; native mod-data dictionaries are not transactional.</remarks>
 public sealed class WorldDataLayer
 {
     private readonly EmbeddedServerHost _host;
@@ -124,9 +126,9 @@ public sealed class WorldDataLayer
         _host.RunOnGameThread(() => Storage().Remove(key));
     }
 
-    /// <summary>Returns the layer's current keys in ordinal order.</summary>
+    /// <summary>Returns the layer's non-null stored keys in ordinal order.</summary>
     public IReadOnlyList<string> Keys() =>
-        _host.RunOnGameThread<IReadOnlyList<string>>(() => Array.AsReadOnly(Storage().Data.Keys.Order(StringComparer.Ordinal).ToArray()));
+        _host.RunOnGameThread<IReadOnlyList<string>>(() => Array.AsReadOnly(Storage().Data.Where(pair => pair.Value != null).Select(pair => pair.Key).Order(StringComparer.Ordinal).ToArray()));
 
     internal DataStorage Storage()
     {
@@ -187,8 +189,16 @@ public sealed class WorldData
     public WorldDataLayer Save => new(_host, WorldDataKind.Save, null);
 
     /// <summary>Copies every stored key in the inclusive loaded region and the save game.</summary>
-    public WorldDataSnapshot Snapshot(BlockPos min, BlockPos max)
+    /// <remarks>Quiesce generation and mod workers which may write these keys before calling.</remarks>
+    public WorldDataSnapshot Snapshot(BlockPos min, BlockPos max) =>
+        Snapshot(min, max, 64L * 1024 * 1024, 100_000);
+
+    /// <summary>Copies persistent data with explicit limits on copied value bytes and key count.</summary>
+    /// <remarks>The default overload caps values at 64 MiB and 100,000 keys. Quiesce external writers.</remarks>
+    public WorldDataSnapshot Snapshot(BlockPos min, BlockPos max, long maxBytes, int maxKeys)
     {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxBytes);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxKeys);
         BlockPos[] positions = AccessorContract.Positions(min, max);
         return _host.RunOnGameThread(() =>
         {
@@ -197,22 +207,37 @@ public sealed class WorldData
             var world = _host.Api.WorldManager;
             int chunkSize = world.ChunkSize;
             int regionSize = world.RegionSize;
+            long bytes = 0;
             void Add(WorldDataKind kind, int x, int y, int z, WorldDataLayer layer)
             {
                 if (!visited.Add((kind, x, y, z))) return;
                 var storage = layer.Storage();
-                foreach (string key in storage.Data.Keys.ToArray())
-                    if (storage.Get(key) is { } value) result.Add((kind, x, y, z, key), value.ToArray());
+                foreach ((string key, byte[]? value) in storage.Data)
+                {
+                    // Native stores can contain a null entry; it has the same meaning as a missing key.
+                    if (value == null) continue;
+                    long size = value.LongLength + (long)key.Length * sizeof(char);
+                    if (result.Count >= maxKeys || size > maxBytes - bytes)
+                        throw new InvalidOperationException("World data snapshot exceeded its configured byte or key limit.");
+                    bytes += size;
+                    result.Add((kind, x, y, z, key), value.ToArray());
+                }
             }
             foreach (BlockPos pos in positions)
             {
-                Add(WorldDataKind.Chunk, pos.X / chunkSize, pos.InternalY / chunkSize, pos.Z / chunkSize, Chunk(pos));
+                Add(WorldDataKind.Chunk, pos.X / chunkSize, ChunkLayerY(pos, chunkSize), pos.Z / chunkSize, Chunk(pos));
                 Add(WorldDataKind.MapChunk, pos.X / chunkSize, 0, pos.Z / chunkSize, MapChunk(pos));
                 Add(WorldDataKind.Region, pos.X / regionSize, 0, pos.Z / regionSize, Region(pos));
             }
             Add(WorldDataKind.Save, 0, 0, 0, Save);
             return new WorldDataSnapshot(result);
         });
+    }
+
+    internal static int ChunkLayerY(BlockPos pos, int chunkSize)
+    {
+        int quotient = Math.DivRem(pos.InternalY, chunkSize, out int remainder);
+        return remainder < 0 ? quotient - 1 : quotient;
     }
 
     /// <summary>Compares byte contents rather than reference identity, with stable layer and key ordering.</summary>

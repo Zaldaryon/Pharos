@@ -6,12 +6,13 @@ public sealed partial class EmbeddedServerHost
 {
     private WorldData? _worldData;
     private BlockHistory? _history;
+    internal SemaphoreSlim AccessorComparisonGate { get; } = new(1, 1);
 
     /// <summary>Reads, writes and snapshots persistent world data.</summary>
-    public WorldData WorldData => _worldData ??= new(this);
+    public WorldData WorldData => LazyInitializer.EnsureInitialized(ref _worldData, () => new(this));
 
     /// <summary>Native undo and redo history, reset when the world is restored.</summary>
-    public BlockHistory History => _history ??= new(this);
+    public BlockHistory History => LazyInitializer.EnsureInitialized(ref _history, () => new(this));
 
     internal BlockAccessorWorldGen CreateWorldgenAccessor()
     {

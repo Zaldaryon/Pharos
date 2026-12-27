@@ -19,6 +19,16 @@ public sealed class AccessorContractTests
     }
 
     [Fact]
+    public void ChunkLayerY_NegativeDimension_DoesNotSplitTheSameChunk()
+    {
+        var min = new BlockPos(20, 0, 40, -1);
+        var max = new BlockPos(20, 31, 40, -1);
+        Assert.Equal(WorldData.ChunkLayerY(min, 32), WorldData.ChunkLayerY(max, 32));
+        Assert.Equal(WorldData.ChunkLayerY(min, 32) + 1,
+            WorldData.ChunkLayerY(new BlockPos(20, 32, 40, -1), 32));
+    }
+
+    [Fact]
     public void Diff_SameNameAcrossStorageLocations_SeparatesKindsAndChanges()
     {
         var before = new WorldDataSnapshot(new()
