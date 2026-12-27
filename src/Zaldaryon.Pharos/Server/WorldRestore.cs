@@ -14,7 +14,7 @@ public sealed record RollbackParticipantResult(string Name, string Status, strin
 /// </summary>
 /// <param name="ModData">
 /// Whether to put back the mod data stored under a key: in the save game
-/// (<c>SaveGame.StoreData</c>), in a map region, or in a connected player's data
+/// (<c>SaveGame.StoreData</c>), a map chunk, a map region, or in a connected player's data
 /// (<c>IServerPlayer.SetModdata</c>). Null puts back every key.
 /// </param>
 /// <param name="PlayerAttribute">

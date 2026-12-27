@@ -185,7 +185,7 @@ public sealed class NeighbourUpdateTrace : IDisposable
     internal NeighbourUpdateTrace(BlockOutcomeDriver driver, BlockPos center, int radius)
     {
         _driver = driver;
-        Center = center;
+        Center = center.Copy();
         Radius = radius;
     }
 
@@ -212,11 +212,12 @@ public sealed class NeighbourUpdateTrace : IDisposable
         _driver.Stop(this);
     }
 
-    internal bool Watches(BlockPos position)
+    internal bool Watches(IWorldAccessor world, BlockPos position)
     {
-        return Math.Abs(position.X - Center.X) <= Radius
-            && Math.Abs(position.Y - Center.Y) <= Radius
-            && Math.Abs(position.Z - Center.Z) <= Radius;
+        return _driver.Owns(world) && position.dimension == Center.dimension
+            && Math.Abs((long)position.X - Center.X) <= Radius
+            && Math.Abs((long)position.Y - Center.Y) <= Radius
+            && Math.Abs((long)position.Z - Center.Z) <= Radius;
     }
 
     internal void Record(NeighbourUpdate update)
@@ -284,6 +285,25 @@ public sealed class BlockOutcomeDriver
     {
         _host = host;
         RunningServer.Host = host;
+    }
+
+    internal bool Owns(IWorldAccessor world) => ReferenceEquals(_host.Api.World, world);
+
+    /// <summary>Reads a detached map of native decor subpositions and registered block IDs.</summary>
+    [TimeDomain(TimeDomain.None)]
+    public IReadOnlyDictionary<int, int> Decors(BlockPos pos)
+    {
+        ArgumentNullException.ThrowIfNull(pos);
+        BlockPos position = pos.Copy();
+        return _host.RunOnGameThread<IReadOnlyDictionary<int, int>>(() =>
+        {
+            var blocks = _host.Api.World.BlockAccessor;
+            if (blocks.GetChunkAtBlockPos(position) == null)
+                throw new InvalidOperationException($"The chunk at {position} is not loaded.");
+            var decors = blocks.GetSubDecors(position);
+            var result = decors?.ToDictionary(pair => pair.Key, pair => pair.Value.BlockId) ?? new Dictionary<int, int>();
+            return new System.Collections.ObjectModel.ReadOnlyDictionary<int, int>(result);
+        });
     }
 
     /// <summary>
@@ -631,7 +651,7 @@ public sealed class BlockOutcomeDriver
         int tick = RunningServer.TickCount;
         foreach (NeighbourUpdateTrace trace in traces)
         {
-            if (trace.Watches(pos)) trace.Record(new NeighbourUpdate(pos, neibpos, tick));
+            if (trace.Watches(world, pos)) trace.Record(new NeighbourUpdate(pos.Copy(), neibpos.Copy(), tick));
         }
     }
 

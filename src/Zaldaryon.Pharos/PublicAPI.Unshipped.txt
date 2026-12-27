@@ -3220,3 +3220,73 @@ Zaldaryon.Pharos.Performance.ClientBudget.Check(Zaldaryon.Pharos.Performance.Fra
 static Zaldaryon.Pharos.Performance.ClientBudget.Load(string! path, string! testbed, string! name) -> Zaldaryon.Pharos.Performance.ClientBudget!
 static Zaldaryon.Pharos.Assertions.PharosAssert.WithinBudget(Zaldaryon.Pharos.Performance.FrameMeasurement! measurement, Zaldaryon.Pharos.Memory.VramSnapshot! vram, Zaldaryon.Pharos.Performance.ClientBudget! budget, Zaldaryon.Pharos.Inspection.AtlasSnapshot? atlases = null) -> void
 static Zaldaryon.Pharos.Assertions.PharosAssert.WithinBudget(Zaldaryon.Pharos.Performance.FrameMeasurement! measurement, Zaldaryon.Pharos.Memory.VramSnapshot! vram, string! name, string! path = "pharos-baselines.json", Zaldaryon.Pharos.Inspection.AtlasSnapshot? atlases = null) -> void
+Zaldaryon.Pharos.Server.WorldDataKind
+Zaldaryon.Pharos.Server.AccessorKind
+Zaldaryon.Pharos.Server.WorldDataKey
+Zaldaryon.Pharos.Server.WorldDataSnapshot
+Zaldaryon.Pharos.Server.WorldDataDiff
+Zaldaryon.Pharos.Server.WorldDataLayer
+Zaldaryon.Pharos.Server.WorldData
+Zaldaryon.Pharos.Server.BlockHistory
+Zaldaryon.Pharos.Server.AccessorOutcome
+Zaldaryon.Pharos.Server.AccessorReport
+Zaldaryon.Pharos.Server.AccessorContract
+Zaldaryon.Pharos.Server.WorldDataKind.Chunk = 0 -> Zaldaryon.Pharos.Server.WorldDataKind
+Zaldaryon.Pharos.Server.WorldDataKind.MapChunk = 1 -> Zaldaryon.Pharos.Server.WorldDataKind
+Zaldaryon.Pharos.Server.WorldDataKind.Region = 2 -> Zaldaryon.Pharos.Server.WorldDataKind
+Zaldaryon.Pharos.Server.WorldDataKind.Save = 3 -> Zaldaryon.Pharos.Server.WorldDataKind
+Zaldaryon.Pharos.Server.AccessorKind.Plain = 1 -> Zaldaryon.Pharos.Server.AccessorKind
+Zaldaryon.Pharos.Server.AccessorKind.Bulk = 2 -> Zaldaryon.Pharos.Server.AccessorKind
+Zaldaryon.Pharos.Server.AccessorKind.BulkMinimal = 4 -> Zaldaryon.Pharos.Server.AccessorKind
+Zaldaryon.Pharos.Server.AccessorKind.Revertable = 8 -> Zaldaryon.Pharos.Server.AccessorKind
+Zaldaryon.Pharos.Server.AccessorKind.Prefetch = 16 -> Zaldaryon.Pharos.Server.AccessorKind
+Zaldaryon.Pharos.Server.AccessorKind.Caching = 32 -> Zaldaryon.Pharos.Server.AccessorKind
+Zaldaryon.Pharos.Server.AccessorKind.Worldgen = 64 -> Zaldaryon.Pharos.Server.AccessorKind
+Zaldaryon.Pharos.Server.AccessorKind.Runtime = Zaldaryon.Pharos.Server.AccessorKind.Plain | Zaldaryon.Pharos.Server.AccessorKind.Bulk | Zaldaryon.Pharos.Server.AccessorKind.BulkMinimal | Zaldaryon.Pharos.Server.AccessorKind.Revertable | Zaldaryon.Pharos.Server.AccessorKind.Prefetch | Zaldaryon.Pharos.Server.AccessorKind.Caching -> Zaldaryon.Pharos.Server.AccessorKind
+Zaldaryon.Pharos.Server.AccessorKind.All = Zaldaryon.Pharos.Server.AccessorKind.Runtime | Zaldaryon.Pharos.Server.AccessorKind.Worldgen -> Zaldaryon.Pharos.Server.AccessorKind
+Zaldaryon.Pharos.Server.WorldDataKey.Kind.get -> Zaldaryon.Pharos.Server.WorldDataKind
+Zaldaryon.Pharos.Server.WorldDataKey.X.get -> int
+Zaldaryon.Pharos.Server.WorldDataKey.Y.get -> int
+Zaldaryon.Pharos.Server.WorldDataKey.Z.get -> int
+Zaldaryon.Pharos.Server.WorldDataKey.Key.get -> string!
+Zaldaryon.Pharos.Server.WorldDataSnapshot.Count.get -> int
+Zaldaryon.Pharos.Server.WorldDataDiff.Added.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.WorldDataKey!>!
+Zaldaryon.Pharos.Server.WorldDataDiff.Removed.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.WorldDataKey!>!
+Zaldaryon.Pharos.Server.WorldDataDiff.Changed.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.WorldDataKey!>!
+Zaldaryon.Pharos.Server.WorldDataDiff.ChangedKeys.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.Server.WorldData.Save.get -> Zaldaryon.Pharos.Server.WorldDataLayer!
+Zaldaryon.Pharos.Server.BlockHistory.Available.get -> int
+Zaldaryon.Pharos.Server.BlockHistory.Current.get -> int
+Zaldaryon.Pharos.Server.AccessorOutcome.Kind.get -> Zaldaryon.Pharos.Server.AccessorKind
+Zaldaryon.Pharos.Server.AccessorOutcome.Staged.get -> int
+Zaldaryon.Pharos.Server.AccessorOutcome.BeforeCommitCalls.get -> int
+Zaldaryon.Pharos.Server.AccessorOutcome.HistoryEntries.get -> int
+Zaldaryon.Pharos.Server.AccessorOutcome.ClientSynced.get -> bool?
+Zaldaryon.Pharos.Server.AccessorOutcome.Differences.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.Server.AccessorReport.Outcomes.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.AccessorOutcome!>!
+Zaldaryon.Pharos.Server.AccessorReport.Differences.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.Server.EmbeddedServerHost.WorldData.get -> Zaldaryon.Pharos.Server.WorldData!
+Zaldaryon.Pharos.Server.EmbeddedServerHost.History.get -> Zaldaryon.Pharos.Server.BlockHistory!
+Zaldaryon.Pharos.Server.WorldDataLayer.GetBytes(string! key) -> byte[]?
+Zaldaryon.Pharos.Server.WorldDataLayer.Get<T>(string! key) -> T?
+Zaldaryon.Pharos.Server.WorldDataLayer.Get<T>(string! key, T fallback) -> T
+Zaldaryon.Pharos.Server.WorldDataLayer.SetBytes(string! key, byte[]! data) -> void
+Zaldaryon.Pharos.Server.WorldDataLayer.Set<T>(string! key, T value) -> void
+Zaldaryon.Pharos.Server.WorldDataLayer.Remove(string! key) -> void
+Zaldaryon.Pharos.Server.WorldDataLayer.Keys() -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.Server.WorldData.Chunk(Vintagestory.API.MathTools.BlockPos! pos) -> Zaldaryon.Pharos.Server.WorldDataLayer!
+Zaldaryon.Pharos.Server.WorldData.MapChunk(Vintagestory.API.MathTools.BlockPos! pos) -> Zaldaryon.Pharos.Server.WorldDataLayer!
+Zaldaryon.Pharos.Server.WorldData.Region(Vintagestory.API.MathTools.BlockPos! pos) -> Zaldaryon.Pharos.Server.WorldDataLayer!
+Zaldaryon.Pharos.Server.WorldData.Snapshot(Vintagestory.API.MathTools.BlockPos! min, Vintagestory.API.MathTools.BlockPos! max) -> Zaldaryon.Pharos.Server.WorldDataSnapshot!
+static Zaldaryon.Pharos.Server.WorldData.Diff(Zaldaryon.Pharos.Server.WorldDataSnapshot! before, Zaldaryon.Pharos.Server.WorldDataSnapshot! after) -> Zaldaryon.Pharos.Server.WorldDataDiff!
+Zaldaryon.Pharos.Server.BlockHistory.Edit(System.Action<Vintagestory.API.Common.IBlockAccessor!>! edit, System.Action<Vintagestory.API.Common.IBlockAccessor!>? afterCommit = null) -> void
+Zaldaryon.Pharos.Server.BlockHistory.Undo(int steps = 1) -> void
+Zaldaryon.Pharos.Server.BlockHistory.Redo(int steps = 1) -> void
+static Zaldaryon.Pharos.Server.AccessorContract.RunAsync(Zaldaryon.Pharos.Server.EmbeddedServerHost! host, Vintagestory.API.MathTools.BlockPos! min, Vintagestory.API.MathTools.BlockPos! max, System.Action<Vintagestory.API.Common.IBlockAccessor!>! edit, Zaldaryon.Pharos.Server.AccessorKind kinds = Zaldaryon.Pharos.Server.AccessorKind.All, Zaldaryon.Pharos.Server.ClientServerLoopbackSession? session = null, int maxFrames = 120, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.AccessorReport!>!
+Zaldaryon.Pharos.Server.BlockOutcomeDriver.Decors(Vintagestory.API.MathTools.BlockPos! pos) -> System.Collections.Generic.IReadOnlyDictionary<int, int>!
+static Zaldaryon.Pharos.Assertions.PharosAssert.NoOrphanDecors(Zaldaryon.Pharos.Server.EmbeddedServerHost! host, Vintagestory.API.MathTools.BlockPos! min, Vintagestory.API.MathTools.BlockPos! max) -> void
+Zaldaryon.Pharos.Server.AccessorOutcome.StagedBlockIds.get -> System.Collections.Generic.IReadOnlyDictionary<string!, int>!
+Zaldaryon.Pharos.Server.AccessorOutcome.CommittedUpdates.get -> int
+Zaldaryon.Pharos.Server.AccessorOutcome.HistoryStoreCalls.get -> int
+Zaldaryon.Pharos.Server.AccessorOutcome.HistoryRestoreCalls.get -> int
+Zaldaryon.Pharos.Server.WorldData.Snapshot(Vintagestory.API.MathTools.BlockPos! min, Vintagestory.API.MathTools.BlockPos! max, long maxBytes, int maxKeys) -> Zaldaryon.Pharos.Server.WorldDataSnapshot!

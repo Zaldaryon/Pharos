@@ -23,7 +23,7 @@ namespace Zaldaryon.Pharos.Server;
 /// <para>
 /// A snapshot holds every loaded chunk in the game's own save format: blocks, fluids, light,
 /// decor, block entities, the entities stored with the chunk, and mod data. It also holds the
-/// height maps of their map chunks, the mod data of the save game and of every loaded map region,
+/// height maps and mod data of their map chunks, the mod data of the save game and every loaded map region,
 /// the world and server data of every known player, and, for the players connected when it was
 /// taken, their position, game mode, inventories and entity state.
 /// </para>
@@ -401,7 +401,7 @@ public sealed record WorldSnapshot : IWorldSnapshot
         return RestoreChunks(host.Server);
     }
 
-    private int RestoreChunks(ServerMain server)
+    private int RestoreChunks(ServerMain server, WorldRestoreFilter? filter = null)
     {
         List<(long Index, ServerChunk Current, byte[] Saved)> changed = [];
         foreach ((long index, byte[] saved) in ChunkData)
@@ -428,7 +428,7 @@ public sealed record WorldSnapshot : IWorldSnapshot
 
         foreach ((long mapIndex, MapChunkState state) in _mapChunks)
         {
-            if (server.WorldMap.GetMapChunk(state.ChunkX, state.ChunkZ) is ServerMapChunk mapChunk && state.RestoreInto(mapChunk))
+            if (server.WorldMap.GetMapChunk(state.ChunkX, state.ChunkZ) is ServerMapChunk mapChunk && state.RestoreInto(mapChunk, filter))
             {
                 foreach (ConnectedClient client in server.Clients.Values)
                 {
@@ -473,7 +473,7 @@ public sealed record WorldSnapshot : IWorldSnapshot
         RestorePlayerData(server);
         RuntimeState?.PrepareWorldRestore(host);
 
-        int restored = RestoreChunks(server);
+        int restored = RestoreChunks(server, filter);
 
         int players = RestoreOnlinePlayers(server, filter);
         long? temporalStormRestoredAtElapsedMilliseconds = host.Temporal.RestoreState(Temporal, filter);
@@ -520,6 +520,7 @@ public sealed record WorldSnapshot : IWorldSnapshot
                 {
                     AppendText(hash, "map-chunk", index.ToString(System.Globalization.CultureInfo.InvariantCulture));
                     AppendText(hash, "map-chunk-state", JsonConvert.SerializeObject(state, Formatting.None));
+                    AppendModData(hash, "map-chunk-moddata", state.ModData, filter);
                 }
             }),
             ["world/config"] = HashProjection(hash =>
@@ -848,21 +849,43 @@ public sealed record WorldSnapshot : IWorldSnapshot
         public void Dispose() => Interlocked.Exchange(ref _unsubscribe, null)?.Invoke();
     }
 
-    /// <summary>The parts of a map chunk that block changes update.</summary>
+    /// <summary>The persistent parts of a map chunk that block edits and mods can update.</summary>
     private sealed record MapChunkState(int ChunkX, int ChunkZ, ushort[] RainHeightMap, ushort YMax)
     {
+        // Preserve the existing height-map hash projection and hash data separately in key order.
+        [JsonIgnore]
+        public IReadOnlyDictionary<string, byte[]> ModData { get; init; } = new Dictionary<string, byte[]>();
+
         public static MapChunkState From(int chunkX, int chunkZ, ServerMapChunk mapChunk) =>
-            new(chunkX, chunkZ, (ushort[])mapChunk.RainHeightMap.Clone(), mapChunk.YMax);
+            new(chunkX, chunkZ, (ushort[])mapChunk.RainHeightMap.Clone(), mapChunk.YMax)
+            {
+                ModData = StateRestore.Copy(mapChunk.Moddata)
+            };
 
         /// <summary>Writes the saved state back and returns whether anything changed.</summary>
-        public bool RestoreInto(ServerMapChunk mapChunk)
+        public bool RestoreInto(ServerMapChunk mapChunk, WorldRestoreFilter? filter)
         {
-            if (mapChunk.YMax == YMax && mapChunk.RainHeightMap.AsSpan().SequenceEqual(RainHeightMap)) return false;
-
-            RainHeightMap.CopyTo(mapChunk.RainHeightMap, 0);
-            mapChunk.YMax = YMax;
-            mapChunk.MarkDirty();
-            return true;
+            bool changed = mapChunk.YMax != YMax || !mapChunk.RainHeightMap.AsSpan().SequenceEqual(RainHeightMap);
+            if (changed)
+            {
+                RainHeightMap.CopyTo(mapChunk.RainHeightMap, 0);
+                mapChunk.YMax = YMax;
+            }
+            foreach (string key in mapChunk.Moddata.Keys.ToArray())
+            {
+                if (ModData.ContainsKey(key) || filter?.RestoresModData(key) == false) continue;
+                mapChunk.RemoveModdata(key);
+                changed = true;
+            }
+            foreach ((string key, byte[] value) in ModData)
+            {
+                if (filter?.RestoresModData(key) == false) continue;
+                if (mapChunk.GetModdata(key) is { } old && old.AsSpan().SequenceEqual(value)) continue;
+                mapChunk.SetModdata(key, value.ToArray());
+                changed = true;
+            }
+            if (changed) mapChunk.MarkDirty();
+            return changed;
         }
     }
 

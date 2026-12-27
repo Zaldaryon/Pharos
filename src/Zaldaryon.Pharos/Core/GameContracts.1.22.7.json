@@ -4405,6 +4405,21 @@
       "assemblyName": "VintagestoryAPI",
       "typeName": "Vintagestory.API.Common.Block",
       "kind": "Method",
+      "memberName": "OnBlockPlaced",
+      "signatures": [
+        "public instance System.Void OnBlockPlaced(Vintagestory.API.Common.IWorldAccessor, Vintagestory.API.MathTools.BlockPos, Vintagestory.API.Common.ItemStack)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.AccessorContract+PlacementObservation.Install",
+        "Zaldaryon.Pharos.Server.AccessorContract+PlacementObservation.Observe"
+      ],
+      "required": true,
+      "exactOverload": true
+    },
+    {
+      "assemblyName": "VintagestoryAPI",
+      "typeName": "Vintagestory.API.Common.Block",
+      "kind": "Method",
       "memberName": "OnDecalTesselation",
       "signatures": [
         "public instance System.Void OnDecalTesselation(Vintagestory.API.Common.IWorldAccessor, Vintagestory.API.Client.MeshData, Vintagestory.API.MathTools.BlockPos)"
@@ -9363,6 +9378,22 @@
     }
   ],
   "coveredDynamicLookups": [
+    {
+      "site": "Zaldaryon.Pharos.Server.AccessorContract+PlacementObservation.Install|OnBlockPlaced",
+      "contracts": [
+        {
+          "assemblyName": "VintagestoryAPI",
+          "typeName": "Vintagestory.API.Common.Block",
+          "kind": "Method",
+          "memberName": "OnBlockPlaced",
+          "driver": "Zaldaryon.Pharos.Server.AccessorContract+PlacementObservation.Install",
+          "signatures": [
+            "public instance System.Void OnBlockPlaced(Vintagestory.API.Common.IWorldAccessor, Vintagestory.API.MathTools.BlockPos, Vintagestory.API.Common.ItemStack)"
+          ],
+          "exactOverload": true
+        }
+      ]
+    },
     {
       "site": "Zaldaryon.Pharos.Assertions.ClientServerAssert.MechanicalSpeedSynced|Network",
       "contracts": [
