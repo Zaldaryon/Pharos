@@ -736,3 +736,7 @@ public class VisualRegressionTests : ClientScenarioBase
     }
 }
 ```
+
+## Block accessor contracts and world data
+
+Compare the native server accessors, inspect undo and redo, and read or diff persistent chunk, map chunk, region and save data. See [Block accessors and persistent world data](accessor-contracts.md).

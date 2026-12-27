@@ -2,7 +2,7 @@
 
 This matrix is generated from public methods declared on driver types and their nested types. PHAROS007 fails the build if a public driver method is missing a declaration; PHAROS006 rejects direct nondeterministic time and random sources; PHAROS008 validates flags and measurement rationales; PHAROS009 requires methods that directly advance ticks or frames to declare `Ticks`.
 
-Coverage: 422 public methods across 88 driver types, including nested public methods.
+Coverage: 423 public methods across 88 driver types, including nested public methods.
 
 | Driver | Declared on | Public method | Time domain | Wall-clock rationale |
 | --- | --- | --- | --- | --- |
@@ -131,6 +131,7 @@ Coverage: 422 public methods across 88 driver types, including nested public met
 | `Zaldaryon.Pharos.Server.BlockOutcomeDriver` | `Zaldaryon.Pharos.Server.BlockOutcomeDriver` | `System.Boolean BreakDecor(Vintagestory.API.MathTools.BlockPos, Vintagestory.API.MathTools.BlockFacing, System.Nullable<System.Int32>)` | `Ticks | Random | Background` |  |
 | `Zaldaryon.Pharos.Server.BlockOutcomeDriver` | `Zaldaryon.Pharos.Server.BlockOutcomeDriver` | `System.Boolean CanAcceptFallOnto(Vintagestory.API.MathTools.BlockPos, System.String, Vintagestory.API.Datastructures.TreeAttribute)` | `Ticks | Random | Background` |  |
 | `Zaldaryon.Pharos.Server.BlockOutcomeDriver` | `Zaldaryon.Pharos.Server.BlockOutcomeDriver` | `System.Boolean OnFallOnto(Vintagestory.API.MathTools.BlockPos, System.String, Vintagestory.API.Datastructures.TreeAttribute)` | `Ticks | Random | Background` |  |
+| `Zaldaryon.Pharos.Server.BlockOutcomeDriver` | `Zaldaryon.Pharos.Server.BlockOutcomeDriver` | `System.Collections.Generic.IReadOnlyDictionary<System.Int32, System.Int32> Decors(Vintagestory.API.MathTools.BlockPos)` | `None` |  |
 | `Zaldaryon.Pharos.Server.BlockOutcomeDriver` | `Zaldaryon.Pharos.Server.BlockOutcomeDriver` | `System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Vintagestory.API.Common.EntityItem>> BreakAndCollectAsync(Zaldaryon.Pharos.XUnit.ServerTestPlayer, Vintagestory.API.MathTools.BlockPos, System.Threading.CancellationToken)` | `Ticks | Random | Background` |  |
 | `Zaldaryon.Pharos.Server.BlockOutcomeDriver` | `Zaldaryon.Pharos.Server.BlockOutcomeDriver` | `System.Void Activate(Vintagestory.API.MathTools.BlockPos, Vintagestory.API.Datastructures.ITreeAttribute)` | `Ticks | Random | Background` |  |
 | `Zaldaryon.Pharos.Server.BlockOutcomeDriver` | `Zaldaryon.Pharos.Server.BlockOutcomeDriver` | `System.Void Exchange(Vintagestory.API.MathTools.BlockPos, System.String)` | `Ticks | Random | Background` |  |

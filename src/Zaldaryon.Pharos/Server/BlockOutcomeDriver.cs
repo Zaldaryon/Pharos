@@ -286,6 +286,23 @@ public sealed class BlockOutcomeDriver
         RunningServer.Host = host;
     }
 
+    /// <summary>Reads a detached map of native decor subpositions and registered block IDs.</summary>
+    [TimeDomain(TimeDomain.None)]
+    public IReadOnlyDictionary<int, int> Decors(BlockPos pos)
+    {
+        ArgumentNullException.ThrowIfNull(pos);
+        BlockPos position = pos.Copy();
+        return _host.RunOnGameThread<IReadOnlyDictionary<int, int>>(() =>
+        {
+            var blocks = _host.Api.World.BlockAccessor;
+            if (blocks.GetChunkAtBlockPos(position) == null)
+                throw new InvalidOperationException($"The chunk at {position} is not loaded.");
+            var decors = blocks.GetSubDecors(position);
+            var result = decors?.ToDictionary(pair => pair.Key, pair => pair.Value.BlockId) ?? new Dictionary<int, int>();
+            return new System.Collections.ObjectModel.ReadOnlyDictionary<int, int>(result);
+        });
+    }
+
     /// <summary>
     /// Rolls the drops of a block many times and counts what came out.
     /// </summary>

@@ -937,7 +937,11 @@ public sealed partial class EmbeddedServerHost : IDisposable, IAsyncDisposable
             throw new InvalidOperationException("Cannot restore snapshot to a stopped server.");
         }
 
-        return _gameThread.Invoke(() => snapshot.RestoreCore(this, filter));
+        return _gameThread.Invoke(() =>
+        {
+            _history?.Reset();
+            return snapshot.RestoreCore(this, filter);
+        });
     }
 
     /// <summary>
