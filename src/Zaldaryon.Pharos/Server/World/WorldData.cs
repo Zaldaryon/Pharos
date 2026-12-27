@@ -162,10 +162,10 @@ public sealed class WorldDataLayer
     }
 
     internal sealed class DataStorage(
-        IDictionary<string, byte[]> data, Func<string, byte[]?> get, Action<string, byte[]> set, Action<string> remove)
+        IDictionary<string, byte[]> data, System.Func<string, byte[]?> get, Action<string, byte[]> set, Action<string> remove)
     {
         internal IDictionary<string, byte[]> Data { get; } = data;
-        internal Func<string, byte[]?> Get { get; } = get;
+        internal System.Func<string, byte[]?> Get { get; } = get;
         internal Action<string, byte[]> Set { get; } = set;
         internal Action<string> Remove { get; } = remove;
     }
