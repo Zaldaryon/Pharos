@@ -95,6 +95,7 @@ internal static class EngineClientStartup
         GamePaths.EnsurePathsExist();
         OfflineSessionPatcher.Patch();
 
+        Graphics.GlMemoryTracker.Start();
         HeadlessWindow window = new(options);
 
         ClientLogger logger = new();

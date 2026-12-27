@@ -3166,3 +3166,57 @@ Zaldaryon.Pharos.Metrics.MetricUnit.ItemsPerPlot = 5 -> Zaldaryon.Pharos.Metrics
 Zaldaryon.Pharos.Metrics.MetricUnit.ItemsPerRoll = 6 -> Zaldaryon.Pharos.Metrics.MetricUnit
 Zaldaryon.Pharos.Metrics.MetricUnit.SpawnsPerGameDay = 7 -> Zaldaryon.Pharos.Metrics.MetricUnit
 Zaldaryon.Pharos.Metrics.MetricUnit.Ticks = 12 -> Zaldaryon.Pharos.Metrics.MetricUnit
+Zaldaryon.Pharos.Core.HeadlessClient.Atlases.get -> Zaldaryon.Pharos.Inspection.AtlasInspector!
+Zaldaryon.Pharos.Core.HeadlessClient.MeasureFramesAsync(int frames, bool gpu, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Performance.FrameMeasurement!>!
+Zaldaryon.Pharos.Server.ClientServerLoopbackSession.MeasureFramesAsync(int frames, bool gpu, float dt = 0.016666668, int serverTicksPerFrame = 1, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Performance.FrameMeasurement!>!
+Zaldaryon.Pharos.Inspection.AtlasInspector
+Zaldaryon.Pharos.Inspection.AtlasInspector.Snapshot() -> Zaldaryon.Pharos.Inspection.AtlasSnapshot!
+Zaldaryon.Pharos.Inspection.AtlasSnapshot
+Zaldaryon.Pharos.Inspection.AtlasSnapshot.Blocks.get -> Zaldaryon.Pharos.Inspection.AtlasClassSnapshot!
+Zaldaryon.Pharos.Inspection.AtlasSnapshot.Items.get -> Zaldaryon.Pharos.Inspection.AtlasClassSnapshot!
+Zaldaryon.Pharos.Inspection.AtlasSnapshot.Entities.get -> Zaldaryon.Pharos.Inspection.AtlasClassSnapshot!
+Zaldaryon.Pharos.Inspection.AtlasSnapshot.Testbed.get -> string!
+Zaldaryon.Pharos.Inspection.AtlasSnapshot.RuntimeAtlasesCreated.get -> int
+Zaldaryon.Pharos.Inspection.AtlasSnapshot.Metrics() -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Metrics.MetricReading!>!
+Zaldaryon.Pharos.Inspection.AtlasClassSnapshot
+Zaldaryon.Pharos.Inspection.AtlasClassSnapshot.Pages.get -> int
+Zaldaryon.Pharos.Inspection.AtlasClassSnapshot.PageDetails.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Inspection.AtlasPageSnapshot!>!
+Zaldaryon.Pharos.Inspection.AtlasClassSnapshot.FillRatio.get -> double
+Zaldaryon.Pharos.Inspection.AtlasClassSnapshot.BytesByDomain.get -> System.Collections.Generic.IReadOnlyDictionary<string!, long>!
+Zaldaryon.Pharos.Inspection.AtlasClassSnapshot.TexturesByDomain.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Collections.Generic.IReadOnlyList<string!>!>!
+Zaldaryon.Pharos.Inspection.AtlasPageSnapshot
+Zaldaryon.Pharos.Inspection.AtlasPageSnapshot.TextureId.get -> int
+Zaldaryon.Pharos.Inspection.AtlasPageSnapshot.Width.get -> int
+Zaldaryon.Pharos.Inspection.AtlasPageSnapshot.Height.get -> int
+Zaldaryon.Pharos.Inspection.AtlasPageSnapshot.FilledPixels.get -> long
+Zaldaryon.Pharos.Inspection.AtlasPageSnapshot.FillRatio.get -> double
+Zaldaryon.Pharos.Memory.MemoryInspector.Vram() -> Zaldaryon.Pharos.Memory.VramSnapshot!
+Zaldaryon.Pharos.Memory.VramSnapshot
+Zaldaryon.Pharos.Memory.VramSnapshot.Testbed.get -> string!
+Zaldaryon.Pharos.Memory.VramSnapshot.BytesByKind.get -> System.Collections.Generic.IReadOnlyDictionary<Zaldaryon.Pharos.Memory.GlResourceKind, long>!
+Zaldaryon.Pharos.Memory.VramSnapshot.BytesByMod.get -> System.Collections.Generic.IReadOnlyDictionary<string!, long>!
+Zaldaryon.Pharos.Memory.VramSnapshot.TotalBytes.get -> long
+Zaldaryon.Pharos.Memory.VramSnapshot.UnmeasuredObjects.get -> int
+Zaldaryon.Pharos.Memory.VramSnapshot.Metrics() -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Metrics.MetricReading!>!
+Zaldaryon.Pharos.Performance.FrameMeasurement.Gpu.get -> Zaldaryon.Pharos.Performance.GpuFrameTiming?
+Zaldaryon.Pharos.Performance.FrameMeasurement.Atlases.get -> Zaldaryon.Pharos.Inspection.AtlasSnapshot?
+Zaldaryon.Pharos.Performance.GpuFrameTiming
+Zaldaryon.Pharos.Performance.GpuFrameTiming.Testbed.get -> string!
+Zaldaryon.Pharos.Performance.GpuFrameTiming.Work.get -> Zaldaryon.Pharos.Performance.TimingStats!
+Zaldaryon.Pharos.Performance.GpuFrameTiming.Stages.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Performance.StageTiming!>!
+Zaldaryon.Pharos.Performance.GpuFrameTiming.Renderers.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Performance.RendererTiming!>!
+Zaldaryon.Pharos.Performance.GpuFrameTiming.Metrics() -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Metrics.MetricReading!>!
+Zaldaryon.Pharos.Performance.ClientBudget
+Zaldaryon.Pharos.Performance.ClientBudget.ClientBudget() -> void
+Zaldaryon.Pharos.Performance.ClientBudget.AtlasPages.get -> int?
+Zaldaryon.Pharos.Performance.ClientBudget.AtlasPages.init -> void
+Zaldaryon.Pharos.Performance.ClientBudget.AtlasFill.get -> double?
+Zaldaryon.Pharos.Performance.ClientBudget.AtlasFill.init -> void
+Zaldaryon.Pharos.Performance.ClientBudget.VramMb.get -> double?
+Zaldaryon.Pharos.Performance.ClientBudget.VramMb.init -> void
+Zaldaryon.Pharos.Performance.ClientBudget.GpuMsP95.get -> double?
+Zaldaryon.Pharos.Performance.ClientBudget.GpuMsP95.init -> void
+Zaldaryon.Pharos.Performance.ClientBudget.Check(Zaldaryon.Pharos.Performance.FrameMeasurement! measurement, Zaldaryon.Pharos.Memory.VramSnapshot! vram, Zaldaryon.Pharos.Inspection.AtlasSnapshot? atlases = null) -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Performance.PerfBudgetResult!>!
+static Zaldaryon.Pharos.Performance.ClientBudget.Load(string! path, string! testbed, string! name) -> Zaldaryon.Pharos.Performance.ClientBudget!
+static Zaldaryon.Pharos.Assertions.PharosAssert.WithinBudget(Zaldaryon.Pharos.Performance.FrameMeasurement! measurement, Zaldaryon.Pharos.Memory.VramSnapshot! vram, Zaldaryon.Pharos.Performance.ClientBudget! budget, Zaldaryon.Pharos.Inspection.AtlasSnapshot? atlases = null) -> void
+static Zaldaryon.Pharos.Assertions.PharosAssert.WithinBudget(Zaldaryon.Pharos.Performance.FrameMeasurement! measurement, Zaldaryon.Pharos.Memory.VramSnapshot! vram, string! name, string! path = "pharos-baselines.json", Zaldaryon.Pharos.Inspection.AtlasSnapshot? atlases = null) -> void

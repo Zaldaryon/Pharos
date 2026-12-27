@@ -106,6 +106,7 @@ internal static class MeasurementHooks
             return;
         }
 
+        int token = collector.Gpu?.Begin(collector.Frames, stage, renderer) ?? -1;
         long start = Stopwatch.GetTimestamp();
         try
         {
@@ -114,14 +115,21 @@ internal static class MeasurementHooks
         finally
         {
             collector.Renderer(renderer, stage, Stopwatch.GetTimestamp() - start);
+            collector.Gpu?.End(token);
         }
     }
 
-    private static void StageStarting(out long __state) => __state = FrameCollector.Active != null ? Stopwatch.GetTimestamp() : 0;
-
-    private static void StageDone(EnumRenderStage stage, long __state)
+    private static void StageStarting(EnumRenderStage stage, out (long Start, int Gpu) __state)
     {
-        if (__state != 0) FrameCollector.Active?.Stage(stage, Stopwatch.GetTimestamp() - __state);
+        FrameCollector? collector = FrameCollector.Active;
+        __state = collector == null ? (0, -1) : (Stopwatch.GetTimestamp(), collector.Gpu?.Begin(collector.Frames, stage) ?? -1);
+    }
+
+    private static void StageDone(EnumRenderStage stage, (long Start, int Gpu) __state)
+    {
+        if (__state.Start == 0 || FrameCollector.Active is not { } collector) return;
+        collector.Stage(stage, Stopwatch.GetTimestamp() - __state.Start);
+        collector.Gpu?.End(__state.Gpu);
     }
 
     private static void PartStarting(out long __state) => __state = FrameCollector.Active != null ? Stopwatch.GetTimestamp() : 0;

@@ -30,9 +30,11 @@ internal sealed class FrameCollector
     private readonly Dictionary<(IRenderer, EnumRenderStage), RendererSamples> _renderers = new(new RendererKeyComparer());
 
     private long _frameStart;
+    private int _gpuFrame = -1;
+    internal GpuQueryCollector? Gpu { get; }
     private long _allocationsAtStart;
 
-    public FrameCollector(int frames, ClientEventManager? events)
+    public FrameCollector(int frames, ClientEventManager? events, bool gpu = false)
     {
         _capacity = frames;
         _work = new long[frames];
@@ -53,6 +55,7 @@ internal sealed class FrameCollector
                 _renderers.TryAdd((handler.Renderer, (EnumRenderStage)stage), new RendererSamples(frames));
             }
         }
+        if (gpu) Gpu = GpuQueryCollector.TryCreate(frames, _renderers.Count);
     }
 
     /// <summary>The collector of the calling client thread, if a window is open on it.</summary>
@@ -66,7 +69,12 @@ internal sealed class FrameCollector
 
     public void Open() => t_active = this;
 
-    public static void Close() => t_active = null;
+    public static void Close()
+    {
+        FrameCollector? collector = t_active;
+        t_active = null;
+        collector?.Gpu?.Dispose();
+    }
 
     public void BeginFrame()
     {
@@ -78,6 +86,7 @@ internal sealed class FrameCollector
         _gameTick[Frames] = 0;
         foreach (long[] stage in _stages) stage[Frames] = 0;
         foreach (RendererSamples samples in _renderers.Values) samples.Ticks[Frames] = 0;
+        _gpuFrame = Gpu?.Begin(Frames, isFrame: true) ?? -1;
         _allocationsAtStart = GC.GetAllocatedBytesForCurrentThread();
         _frameStart = Stopwatch.GetTimestamp();
     }
@@ -87,6 +96,7 @@ internal sealed class FrameCollector
         if (Frames >= _capacity) return;
         _work[Frames] = Stopwatch.GetTimestamp() - _frameStart;
         AllocatedBytes += GC.GetAllocatedBytesForCurrentThread() - _allocationsAtStart;
+        Gpu?.End(_gpuFrame);
         for (int i = 0; i < _stageRanThisFrame.Length; i++)
         {
             if (_stageRanThisFrame[i]) _stageFrames[i]++;
