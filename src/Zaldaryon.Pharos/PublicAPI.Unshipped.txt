@@ -3243,7 +3243,7 @@ Zaldaryon.Pharos.Server.AccessorKind.Prefetch = 16 -> Zaldaryon.Pharos.Server.Ac
 Zaldaryon.Pharos.Server.AccessorKind.Caching = 32 -> Zaldaryon.Pharos.Server.AccessorKind
 Zaldaryon.Pharos.Server.AccessorKind.Worldgen = 64 -> Zaldaryon.Pharos.Server.AccessorKind
 Zaldaryon.Pharos.Server.AccessorKind.Runtime = Zaldaryon.Pharos.Server.AccessorKind.Plain | Zaldaryon.Pharos.Server.AccessorKind.Bulk | Zaldaryon.Pharos.Server.AccessorKind.BulkMinimal | Zaldaryon.Pharos.Server.AccessorKind.Revertable | Zaldaryon.Pharos.Server.AccessorKind.Prefetch | Zaldaryon.Pharos.Server.AccessorKind.Caching -> Zaldaryon.Pharos.Server.AccessorKind
-Zaldaryon.Pharos.Server.AccessorKind.All = Zaldaryon.Pharos.Server.AccessorKind.Plain | Zaldaryon.Pharos.Server.AccessorKind.Bulk | Zaldaryon.Pharos.Server.AccessorKind.BulkMinimal | Zaldaryon.Pharos.Server.AccessorKind.Revertable | Zaldaryon.Pharos.Server.AccessorKind.Prefetch | Zaldaryon.Pharos.Server.AccessorKind.Caching | Zaldaryon.Pharos.Server.AccessorKind.Worldgen -> Zaldaryon.Pharos.Server.AccessorKind
+Zaldaryon.Pharos.Server.AccessorKind.All = Zaldaryon.Pharos.Server.AccessorKind.Runtime | Zaldaryon.Pharos.Server.AccessorKind.Worldgen -> Zaldaryon.Pharos.Server.AccessorKind
 Zaldaryon.Pharos.Server.WorldDataKey.Kind.get -> Zaldaryon.Pharos.Server.WorldDataKind
 Zaldaryon.Pharos.Server.WorldDataKey.X.get -> int
 Zaldaryon.Pharos.Server.WorldDataKey.Y.get -> int
