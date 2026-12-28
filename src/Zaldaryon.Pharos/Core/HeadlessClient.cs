@@ -75,6 +75,7 @@ public sealed class HeadlessClient : IDisposable
     {
         ClientMain previous = _game;
         Inspection.ParticleInspector.StopFor(previous);
+        Inspection.TessellationCapture.StopFor(previous);
         Network.ModNetworkLog.Carry(previous, game);
         UI.HudCapture.Register(game, () => FrameController.TotalFrames);
         _events?.MoveTo(game);
@@ -678,6 +679,11 @@ public sealed class HeadlessClient : IDisposable
     public Inspection.DecalInspector Decals => _decals ??= new Inspection.DecalInspector(this);
 
     private Inspection.DecalInspector? _decals;
+
+    /// <summary>Native chunk tessellation and resolved shape inspection. Engine mode only.</summary>
+    public Inspection.TessellationInspector Tessellation => _tessellation ??= new Inspection.TessellationInspector(this);
+
+    private Inspection.TessellationInspector? _tessellation;
 
     /// <summary>
     /// The blocks the client highlights in <paramref name="slot"/>, or null when nothing has
@@ -1661,6 +1667,7 @@ public sealed class HeadlessClient : IDisposable
         if (_disposed) return;
         _disposed = true;
         Inspection.ParticleInspector.StopFor(_game);
+        Inspection.TessellationCapture.StopFor(_game);
 
         try
         {

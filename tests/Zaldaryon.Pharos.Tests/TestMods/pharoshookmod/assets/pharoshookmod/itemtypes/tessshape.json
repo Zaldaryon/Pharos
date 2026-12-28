@@ -1,0 +1,12 @@
+{
+  "code": "tessshape",
+  "shape": {
+    "base": "pharoshookmod:item/tessshape",
+    "alternates": [{ "base": "pharoshookmod:item/tessshapealt" }],
+    "overlays": [{ "base": "pharoshookmod:item/tessshapeoverlay" }]
+  },
+  "textures": {
+    "body": { "base": "game:block/stone/rock/granite1" },
+    "overlay": { "base": "game:block/stone/rock/andesite1" }
+  }
+}

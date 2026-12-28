@@ -5048,7 +5048,8 @@
         "public instance System.Void AddTesselatedChunk(Vintagestory.Client.NoObf.TesselatedChunk, Vintagestory.Client.NoObf.ClientChunk)"
       ],
       "drivers": [
-        "Zaldaryon.Pharos.Bridge.PhBridgeMod.StartClientSide"
+        "Zaldaryon.Pharos.Bridge.PhBridgeMod.StartClientSide",
+        "Zaldaryon.Pharos.Inspection.TessellationCapture.Install"
       ],
       "required": true,
       "exactOverload": false
@@ -5245,6 +5246,7 @@
         "internal instance System.Int32 quantityDrawn"
       ],
       "drivers": [
+        "Zaldaryon.Pharos.Inspection.TessellationCapture..cctor",
         "Zaldaryon.Pharos.Timing.DeterministicFrameController..cctor"
       ],
       "required": true,
@@ -5885,6 +5887,7 @@
       ],
       "drivers": [
         "Zaldaryon.Pharos.Inspection.ParticleInspector.Callsite",
+        "Zaldaryon.Pharos.Inspection.TessellationCapture.Install",
         "Zaldaryon.Pharos.Network.ModChannels.GameOf"
       ],
       "required": true,
@@ -9269,6 +9272,202 @@
       ],
       "drivers": [
         "Zaldaryon.Pharos.Server.FruitTreeFacade.ReadFruitCodes"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryLib",
+      "typeName": "Vintagestory.Client.NoObf.ChunkTesselator",
+      "kind": "Method",
+      "memberName": "NowProcessChunk",
+      "signatures": [
+        "public instance System.Int32 NowProcessChunk(System.Int32, System.Int32, System.Int32, Vintagestory.Client.NoObf.TesselatedChunk, System.Boolean)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Inspection.TessellationCapture.Install"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryLib",
+      "typeName": "Vintagestory.Client.NoObf.ChunkTesselator",
+      "kind": "Method",
+      "memberName": "TesselateBlock",
+      "signatures": [
+        "private instance System.Void TesselateBlock(Vintagestory.API.Common.Block, System.Int32, System.Int32, System.Int32, System.Int32, System.Int32)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Inspection.TessellationCapture.Install"
+      ],
+      "required": true,
+      "exactOverload": true
+    },
+    {
+      "assemblyName": "VintagestoryLib",
+      "typeName": "Vintagestory.Client.NoObf.ChunkTesselatorManager",
+      "kind": "Method",
+      "memberName": "TesselateChunk",
+      "signatures": [
+        "public instance System.Int32 TesselateChunk(System.Int32, System.Int32, System.Int32, System.Boolean, System.Boolean, System.Boolean&)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Inspection.TessellationCapture.Install"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryLib",
+      "typeName": "Vintagestory.Client.NoObf.TesselatedChunk",
+      "kind": "Method",
+      "memberName": "MergeIfEqual",
+      "signatures": [
+        "public instance System.Boolean MergeIfEqual(Vintagestory.Client.NoObf.TesselatedChunk)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Inspection.TessellationCapture.Install"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryLib",
+      "typeName": "Vintagestory.Client.NoObf.TesselatedChunk",
+      "kind": "Field",
+      "memberName": "centerParts",
+      "signatures": [
+        "internal instance Vintagestory.Client.NoObf.TesselatedChunkPart[] centerParts"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Inspection.TessellationCapture..cctor"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryLib",
+      "typeName": "Vintagestory.Client.NoObf.TesselatedChunk",
+      "kind": "Field",
+      "memberName": "chunk",
+      "signatures": [
+        "internal instance Vintagestory.Client.NoObf.ClientChunk chunk"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Inspection.TessellationCapture..cctor"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryLib",
+      "typeName": "Vintagestory.Client.NoObf.TextureAtlasManager",
+      "kind": "Field",
+      "memberName": "textureNamesDict",
+      "signatures": [
+        "protected instance Vintagestory.API.Datastructures.OrderedDictionary`2[[Vintagestory.API.Common.AssetLocation, VintagestoryAPI, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]] textureNamesDict"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Inspection.TessellationAtlas..cctor"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryAPI",
+      "typeName": "Vintagestory.API.Common.BlockEntity",
+      "kind": "Method",
+      "memberName": "OnTesselation",
+      "signatures": [
+        "public instance System.Boolean OnTesselation(Vintagestory.API.Client.ITerrainMeshPool, Vintagestory.API.Client.ITesselatorAPI)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Inspection.TessellationCapture.PatchHierarchy"
+      ],
+      "required": true,
+      "exactOverload": true
+    },
+    {
+      "assemblyName": "VintagestoryAPI",
+      "typeName": "Vintagestory.API.Common.BlockEntityBehavior",
+      "kind": "Method",
+      "memberName": "OnTesselation",
+      "signatures": [
+        "public instance System.Boolean OnTesselation(Vintagestory.API.Client.ITerrainMeshPool, Vintagestory.API.Client.ITesselatorAPI)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Inspection.TessellationCapture.PatchHierarchy"
+      ],
+      "required": true,
+      "exactOverload": true
+    },
+    {
+      "assemblyName": "VintagestoryLib",
+      "typeName": "Vintagestory.Client.NoObf.ChunkTesselator",
+      "kind": "Field",
+      "memberName": "TextureIdToReturnNum",
+      "signatures": [
+        "internal instance System.Int32[] TextureIdToReturnNum"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Inspection.TessellationCapture.Install"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryLib",
+      "typeName": "Vintagestory.Client.NoObf.ChunkTesselator",
+      "kind": "Field",
+      "memberName": "currentModeldataByRenderPassByLodLevel",
+      "signatures": [
+        "internal instance Vintagestory.API.Client.MeshData[][][] currentModeldataByRenderPassByLodLevel"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Inspection.TessellationCapture.Install"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryLib",
+      "typeName": "Vintagestory.Client.NoObf.ChunkTesselator",
+      "kind": "Field",
+      "memberName": "game",
+      "signatures": [
+        "internal instance Vintagestory.Client.NoObf.ClientMain game"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Inspection.TessellationCapture.Install"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryLib",
+      "typeName": "Vintagestory.Client.NoObf.ChunkTesselator",
+      "kind": "Field",
+      "memberName": "vars",
+      "signatures": [
+        "internal instance Vintagestory.Client.NoObf.TCTCache vars"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Inspection.TessellationCapture.Install"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryLib",
+      "typeName": "Vintagestory.Client.NoObf.TesselatedChunk",
+      "kind": "Field",
+      "memberName": "edgeParts",
+      "signatures": [
+        "internal instance Vintagestory.Client.NoObf.TesselatedChunkPart[] edgeParts"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Inspection.TessellationCapture..cctor"
       ],
       "required": true,
       "exactOverload": false
@@ -17066,6 +17265,33 @@
             "private instance System.Double totalHoursTillGrowth"
           ],
           "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Inspection.TessellationCapture.PatchHierarchy|OnTesselation",
+      "contracts": [
+        {
+          "assemblyName": "VintagestoryAPI",
+          "typeName": "Vintagestory.API.Common.BlockEntity",
+          "kind": "Method",
+          "memberName": "OnTesselation",
+          "signatures": [
+            "public instance System.Boolean OnTesselation(Vintagestory.API.Client.ITerrainMeshPool, Vintagestory.API.Client.ITesselatorAPI)"
+          ],
+          "exactOverload": true,
+          "driver": "Zaldaryon.Pharos.Inspection.TessellationCapture.PatchHierarchy"
+        },
+        {
+          "assemblyName": "VintagestoryAPI",
+          "typeName": "Vintagestory.API.Common.BlockEntityBehavior",
+          "kind": "Method",
+          "memberName": "OnTesselation",
+          "signatures": [
+            "public instance System.Boolean OnTesselation(Vintagestory.API.Client.ITerrainMeshPool, Vintagestory.API.Client.ITesselatorAPI)"
+          ],
+          "exactOverload": true,
+          "driver": "Zaldaryon.Pharos.Inspection.TessellationCapture.PatchHierarchy"
         }
       ]
     }

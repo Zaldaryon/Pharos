@@ -215,9 +215,22 @@ public sealed class PharosHookBlockEntity : BlockEntity
         Record("OnLoadCollectibleMappings.ResolveImports", 0);
     }
 
+    // Only the explicit tessellation-probe scenario enables this marker.
+    public volatile bool ThrowOnTessellation;
+    public volatile bool UseCustomTessellation;
+
     public override bool OnTesselation(ITerrainMeshPool mesher, ITesselatorAPI tessThreadTesselator)
     {
         Record(nameof(OnTesselation), 2);
+        if (ThrowOnTessellation) throw new InvalidOperationException("pharos test tessellation marker");
+        if (UseCustomTessellation)
+        {
+            tessThreadTesselator.TesselateBlock(Block, out MeshData mesh);
+            Array.Fill(mesh.ClimateColorMapIds, (byte)2);
+            Array.Fill(mesh.SeasonColorMapIds, (byte)3);
+            mesher.AddMeshData(mesh, new ColorMapData(3, 2, 100, 50, false), EnumLodPool.FarDistanceOnly);
+            return true;
+        }
         return base.OnTesselation(mesher, tessThreadTesselator);
     }
 
