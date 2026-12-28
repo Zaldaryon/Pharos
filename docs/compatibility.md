@@ -6,11 +6,13 @@ Pharos runs inside a real Vintage Story client, so it depends on the game's runt
 
 <!-- compatibility-results:start -->
 
-| VS Version | .NET Runtime | Support Level | Notes |
-|------------|--------------|---------------|-------|
-| 1.22.7 | .NET 10 | Primary | Latest compatibility run passed 635 tests with 7 skipped |
-| 1.22.0 | .NET 10 | Unsupported | Latest compatibility run failed to build |
-| 1.22.1 to 1.22.6 | .NET 10 | Unverified | Not included in the latest compatibility run |
+| Vintage Story | Build | Support | Compile | Contracts | API diff | Passed | Failed | Skipped | Status |
+|---|---|---|---|---|---|---|---|---|---|
+| 1.22.0 | vanilla | Best effort | success | pass | changes | 846 | 0 | 26 | pass |
+| 1.22.7 | vanilla | Primary | success | pass | changes | 864 | 0 | 8 | pass |
+| 1.22.8 | vanilla | Best effort | success | pass | changes | 864 | 0 | 8 | pass |
+
+[Latest compatibility run](https://github.com/Zaldaryon/Pharos/actions/runs/52306944956). Versions outside the required list remain diagnostic.
 
 <!-- compatibility-results:end -->
 
