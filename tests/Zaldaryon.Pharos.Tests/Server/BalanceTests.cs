@@ -50,6 +50,11 @@ public sealed class BalanceTests
     [InlineData("damage.hits_to_kill", MetricUnit.Hits)]
     [InlineData("damage.ticks_to_kill", MetricUnit.Ticks)]
     [InlineData("damage.ms_to_kill", MetricUnit.Milliseconds)]
+    [InlineData("boss.damage_taken.present", MetricUnit.HealthPoints)]
+    [InlineData("boss.ticks_to_kill", MetricUnit.Ticks)]
+    [InlineData("boss.ms_to_kill", MetricUnit.Milliseconds)]
+    [InlineData("boss.ticks_to_defeat", MetricUnit.Ticks)]
+    [InlineData("boss.ms_to_defeat", MetricUnit.Milliseconds)]
     public void Outcomes_UseNamedGameplayUnits(string key, MetricUnit expected)
     {
         Assert.Equal(expected, Balance.OutcomeUnit(key));

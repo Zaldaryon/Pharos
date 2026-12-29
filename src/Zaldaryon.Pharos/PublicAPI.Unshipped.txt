@@ -3417,3 +3417,84 @@ Zaldaryon.Pharos.Inspection.TessellationProbe
 Zaldaryon.Pharos.Inspection.TessellationProbe.Calls.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Inspection.TessellationCall!>!
 Zaldaryon.Pharos.Inspection.BlockTessellationSnapshot.Probe.get -> Zaldaryon.Pharos.Inspection.TessellationProbe!
 Zaldaryon.Pharos.Inspection.BlockTessellationSnapshot.LodPools.get -> System.Collections.Generic.IReadOnlyList<int>!
+Zaldaryon.Pharos.Server.EncounterDriver
+Zaldaryon.Pharos.Server.DownedState.RemainingGameHours.get -> double
+Zaldaryon.Pharos.Server.DownedState.IsAlive.get -> bool
+Zaldaryon.Pharos.Server.DownedState.IsDowned.get -> bool
+Zaldaryon.Pharos.Server.DownedState.RemainingGameHours.init -> void
+Zaldaryon.Pharos.Server.DownedState.IsDowned.init -> void
+Zaldaryon.Pharos.Server.DownedState.IsAlive.init -> void
+Zaldaryon.Pharos.Server.DownedState
+override Zaldaryon.Pharos.Server.DownedState.ToString() -> string!
+static Zaldaryon.Pharos.Server.DownedState.operator !=(Zaldaryon.Pharos.Server.DownedState? left, Zaldaryon.Pharos.Server.DownedState? right) -> bool
+static Zaldaryon.Pharos.Server.DownedState.operator ==(Zaldaryon.Pharos.Server.DownedState? left, Zaldaryon.Pharos.Server.DownedState? right) -> bool
+override Zaldaryon.Pharos.Server.DownedState.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.DownedState.Equals(object? obj) -> bool
+Zaldaryon.Pharos.Server.DownedState.Equals(Zaldaryon.Pharos.Server.DownedState? other) -> bool
+Zaldaryon.Pharos.Server.DownedState.<Clone>$() -> Zaldaryon.Pharos.Server.DownedState!
+Zaldaryon.Pharos.Server.DownedState.Deconstruct(out bool IsAlive, out bool IsDowned, out double RemainingGameHours) -> void
+Zaldaryon.Pharos.Server.DownedState.DownedState(bool IsAlive, bool IsDowned, double RemainingGameHours) -> void
+Zaldaryon.Pharos.Server.EncounterDriver.Downed(Zaldaryon.Pharos.XUnit.ServerTestPlayer! player) -> Zaldaryon.Pharos.Server.DownedState!
+Zaldaryon.Pharos.Server.EmbeddedServerHost.Encounters.get -> Zaldaryon.Pharos.Server.EncounterDriver!
+Zaldaryon.Pharos.Server.EncounterDriver.ReviveAsync(Zaldaryon.Pharos.XUnit.ServerTestPlayer! downed, Zaldaryon.Pharos.XUnit.ServerTestPlayer! helper, int maxTicks = 600, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Server.BossPhase
+Zaldaryon.Pharos.Server.BossPhase.Active = 1 -> Zaldaryon.Pharos.Server.BossPhase
+Zaldaryon.Pharos.Server.BossPhase.Dead = 6 -> Zaldaryon.Pharos.Server.BossPhase
+Zaldaryon.Pharos.Server.BossPhase.Defeated = 5 -> Zaldaryon.Pharos.Server.BossPhase
+Zaldaryon.Pharos.Server.BossPhase.Dormant = 0 -> Zaldaryon.Pharos.Server.BossPhase
+Zaldaryon.Pharos.Server.BossPhase.Past = 4 -> Zaldaryon.Pharos.Server.BossPhase
+Zaldaryon.Pharos.Server.BossPhase.Present = 3 -> Zaldaryon.Pharos.Server.BossPhase
+Zaldaryon.Pharos.Server.BossPhase.Wounded = 2 -> Zaldaryon.Pharos.Server.BossPhase
+Zaldaryon.Pharos.Server.BossState
+Zaldaryon.Pharos.Server.BossState.ActiveAttacks.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.Server.BossState.Dimension.get -> int
+Zaldaryon.Pharos.Server.BossState.Health.get -> float
+Zaldaryon.Pharos.Server.BossState.LastAttackTime.get -> long?
+Zaldaryon.Pharos.Server.BossState.MaxHealth.get -> float
+Zaldaryon.Pharos.Server.BossState.Phase.get -> Zaldaryon.Pharos.Server.BossPhase
+Zaldaryon.Pharos.Server.BossState.ShowHealthBar.get -> bool
+Zaldaryon.Pharos.Server.BossView
+Zaldaryon.Pharos.Server.BossView.ActiveAttacks.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.Server.BossView.Entity.get -> Vintagestory.API.Common.Entities.Entity!
+Zaldaryon.Pharos.Server.BossView.Health.get -> float
+Zaldaryon.Pharos.Server.BossView.Phase.get -> Zaldaryon.Pharos.Server.BossPhase
+Zaldaryon.Pharos.Server.BossView.Read() -> Zaldaryon.Pharos.Server.BossState!
+Zaldaryon.Pharos.Server.EncounterDriver.Boss(Vintagestory.API.Common.Entities.Entity! entity) -> Zaldaryon.Pharos.Server.BossView!
+Zaldaryon.Pharos.Server.EncounterDriver.SpawnBossAsync(string! code, Vintagestory.API.MathTools.Vec3d! arena) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.BossView!>!
+Zaldaryon.Pharos.Server.EncounterDriver.WaitForTaskAsync(Vintagestory.API.Common.Entities.Entity! entity, string! taskCode, int maxTicks = 600, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Server.EncounterDriver.WaitForAttackAsync(Zaldaryon.Pharos.Server.BossView! boss, string! taskCode, int maxTicks = 600, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Server.EncounterDriver.WaitForPhaseAsync(Zaldaryon.Pharos.Server.BossView! boss, Zaldaryon.Pharos.Server.BossPhase phase, int maxTicks = 600, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Server.CorpseReturnDriver
+Zaldaryon.Pharos.Server.CorpseReturnDriver.UseAsync(Zaldaryon.Pharos.XUnit.ServerTestPlayer! player, Vintagestory.API.MathTools.BlockPos! pos, int maxTicks = 600, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Vintagestory.API.MathTools.Vec3d!>!
+Zaldaryon.Pharos.Server.CreatureWoundPhase
+Zaldaryon.Pharos.Server.CreatureWoundPhase.Dead = 3 -> Zaldaryon.Pharos.Server.CreatureWoundPhase
+Zaldaryon.Pharos.Server.CreatureWoundPhase.MortallyWounded = 2 -> Zaldaryon.Pharos.Server.CreatureWoundPhase
+Zaldaryon.Pharos.Server.CreatureWoundPhase.Normal = 0 -> Zaldaryon.Pharos.Server.CreatureWoundPhase
+Zaldaryon.Pharos.Server.CreatureWoundPhase.Recovering = 1 -> Zaldaryon.Pharos.Server.CreatureWoundPhase
+Zaldaryon.Pharos.Server.EncounterDriver.CorpseReturn.get -> Zaldaryon.Pharos.Server.CorpseReturnDriver!
+Zaldaryon.Pharos.Server.EncounterDriver.Gliding(Zaldaryon.Pharos.XUnit.ServerTestPlayer! player) -> Zaldaryon.Pharos.Server.GlidingState!
+Zaldaryon.Pharos.Server.EncounterDriver.HoursUntilRevival(Vintagestory.API.Common.Entities.Entity! creature) -> double?
+Zaldaryon.Pharos.Server.EncounterDriver.ReviveSimpleAsync(Vintagestory.API.Common.Entities.Entity! creature, Zaldaryon.Pharos.XUnit.ServerTestPlayer! helper, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Server.EncounterDriver.WoundPhase(Vintagestory.API.Common.Entities.Entity! creature) -> Zaldaryon.Pharos.Server.CreatureWoundPhase?
+Zaldaryon.Pharos.Server.GlidingState
+Zaldaryon.Pharos.Server.GlidingState.<Clone>$() -> Zaldaryon.Pharos.Server.GlidingState!
+Zaldaryon.Pharos.Server.GlidingState.Deconstruct(out bool HasGlider, out bool IsGliding, out bool IsFlying, out bool OnGround, out double VerticalMotion) -> void
+Zaldaryon.Pharos.Server.GlidingState.Equals(Zaldaryon.Pharos.Server.GlidingState? other) -> bool
+Zaldaryon.Pharos.Server.GlidingState.GlidingState(bool HasGlider, bool IsGliding, bool IsFlying, bool OnGround, double VerticalMotion) -> void
+Zaldaryon.Pharos.Server.GlidingState.HasGlider.get -> bool
+Zaldaryon.Pharos.Server.GlidingState.HasGlider.init -> void
+Zaldaryon.Pharos.Server.GlidingState.IsFlying.get -> bool
+Zaldaryon.Pharos.Server.GlidingState.IsFlying.init -> void
+Zaldaryon.Pharos.Server.GlidingState.IsGliding.get -> bool
+Zaldaryon.Pharos.Server.GlidingState.IsGliding.init -> void
+Zaldaryon.Pharos.Server.GlidingState.OnGround.get -> bool
+Zaldaryon.Pharos.Server.GlidingState.OnGround.init -> void
+Zaldaryon.Pharos.Server.GlidingState.VerticalMotion.get -> double
+Zaldaryon.Pharos.Server.GlidingState.VerticalMotion.init -> void
+override Zaldaryon.Pharos.Server.GlidingState.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.GlidingState.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.GlidingState.ToString() -> string!
+static Zaldaryon.Pharos.Server.GlidingState.operator !=(Zaldaryon.Pharos.Server.GlidingState? left, Zaldaryon.Pharos.Server.GlidingState? right) -> bool
+static Zaldaryon.Pharos.Server.GlidingState.operator ==(Zaldaryon.Pharos.Server.GlidingState? left, Zaldaryon.Pharos.Server.GlidingState? right) -> bool
+static Zaldaryon.Pharos.Server.Balance.BossEncounter(Zaldaryon.Pharos.Server.EmbeddedServerHost! host, Vintagestory.API.Common.Entities.Entity! combatant, Zaldaryon.Pharos.Server.BossView! boss, int actions, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task!>! attack, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyDictionary<string!, double>!>!
+Zaldaryon.Pharos.Server.EncounterDriver.ChangeErelDimension(Zaldaryon.Pharos.Server.BossView! boss, int dimension) -> void

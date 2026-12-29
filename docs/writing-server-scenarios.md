@@ -1255,3 +1255,42 @@ public class QuickTests : ServerScenarioBase
     public void FastTest() { }
 }
 ```
+
+## Hostile and story encounters
+
+Use `Server.Encounters` to inspect a live boss and wait for an actual AI task or phase. Erel and
+Eidolon have different native states: an Eidolon starts dormant and its health threshold for
+additional slam spawns is half health; Erel fights in either dimension and becomes annoyed when
+defeated, without needing to die. `BossView.Read()` captures state, health, maximum health,
+dimension, health-bar visibility, the running native attack tasks, and Erel's last attack time
+in one game-thread read. Use `ChangeErelDimension(boss, dimension)` to exercise Erel's
+actual dimension transition in an arena whose destination dimension is prepared.
+
+Use a fresh, isolated arena for Erel, and prepare the terrain and players with the usual
+server fixtures. The helper creates a native devastation location if none exists and registers
+the spawned Erel with the game system so another is not spawned by the native manager.
+`game:erel` and `game:eidolon` resolve to the corrupted Erel and immobilized Eidolon;
+explicit native variant codes also work. The arena location persists for the lifetime of that
+world. The helper does not force any attack to run. The generic entity driver can spawn
+drifters, shivers, bells and bees, and `WaitForTaskAsync(entity, taskCode)` waits for native AI
+tasks on them (such as `bellalarm`). Waits use a native virtual clock and a bounded tick budget.
+
+A downed player is a dead player still within the native revival window, not a living player
+with low health. Inspect it with `Server.Encounters.Downed(player)`. Equip the helper with a
+native healing item that can revive (for example `game:poultice-linen-horsetail`), place the
+helper in reach of the target and call `ReviveAsync(downed, helper)`. It uses the bot's actual
+Ctrl and held-item packets with the target entity selection. The game determines the result
+and consumes the item. For other creatures use `WoundPhase`, `HoursUntilRevival` and
+`ReviveSimpleAsync` with a helper holding the required repair item.
+
+For corpse return, place a native teleporter, record an actual player death elsewhere, respawn
+the player, equip the required fuel and put the player's feet on the pad
+(`Y + 0.125` for the vanilla block). `Server.Encounters.CorpseReturn.UseAsync(player, pos)`
+uses the real block interaction to fuel it, delivers the native collision hook for a headless
+player while its feet touch the pad, and waits for the native warmup and teleport. The returned
+position is the actual arrival, not a configured destination.
+
+Gliding is a client-side input path. Equip an actual glider in a backpack slot, use the real
+client's Jump action while airborne in a client-server scenario, and inspect native movement
+with `Server.Encounters.Gliding(ServerPlayer)`. The driver does not set a gliding control,
+equip an item automatically or bypass the game.

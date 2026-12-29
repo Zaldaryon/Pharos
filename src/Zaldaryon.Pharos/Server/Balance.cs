@@ -140,6 +140,7 @@ public static class Balance
         if (key.StartsWith("crop.items_per_plot.", StringComparison.Ordinal)) return MetricUnit.ItemsPerPlot;
         if (key.StartsWith("drops.mean.", StringComparison.Ordinal) || key.StartsWith("drops.stddev.", StringComparison.Ordinal)) return MetricUnit.ItemsPerRoll;
         if (key.StartsWith("spawn.per_day.", StringComparison.Ordinal)) return MetricUnit.SpawnsPerGameDay;
+        if (key.StartsWith("boss.damage_taken.", StringComparison.Ordinal)) return MetricUnit.HealthPoints;
         return key switch
         {
             "crop.days_to_maturity" => MetricUnit.GameDays,
@@ -147,8 +148,8 @@ public static class Balance
             "damage.per_hit" => MetricUnit.HealthPointsPerHit,
             "damage.taken" => MetricUnit.HealthPoints,
             "damage.hits_to_kill" => MetricUnit.Hits,
-            "damage.ticks_to_kill" => MetricUnit.Ticks,
-            "damage.ms_to_kill" => MetricUnit.Milliseconds,
+            "damage.ticks_to_kill" or "boss.ticks_to_kill" or "boss.ticks_to_defeat" => MetricUnit.Ticks,
+            "damage.ms_to_kill" or "boss.ms_to_kill" or "boss.ms_to_defeat" => MetricUnit.Milliseconds,
             _ => MetricUnit.Ratio,
         };
     }
@@ -371,6 +372,89 @@ public static class Balance
             outcome["damage.hits_to_kill"] = attempts;
             outcome["damage.ticks_to_kill"] = host.TickCount - start;
             outcome["damage.ms_to_kill"] = host.VirtualClock!.ElapsedMilliseconds - startMs;
+        }
+        return outcome;
+    }
+
+    /// <summary>Measures a fixed-loadout boss attempt with the seeded virtual clock and native encounter phases.</summary>
+    /// <remarks>
+    /// Equip the combatant before measuring. The action should use the equipped item and real
+    /// bot attack, or another native combat path, and control its spacing. Damage is sampled on
+    /// every server tick and after each action; health loss at a phase boundary belongs to the
+    /// prior phase. These are net health losses, not raw incoming damage before armour or healing.
+    /// An Erel defeat is reported separately from a kill. Unobserved kill/defeat times are omitted.
+    /// </remarks>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar | TimeDomain.Random | TimeDomain.Background)]
+    public static async Task<IReadOnlyDictionary<string, double>> BossEncounter(EmbeddedServerHost host, Entity combatant,
+        BossView boss, int actions, System.Func<CancellationToken, Task> attack, CancellationToken ct = default)
+    {
+        RequireSeededClock(host);
+        ArgumentNullException.ThrowIfNull(combatant);
+        ArgumentNullException.ThrowIfNull(boss);
+        ArgumentNullException.ThrowIfNull(attack);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(actions);
+        (BossState Phase, double Health) Read() => host.RunOnGameThread(() =>
+        {
+            if (!ReferenceEquals(host.Api.World.GetEntityById(combatant.EntityId), combatant))
+                throw new InvalidOperationException("The combatant is not loaded on the balance server.");
+            return (host.Encounters.Boss(boss.Entity).Read(), Health(combatant));
+        });
+        var previous = Read();
+        if (ReferenceEquals(combatant, boss.Entity) || !combatant.Alive ||
+            previous.Phase.Phase is BossPhase.Dead or BossPhase.Defeated)
+            throw new ArgumentException("Use a living combatant and an undefeated boss.");
+        Dictionary<string, double> outcome = new(StringComparer.Ordinal);
+        long startTicks = host.TickCount;
+        long startMs = host.VirtualClock!.ElapsedMilliseconds;
+        long? endTicks = null, endMs = null;
+        BossPhase finalPhase = previous.Phase.Phase;
+        Exception? samplingError = null;
+
+        string PhaseKey(BossPhase phase) => "boss.damage_taken." + phase.ToString().ToLowerInvariant();
+        outcome[PhaseKey(finalPhase)] = 0;
+
+        void Sample()
+        {
+            if (endTicks.HasValue || samplingError != null) return;
+            try
+            {
+                var current = Read();
+                string key = PhaseKey(previous.Phase.Phase);
+                outcome[key] = outcome.GetValueOrDefault(key) + Math.Max(0, previous.Health - current.Health);
+                finalPhase = current.Phase.Phase;
+                previous = current;
+                if (finalPhase is BossPhase.Dead or BossPhase.Defeated)
+                {
+                    endTicks = host.TickCount - startTicks;
+                    endMs = host.VirtualClock!.ElapsedMilliseconds - startMs;
+                }
+                else outcome.TryAdd(PhaseKey(finalPhase), 0);
+            }
+            catch (Exception ex) { samplingError = ex; }
+        }
+
+        host.RunOnGameThread(() => host.TickProcessed += Sample);
+        try
+        {
+            for (int i = 0; i < actions && !endTicks.HasValue && combatant.Alive; i++)
+            {
+                ct.ThrowIfCancellationRequested();
+                int beforeTick = host.TickCount;
+                await attack(ct);
+                if (host.TickCount == beforeTick) host.Tick();
+                host.RunOnGameThread(Sample);
+                if (samplingError is not null) throw new InvalidOperationException("Encounter health sampling failed.", samplingError);
+            }
+        }
+        finally { host.RunOnGameThread(() => host.TickProcessed -= Sample); }
+
+        outcome["boss.killed"] = finalPhase == BossPhase.Dead ? 1 : 0;
+        outcome["boss.defeated"] = endTicks.HasValue ? 1 : 0;
+        if (endTicks.HasValue)
+        {
+            string result = finalPhase == BossPhase.Dead ? "kill" : "defeat";
+            outcome["boss.ticks_to_" + result] = endTicks.Value;
+            outcome["boss.ms_to_" + result] = endMs!.Value;
         }
         return outcome;
     }
