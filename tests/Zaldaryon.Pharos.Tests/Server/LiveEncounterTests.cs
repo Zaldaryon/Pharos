@@ -2,7 +2,9 @@ using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
 using Vintagestory.API.Config;
 using Vintagestory.API.MathTools;
+using Vintagestory.GameContent;
 using Xunit;
+using Zaldaryon.Pharos.Events;
 using Zaldaryon.Pharos.Server;
 using Zaldaryon.Pharos.XUnit;
 
@@ -243,15 +245,56 @@ public sealed class LiveEncounterTests : ServerScenarioBase
     public async Task Erel_WaitsForRealFireFeathersAttack()
     {
         ServerTestPlayer fighter = await CreateTestPlayerAsync("AirborneFighter");
-        using VirtualClock clock = Server.UseVirtualClock();
-        Server.Random.Seed(225);
+        using VirtualClock clock = Server.UseVirtualClock(tickMs: 50);
+        // The native task checks elapsed uptime, the player's distance from its spawn
+        // point and line of sight. Keep the target outside the circling radius but
+        // within the firefeathers seeking range, and do not start during boot cooldown.
+        if (clock.ElapsedMilliseconds < 45_000)
+            clock.Advance(TimeSpan.FromMilliseconds(45_000 - clock.ElapsedMilliseconds));
         fighter.Vitals.Set(maxHealth: 1000, health: 1000);
         Vec3d ground = Server.RunOnGameThread(() => fighter.Entity!.Pos.XYZ);
-        await fighter.TeleportToAsync(ground.X + 18, ground.Y + 45, ground.Z);
+        // Keep the survival player inside the native vertical seeking range instead
+        // of letting gravity pull them back to the ground during the wait.
+        BlockPos platform = new((int)ground.X + 40, (int)ground.Y + 44, (int)ground.Z, 0);
+        for (int dx = -2; dx <= 2; dx++)
+        for (int dz = -2; dz <= 2; dz++)
+            Server.SetBlock(platform.AddCopy(dx, 0, dz), "game:rock-granite");
+        await fighter.TeleportToAsync(platform.X + 0.5, platform.Y + 1, platform.Z + 0.5);
+        Server.Random.Seed(225, typeof(LiveEncounterTests).Assembly);
+        await Server.WaitForBackgroundWorkAsync();
+        using LockstepBackground background = Server.UseLockstepBackground(BackgroundSystems.All);
+        Server.Ticks(2);
+        Server.Random.Seed(225, typeof(LiveEncounterTests).Assembly);
         BossView erel = await Server.Encounters.SpawnBossAsync("game:erel",
             ground.AddCopy(0, 72, 0));
-        await Server.Encounters.WaitForAttackAsync(erel, "fireFeathersAttack", maxTicks: 2000);
-        Assert.Contains("firefeathersattack", erel.ActiveAttacks);
-        Assert.True(await Server.TryTickUntilAsync(() => erel.Read().LastAttackTime > 0, maxTicks: 200));
+        // Isolate the attack under test from competing native attacks in the
+        // same AI slot. Native targeting, cooldown, flight and projectile logic
+        // are still responsible for starting and completing FireFeathers.
+        AiTaskManager manager = Server.RunOnGameThread(() =>
+            erel.Entity.GetBehavior<EntityBehaviorTaskAI>()!.TaskManager);
+        bool AllowTask(IAiTask task) => AiTaskRegistry.TaskCodes[task.GetType()] is not "flydiveattack" and not "flyswoopattack";
+        Server.RunOnGameThread(() => manager.OnShouldExecuteTask += AllowTask);
+        using ServerEventLog events = Server.Events.Record(ServerEvents.EntitySpawned);
+        try
+        {
+            await Server.Encounters.WaitForAttackAsync(erel, "fireFeathersAttack", maxTicks: 1600);
+            Assert.Contains("firefeathersattack", erel.ActiveAttacks);
+            long priorAttack = erel.Read().LastAttackTime ?? 0;
+            Assert.True(await Server.TryTickUntilAsync(() => erel.Read().LastAttackTime > priorAttack, maxTicks: 200));
+            Assert.Contains(events.EntitySpawned, spawned =>
+                spawned.Code?.Path.StartsWith("erelprojectile-", StringComparison.Ordinal) == true);
+        }
+        catch (TimeoutException ex)
+        {
+            string state = Server.RunOnGameThread(() =>
+                $"Erel={erel.Entity.Pos.XYZ}; player={fighter.Entity!.Pos.XYZ}; " +
+                $"tasks={string.Join(", ", manager.AllTasks.Select(t => t.GetType().Name))}; " +
+                $"active={string.Join(", ", erel.ActiveAttacks)}");
+            throw new TimeoutException($"{ex.Message} Arena state: {state}", ex);
+        }
+        finally
+        {
+            Server.RunOnGameThread(() => manager.OnShouldExecuteTask -= AllowTask);
+        }
     }
 }
