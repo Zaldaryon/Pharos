@@ -30,3 +30,6 @@ Zaldaryon.Pharos.XUnit.BalanceScenarioAttribute.BalanceScenarioAttribute() -> vo
 Zaldaryon.Pharos.XUnit.BalanceTraitDiscoverer
 Zaldaryon.Pharos.XUnit.BalanceTraitDiscoverer.BalanceTraitDiscoverer() -> void
 Zaldaryon.Pharos.XUnit.BalanceTraitDiscoverer.GetTraits(Xunit.Abstractions.IAttributeInfo! traitAttribute) -> System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, string!>>!
+Zaldaryon.Pharos.XUnit.LodBiasAttribute
+Zaldaryon.Pharos.XUnit.LodBiasAttribute.LodBiasAttribute(params float[]! biases) -> void
+override Zaldaryon.Pharos.XUnit.LodBiasAttribute.GetData(System.Reflection.MethodInfo! testMethod) -> System.Collections.Generic.IEnumerable<object![]!>!

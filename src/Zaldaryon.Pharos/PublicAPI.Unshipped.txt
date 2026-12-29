@@ -3290,3 +3290,130 @@ Zaldaryon.Pharos.Server.AccessorOutcome.CommittedUpdates.get -> int
 Zaldaryon.Pharos.Server.AccessorOutcome.HistoryStoreCalls.get -> int
 Zaldaryon.Pharos.Server.AccessorOutcome.HistoryRestoreCalls.get -> int
 Zaldaryon.Pharos.Server.WorldData.Snapshot(Vintagestory.API.MathTools.BlockPos! min, Vintagestory.API.MathTools.BlockPos! max, long maxBytes, int maxKeys) -> Zaldaryon.Pharos.Server.WorldDataSnapshot!
+Zaldaryon.Pharos.Core.HeadlessClient.Tessellation.get -> Zaldaryon.Pharos.Inspection.TessellationInspector!
+Zaldaryon.Pharos.Inspection.BlockTessellationSnapshot
+Zaldaryon.Pharos.Inspection.BlockTessellationSnapshot.Calls.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Inspection.TessellationCall!>!
+Zaldaryon.Pharos.Inspection.BlockTessellationSnapshot.IndexCount.get -> int
+Zaldaryon.Pharos.Inspection.BlockTessellationSnapshot.Parts.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Inspection.TessellationPart!>!
+Zaldaryon.Pharos.Inspection.BlockTessellationSnapshot.Position.get -> Vintagestory.API.MathTools.BlockPos!
+Zaldaryon.Pharos.Inspection.BlockTessellationSnapshot.RenderPass.get -> Vintagestory.API.Client.EnumChunkRenderPass?
+Zaldaryon.Pharos.Inspection.BlockTessellationSnapshot.RenderPasses.get -> System.Collections.Generic.IReadOnlyList<Vintagestory.API.Client.EnumChunkRenderPass>!
+Zaldaryon.Pharos.Inspection.BlockTessellationSnapshot.Textures.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.Inspection.BlockTessellationSnapshot.Version.get -> long
+Zaldaryon.Pharos.Inspection.BlockTessellationSnapshot.VertexCount.get -> int
+Zaldaryon.Pharos.Inspection.ShapeFaceReport
+Zaldaryon.Pharos.Inspection.ShapeFaceReport.<Clone>$() -> Zaldaryon.Pharos.Inspection.ShapeFaceReport!
+Zaldaryon.Pharos.Inspection.ShapeFaceReport.Deconstruct(out string! Element, out string! Face, out string! TextureCode, out Zaldaryon.Pharos.Inspection.TessellationTexture! Texture) -> void
+Zaldaryon.Pharos.Inspection.ShapeFaceReport.Element.get -> string!
+Zaldaryon.Pharos.Inspection.ShapeFaceReport.Element.init -> void
+Zaldaryon.Pharos.Inspection.ShapeFaceReport.Equals(Zaldaryon.Pharos.Inspection.ShapeFaceReport? other) -> bool
+Zaldaryon.Pharos.Inspection.ShapeFaceReport.Face.get -> string!
+Zaldaryon.Pharos.Inspection.ShapeFaceReport.Face.init -> void
+Zaldaryon.Pharos.Inspection.ShapeFaceReport.ShapeFaceReport(string! Element, string! Face, string! TextureCode, Zaldaryon.Pharos.Inspection.TessellationTexture! Texture) -> void
+Zaldaryon.Pharos.Inspection.ShapeFaceReport.Texture.get -> Zaldaryon.Pharos.Inspection.TessellationTexture!
+Zaldaryon.Pharos.Inspection.ShapeFaceReport.Texture.init -> void
+Zaldaryon.Pharos.Inspection.ShapeFaceReport.TextureCode.get -> string!
+Zaldaryon.Pharos.Inspection.ShapeFaceReport.TextureCode.init -> void
+Zaldaryon.Pharos.Inspection.ShapeModelReport
+Zaldaryon.Pharos.Inspection.ShapeModelReport.<Clone>$() -> Zaldaryon.Pharos.Inspection.ShapeModelReport!
+Zaldaryon.Pharos.Inspection.ShapeModelReport.Collectible.get -> string!
+Zaldaryon.Pharos.Inspection.ShapeModelReport.Collectible.init -> void
+Zaldaryon.Pharos.Inspection.ShapeModelReport.Deconstruct(out string! Collectible, out string! Kind, out string! Role, out string? Shape, out System.Collections.Generic.IReadOnlyList<string!>! Elements, out System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Inspection.ShapeFaceReport!>! Faces, out System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Inspection.TessellationTexture!>! Textures, out int VertexCount, out int IndexCount, out bool MissingShape, out string? Error) -> void
+Zaldaryon.Pharos.Inspection.ShapeModelReport.Elements.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.Inspection.ShapeModelReport.Elements.init -> void
+Zaldaryon.Pharos.Inspection.ShapeModelReport.Equals(Zaldaryon.Pharos.Inspection.ShapeModelReport? other) -> bool
+Zaldaryon.Pharos.Inspection.ShapeModelReport.Error.get -> string?
+Zaldaryon.Pharos.Inspection.ShapeModelReport.Error.init -> void
+Zaldaryon.Pharos.Inspection.ShapeModelReport.Faces.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Inspection.ShapeFaceReport!>!
+Zaldaryon.Pharos.Inspection.ShapeModelReport.Faces.init -> void
+Zaldaryon.Pharos.Inspection.ShapeModelReport.IndexCount.get -> int
+Zaldaryon.Pharos.Inspection.ShapeModelReport.IndexCount.init -> void
+Zaldaryon.Pharos.Inspection.ShapeModelReport.Kind.get -> string!
+Zaldaryon.Pharos.Inspection.ShapeModelReport.Kind.init -> void
+Zaldaryon.Pharos.Inspection.ShapeModelReport.MissingShape.get -> bool
+Zaldaryon.Pharos.Inspection.ShapeModelReport.MissingShape.init -> void
+Zaldaryon.Pharos.Inspection.ShapeModelReport.Role.get -> string!
+Zaldaryon.Pharos.Inspection.ShapeModelReport.Role.init -> void
+Zaldaryon.Pharos.Inspection.ShapeModelReport.Shape.get -> string?
+Zaldaryon.Pharos.Inspection.ShapeModelReport.Shape.init -> void
+Zaldaryon.Pharos.Inspection.ShapeModelReport.ShapeModelReport(string! Collectible, string! Kind, string! Role, string? Shape, System.Collections.Generic.IReadOnlyList<string!>! Elements, System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Inspection.ShapeFaceReport!>! Faces, System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Inspection.TessellationTexture!>! Textures, int VertexCount, int IndexCount, bool MissingShape, string? Error) -> void
+Zaldaryon.Pharos.Inspection.ShapeModelReport.Textures.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Inspection.TessellationTexture!>!
+Zaldaryon.Pharos.Inspection.ShapeModelReport.Textures.init -> void
+Zaldaryon.Pharos.Inspection.ShapeModelReport.VertexCount.get -> int
+Zaldaryon.Pharos.Inspection.ShapeModelReport.VertexCount.init -> void
+Zaldaryon.Pharos.Inspection.ShapeReport
+Zaldaryon.Pharos.Inspection.ShapeReport.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.Inspection.ShapeReport.Domain.get -> string!
+Zaldaryon.Pharos.Inspection.ShapeReport.MissingShapes.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Inspection.ShapeModelReport!>!
+Zaldaryon.Pharos.Inspection.ShapeReport.MissingTextureDiagnostics.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.Inspection.ShapeReport.MissingTextures.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Inspection.ShapeModelReport!>!
+Zaldaryon.Pharos.Inspection.ShapeReport.Models.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Inspection.ShapeModelReport!>!
+Zaldaryon.Pharos.Inspection.TessellationCall
+Zaldaryon.Pharos.Inspection.TessellationCall.<Clone>$() -> Zaldaryon.Pharos.Inspection.TessellationCall!
+Zaldaryon.Pharos.Inspection.TessellationCall.DeclaringType.get -> string!
+Zaldaryon.Pharos.Inspection.TessellationCall.DeclaringType.init -> void
+Zaldaryon.Pharos.Inspection.TessellationCall.Deconstruct(out string! DeclaringType, out string! InstanceType, out int ThreadId, out bool OffThread, out bool? Handled, out string? Exception) -> void
+Zaldaryon.Pharos.Inspection.TessellationCall.Equals(Zaldaryon.Pharos.Inspection.TessellationCall? other) -> bool
+Zaldaryon.Pharos.Inspection.TessellationCall.Exception.get -> string?
+Zaldaryon.Pharos.Inspection.TessellationCall.Exception.init -> void
+Zaldaryon.Pharos.Inspection.TessellationCall.Handled.get -> bool?
+Zaldaryon.Pharos.Inspection.TessellationCall.Handled.init -> void
+Zaldaryon.Pharos.Inspection.TessellationCall.InstanceType.get -> string!
+Zaldaryon.Pharos.Inspection.TessellationCall.InstanceType.init -> void
+Zaldaryon.Pharos.Inspection.TessellationCall.OffThread.get -> bool
+Zaldaryon.Pharos.Inspection.TessellationCall.OffThread.init -> void
+Zaldaryon.Pharos.Inspection.TessellationCall.TessellationCall(string! DeclaringType, string! InstanceType, int ThreadId, bool OffThread, bool? Handled, string? Exception) -> void
+Zaldaryon.Pharos.Inspection.TessellationCall.ThreadId.get -> int
+Zaldaryon.Pharos.Inspection.TessellationCall.ThreadId.init -> void
+Zaldaryon.Pharos.Inspection.TessellationInspector
+Zaldaryon.Pharos.Inspection.TessellationInspector.MeshAt(Vintagestory.API.MathTools.BlockPos! pos) -> Zaldaryon.Pharos.Inspection.BlockTessellationSnapshot!
+Zaldaryon.Pharos.Inspection.TessellationInspector.MeshAt(Vintagestory.API.MathTools.BlockPos! pos, double distance) -> Zaldaryon.Pharos.Inspection.BlockTessellationSnapshot!
+Zaldaryon.Pharos.Inspection.TessellationInspector.ShapeReportAsync(string! domain, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Inspection.ShapeReport!>!
+Zaldaryon.Pharos.Inspection.TessellationInspector.WaitForRetessellationAsync(Vintagestory.API.MathTools.BlockPos! pos, int maxFrames = 600, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Inspection.TessellationPart
+Zaldaryon.Pharos.Inspection.TessellationPart.AtlasTextureId.get -> int
+Zaldaryon.Pharos.Inspection.TessellationPart.BlockCode.get -> string!
+Zaldaryon.Pharos.Inspection.TessellationPart.ColorMapData.get -> System.Collections.Generic.IReadOnlyList<int>!
+Zaldaryon.Pharos.Inspection.TessellationPart.Indices.get -> System.Collections.Generic.IReadOnlyList<int>!
+Zaldaryon.Pharos.Inspection.TessellationPart.LodPool.get -> int
+Zaldaryon.Pharos.Inspection.TessellationPart.RenderPass.get -> Vintagestory.API.Client.EnumChunkRenderPass
+Zaldaryon.Pharos.Inspection.TessellationPart.Textures.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Inspection.TessellationTexture!>!
+Zaldaryon.Pharos.Inspection.TessellationPart.Uv.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Graphics.UvSample>!
+Zaldaryon.Pharos.Inspection.TessellationPart.Vertices.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Graphics.VertexPosition>!
+Zaldaryon.Pharos.Inspection.TessellationTexture
+Zaldaryon.Pharos.Inspection.TessellationTexture.<Clone>$() -> Zaldaryon.Pharos.Inspection.TessellationTexture!
+Zaldaryon.Pharos.Inspection.TessellationTexture.AssetCodes.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.Inspection.TessellationTexture.AssetCodes.init -> void
+Zaldaryon.Pharos.Inspection.TessellationTexture.Deconstruct(out int? SubId, out System.Collections.Generic.IReadOnlyList<string!>! AssetCodes, out bool IsUnknown) -> void
+Zaldaryon.Pharos.Inspection.TessellationTexture.Equals(Zaldaryon.Pharos.Inspection.TessellationTexture? other) -> bool
+Zaldaryon.Pharos.Inspection.TessellationTexture.IsUnknown.get -> bool
+Zaldaryon.Pharos.Inspection.TessellationTexture.IsUnknown.init -> void
+Zaldaryon.Pharos.Inspection.TessellationTexture.SubId.get -> int?
+Zaldaryon.Pharos.Inspection.TessellationTexture.SubId.init -> void
+Zaldaryon.Pharos.Inspection.TessellationTexture.TessellationTexture(int? SubId, System.Collections.Generic.IReadOnlyList<string!>! AssetCodes, bool IsUnknown) -> void
+override Zaldaryon.Pharos.Inspection.ShapeFaceReport.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Inspection.ShapeFaceReport.GetHashCode() -> int
+override Zaldaryon.Pharos.Inspection.ShapeFaceReport.ToString() -> string!
+override Zaldaryon.Pharos.Inspection.ShapeModelReport.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Inspection.ShapeModelReport.GetHashCode() -> int
+override Zaldaryon.Pharos.Inspection.ShapeModelReport.ToString() -> string!
+override Zaldaryon.Pharos.Inspection.TessellationCall.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Inspection.TessellationCall.GetHashCode() -> int
+override Zaldaryon.Pharos.Inspection.TessellationCall.ToString() -> string!
+override Zaldaryon.Pharos.Inspection.TessellationTexture.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Inspection.TessellationTexture.GetHashCode() -> int
+override Zaldaryon.Pharos.Inspection.TessellationTexture.ToString() -> string!
+static Zaldaryon.Pharos.Assertions.PharosAssert.NoMissingShapes(Zaldaryon.Pharos.Inspection.ShapeReport! report) -> void
+static Zaldaryon.Pharos.Assertions.PharosAssert.NoMissingTextures(Zaldaryon.Pharos.Inspection.ShapeReport! report) -> void
+static Zaldaryon.Pharos.Inspection.ShapeFaceReport.operator !=(Zaldaryon.Pharos.Inspection.ShapeFaceReport? left, Zaldaryon.Pharos.Inspection.ShapeFaceReport? right) -> bool
+static Zaldaryon.Pharos.Inspection.ShapeFaceReport.operator ==(Zaldaryon.Pharos.Inspection.ShapeFaceReport? left, Zaldaryon.Pharos.Inspection.ShapeFaceReport? right) -> bool
+static Zaldaryon.Pharos.Inspection.ShapeModelReport.operator !=(Zaldaryon.Pharos.Inspection.ShapeModelReport? left, Zaldaryon.Pharos.Inspection.ShapeModelReport? right) -> bool
+static Zaldaryon.Pharos.Inspection.ShapeModelReport.operator ==(Zaldaryon.Pharos.Inspection.ShapeModelReport? left, Zaldaryon.Pharos.Inspection.ShapeModelReport? right) -> bool
+static Zaldaryon.Pharos.Inspection.TessellationCall.operator !=(Zaldaryon.Pharos.Inspection.TessellationCall? left, Zaldaryon.Pharos.Inspection.TessellationCall? right) -> bool
+static Zaldaryon.Pharos.Inspection.TessellationCall.operator ==(Zaldaryon.Pharos.Inspection.TessellationCall? left, Zaldaryon.Pharos.Inspection.TessellationCall? right) -> bool
+static Zaldaryon.Pharos.Inspection.TessellationTexture.operator !=(Zaldaryon.Pharos.Inspection.TessellationTexture? left, Zaldaryon.Pharos.Inspection.TessellationTexture? right) -> bool
+static Zaldaryon.Pharos.Inspection.TessellationTexture.operator ==(Zaldaryon.Pharos.Inspection.TessellationTexture? left, Zaldaryon.Pharos.Inspection.TessellationTexture? right) -> bool
+Zaldaryon.Pharos.Inspection.TessellationProbe
+Zaldaryon.Pharos.Inspection.TessellationProbe.Calls.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Inspection.TessellationCall!>!
+Zaldaryon.Pharos.Inspection.BlockTessellationSnapshot.Probe.get -> Zaldaryon.Pharos.Inspection.TessellationProbe!
+Zaldaryon.Pharos.Inspection.BlockTessellationSnapshot.LodPools.get -> System.Collections.Generic.IReadOnlyList<int>!

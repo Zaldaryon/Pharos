@@ -263,7 +263,7 @@ namespace Zaldaryon.Pharos.Docs.Generated.inspection_api.Snippet_4
 
         public async Task ExecuteSnippetAsync()
         {
-#line 84 "docs/inspection-api.md"
+#line 115 "docs/inspection-api.md"
 ClientHighlight marked = Client.Highlights(slot: 9)!;
 Assert.Equal(expectedBlocks, marked.Positions);
 #line default
@@ -316,7 +316,7 @@ namespace Zaldaryon.Pharos.Docs.Generated.inspection_api.Snippet_5
 
         public async Task ExecuteSnippetAsync()
         {
-#line 102 "docs/inspection-api.md"
+#line 133 "docs/inspection-api.md"
 using ServerEventLog log = ServerHost!.Events.Record(ServerEvents.Blocks | ServerEvents.Entities);
 await Session!.Blocks.PlaceAsync(ground, BlockFacing.UP, "mymod:lamp");
 BlockPlaced placed = Assert.Single(log.BlockPlaced);
@@ -373,7 +373,7 @@ namespace Zaldaryon.Pharos.Docs.Generated.inspection_api.Snippet_6
 
         public async Task ExecuteSnippetAsync()
         {
-#line 210 "docs/inspection-api.md"
+#line 241 "docs/inspection-api.md"
 ItemStack sword = client.Items.Stack("mymod:sword-iron");
 Assert.Contains("Durability: 500 / 500", client.Items.Tooltip(sword).Lines);
 GoldenImageAssertion.Assert(client.Items.RenderIcon(sword, 64), "Goldens/sword-iron.png");
@@ -427,7 +427,7 @@ namespace Zaldaryon.Pharos.Docs.Generated.inspection_api.Snippet_7
 
         public async Task ExecuteSnippetAsync()
         {
-#line 243 "docs/inspection-api.md"
+#line 274 "docs/inspection-api.md"
 await Session.StepFramesAsync(30);                       // warm up: the first frames compile code
 FrameMeasurement before = await Session.MeasureFramesAsync(300);
 await Client.Commands.ExecuteSuccessAsync(".mymod effects on");
@@ -483,7 +483,7 @@ namespace Zaldaryon.Pharos.Docs.Generated.inspection_api.Snippet_8
 
         public async Task ExecuteSnippetAsync()
         {
-#line 280 "docs/inspection-api.md"
+#line 311 "docs/inspection-api.md"
 FrameMeasurement measured = await Session.MeasureFramesAsync(300);
 FrameBaseline.Assert(measured, "pharos-baselines.json", "mymod.village.alloc", FrameStat.AllocatedBytesPerFrame, tolerance: 0.10);
 FrameBaseline.Assert(measured, "pharos-baselines.json", "mymod.village.median", FrameStat.Median, tolerance: 0.50);
@@ -496,7 +496,7 @@ FrameBaseline.Assert(measured, "pharos-baselines.json", "mymod.village.median", 
 namespace Zaldaryon.Pharos.Docs.Generated.inspection_api.Snippet_9
 {
 
-#line 333 "docs/inspection-api.md"
+#line 432 "docs/inspection-api.md"
 public class DrawCallTests : ClientScenarioBase
 {
     [DocExample]
@@ -525,7 +525,7 @@ public class DrawCallTests : ClientScenarioBase
 namespace Zaldaryon.Pharos.Docs.Generated.inspection_api.Snippet_10
 {
 
-#line 385 "docs/inspection-api.md"
+#line 484 "docs/inspection-api.md"
 public class CullingTests : ClientScenarioBase
 {
     [DocExample]
@@ -592,7 +592,7 @@ namespace Zaldaryon.Pharos.Docs.Generated.inspection_api.Snippet_11
 
         public async Task ExecuteSnippetAsync()
         {
-#line 429 "docs/inspection-api.md"
+#line 528 "docs/inspection-api.md"
 using GlResourceScope scope = Client!.Memory.TrackGlResources(new() { CaptureStacks = true });
 for (int i = 0; i < 10; i++)
 {
@@ -610,7 +610,7 @@ PharosAssert.NoGlLeaks(scope, GlResourceKind.VertexArray | GlResourceKind.Textur
 namespace Zaldaryon.Pharos.Docs.Generated.inspection_api.Snippet_12
 {
 
-#line 470 "docs/inspection-api.md"
+#line 569 "docs/inspection-api.md"
 public class AllocationTests : ClientScenarioBase
 {
     [DocExample]
@@ -642,7 +642,7 @@ public class AllocationTests : ClientScenarioBase
 namespace Zaldaryon.Pharos.Docs.Generated.inspection_api.Snippet_13
 {
 
-#line 524 "docs/inspection-api.md"
+#line 623 "docs/inspection-api.md"
 public class ShaderTests : ClientScenarioBase
 {
     [DocExample]
@@ -707,7 +707,7 @@ namespace Zaldaryon.Pharos.Docs.Generated.inspection_api.Snippet_14
 
         public async Task ExecuteSnippetAsync()
         {
-#line 577 "docs/inspection-api.md"
+#line 676 "docs/inspection-api.md"
 var snapshot = Client!.Framebuffer.Capture();
 #line default
         }
@@ -759,7 +759,7 @@ namespace Zaldaryon.Pharos.Docs.Generated.inspection_api.Snippet_15
 
         public async Task ExecuteSnippetAsync()
         {
-#line 583 "docs/inspection-api.md"
+#line 682 "docs/inspection-api.md"
 var baseline = FramebufferSnapshot.FromFile("baseline.png");
 #line default
         }
@@ -770,7 +770,7 @@ var baseline = FramebufferSnapshot.FromFile("baseline.png");
 namespace Zaldaryon.Pharos.Docs.Generated.inspection_api.Snippet_16
 {
 
-#line 615 "docs/inspection-api.md"
+#line 714 "docs/inspection-api.md"
 public class VisualRegressionTests : ClientScenarioBase
 {
     [DocExample]
@@ -795,4 +795,171 @@ public class VisualRegressionTests : ClientScenarioBase
     }
 }
 #line default
+}
+
+
+namespace Zaldaryon.Pharos.Docs.Generated.inspection_api.Snippet_17
+{
+
+    public class ScenarioContainer : ClientServerScenarioBase
+    {
+
+        protected BlockPos nearClient => new(10, 64, 10);
+        protected BlockPos nearAlice => new(10, 64, 10);
+        protected BlockPos chestPos => new(10, 64, 10);
+        protected BlockPos pos => new(10, 64, 10);
+        protected BlockPos lamp => new(10, 64, 10);
+        protected BlockPos lever => new(10, 64, 10);
+        protected BlockPos doorPos => new(10, 64, 10);
+        protected new string PlayerName => "TestPlayer";
+        protected PlayerVitals vitals => null!;
+        protected ClientVitals clientVitals => Player.Vitals;
+        protected ServerTestPlayer player => null!;
+        protected ClientServerLoopbackSession session => Session;
+        protected EmbeddedServerHost serverHost => Server;
+        protected BlockPos ground => new(10, 64, 10);
+        protected long wolfId => 1;
+        protected Entity wolf => null!;
+        protected int SparkColor => 0;
+        protected List<BlockPos> expectedBlocks => [];
+        protected ICoreServerAPI sapi => Api;
+        protected string playerUid => "playerUid";
+        protected ServerTestPlayer alice => null!;
+        protected ServerTestPlayer bob => null!;
+        protected Entity entity => null!;
+        protected BotResult used => new(true);
+        protected List<string> myCache => [];
+        protected DoorMock Door(BlockPos pos) => new();
+        protected string DumpInventory() => string.Empty;
+        protected string _lastFailure = string.Empty;
+        protected List<BlockPos> marked => [];
+        protected new int DataFilePort(string name) => 8080;
+        protected EmbeddedServerHost host => ServerHost;
+        protected EmbeddedServerHost Host => ServerHost;
+        protected ICoreServerAPI api => Api;
+        protected HeadlessClient client => Client;
+
+
+        public async Task ExecuteSnippetAsync()
+        {
+#line 750 "docs/inspection-api.md"
+await Client.Tessellation.WaitForRetessellationAsync(pos);
+BlockTessellationSnapshot mesh = Client.Tessellation.MeshAt(pos);
+Assert.True(mesh.VertexCount > 0);
+Assert.Contains(EnumChunkRenderPass.Opaque, mesh.RenderPasses);
+Assert.All(mesh.Probe.Calls, call => Assert.Null(call.Exception));
+#line default
+        }
+    }
+}
+
+
+namespace Zaldaryon.Pharos.Docs.Generated.inspection_api.Snippet_18
+{
+
+    public class ScenarioContainer : ClientServerScenarioBase
+    {
+
+        protected BlockPos nearClient => new(10, 64, 10);
+        protected BlockPos nearAlice => new(10, 64, 10);
+        protected BlockPos chestPos => new(10, 64, 10);
+        protected BlockPos pos => new(10, 64, 10);
+        protected BlockPos lamp => new(10, 64, 10);
+        protected BlockPos lever => new(10, 64, 10);
+        protected BlockPos doorPos => new(10, 64, 10);
+        protected new string PlayerName => "TestPlayer";
+        protected PlayerVitals vitals => null!;
+        protected ClientVitals clientVitals => Player.Vitals;
+        protected ServerTestPlayer player => null!;
+        protected ClientServerLoopbackSession session => Session;
+        protected EmbeddedServerHost serverHost => Server;
+        protected BlockPos ground => new(10, 64, 10);
+        protected long wolfId => 1;
+        protected Entity wolf => null!;
+        protected int SparkColor => 0;
+        protected List<BlockPos> expectedBlocks => [];
+        protected ICoreServerAPI sapi => Api;
+        protected string playerUid => "playerUid";
+        protected ServerTestPlayer alice => null!;
+        protected ServerTestPlayer bob => null!;
+        protected Entity entity => null!;
+        protected BotResult used => new(true);
+        protected List<string> myCache => [];
+        protected DoorMock Door(BlockPos pos) => new();
+        protected string DumpInventory() => string.Empty;
+        protected string _lastFailure = string.Empty;
+        protected List<BlockPos> marked => [];
+        protected new int DataFilePort(string name) => 8080;
+        protected EmbeddedServerHost host => ServerHost;
+        protected EmbeddedServerHost Host => ServerHost;
+        protected ICoreServerAPI api => Api;
+        protected HeadlessClient client => Client;
+
+
+        public async Task ExecuteSnippetAsync()
+        {
+#line 771 "docs/inspection-api.md"
+ShapeReport report = await Client.Tessellation.ShapeReportAsync("mymod");
+PharosAssert.NoMissingShapes(report);
+PharosAssert.NoMissingTextures(report);
+#line default
+        }
+    }
+}
+
+
+namespace Zaldaryon.Pharos.Docs.Generated.inspection_api.Snippet_19
+{
+
+    public class ScenarioContainer : ClientServerScenarioBase
+    {
+
+        protected BlockPos nearClient => new(10, 64, 10);
+        protected BlockPos nearAlice => new(10, 64, 10);
+        protected BlockPos chestPos => new(10, 64, 10);
+        protected BlockPos pos => new(10, 64, 10);
+        protected BlockPos lamp => new(10, 64, 10);
+        protected BlockPos lever => new(10, 64, 10);
+        protected BlockPos doorPos => new(10, 64, 10);
+        protected new string PlayerName => "TestPlayer";
+        protected PlayerVitals vitals => null!;
+        protected ClientVitals clientVitals => Player.Vitals;
+        protected ServerTestPlayer player => null!;
+        protected ClientServerLoopbackSession session => Session;
+        protected EmbeddedServerHost serverHost => Server;
+        protected BlockPos ground => new(10, 64, 10);
+        protected long wolfId => 1;
+        protected Entity wolf => null!;
+        protected int SparkColor => 0;
+        protected List<BlockPos> expectedBlocks => [];
+        protected ICoreServerAPI sapi => Api;
+        protected string playerUid => "playerUid";
+        protected ServerTestPlayer alice => null!;
+        protected ServerTestPlayer bob => null!;
+        protected Entity entity => null!;
+        protected BotResult used => new(true);
+        protected List<string> myCache => [];
+        protected DoorMock Door(BlockPos pos) => new();
+        protected string DumpInventory() => string.Empty;
+        protected string _lastFailure = string.Empty;
+        protected List<BlockPos> marked => [];
+        protected new int DataFilePort(string name) => 8080;
+        protected EmbeddedServerHost host => ServerHost;
+        protected EmbeddedServerHost Host => ServerHost;
+        protected ICoreServerAPI api => Api;
+        protected HeadlessClient client => Client;
+
+
+        public async Task ExecuteSnippetAsync()
+        {
+#line 788 "docs/inspection-api.md"
+float bias = 0.2f; // or receive the value from a LodBias theory row
+using IDisposable restore = Client.Settings.Apply(
+    ClientSettingsProfile.Of("lod", ("lodBias", bias), ("lodBiasFar", bias)));
+await Client.Tessellation.WaitForRetessellationAsync(pos);
+BlockTessellationSnapshot near = Client.Tessellation.MeshAt(pos, 0);
+BlockTessellationSnapshot far = Client.Tessellation.MeshAt(pos, 80);
+#line default
+        }
+    }
 }

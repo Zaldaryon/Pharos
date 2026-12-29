@@ -740,3 +740,60 @@ public class VisualRegressionTests : ClientScenarioBase
 ## Block accessor contracts and world data
 
 Compare the native server accessors, inspect undo and redo, and read or diff persistent chunk, map chunk, region and save data. See [Block accessors and persistent world data](accessor-contracts.md).
+
+## Chunk tessellation, shapes and LOD
+
+In an engine-mode client-server scenario, first synchronize a server block change to the
+client, then wait for a fresh native tessellation and upload. Capture is opt-in, for one
+position at a time, including fluids and decor owned by that cell.
+
+```csharp
+await Client.Tessellation.WaitForRetessellationAsync(pos);
+BlockTessellationSnapshot mesh = Client.Tessellation.MeshAt(pos);
+Assert.True(mesh.VertexCount > 0);
+Assert.Contains(EnumChunkRenderPass.Opaque, mesh.RenderPasses);
+Assert.All(mesh.Probe.Calls, call => Assert.Null(call.Exception));
+```
+
+Each immutable snapshot has a monotonic capture version. Its parts contain chunk-local
+vertices, local triangle indices, atlas UVs, the native render pass and LOD pool, and
+packed climate/season color-map data (decode with `ColorMapData`). Atlas sub-IDs and asset
+names are attributed from the UV triangles on each atlas page. Shared rectangles retain
+their asset aliases, and ambiguous or non-atlas UVs have no unique sub-ID; an empty
+mesh is valid for an empty or occluded block. Retessellation advances frames rather than
+sleeping for an assumed upload duration. Cancellation and timeout abandon the capture;
+the inspector retains at most eight snapshots of successfully captured positions.
+
+`mesh.Probe.Calls` records actual block entity and block entity behavior overrides:
+declaring and concrete types, thread IDs, whether each was off the client thread, handled
+results, and thrown exceptions, including those swallowed by the native tessellator.
+
+```csharp
+ShapeReport report = await Client.Tessellation.ShapeReportAsync("mymod");
+PharosAssert.NoMissingShapes(report);
+PharosAssert.NoMissingTextures(report);
+```
+
+The shape sweep uses the joined client's registered models, loaded shape cache, texture
+sources, atlas and native tessellator, including item and inventory shapes, alternates,
+overlays, and LOD shapes. Each model reports declared enabled faces and their atlas
+lookups, texture lookups made during tessellation, vertex/index counts, and load or
+tessellation errors. Native missing-asset diagnostics also catch missing texture files
+baked into fallback atlas slots.
+
+Both xUnit adapters support `[LodBias(0.2f, 1f)]` on client theories. Apply the row's
+bias using the live settings driver, then advance a frame and inspect the pools for
+a distance:
+
+```csharp
+float bias = 0.2f; // or receive the value from a LodBias theory row
+using IDisposable restore = Client.Settings.Apply(
+    ClientSettingsProfile.Of("lod", ("lodBias", bias), ("lodBiasFar", bias)));
+await Client.Tessellation.WaitForRetessellationAsync(pos);
+BlockTessellationSnapshot near = Client.Tessellation.MeshAt(pos, 0);
+BlockTessellationSnapshot far = Client.Tessellation.MeshAt(pos, 80);
+```
+
+Distance is the horizontal distance to the chunk bounding sphere as used by the native
+culler. `LodPools` lists the selected native pools; the result is not a screenshot or a
+visibility test (frustum, occlusion and the camera's actual position are not simulated).

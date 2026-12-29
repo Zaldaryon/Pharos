@@ -99,6 +99,17 @@ public class V3AttributeTests
     }
 
     [Fact]
+    public async Task LodBiasAttribute_ProvidesFloatRows()
+    {
+        MethodInfo method = typeof(V3AttributeTests).GetMethod(nameof(LodBiasAttribute_ProvidesFloatRows))!;
+        var attr = new LodBiasAttribute(0.2f, 1f);
+        var rows = await attr.GetData(method, new Xunit.Sdk.DisposalTracker());
+        Assert.True(attr.SupportsDiscoveryEnumeration());
+        Assert.Equal([0.2f, 1f], rows.Select(row => Assert.IsType<float>(Assert.Single(row.GetData()))));
+        Assert.Throws<ArgumentException>(() => new LodBiasAttribute(float.NaN).GetData(method, new Xunit.Sdk.DisposalTracker()));
+    }
+
+    [Fact]
     public async Task ClientSettingsMatrixAttribute_ProvidesDataRows()
     {
         ClientSettingsMatrixAttribute attr = new("minimum", "guiScale:1.5");
