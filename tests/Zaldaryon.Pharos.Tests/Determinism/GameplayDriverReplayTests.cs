@@ -59,6 +59,7 @@ public sealed class GameplayDriverReplayTests
         [
             Driver<EncounterDriver>(), Driver<CorpseReturnDriver>(),
         ],
+        ["travel"] = [ Driver<TeleportDriver>(), Driver<MiniDimensionDriver>() ],
         ["communication"] =
         [
             Driver<BotModNetworkDriver>(), Driver<ServerModNetworkDriver>(), Driver<CommandDriver>(), Driver<ChatDriver>(),
@@ -91,7 +92,7 @@ public sealed class GameplayDriverReplayTests
         string[] covered = DriversByGroup.Values.SelectMany(group => group).Order(StringComparer.Ordinal).ToArray();
 
         Assert.Equal(expected, covered);
-        Assert.Equal(58, covered.Length);
+        Assert.Equal(60, covered.Length);
     }
 
     [Theory]
@@ -100,6 +101,7 @@ public sealed class GameplayDriverReplayTests
     [InlineData("items")]
     [InlineData("entities")]
     [InlineData("encounters")]
+    [InlineData("travel")]
     [InlineData("communication")]
     [InlineData("measurement")]
     [InlineData("load")]
@@ -228,6 +230,18 @@ public sealed class GameplayDriverReplayTests
                 break;
             case "encounters":
                 await ExerciseEncountersAsync(host, player, origin, observations);
+                break;
+            case "travel":
+                BlockPos a = origin.AddCopy(-4, 2, -4), b = a.AddCopy(4, 0, 0);
+                host.SetBlock(a, "game:teleporterbase");
+                host.SetBlock(b, "game:teleporterbase");
+                host.Teleport.Link(a, b);
+                Assert.Equal(b, host.Teleport.Target(a));
+                Observe<TeleportDriver>(observations, $"{host.Teleport.Target(a)}|{host.Teleport.Target(b)}");
+                int id = host.MiniDimensions.Create([new MiniDimensionBlock(0, 0, 0, "game:rock-granite")], origin.ToVec3d());
+                host.MiniDimensions.Move(id, new Vec3d(0, 0, 10));
+                var mini = host.MiniDimensions.Read(id);
+                Observe<MiniDimensionDriver>(observations, $"{id}|{mini.Origin}|{string.Join(";", mini.Blocks)}");
                 break;
             case "communication":
                 await ExerciseCommunicationAsync(host, player, observations);

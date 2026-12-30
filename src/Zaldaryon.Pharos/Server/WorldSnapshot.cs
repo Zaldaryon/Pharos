@@ -6,6 +6,7 @@ using System.Text;
 using Newtonsoft.Json;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
+using Vintagestory.API.Config;
 using Vintagestory.API.Datastructures;
 using Vintagestory.API.MathTools;
 using Vintagestory.API.Server;
@@ -401,6 +402,19 @@ public sealed record WorldSnapshot : IWorldSnapshot
         return RestoreChunks(host.Server);
     }
 
+    // Ordinary chunks loaded later have been adopted above, and mini dimensions are
+    // restored by their native runtime participant. Explicitly created alternate
+    // columns have no ChunkColumnLoaded event, so remove those absent at capture.
+    private void RemoveNewAlternateChunks(ServerMain server)
+    {
+        foreach (long index in server.LoadedChunkIndices.ToArray())
+        {
+            var pos = server.WorldMap.ChunkPosFromChunkIndex3D(index);
+            if (pos.Dimension == Dimensions.NormalWorld || pos.Dimension == Dimensions.MiniDimensions || _chunks.ContainsKey(index)) continue;
+            if (server.GetLoadedChunk(index) is { } chunk) RemoveMiniDimensionChunk(server, index, chunk);
+        }
+    }
+
     private int RestoreChunks(ServerMain server, WorldRestoreFilter? filter = null)
     {
         List<(long Index, ServerChunk Current, byte[] Saved)> changed = [];
@@ -476,6 +490,7 @@ public sealed record WorldSnapshot : IWorldSnapshot
         int restored = RestoreChunks(server, filter);
 
         int players = RestoreOnlinePlayers(server, filter);
+        RemoveNewAlternateChunks(server);
         long? temporalStormRestoredAtElapsedMilliseconds = host.Temporal.RestoreState(Temporal, filter);
         RuntimeState?.FinishWorldRestore(host);
         IReadOnlyList<RollbackParticipantResult> participants = RuntimeState?.Restore(host, filter) ?? [];
@@ -831,7 +846,7 @@ public sealed record WorldSnapshot : IWorldSnapshot
         {
             if (client.Player is { Entity: not null } player && OnlinePlayers.TryGetValue(player.PlayerUID, out OnlinePlayerState? state))
             {
-                bool gameModeChanged = state.RestoreInto(player, filter);
+                bool gameModeChanged = state.RestoreInto(player, filter, (ICoreServerAPI)server.Api);
 
                 // Game mode, spawn point, role and privileges go out in one player data packet.
                 server.BroadcastPlayerData(player, sendInventory: gameModeChanged, sendPrivileges: true);
@@ -944,8 +959,9 @@ public sealed record WorldSnapshot : IWorldSnapshot
         }
 
         /// <summary>Puts the player back and returns whether its game mode changed.</summary>
-        public bool RestoreInto(IServerPlayer player, WorldRestoreFilter filter)
+        public bool RestoreInto(IServerPlayer player, WorldRestoreFilter filter, ICoreServerAPI api)
         {
+            int previousDimension = player.Entity.Pos.Dimension;
             bool gameModeChanged = player.WorldData.CurrentGameMode != GameMode;
             if (gameModeChanged) player.WorldData.CurrentGameMode = GameMode;
 
@@ -963,6 +979,11 @@ public sealed record WorldSnapshot : IWorldSnapshot
             }
 
             EntityPlayer entity = player.Entity;
+            if (previousDimension != Dimension)
+            {
+                entity.Pos.Dimension = previousDimension;
+                DimensionTravel.SwitchEntity(api, player, Dimension);
+            }
             if (entity.Pos.Dimension == Dimension)
             {
                 entity.TeleportToDouble(X, Y, Z);

@@ -9600,6 +9600,248 @@
       ],
       "required": true,
       "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.Timeswitch",
+      "kind": "Method",
+      "memberName": "ChangeEntityDimensionOnClient",
+      "signatures": [
+        "public instance System.Void ChangeEntityDimensionOnClient(Vintagestory.API.Common.Entities.Entity, System.Int32)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.DimensionTravel.SwitchEntity"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VintagestoryLib",
+      "typeName": "Vintagestory.Common.BlockAccessorMovable",
+      "kind": "Field",
+      "memberName": "chunks",
+      "signatures": [
+        "private instance System.Collections.Generic.Dictionary`2[[System.Int64, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[Vintagestory.API.Common.IWorldChunk, VintagestoryAPI, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] chunks"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.MiniDimensionDriver.ReadNative"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityStaticTranslocator",
+      "kind": "Field",
+      "memberName": "findNextChunk",
+      "signatures": [
+        "public instance System.Boolean findNextChunk"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.TeleportDriver.Activate"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityStaticTranslocator",
+      "kind": "Field",
+      "memberName": "tpLocation",
+      "signatures": [
+        "public instance Vintagestory.API.MathTools.BlockPos tpLocation"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.TeleportDriver.Activate"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityTeleporterBase",
+      "kind": "Field",
+      "memberName": "tpLocationIsOffset",
+      "signatures": [
+        "public instance System.Boolean tpLocationIsOffset"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.TeleportDriver.Activate",
+        "Zaldaryon.Pharos.Server.TeleportDriver.GetContact",
+        "Zaldaryon.Pharos.Server.TeleportDriver.ReadTranslocator"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityStaticTranslocator",
+      "kind": "Method",
+      "memberName": "DoActivate",
+      "signatures": [
+        "public instance System.Void DoActivate()"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.TeleportDriver.Activate"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.TeleporterLocation",
+      "kind": "Field",
+      "memberName": "TargetPos",
+      "signatures": [
+        "public instance Vintagestory.API.MathTools.BlockPos TargetPos"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.TeleportDriver.Assign",
+        "Zaldaryon.Pharos.Server.TeleportDriver.Target"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.TeleporterLocation",
+      "kind": "Field",
+      "memberName": "TargetName",
+      "signatures": [
+        "public instance System.String TargetName"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.TeleportDriver.Assign"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityTeleporter",
+      "kind": "Method",
+      "memberName": "GetTarget",
+      "signatures": [
+        "public instance Vintagestory.API.MathTools.Vec3d GetTarget(Vintagestory.API.Common.Entities.Entity)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.TeleportDriver.GetContact"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityStaticTranslocator",
+      "kind": "Method",
+      "memberName": "GetTarget",
+      "signatures": [
+        "public instance Vintagestory.API.MathTools.Vec3d GetTarget(Vintagestory.API.Common.Entities.Entity)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.TeleportDriver.GetContact"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.TeleporterLocation",
+      "kind": "Field",
+      "memberName": "SourceName",
+      "signatures": [
+        "public instance System.String SourceName"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.TeleportDriver.Link"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityTeleporter",
+      "kind": "Field",
+      "memberName": "tpLocation",
+      "signatures": [
+        "private instance Vintagestory.GameContent.TeleporterLocation tpLocation"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.RollbackRuntimeState.SyncTeleporters",
+        "Zaldaryon.Pharos.Server.TeleportDriver.Location"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityStaticTranslocator",
+      "kind": "Field",
+      "memberName": "repairState",
+      "signatures": [
+        "public instance System.Int32 repairState"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.TeleportDriver.ReadTranslocator"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityStaticTranslocator",
+      "kind": "Field",
+      "memberName": "RepairInteractionsRequired",
+      "signatures": [
+        "public instance System.Int32 RepairInteractionsRequired"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.TeleportDriver.ReadTranslocator"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityStaticTranslocator",
+      "kind": "Field",
+      "memberName": "canTeleport",
+      "signatures": [
+        "private instance System.Boolean canTeleport"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.TeleportDriver.ReadTranslocator"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityStaticTranslocator",
+      "kind": "Property",
+      "memberName": "TargetLocation",
+      "signatures": [
+        "public instance Vintagestory.API.MathTools.BlockPos TargetLocation { get public; }"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.TeleportDriver.ReadTranslocator"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.TeleporterManager",
+      "kind": "Field",
+      "memberName": "Locations",
+      "signatures": [
+        "private instance System.Collections.Generic.Dictionary`2[[Vintagestory.API.MathTools.BlockPos, VintagestoryAPI, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null],[Vintagestory.GameContent.TeleporterLocation, VSSurvivalMod, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] Locations"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.RollbackRuntimeState.SyncTeleporters"
+      ],
+      "required": true,
+      "exactOverload": false
     }
   ],
   "dynamicLookupSites": [
@@ -17598,6 +17840,297 @@
           ],
           "exactOverload": true,
           "driver": "Zaldaryon.Pharos.Inspection.TessellationCapture.PatchHierarchy"
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.DimensionTravel.SwitchEntity|ChangeEntityDimensionOnClient",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.Timeswitch",
+          "kind": "Method",
+          "memberName": "ChangeEntityDimensionOnClient",
+          "driver": "Zaldaryon.Pharos.Server.DimensionTravel.SwitchEntity",
+          "signatures": [
+            "public instance System.Void ChangeEntityDimensionOnClient(Vintagestory.API.Common.Entities.Entity, System.Int32)"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.MiniDimensionDriver.ReadNative|<dynamic>",
+      "contracts": [
+        {
+          "assemblyName": "VintagestoryLib",
+          "typeName": "Vintagestory.Common.BlockAccessorMovable",
+          "kind": "Field",
+          "memberName": "chunks",
+          "driver": "Zaldaryon.Pharos.Server.MiniDimensionDriver.ReadNative",
+          "signatures": [
+            "private instance System.Collections.Generic.Dictionary`2[[System.Int64, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[Vintagestory.API.Common.IWorldChunk, VintagestoryAPI, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] chunks"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.TeleportDriver.Activate|<dynamic>",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityStaticTranslocator",
+          "kind": "Field",
+          "memberName": "findNextChunk",
+          "driver": "Zaldaryon.Pharos.Server.TeleportDriver.Activate",
+          "signatures": [
+            "public instance System.Boolean findNextChunk"
+          ],
+          "exactOverload": false
+        },
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityStaticTranslocator",
+          "kind": "Field",
+          "memberName": "tpLocation",
+          "driver": "Zaldaryon.Pharos.Server.TeleportDriver.Activate",
+          "signatures": [
+            "public instance Vintagestory.API.MathTools.BlockPos tpLocation"
+          ],
+          "exactOverload": false
+        },
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityTeleporterBase",
+          "kind": "Field",
+          "memberName": "tpLocationIsOffset",
+          "driver": "Zaldaryon.Pharos.Server.TeleportDriver.Activate",
+          "signatures": [
+            "public instance System.Boolean tpLocationIsOffset"
+          ],
+          "exactOverload": false
+        },
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityStaticTranslocator",
+          "kind": "Method",
+          "memberName": "DoActivate",
+          "driver": "Zaldaryon.Pharos.Server.TeleportDriver.Activate",
+          "signatures": [
+            "public instance System.Void DoActivate()"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.TeleportDriver.Assign|<dynamic>",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.TeleporterLocation",
+          "kind": "Field",
+          "memberName": "TargetPos",
+          "driver": "Zaldaryon.Pharos.Server.TeleportDriver.Assign",
+          "signatures": [
+            "public instance Vintagestory.API.MathTools.BlockPos TargetPos"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.TeleportDriver.Assign|TargetName",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.TeleporterLocation",
+          "kind": "Field",
+          "memberName": "TargetName",
+          "driver": "Zaldaryon.Pharos.Server.TeleportDriver.Assign",
+          "signatures": [
+            "public instance System.String TargetName"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.TeleportDriver.GetContact|<dynamic>",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityTeleporter",
+          "kind": "Method",
+          "memberName": "GetTarget",
+          "driver": "Zaldaryon.Pharos.Server.TeleportDriver.GetContact",
+          "signatures": [
+            "public instance Vintagestory.API.MathTools.Vec3d GetTarget(Vintagestory.API.Common.Entities.Entity)"
+          ],
+          "exactOverload": false
+        },
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityStaticTranslocator",
+          "kind": "Method",
+          "memberName": "GetTarget",
+          "driver": "Zaldaryon.Pharos.Server.TeleportDriver.GetContact",
+          "signatures": [
+            "public instance Vintagestory.API.MathTools.Vec3d GetTarget(Vintagestory.API.Common.Entities.Entity)"
+          ],
+          "exactOverload": false
+        },
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityTeleporterBase",
+          "kind": "Field",
+          "memberName": "tpLocationIsOffset",
+          "driver": "Zaldaryon.Pharos.Server.TeleportDriver.GetContact",
+          "signatures": [
+            "public instance System.Boolean tpLocationIsOffset"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.TeleportDriver.Link|SourceName",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.TeleporterLocation",
+          "kind": "Field",
+          "memberName": "SourceName",
+          "driver": "Zaldaryon.Pharos.Server.TeleportDriver.Link",
+          "signatures": [
+            "public instance System.String SourceName"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.TeleportDriver.Location|<dynamic>",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityTeleporter",
+          "kind": "Field",
+          "memberName": "tpLocation",
+          "driver": "Zaldaryon.Pharos.Server.TeleportDriver.Location",
+          "signatures": [
+            "private instance Vintagestory.GameContent.TeleporterLocation tpLocation"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.TeleportDriver.ReadTranslocator|<dynamic>",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityStaticTranslocator",
+          "kind": "Field",
+          "memberName": "repairState",
+          "driver": "Zaldaryon.Pharos.Server.TeleportDriver.ReadTranslocator",
+          "signatures": [
+            "public instance System.Int32 repairState"
+          ],
+          "exactOverload": false
+        },
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityStaticTranslocator",
+          "kind": "Field",
+          "memberName": "RepairInteractionsRequired",
+          "driver": "Zaldaryon.Pharos.Server.TeleportDriver.ReadTranslocator",
+          "signatures": [
+            "public instance System.Int32 RepairInteractionsRequired"
+          ],
+          "exactOverload": false
+        },
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityStaticTranslocator",
+          "kind": "Field",
+          "memberName": "canTeleport",
+          "driver": "Zaldaryon.Pharos.Server.TeleportDriver.ReadTranslocator",
+          "signatures": [
+            "private instance System.Boolean canTeleport"
+          ],
+          "exactOverload": false
+        },
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityStaticTranslocator",
+          "kind": "Property",
+          "memberName": "TargetLocation",
+          "driver": "Zaldaryon.Pharos.Server.TeleportDriver.ReadTranslocator",
+          "signatures": [
+            "public instance Vintagestory.API.MathTools.BlockPos TargetLocation { get public; }"
+          ],
+          "exactOverload": false
+        },
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityTeleporterBase",
+          "kind": "Field",
+          "memberName": "tpLocationIsOffset",
+          "driver": "Zaldaryon.Pharos.Server.TeleportDriver.ReadTranslocator",
+          "signatures": [
+            "public instance System.Boolean tpLocationIsOffset"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.TeleportDriver.Target|TargetPos",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.TeleporterLocation",
+          "kind": "Field",
+          "memberName": "TargetPos",
+          "driver": "Zaldaryon.Pharos.Server.TeleportDriver.Target",
+          "signatures": [
+            "public instance Vintagestory.API.MathTools.BlockPos TargetPos"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.RollbackRuntimeState.SyncTeleporters|Locations",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.TeleporterManager",
+          "kind": "Field",
+          "memberName": "Locations",
+          "driver": "Zaldaryon.Pharos.Server.RollbackRuntimeState.SyncTeleporters",
+          "signatures": [
+            "private instance System.Collections.Generic.Dictionary`2[[Vintagestory.API.MathTools.BlockPos, VintagestoryAPI, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null],[Vintagestory.GameContent.TeleporterLocation, VSSurvivalMod, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] Locations"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.RollbackRuntimeState.SyncTeleporters|<dynamic>",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityTeleporter",
+          "kind": "Field",
+          "memberName": "tpLocation",
+          "driver": "Zaldaryon.Pharos.Server.RollbackRuntimeState.SyncTeleporters",
+          "signatures": [
+            "private instance Vintagestory.GameContent.TeleporterLocation tpLocation"
+          ],
+          "exactOverload": false
         }
       ]
     }

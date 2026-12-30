@@ -6,6 +6,10 @@ This changelog summarizes releases. The linked notes contain the full changes, c
 
 ### Added
 
+- Native teleporter linking, translocator repair and activation, bot pad traversal,
+  player dimension switches, and movable mini dimensions, with client synchronization
+  checks and rollback support. See [Travel and movable dimensions](docs/writing-server-scenarios.md#travel-and-movable-dimensions).
+
 - `Server.Chisel`, which converts, reads, carves, adds voxels and materials to and rotates chiseled
   blocks, with `VoxelShape` and `PharosAssert.SameVoxels`. See
   [Chiseling and microblocks](docs/chisel.md).

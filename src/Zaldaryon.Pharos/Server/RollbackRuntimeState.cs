@@ -101,6 +101,7 @@ internal sealed class RollbackRuntimeState
         AddSystem(systems, api, "survival/entity-ownership", "Vintagestory.GameContent.ModSystemEntityOwnership", ["OwnerShipsByPlayerUid"], "Event_SaveGameLoaded", "entityownership");
         AddSystem(systems, api, "survival/fish-depletion", "Vintagestory.GameContent.ModSystemFishDepletion", ["harvestedLocations"], "Event_SaveGameLoaded", "harvestedFishLocations");
         AddSystem(systems, api, "survival/journal", "Vintagestory.GameContent.ModJournal", ["journalsByPlayerUid", "loreDiscoveryiesByPlayerUid"], "OnSaveGameLoaded", "journalItemsByPlayerUid", "loreDiscoveriesByPlayerUid");
+        AddSystem(systems, api, "survival/teleporter-locations", "Vintagestory.GameContent.TeleporterManager", ["Locations"], "OnLoadGame", "tpLocations");
         return new RollbackRuntimeState(
             playerData,
             hashes,
@@ -185,6 +186,7 @@ internal sealed class RollbackRuntimeState
             }
             if (state.Name == "survival/entity-ownership") SyncOwnership(server, system);
             if (state.Name == "survival/journal") SyncJournals(server, system);
+            if (state.Name == "survival/teleporter-locations") SyncTeleporters(server, system);
 
             string after = HashSystemFields(system, state.Fields);
             results.Add(new RollbackParticipantResult(state.Name, after == state.BeforeHash ? "restored" : "mismatch", state.BeforeHash, after));
@@ -377,6 +379,20 @@ internal sealed class RollbackRuntimeState
         }
     }
 
+    private static void SyncTeleporters(ServerMain server, object system)
+    {
+        // The native block entity retains a reference into the manager's location dictionary.
+        // Rebind it after restoring the manager; serialized block entities contain names only.
+        var locations = (IDictionary)GameMembers.Get(system, "Locations")!;
+        foreach (DictionaryEntry entry in locations)
+        {
+            if (entry.Key is not BlockPos pos) continue;
+            BlockEntity? be = server.Api.World.BlockAccessor.GetBlockEntity(pos);
+            if (be?.GetType().FullName == "Vintagestory.GameContent.BlockEntityTeleporter")
+                GameMembers.Set(be, "tpLocation", entry.Value);
+        }
+    }
+
     private static void SyncJournals(ServerMain server, object system)
     {
         object? channel = GameMembers.TryGet(system, "serverChannel");
@@ -500,17 +516,21 @@ internal sealed class RollbackRuntimeState
             .Select(item => item.Key.ToString(System.Globalization.CultureInfo.InvariantCulture) + ":" + Hash(Convert.ToBase64String(item.Value)))));
     }
 
+    internal static void DiscardCreatedMiniDimension(ServerMain server, int id) =>
+        MiniDimensionSnapshot.Discard(server, id);
+
     private sealed class MiniDimensionSnapshot
     {
         private readonly IReadOnlyDictionary<int, MiniDimensionState> _dimensions;
+        private readonly int _allocated;
 
-        private MiniDimensionSnapshot(IReadOnlyDictionary<int, MiniDimensionState> dimensions) => _dimensions = dimensions;
+        private MiniDimensionSnapshot(IReadOnlyDictionary<int, MiniDimensionState> dimensions, int allocated) => (_dimensions, _allocated) = (dimensions, allocated);
 
-        public string StateHash => Fingerprint(_dimensions);
+        public string StateHash => Hash(_allocated.ToString(System.Globalization.CultureInfo.InvariantCulture) + ":" + Fingerprint(_dimensions));
 
         public static MiniDimensionSnapshot Capture(ServerMain server)
         {
-            if (Member(server, "LoadedMiniDimensions") is not IDictionary dimensions) return new MiniDimensionSnapshot(new Dictionary<int, MiniDimensionState>());
+            if (Member(server, "LoadedMiniDimensions") is not IDictionary dimensions) return new MiniDimensionSnapshot(new Dictionary<int, MiniDimensionState>(), ((SaveGame)((ICoreServerAPI)server.Api).WorldManager.SaveGame).MiniDimensionsCreated);
             Dictionary<int, MiniDimensionState> captured = [];
             foreach (DictionaryEntry item in Entries(dimensions))
             {
@@ -518,27 +538,16 @@ internal sealed class RollbackRuntimeState
                 captured[Convert.ToInt32(item.Key)] = MiniDimensionState.Capture(dimension);
             }
 
-            return new MiniDimensionSnapshot(captured);
+            return new MiniDimensionSnapshot(captured, ((SaveGame)((ICoreServerAPI)server.Api).WorldManager.SaveGame).MiniDimensionsCreated);
         }
 
         public IReadOnlyList<RollbackParticipantResult> RestoreAndVerify(ServerMain server)
         {
             IDictionary live = (IDictionary)Member(server, "LoadedMiniDimensions")!;
             HashSet<int> baselineIds = _dimensions.Keys.ToHashSet();
-            foreach (DictionaryEntry item in Entries(live).Where(item => item.Key != null && !baselineIds.Contains(Convert.ToInt32(item.Key))).ToArray())
-            {
-                if (item.Value is IMiniDimension extra)
-                {
-                    IDictionary chunks = Member(extra, "chunks") as IDictionary
-                        ?? throw new InvalidOperationException("A mini dimension has no chunk map.");
-                    MiniDimensionState.RemoveChunksAddedAfterBaseline(server, chunks, []);
-                    chunks.Clear();
-                    if (Member(extra, "dirtychunks") is FastSetOfLongs dirtyChunks) dirtyChunks.Clear();
-                    extra.ClearChunks();
-                    extra.Dirty = false;
-                }
-                live.Remove(item.Key!);
-            }
+            foreach (int id in Entries(live).Where(item => item.Key != null && !baselineIds.Contains(Convert.ToInt32(item.Key)))
+                .Select(item => Convert.ToInt32(item.Key)).ToArray())
+                Discard(server, id);
 
             foreach ((int id, MiniDimensionState state) in _dimensions.OrderBy(pair => pair.Key))
             {
@@ -546,6 +555,7 @@ internal sealed class RollbackRuntimeState
                 state.Restore(server);
             }
 
+            ((SaveGame)((ICoreServerAPI)server.Api).WorldManager.SaveGame).MiniDimensionsCreated = _allocated;
             MiniDimensionSnapshot after = Capture(server);
             List<RollbackParticipantResult> results = [];
             foreach (int id in _dimensions.Keys.Union(after._dimensions.Keys).Order())
@@ -559,6 +569,22 @@ internal sealed class RollbackRuntimeState
             }
 
             return results;
+        }
+
+        internal static void Discard(ServerMain server, int id)
+        {
+            IDictionary live = (IDictionary)Member(server, "LoadedMiniDimensions")!;
+            if (live[id] is IMiniDimension extra)
+            {
+                IDictionary chunks = Member(extra, "chunks") as IDictionary
+                    ?? throw new InvalidOperationException("A mini dimension has no chunk map.");
+                MiniDimensionState.RemoveChunksAddedAfterBaseline(server, chunks, []);
+                chunks.Clear();
+                if (Member(extra, "dirtychunks") is FastSetOfLongs dirtyChunks) dirtyChunks.Clear();
+                extra.ClearChunks();
+                extra.Dirty = false;
+            }
+            live.Remove(id);
         }
 
         private static string Fingerprint(IReadOnlyDictionary<int, MiniDimensionState> dimensions) => Hash(string.Join("\n", dimensions.OrderBy(item => item.Key)

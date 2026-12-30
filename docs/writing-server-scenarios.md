@@ -1294,3 +1294,63 @@ Gliding is a client-side input path. Equip an actual glider in a backpack slot, 
 client's Jump action while airborne in a client-server scenario, and inspect native movement
 with `Server.Encounters.Gliding(ServerPlayer)`. The driver does not set a gliding control,
 equip an item automatically or bypass the game.
+
+## Travel and movable dimensions
+
+The travel driver operates on placed vanilla devices. A link configures both native
+teleporter locations; the game still decides when the movement occurs.
+
+```csharp
+Server.Teleport.Link(padA, padB);
+BotResult trip = await bob.Bot.WalkIntoAsync(padA, maxTicks: 300);
+Assert.True(trip.Accepted, trip.Reason);
+Assert.Equal(padB, Server.Teleport.Target(padA));
+```
+
+The bot needs a clear, straight path to the pad, a living connected player and
+a destination away from the entrance. It sends normal movement packets and
+delivers the native collision callback only during contact. It does not send its
+own teleport request. Broken static translocators require the normal repair
+interactions: select metal parts (two consumed), then select temporal gears
+(one consumed per interaction; the required count follows the player's traits).
+`Server.Teleport.Translocator(pos).Read()` reports progress and the target;
+`RepairAsync(player)` performs one interaction with the held item.
+Once repaired, `Activate(target)` supplies an explicit ordinary-world destination
+instead of requesting random world generation. Use `Unlink(pad)` to clear a teleporter.
+
+`await bob.ChangeDimensionAsync(2)` switches the native player and waits for a
+fresh packet containing the destination chunk, not only the dimension field.
+Pharos creates an empty alternate-dimension column if needed, so prepare
+terrain appropriate for the test. For pre-existing terrain, first use
+`await Server.Teleport.LoadDimensionColumnAsync(cx, cz, dim)` to load the saved
+column rather than creating an empty one. For new fixtures, use
+`Server.Teleport.CreateDimensionColumn(cx, cz, dim)`, which never replaces a loaded
+column. Dimension 1 is reserved for movable blocks.
+For a real loopback client use `await Session!.ChangeDimensionAsync(2)`, which
+also waits for its native world to load the destination. The vanilla dimension-switch
+channel must be enabled at boot (for example, use `surviveandbuild` with
+`loreContent: true` and `allowTimeswitch: true` in the scenario world configuration).
+`ClientServerAssert.SameDimension(Session)` compares the actual client and server.
+
+```csharp
+int ship = Server.MiniDimensions.Create(
+    [new MiniDimensionBlock(0, 0, 0, "game:rock-granite"),
+     new MiniDimensionBlock(1, 0, 0, "game:rock-granite")],
+    origin: deck);
+Server.MiniDimensions.Move(ship, new Vec3d(0, 0, 10));
+MiniDimensionState state = Server.MiniDimensions.Read(ship);
+Assert.Equal(2, state.Blocks.Count);
+```
+
+The other overloads accept a loaded inclusive region (copied, not cut) or a
+native `BlockSchematic`. Coordinates in the block list are local offsets from
+the movable origin. Region copying does not transfer block entity inventories;
+the schematic overload uses the native mini-dimension paste operation.
+`Move` updates the server's native transform; it does not rewrite block data.
+`ClientServerAssert.MiniDimensionSynced(Session, ship)` waits for the actual
+block contents on the engine client (use it in `TryStepUntilAsync`). Vanilla chunk
+packets don't carry a movable transform: a ship/elevator mod must sync its
+own carrier entity or transform. Pass `includeOrigin: true` to also assert the
+client native accessor origin after it has been synchronized by the mod.
+World rollback restores previously loaded dimension chunks and native movable
+state and removes newly created alternate chunks and mini dimensions.

@@ -200,6 +200,32 @@ public sealed class ServerTestPlayer : IServerTestPlayer, IDisposable
         return Task.CompletedTask;
     }
 
+    /// <summary>Changes the native player dimension and waits for a fresh destination chunk packet.</summary>
+    /// <remarks>The alternate column is created if absent; no terrain is generated there. Prepare
+    /// a safe surface for the player when testing survival physics.</remarks>
+    [TimeDomain(TimeDomain.Ticks | TimeDomain.Calendar | TimeDomain.Random | TimeDomain.Background)]
+    public async Task ChangeDimensionAsync(int dimension, int maxTicks = 200, CancellationToken ct = default)
+    {
+        DimensionTravel.Validate(dimension);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxTicks);
+        ct.ThrowIfCancellationRequested();
+        EmbeddedServerHost host = RequireBotHost();
+        RequireBotConnection();
+        var pos = host.RunOnGameThread(() => DimensionTravel.Prepare(host, Player!, dimension));
+        long receipt = Received.ChunkReceipt(pos.X / 32, pos.InternalY / 32, pos.Z / 32);
+        host.RunOnGameThread(() => DimensionTravel.Switch(host, Player!, pos));
+        for (int tick = 0; tick <= maxTicks; tick++)
+        {
+            ct.ThrowIfCancellationRequested();
+            if (host.RunOnGameThread(() => Entity?.Pos.Dimension == dimension) &&
+                Received.ChunkReceipt(pos.X / 32, pos.InternalY / 32, pos.Z / 32) > receipt) return;
+            if (tick == maxTicks) break;
+            host.Tick();
+            await Task.Delay(1, ct).ConfigureAwait(false);
+        }
+        throw new TimeoutException($"Player did not receive the destination chunk in dimension {dimension} within {maxTicks} ticks.");
+    }
+
     /// <inheritdoc />
     [Obsolete("Use TeleportToAsync instead. Removed in Pharos 1.0.", DiagnosticId = "PHAROSOBS070", UrlFormat = "https://zaldaryon.github.io/Pharos/deprecations#{0}")]
     public Task TeleportTo(double x, double y, double z) => TeleportToAsync(x, y, z);

@@ -23,6 +23,39 @@ namespace Zaldaryon.Pharos.Assertions;
 /// </remarks>
 public static class ClientServerAssert
 {
+    /// <summary>Whether the connected engine client and its authoritative server player agree on dimension.</summary>
+    public static bool SameDimension(ClientServerLoopbackSession session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        if (!session.IsConnected || session.NativeServer is not { } host) return false;
+        var client = session.Client.RunOnClientThread(() =>
+            (Uid: session.Client.Client.player?.PlayerUID, Dimension: session.Client.Client.player?.Entity?.Pos.Dimension));
+        if (client.Uid == null || client.Dimension == null) return false;
+        return host.RunOnGameThread(() => host.Api.World.PlayerByUid(client.Uid)?.Entity?.Pos.Dimension == client.Dimension);
+    }
+
+    /// <summary>Whether all native mini-dimension blocks have arrived on the client.</summary>
+    /// <remarks>Vanilla mini-dimension chunk packets do not transmit the movable origin.
+    /// Mods must synchronize their own moving entity or transform; this predicate compares the
+    /// native block contents, not the mod's transform protocol.</remarks>
+    public static bool MiniDimensionSynced(ClientServerLoopbackSession session, int subId) => MiniDimensionSynced(session, subId, includeOrigin: false);
+
+    /// <summary>Compares native block contents and optionally the origin synchronized by a mod-owned carrier.</summary>
+    public static bool MiniDimensionSynced(ClientServerLoopbackSession session, int subId, bool includeOrigin)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        if (!session.IsConnected || session.NativeServer is not { } host || !host.MiniDimensions.Exists(subId)) return false;
+        var expected = host.MiniDimensions.Read(subId);
+        var actual = session.Client.RunOnClientThread(() =>
+        {
+            var client = session.Client.Client;
+            return client.MiniDimensions.TryGetValue(subId, out var native)
+                ? MiniDimensionDriver.ReadNative(native, client.World, client.WorldMap) : null;
+        });
+        return actual != null && actual.SubId == expected.SubId && expected.Blocks.SequenceEqual(actual.Blocks)
+            && (!includeOrigin || expected.Origin.DistanceTo(actual.Origin) <= 0.001);
+    }
+
     /// <summary>Asserts that a loaded entity has the same code, life state, and position on both sides.</summary>
     /// <param name="session">The connected client-server session.</param>
     /// <param name="entityId">The entity's shared ID.</param>

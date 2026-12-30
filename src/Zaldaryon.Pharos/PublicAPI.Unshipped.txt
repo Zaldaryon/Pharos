@@ -3498,3 +3498,84 @@ static Zaldaryon.Pharos.Server.GlidingState.operator !=(Zaldaryon.Pharos.Server.
 static Zaldaryon.Pharos.Server.GlidingState.operator ==(Zaldaryon.Pharos.Server.GlidingState? left, Zaldaryon.Pharos.Server.GlidingState? right) -> bool
 static Zaldaryon.Pharos.Server.Balance.BossEncounter(Zaldaryon.Pharos.Server.EmbeddedServerHost! host, Vintagestory.API.Common.Entities.Entity! combatant, Zaldaryon.Pharos.Server.BossView! boss, int actions, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task!>! attack, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyDictionary<string!, double>!>!
 Zaldaryon.Pharos.Server.EncounterDriver.ChangeErelDimension(Zaldaryon.Pharos.Server.BossView! boss, int dimension) -> void
+Zaldaryon.Pharos.Server.ClientServerLoopbackSession.ChangeDimensionAsync(int dimension, int maxFrames = 600, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Server.EmbeddedServerHost.MiniDimensions.get -> Zaldaryon.Pharos.Server.MiniDimensionDriver!
+Zaldaryon.Pharos.Server.EmbeddedServerHost.Teleport.get -> Zaldaryon.Pharos.Server.TeleportDriver!
+Zaldaryon.Pharos.Server.MiniDimensionBlock
+Zaldaryon.Pharos.Server.MiniDimensionBlock.<Clone>$() -> Zaldaryon.Pharos.Server.MiniDimensionBlock!
+Zaldaryon.Pharos.Server.MiniDimensionBlock.Code.get -> string!
+Zaldaryon.Pharos.Server.MiniDimensionBlock.Code.init -> void
+Zaldaryon.Pharos.Server.MiniDimensionBlock.Deconstruct(out int X, out int Y, out int Z, out string! Code) -> void
+Zaldaryon.Pharos.Server.MiniDimensionBlock.Equals(Zaldaryon.Pharos.Server.MiniDimensionBlock? other) -> bool
+Zaldaryon.Pharos.Server.MiniDimensionBlock.MiniDimensionBlock(int X, int Y, int Z, string! Code) -> void
+Zaldaryon.Pharos.Server.MiniDimensionBlock.X.get -> int
+Zaldaryon.Pharos.Server.MiniDimensionBlock.X.init -> void
+Zaldaryon.Pharos.Server.MiniDimensionBlock.Y.get -> int
+Zaldaryon.Pharos.Server.MiniDimensionBlock.Y.init -> void
+Zaldaryon.Pharos.Server.MiniDimensionBlock.Z.get -> int
+Zaldaryon.Pharos.Server.MiniDimensionBlock.Z.init -> void
+Zaldaryon.Pharos.Server.MiniDimensionDriver
+Zaldaryon.Pharos.Server.MiniDimensionDriver.Create((Vintagestory.API.MathTools.BlockPos! Min, Vintagestory.API.MathTools.BlockPos! Max) region, Vintagestory.API.MathTools.Vec3d! origin) -> int
+Zaldaryon.Pharos.Server.MiniDimensionDriver.Create(System.Collections.Generic.IEnumerable<Zaldaryon.Pharos.Server.MiniDimensionBlock!>! blocks, Vintagestory.API.MathTools.Vec3d! origin) -> int
+Zaldaryon.Pharos.Server.MiniDimensionDriver.Create(Vintagestory.API.Common.BlockSchematic! schematic, Vintagestory.API.MathTools.Vec3d! origin) -> int
+Zaldaryon.Pharos.Server.MiniDimensionDriver.Exists(int subId) -> bool
+Zaldaryon.Pharos.Server.MiniDimensionDriver.Move(int subId, Vintagestory.API.MathTools.Vec3d! offset) -> void
+Zaldaryon.Pharos.Server.MiniDimensionDriver.Read(int subId) -> Zaldaryon.Pharos.Server.MiniDimensionState!
+Zaldaryon.Pharos.Server.MiniDimensionState
+Zaldaryon.Pharos.Server.MiniDimensionState.<Clone>$() -> Zaldaryon.Pharos.Server.MiniDimensionState!
+Zaldaryon.Pharos.Server.MiniDimensionState.Blocks.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.MiniDimensionBlock!>!
+Zaldaryon.Pharos.Server.MiniDimensionState.Blocks.init -> void
+Zaldaryon.Pharos.Server.MiniDimensionState.Deconstruct(out int SubId, out Vintagestory.API.MathTools.Vec3d! Origin, out System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.MiniDimensionBlock!>! Blocks) -> void
+Zaldaryon.Pharos.Server.MiniDimensionState.Equals(Zaldaryon.Pharos.Server.MiniDimensionState? other) -> bool
+Zaldaryon.Pharos.Server.MiniDimensionState.MiniDimensionState(int SubId, Vintagestory.API.MathTools.Vec3d! Origin, System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.MiniDimensionBlock!>! Blocks) -> void
+Zaldaryon.Pharos.Server.MiniDimensionState.Origin.get -> Vintagestory.API.MathTools.Vec3d!
+Zaldaryon.Pharos.Server.MiniDimensionState.Origin.init -> void
+Zaldaryon.Pharos.Server.MiniDimensionState.SubId.get -> int
+Zaldaryon.Pharos.Server.MiniDimensionState.SubId.init -> void
+Zaldaryon.Pharos.Server.TeleportDriver
+Zaldaryon.Pharos.Server.TeleportDriver.Link(Vintagestory.API.MathTools.BlockPos! a, Vintagestory.API.MathTools.BlockPos! b) -> void
+Zaldaryon.Pharos.Server.TeleportDriver.Target(Vintagestory.API.MathTools.BlockPos! pad) -> Vintagestory.API.MathTools.BlockPos?
+Zaldaryon.Pharos.Server.TeleportDriver.Translocator(Vintagestory.API.MathTools.BlockPos! pos) -> Zaldaryon.Pharos.Server.TranslocatorView!
+Zaldaryon.Pharos.Server.TeleportDriver.Unlink(Vintagestory.API.MathTools.BlockPos! pad) -> void
+Zaldaryon.Pharos.Server.TranslocatorState
+Zaldaryon.Pharos.Server.TranslocatorState.<Clone>$() -> Zaldaryon.Pharos.Server.TranslocatorState!
+Zaldaryon.Pharos.Server.TranslocatorState.Deconstruct(out int RepairState, out int RequiredRepairs, out bool Ready, out Vintagestory.API.MathTools.BlockPos? Target, out bool Relative) -> void
+Zaldaryon.Pharos.Server.TranslocatorState.Equals(Zaldaryon.Pharos.Server.TranslocatorState? other) -> bool
+Zaldaryon.Pharos.Server.TranslocatorState.FullyRepaired.get -> bool
+Zaldaryon.Pharos.Server.TranslocatorState.Ready.get -> bool
+Zaldaryon.Pharos.Server.TranslocatorState.Ready.init -> void
+Zaldaryon.Pharos.Server.TranslocatorState.Relative.get -> bool
+Zaldaryon.Pharos.Server.TranslocatorState.Relative.init -> void
+Zaldaryon.Pharos.Server.TranslocatorState.RepairState.get -> int
+Zaldaryon.Pharos.Server.TranslocatorState.RepairState.init -> void
+Zaldaryon.Pharos.Server.TranslocatorState.RequiredRepairs.get -> int
+Zaldaryon.Pharos.Server.TranslocatorState.RequiredRepairs.init -> void
+Zaldaryon.Pharos.Server.TranslocatorState.Target.get -> Vintagestory.API.MathTools.BlockPos?
+Zaldaryon.Pharos.Server.TranslocatorState.Target.init -> void
+Zaldaryon.Pharos.Server.TranslocatorState.TranslocatorState(int RepairState, int RequiredRepairs, bool Ready, Vintagestory.API.MathTools.BlockPos? Target, bool Relative) -> void
+Zaldaryon.Pharos.Server.TranslocatorView
+Zaldaryon.Pharos.Server.TranslocatorView.Activate(Vintagestory.API.MathTools.BlockPos! target, bool relative = false) -> void
+Zaldaryon.Pharos.Server.TranslocatorView.Read() -> Zaldaryon.Pharos.Server.TranslocatorState!
+Zaldaryon.Pharos.Server.TranslocatorView.RepairAsync(Zaldaryon.Pharos.XUnit.ServerTestPlayer! player, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.TranslocatorState!>!
+Zaldaryon.Pharos.XUnit.HeadlessPlayerBot.WalkIntoAsync(Vintagestory.API.MathTools.BlockPos! position, int maxTicks = 200, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.XUnit.BotResult!>!
+Zaldaryon.Pharos.XUnit.ServerTestPlayer.ChangeDimensionAsync(int dimension, int maxTicks = 200, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+override Zaldaryon.Pharos.Server.MiniDimensionBlock.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.MiniDimensionBlock.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.MiniDimensionBlock.ToString() -> string!
+override Zaldaryon.Pharos.Server.MiniDimensionState.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.MiniDimensionState.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.MiniDimensionState.ToString() -> string!
+override Zaldaryon.Pharos.Server.TranslocatorState.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.TranslocatorState.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.TranslocatorState.ToString() -> string!
+static Zaldaryon.Pharos.Assertions.ClientServerAssert.MiniDimensionSynced(Zaldaryon.Pharos.Server.ClientServerLoopbackSession! session, int subId) -> bool
+static Zaldaryon.Pharos.Assertions.ClientServerAssert.SameDimension(Zaldaryon.Pharos.Server.ClientServerLoopbackSession! session) -> bool
+static Zaldaryon.Pharos.Server.MiniDimensionBlock.operator !=(Zaldaryon.Pharos.Server.MiniDimensionBlock? left, Zaldaryon.Pharos.Server.MiniDimensionBlock? right) -> bool
+static Zaldaryon.Pharos.Server.MiniDimensionBlock.operator ==(Zaldaryon.Pharos.Server.MiniDimensionBlock? left, Zaldaryon.Pharos.Server.MiniDimensionBlock? right) -> bool
+static Zaldaryon.Pharos.Server.MiniDimensionState.operator !=(Zaldaryon.Pharos.Server.MiniDimensionState? left, Zaldaryon.Pharos.Server.MiniDimensionState? right) -> bool
+static Zaldaryon.Pharos.Server.MiniDimensionState.operator ==(Zaldaryon.Pharos.Server.MiniDimensionState? left, Zaldaryon.Pharos.Server.MiniDimensionState? right) -> bool
+static Zaldaryon.Pharos.Server.TranslocatorState.operator !=(Zaldaryon.Pharos.Server.TranslocatorState? left, Zaldaryon.Pharos.Server.TranslocatorState? right) -> bool
+static Zaldaryon.Pharos.Server.TranslocatorState.operator ==(Zaldaryon.Pharos.Server.TranslocatorState? left, Zaldaryon.Pharos.Server.TranslocatorState? right) -> bool
+static Zaldaryon.Pharos.Assertions.ClientServerAssert.MiniDimensionSynced(Zaldaryon.Pharos.Server.ClientServerLoopbackSession! session, int subId, bool includeOrigin) -> bool
+Zaldaryon.Pharos.Server.TeleportDriver.CreateDimensionColumn(int chunkX, int chunkZ, int dimension) -> void
+Zaldaryon.Pharos.Server.TeleportDriver.LoadDimensionColumnAsync(int chunkX, int chunkZ, int dimension, int maxTicks = 600, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
