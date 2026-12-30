@@ -2,7 +2,7 @@
 
 This matrix is generated from public methods declared on driver types and their nested types. PHAROS007 fails the build if a public driver method is missing a declaration; PHAROS006 rejects direct nondeterministic time and random sources; PHAROS008 validates flags and measurement rationales; PHAROS009 requires methods that directly advance ticks or frames to declare `Ticks`.
 
-Coverage: 423 public methods across 88 driver types, including nested public methods.
+Coverage: 436 public methods across 90 driver types, including nested public methods.
 
 | Driver | Declared on | Public method | Time domain | Wall-clock rationale |
 | --- | --- | --- | --- | --- |
@@ -175,6 +175,7 @@ Coverage: 423 public methods across 88 driver types, including nested public met
 | `Zaldaryon.Pharos.Server.CommandDriver` | `Zaldaryon.Pharos.Server.CommandDriver` | `Zaldaryon.Pharos.Server.CommandNode Node(System.String)` | `None` |  |
 | `Zaldaryon.Pharos.Server.CommandDriver` | `Zaldaryon.Pharos.Server.CommandDriver+ParseOutcome` | `Zaldaryon.Pharos.Server.CommandDriver+ParseOutcome Failed(System.Collections.Generic.IReadOnlyList<System.String>, System.String)` | `None` |  |
 | `Zaldaryon.Pharos.Server.CommandDriver` | `Zaldaryon.Pharos.Server.CommandDriver+ParseOutcome` | `Zaldaryon.Pharos.Server.ParsedCommand Complete()` | `None` |  |
+| `Zaldaryon.Pharos.Server.CorpseReturnDriver` | `Zaldaryon.Pharos.Server.CorpseReturnDriver` | `System.Threading.Tasks.Task<Vintagestory.API.MathTools.Vec3d> UseAsync(Zaldaryon.Pharos.XUnit.ServerTestPlayer, Vintagestory.API.MathTools.BlockPos, System.Int32, System.Threading.CancellationToken)` | `Ticks | Calendar | Random | Background` |  |
 | `Zaldaryon.Pharos.Server.DialogueDriver` | `Zaldaryon.Pharos.Server.DialogueDriver` | `System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.DialogueLines> ChooseAsync(System.Int32, System.Threading.CancellationToken)` | `None` |  |
 | `Zaldaryon.Pharos.Server.DialogueDriver` | `Zaldaryon.Pharos.Server.DialogueDriver` | `System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.DialogueLines> StartAsync(Zaldaryon.Pharos.XUnit.ServerTestPlayer, Vintagestory.API.Common.Entities.Entity, System.Threading.CancellationToken)` | `None` |  |
 | `Zaldaryon.Pharos.Server.EcologyDriver` | `Zaldaryon.Pharos.Server.EcologyDriver` | `Zaldaryon.Pharos.Server.BerryBushFacade Bush(Vintagestory.API.MathTools.BlockPos)` | `None` |  |
@@ -183,6 +184,18 @@ Coverage: 423 public methods across 88 driver types, including nested public met
 | `Zaldaryon.Pharos.Server.EcologyDriver` | `Zaldaryon.Pharos.Server.EcologyDriver` | `Zaldaryon.Pharos.Server.SaplingFacade Sapling(Vintagestory.API.MathTools.BlockPos)` | `None` |  |
 | `Zaldaryon.Pharos.Server.EcologyFishingDriver` | `Zaldaryon.Pharos.Server.EcologyFishingDriver` | `System.Single Depletion(Vintagestory.API.MathTools.BlockPos)` | `Ticks | Calendar | Random` |  |
 | `Zaldaryon.Pharos.Server.EcologyFishingDriver` | `Zaldaryon.Pharos.Server.EcologyFishingDriver` | `System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.FishingResult> CastAsync(Zaldaryon.Pharos.XUnit.ServerTestPlayer, System.Int32, Vintagestory.API.MathTools.BlockPos, System.String, System.Int32, System.Threading.CancellationToken)` | `Ticks | Calendar | Random | Background` |  |
+| `Zaldaryon.Pharos.Server.EncounterDriver` | `Zaldaryon.Pharos.Server.EncounterDriver` | `System.Nullable<System.Double> HoursUntilRevival(Vintagestory.API.Common.Entities.Entity)` | `Calendar` |  |
+| `Zaldaryon.Pharos.Server.EncounterDriver` | `Zaldaryon.Pharos.Server.EncounterDriver` | `System.Nullable<Zaldaryon.Pharos.Server.CreatureWoundPhase> WoundPhase(Vintagestory.API.Common.Entities.Entity)` | `None` |  |
+| `Zaldaryon.Pharos.Server.EncounterDriver` | `Zaldaryon.Pharos.Server.EncounterDriver` | `System.Threading.Tasks.Task ReviveAsync(Zaldaryon.Pharos.XUnit.ServerTestPlayer, Zaldaryon.Pharos.XUnit.ServerTestPlayer, System.Int32, System.Threading.CancellationToken)` | `Ticks | Calendar | Random | Background` |  |
+| `Zaldaryon.Pharos.Server.EncounterDriver` | `Zaldaryon.Pharos.Server.EncounterDriver` | `System.Threading.Tasks.Task ReviveSimpleAsync(Vintagestory.API.Common.Entities.Entity, Zaldaryon.Pharos.XUnit.ServerTestPlayer, System.Threading.CancellationToken)` | `Ticks | Calendar | Random | Background` |  |
+| `Zaldaryon.Pharos.Server.EncounterDriver` | `Zaldaryon.Pharos.Server.EncounterDriver` | `System.Threading.Tasks.Task WaitForAttackAsync(Zaldaryon.Pharos.Server.BossView, System.String, System.Int32, System.Threading.CancellationToken)` | `Ticks | Calendar | Random | Background` |  |
+| `Zaldaryon.Pharos.Server.EncounterDriver` | `Zaldaryon.Pharos.Server.EncounterDriver` | `System.Threading.Tasks.Task WaitForPhaseAsync(Zaldaryon.Pharos.Server.BossView, Zaldaryon.Pharos.Server.BossPhase, System.Int32, System.Threading.CancellationToken)` | `Ticks | Calendar | Random | Background` |  |
+| `Zaldaryon.Pharos.Server.EncounterDriver` | `Zaldaryon.Pharos.Server.EncounterDriver` | `System.Threading.Tasks.Task WaitForTaskAsync(Vintagestory.API.Common.Entities.Entity, System.String, System.Int32, System.Threading.CancellationToken)` | `Ticks | Calendar | Random | Background` |  |
+| `Zaldaryon.Pharos.Server.EncounterDriver` | `Zaldaryon.Pharos.Server.EncounterDriver` | `System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.BossView> SpawnBossAsync(System.String, Vintagestory.API.MathTools.Vec3d)` | `Ticks | Calendar | Random | Background` |  |
+| `Zaldaryon.Pharos.Server.EncounterDriver` | `Zaldaryon.Pharos.Server.EncounterDriver` | `System.Void ChangeErelDimension(Zaldaryon.Pharos.Server.BossView, System.Int32)` | `Ticks | Calendar | Random | Background` |  |
+| `Zaldaryon.Pharos.Server.EncounterDriver` | `Zaldaryon.Pharos.Server.EncounterDriver` | `Zaldaryon.Pharos.Server.BossView Boss(Vintagestory.API.Common.Entities.Entity)` | `None` |  |
+| `Zaldaryon.Pharos.Server.EncounterDriver` | `Zaldaryon.Pharos.Server.EncounterDriver` | `Zaldaryon.Pharos.Server.DownedState Downed(Zaldaryon.Pharos.XUnit.ServerTestPlayer)` | `Calendar` |  |
+| `Zaldaryon.Pharos.Server.EncounterDriver` | `Zaldaryon.Pharos.Server.EncounterDriver` | `Zaldaryon.Pharos.Server.GlidingState Gliding(Zaldaryon.Pharos.XUnit.ServerTestPlayer)` | `None` |  |
 | `Zaldaryon.Pharos.Server.FarmingDriver` | `Zaldaryon.Pharos.Server.FarmingDriver` | `System.Boolean Fertilize(Zaldaryon.Pharos.XUnit.ServerTestPlayer, Vintagestory.API.MathTools.BlockPos, System.String)` | `Ticks | Calendar` |  |
 | `Zaldaryon.Pharos.Server.FarmingDriver` | `Zaldaryon.Pharos.Server.FarmingDriver` | `System.Threading.Tasks.Task PlayAsync(System.Collections.Generic.IEnumerable<Vintagestory.API.MathTools.BlockPos>, System.TimeSpan, System.Threading.CancellationToken)` | `Ticks | Calendar` |  |
 | `Zaldaryon.Pharos.Server.FarmingDriver` | `Zaldaryon.Pharos.Server.FarmingDriver` | `System.Threading.Tasks.Task<System.Boolean> PlantAsync(Zaldaryon.Pharos.XUnit.ServerTestPlayer, Vintagestory.API.MathTools.BlockPos, System.String)` | `Ticks | Calendar` |  |

@@ -55,6 +55,10 @@ public sealed class GameplayDriverReplayTests
             Driver<ServerEntityDriver>(), Driver<AnimalDriver>(), Driver<DialogueDriver>(),
             Driver<ProjectileDriver>(), Driver<TradeDriver>(),
         ],
+        ["encounters"] =
+        [
+            Driver<EncounterDriver>(), Driver<CorpseReturnDriver>(),
+        ],
         ["communication"] =
         [
             Driver<BotModNetworkDriver>(), Driver<ServerModNetworkDriver>(), Driver<CommandDriver>(), Driver<ChatDriver>(),
@@ -87,7 +91,7 @@ public sealed class GameplayDriverReplayTests
         string[] covered = DriversByGroup.Values.SelectMany(group => group).Order(StringComparer.Ordinal).ToArray();
 
         Assert.Equal(expected, covered);
-        Assert.Equal(56, covered.Length);
+        Assert.Equal(58, covered.Length);
     }
 
     [Theory]
@@ -95,6 +99,7 @@ public sealed class GameplayDriverReplayTests
     [InlineData("world")]
     [InlineData("items")]
     [InlineData("entities")]
+    [InlineData("encounters")]
     [InlineData("communication")]
     [InlineData("measurement")]
     [InlineData("load")]
@@ -119,7 +124,7 @@ public sealed class GameplayDriverReplayTests
         {
             Seed = Seed.ToString(CultureInfo.InvariantCulture),
             WorldName = "PharosGameplayDriverReplay",
-            PlayStyle = "creativebuilding",
+            PlayStyle = group == "encounters" ? "surviveandbuild" : "creativebuilding",
             WorldType = "superflat",
         });
 
@@ -133,9 +138,9 @@ public sealed class GameplayDriverReplayTests
             host.Calendar.Freeze();
             host.Calendar.SetTime(8f);
             host.Calendar.SetDate(2024, 1, 2);
-            if (group == "entities")
+            if (group is "entities" or "encounters")
             {
-                // Only this group runs creature AI. The other groups measure what a save holds, which the extra ticks change.
+                // Only these groups run encounter or creature actions. The other groups measure what a save holds, which the extra ticks change.
                 StartPastUptimeWindow(clock);
                 // The ticks that got the clock here can queue chunk work; lockstep takes the systems over only when they are idle.
                 await host.WaitForBackgroundWorkAsync();
@@ -220,6 +225,9 @@ public sealed class GameplayDriverReplayTests
                 break;
             case "entities":
                 await ExerciseEntitiesAsync(host, player, origin, observations);
+                break;
+            case "encounters":
+                await ExerciseEncountersAsync(host, player, origin, observations);
                 break;
             case "communication":
                 await ExerciseCommunicationAsync(host, player, observations);
@@ -613,6 +621,40 @@ public sealed class GameplayDriverReplayTests
         Observe<TradeDriver>(observations,
             string.Join(";", view.Selling.Select(Stock)) + "|" + string.Join(";", view.Buying.Select(Stock)) +
             $"|{view.PlayerAssets}|{view.TraderAssets}|{view.NextRefreshDays.ToString("R", CultureInfo.InvariantCulture)}");
+    }
+
+    private static async Task ExerciseEncountersAsync(
+        EmbeddedServerHost host,
+        ServerTestPlayer player,
+        BlockPos origin,
+        List<string> observations)
+    {
+        // Keep the death and the pad inside the recorded region, at a fixed position.
+        Vec3d death = origin.ToVec3d().Add(0.5, 0, 0.5);
+        await player.TeleportToAsync(death.X, death.Y, death.Z);
+        await player.KillAsync();
+        DownedState downed = host.Encounters.Downed(player);
+        Assert.True(downed.IsDowned);
+        Assert.False(downed.IsAlive);
+        Observe<EncounterDriver>(observations,
+            $"{downed.IsDowned}|{downed.RemainingGameHours.ToString("R", CultureInfo.InvariantCulture)}");
+        await player.RespawnAsync();
+
+        BlockPos pad = origin.AddCopy(6, 0, 0);
+        host.SetBlock(pad, "game:corpsereturnteleporter-north");
+        host.SetBlock(pad.UpCopy(), "game:air");
+        host.RunOnGameThread(() =>
+        {
+            ItemSlot slot = player.Player!.InventoryManager.ActiveHotbarSlot;
+            slot.Itemstack = new ItemStack(host.Api.World.GetItem(new AssetLocation("game:gear-temporal")), 2);
+            slot.MarkDirty();
+        });
+        await player.TeleportToAsync(pad.X + 0.5, pad.Y + 0.125, pad.Z + 0.5);
+        Vec3d arrived = await host.Encounters.CorpseReturn.UseAsync(player, pad);
+        Assert.InRange(arrived.DistanceTo(death), 0, 1);
+        int remaining = host.RunOnGameThread(() => player.Player!.InventoryManager.ActiveHotbarSlot.StackSize);
+        Assert.Equal(1, remaining);
+        Observe<CorpseReturnDriver>(observations, $"{arrived.X.ToString("R", CultureInfo.InvariantCulture)}|{arrived.Y.ToString("R", CultureInfo.InvariantCulture)}|{arrived.Z.ToString("R", CultureInfo.InvariantCulture)}|{remaining}");
     }
 
     private static async Task ExerciseCommunicationAsync(

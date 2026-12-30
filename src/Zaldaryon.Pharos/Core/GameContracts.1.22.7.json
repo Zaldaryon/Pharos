@@ -3,6 +3,133 @@
   "referenceVersion": "1.22.7",
   "contracts": [
     {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.EntityErel",
+      "kind": "Method",
+      "memberName": "ChangeDimension",
+      "signatures": [
+        "public instance System.Void ChangeDimension(System.Int32)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.EncounterDriver.ChangeErelDimension"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityCorpseReturnTeleporter",
+      "kind": "Field",
+      "memberName": "HasFuel",
+      "signatures": [
+        "private instance System.Boolean HasFuel"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.CorpseReturnDriver.Fueled"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockEntityCorpseReturnTeleporter",
+      "kind": "Method",
+      "memberName": "GetTarget",
+      "signatures": [
+        "public instance Vintagestory.API.MathTools.Vec3d GetTarget(Vintagestory.API.Common.Entities.Entity)"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.CorpseReturnDriver.UseAsync"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.ModSystemDevastationEffects",
+      "kind": "Field",
+      "memberName": "DevaLocationPresent",
+      "signatures": [
+        "public instance Vintagestory.API.MathTools.Vec3d DevaLocationPresent"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.EncounterDriver.SpawnBossAsync"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.ModSystemDevastationEffects",
+      "kind": "Field",
+      "memberName": "DevaLocationPast",
+      "signatures": [
+        "public instance Vintagestory.API.MathTools.Vec3d DevaLocationPast"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.EncounterDriver.SpawnBossAsync"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.ModSystemDevastationEffects",
+      "kind": "Field",
+      "memberName": "entityErel",
+      "signatures": [
+        "private instance Vintagestory.GameContent.EntityErel entityErel"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.EncounterDriver.SpawnBossAsync"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.EntityErel",
+      "kind": "Property",
+      "memberName": "LastAttackTime",
+      "signatures": [
+        "public instance System.Int64 LastAttackTime { get public; set public; }"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.EncounterDriver.ReadBoss"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.GameContent.EntityBehaviorHealth",
+      "kind": "Property",
+      "memberName": "MaxHealth",
+      "signatures": [
+        "public instance System.Single MaxHealth { get public; set public; }"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.EncounterDriver.ReadBoss",
+        "Zaldaryon.Pharos.Server.EncounterDriver.ReviveSimpleAsync"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.CollectibleBehaviorHealingItem",
+      "kind": "Property",
+      "memberName": "CanRevive",
+      "signatures": [
+        "public instance System.Boolean CanRevive { get public; set public; }"
+      ],
+      "drivers": [
+        "Zaldaryon.Pharos.Server.EncounterDriver.HasRevivalItem"
+      ],
+      "required": true,
+      "exactOverload": false
+    },
+    {
       "assemblyName": "VSEssentials",
       "typeName": "Vintagestory.API.Common.AiTaskBase",
       "kind": "Method",
@@ -222,7 +349,9 @@
         "public instance System.Single Health { get public; set public; }"
       ],
       "drivers": [
-        "Zaldaryon.Pharos.Server.Balance.Health"
+        "Zaldaryon.Pharos.Server.Balance.Health",
+        "Zaldaryon.Pharos.Server.EncounterDriver.ReadBoss",
+        "Zaldaryon.Pharos.Server.EncounterDriver.ReviveSimpleAsync"
       ],
       "required": true,
       "exactOverload": false
@@ -9577,6 +9706,183 @@
     }
   ],
   "coveredDynamicLookups": [
+    {
+      "site": "Zaldaryon.Pharos.Server.EncounterDriver.ChangeErelDimension|<dynamic>",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.EntityErel",
+          "kind": "Method",
+          "memberName": "ChangeDimension",
+          "driver": "Zaldaryon.Pharos.Server.EncounterDriver.ChangeErelDimension",
+          "signatures": [
+            "public instance System.Void ChangeDimension(System.Int32)"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.CorpseReturnDriver.Fueled|<dynamic>",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityCorpseReturnTeleporter",
+          "kind": "Field",
+          "memberName": "HasFuel",
+          "driver": "Zaldaryon.Pharos.Server.CorpseReturnDriver.Fueled",
+          "signatures": [
+            "private instance System.Boolean HasFuel"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.CorpseReturnDriver.UseAsync|<dynamic>",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockEntityCorpseReturnTeleporter",
+          "kind": "Method",
+          "memberName": "GetTarget",
+          "driver": "Zaldaryon.Pharos.Server.CorpseReturnDriver.UseAsync",
+          "signatures": [
+            "public instance Vintagestory.API.MathTools.Vec3d GetTarget(Vintagestory.API.Common.Entities.Entity)"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.EncounterDriver.HasRevivalItem|<dynamic>",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.CollectibleBehaviorHealingItem",
+          "kind": "Property",
+          "memberName": "CanRevive",
+          "driver": "Zaldaryon.Pharos.Server.EncounterDriver.HasRevivalItem",
+          "signatures": [
+            "public instance System.Boolean CanRevive { get public; set public; }"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.EncounterDriver.ReadBoss|<dynamic>",
+      "contracts": [
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.GameContent.EntityBehaviorHealth",
+          "kind": "Property",
+          "memberName": "Health",
+          "driver": "Zaldaryon.Pharos.Server.EncounterDriver.ReadBoss",
+          "signatures": [
+            "public instance System.Single Health { get public; set public; }"
+          ],
+          "exactOverload": false
+        },
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.GameContent.EntityBehaviorHealth",
+          "kind": "Property",
+          "memberName": "MaxHealth",
+          "driver": "Zaldaryon.Pharos.Server.EncounterDriver.ReadBoss",
+          "signatures": [
+            "public instance System.Single MaxHealth { get public; set public; }"
+          ],
+          "exactOverload": false
+        },
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.EntityErel",
+          "kind": "Property",
+          "memberName": "LastAttackTime",
+          "driver": "Zaldaryon.Pharos.Server.EncounterDriver.ReadBoss",
+          "signatures": [
+            "public instance System.Int64 LastAttackTime { get public; set public; }"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.EncounterDriver.ReviveSimpleAsync|<dynamic>",
+      "contracts": [
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.GameContent.EntityBehaviorHealth",
+          "kind": "Property",
+          "memberName": "Health",
+          "driver": "Zaldaryon.Pharos.Server.EncounterDriver.ReviveSimpleAsync",
+          "signatures": [
+            "public instance System.Single Health { get public; set public; }"
+          ],
+          "exactOverload": false
+        },
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.GameContent.EntityBehaviorHealth",
+          "kind": "Property",
+          "memberName": "MaxHealth",
+          "driver": "Zaldaryon.Pharos.Server.EncounterDriver.ReviveSimpleAsync",
+          "signatures": [
+            "public instance System.Single MaxHealth { get public; set public; }"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.EncounterDriver.SpawnBossAsync|DevaLocationPast",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.ModSystemDevastationEffects",
+          "kind": "Field",
+          "memberName": "DevaLocationPast",
+          "driver": "Zaldaryon.Pharos.Server.EncounterDriver.SpawnBossAsync",
+          "signatures": [
+            "public instance Vintagestory.API.MathTools.Vec3d DevaLocationPast"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.EncounterDriver.SpawnBossAsync|DevaLocationPresent",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.ModSystemDevastationEffects",
+          "kind": "Field",
+          "memberName": "DevaLocationPresent",
+          "driver": "Zaldaryon.Pharos.Server.EncounterDriver.SpawnBossAsync",
+          "signatures": [
+            "public instance Vintagestory.API.MathTools.Vec3d DevaLocationPresent"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.EncounterDriver.SpawnBossAsync|entityErel",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.ModSystemDevastationEffects",
+          "kind": "Field",
+          "memberName": "entityErel",
+          "driver": "Zaldaryon.Pharos.Server.EncounterDriver.SpawnBossAsync",
+          "signatures": [
+            "private instance Vintagestory.GameContent.EntityErel entityErel"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
     {
       "site": "Zaldaryon.Pharos.Server.AccessorContract+PlacementObservation.Install|OnBlockPlaced",
       "contracts": [
