@@ -1354,3 +1354,13 @@ own carrier entity or transform. Pass `includeOrigin: true` to also assert the
 client native accessor origin after it has been synchronized by the mod.
 World rollback restores previously loaded dimension chunks and native movable
 state and removes newly created alternate chunks and mini dimensions.
+
+### Structures, settlements, story locations and loot
+
+Use a standard world with the appropriate world-generation settings and restart isolation when placing structures. `Server.Structures.Generated(area)` reads native map-region records intersecting the loaded area, including the definition, native schematic code, group, bounds and claim status. `PlaceAsync(code, pos, rotation)` loads the neighbouring columns and calls the native structure generator; rotation is a quarter turn in degrees, or `null` for native orientation selection. A rejected placement returns a reason rather than inventing a structure. `TryVillageAsync(code, pos)` invokes the native settlement generator and returns its actual registered parts.
+
+`Server.Structures.Story.Locations` and `.Missing` read the story generator's registry. `Dungeons()` exposes the native dungeon locations (which represent plans; the native registry does not report completed chunk generation, so `Generated` is null). `PlanDungeon(code, pos, minTiles, maxTiles, seed)` runs the native tiled-dungeon planner against current structure obstacles without stamping blocks.
+
+`Server.Structures.Loot.Roll(vesselCode, rolls, seed)` calls the native vessel drop routine; the ItemStack overload resolves native stack or loot randomizers. Repeated rolls with the same seed and unchanged definitions are reproducible, and the driver restores the original random source and definition order. `Contents(pos)` reads copies of actual container stacks. `LootResolves` checks registered vessel and static stack-randomizer definitions, and the original stack mappings of schematic block entities. `MinDistanceRespected` compares generated records' centers with the configured group minimums; a multi-part settlement should instead be tested by trying placement at distinct anchors (the native records do not preserve the anchor).
+
+Call `Server.Structures.Publish(area, key)` for count and density, or `LootDistribution.Publish(key)` for roll counts and an optional caller-supplied value per roll. None of these metrics infers the value of an item from its name.

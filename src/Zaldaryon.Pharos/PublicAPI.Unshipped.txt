@@ -3579,3 +3579,97 @@ static Zaldaryon.Pharos.Server.TranslocatorState.operator ==(Zaldaryon.Pharos.Se
 static Zaldaryon.Pharos.Assertions.ClientServerAssert.MiniDimensionSynced(Zaldaryon.Pharos.Server.ClientServerLoopbackSession! session, int subId, bool includeOrigin) -> bool
 Zaldaryon.Pharos.Server.TeleportDriver.CreateDimensionColumn(int chunkX, int chunkZ, int dimension) -> void
 Zaldaryon.Pharos.Server.TeleportDriver.LoadDimensionColumnAsync(int chunkX, int chunkZ, int dimension, int maxTicks = 600, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Zaldaryon.Pharos.Server.DungeonPlan
+Zaldaryon.Pharos.Server.DungeonPlan.Bounds.get -> Vintagestory.API.MathTools.Cuboidi?
+Zaldaryon.Pharos.Server.DungeonPlan.Code.get -> string!
+Zaldaryon.Pharos.Server.DungeonPlan.Found.get -> bool
+Zaldaryon.Pharos.Server.DungeonPlan.Tiles.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.DungeonTileRecord!>!
+Zaldaryon.Pharos.Server.DungeonTileRecord
+Zaldaryon.Pharos.Server.DungeonTileRecord.Bounds.get -> Vintagestory.API.MathTools.Cuboidi!
+Zaldaryon.Pharos.Server.DungeonTileRecord.Code.get -> string!
+Zaldaryon.Pharos.Server.DungeonTileRecord.Rotation.get -> int
+Zaldaryon.Pharos.Server.DungeonTileRecord.Schematic.get -> string!
+Zaldaryon.Pharos.Server.EmbeddedServerHost.Structures.get -> Zaldaryon.Pharos.Server.StructureDriver!
+Zaldaryon.Pharos.Server.LootCount
+Zaldaryon.Pharos.Server.LootCount.<Clone>$() -> Zaldaryon.Pharos.Server.LootCount!
+Zaldaryon.Pharos.Server.LootCount.Class.get -> Vintagestory.API.Common.EnumItemClass
+Zaldaryon.Pharos.Server.LootCount.Class.init -> void
+Zaldaryon.Pharos.Server.LootCount.Code.get -> string!
+Zaldaryon.Pharos.Server.LootCount.Code.init -> void
+Zaldaryon.Pharos.Server.LootCount.Deconstruct(out string! Code, out Vintagestory.API.Common.EnumItemClass Class, out long Quantity, out int Occurrences) -> void
+Zaldaryon.Pharos.Server.LootCount.Equals(Zaldaryon.Pharos.Server.LootCount? other) -> bool
+Zaldaryon.Pharos.Server.LootCount.LootCount(string! Code, Vintagestory.API.Common.EnumItemClass Class, long Quantity, int Occurrences) -> void
+Zaldaryon.Pharos.Server.LootCount.Occurrences.get -> int
+Zaldaryon.Pharos.Server.LootCount.Occurrences.init -> void
+Zaldaryon.Pharos.Server.LootCount.Quantity.get -> long
+Zaldaryon.Pharos.Server.LootCount.Quantity.init -> void
+Zaldaryon.Pharos.Server.LootDistribution
+Zaldaryon.Pharos.Server.LootDistribution.Counts.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.LootCount!>!
+Zaldaryon.Pharos.Server.LootDistribution.EmptyRolls.get -> int
+Zaldaryon.Pharos.Server.LootDistribution.Publish(string! key) -> void
+Zaldaryon.Pharos.Server.LootDistribution.Rolls.get -> int
+Zaldaryon.Pharos.Server.LootDistribution.TotalValue.get -> double?
+Zaldaryon.Pharos.Server.StoryStructureInspector
+Zaldaryon.Pharos.Server.StoryStructureInspector.Locations.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.StructureLocation!>!
+Zaldaryon.Pharos.Server.StoryStructureInspector.Missing.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Zaldaryon.Pharos.Server.StoryStructureInspector.PreventPlacementAt(int x, int z, int category) -> bool
+Zaldaryon.Pharos.Server.StructureDriver
+Zaldaryon.Pharos.Server.StructureDriver.Dungeons() -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.StructureLocation!>!
+Zaldaryon.Pharos.Server.StructureDriver.Generated(Vintagestory.API.MathTools.Cuboidi! bounds) -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.StructureRecord!>!
+Zaldaryon.Pharos.Server.StructureDriver.Generated(Zaldaryon.Pharos.Server.WorldgenArea region) -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.StructureRecord!>!
+Zaldaryon.Pharos.Server.StructureDriver.Loot.get -> Zaldaryon.Pharos.Server.StructureLootDriver!
+Zaldaryon.Pharos.Server.StructureDriver.PlaceAsync(string! code, Vintagestory.API.MathTools.BlockPos! pos, int? rotation = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.StructurePlacement!>!
+Zaldaryon.Pharos.Server.StructureDriver.PlanDungeon(string! code, Vintagestory.API.MathTools.BlockPos! pos, int minTiles, int maxTiles, int seed = 0) -> Zaldaryon.Pharos.Server.DungeonPlan!
+Zaldaryon.Pharos.Server.StructureDriver.Publish(Zaldaryon.Pharos.Server.WorldgenArea region, string! metricKey = "all") -> void
+Zaldaryon.Pharos.Server.StructureDriver.Story.get -> Zaldaryon.Pharos.Server.StoryStructureInspector!
+Zaldaryon.Pharos.Server.StructureDriver.TryVillageAsync(string! code, Vintagestory.API.MathTools.BlockPos! pos, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.StructurePlacement!>!
+Zaldaryon.Pharos.Server.StructureLocation
+Zaldaryon.Pharos.Server.StructureLocation.Bounds.get -> Vintagestory.API.MathTools.Cuboidi!
+Zaldaryon.Pharos.Server.StructureLocation.Code.get -> string!
+Zaldaryon.Pharos.Server.StructureLocation.Generated.get -> bool?
+Zaldaryon.Pharos.Server.StructureLocation.Protected.get -> bool
+Zaldaryon.Pharos.Server.StructureLootDriver
+Zaldaryon.Pharos.Server.StructureLootDriver.Contents(Vintagestory.API.MathTools.BlockPos! pos) -> System.Collections.Generic.IReadOnlyList<Vintagestory.API.Common.ItemStack!>!
+Zaldaryon.Pharos.Server.StructureLootDriver.Roll(Vintagestory.API.Common.ItemStack! template, int rolls, int seed, System.Func<Vintagestory.API.Common.ItemStack!, double>? value) -> Zaldaryon.Pharos.Server.LootDistribution!
+Zaldaryon.Pharos.Server.StructureLootDriver.Roll(Vintagestory.API.Common.ItemStack! template, int rolls) -> Zaldaryon.Pharos.Server.LootDistribution!
+Zaldaryon.Pharos.Server.StructureLootDriver.Roll(Vintagestory.API.Common.ItemStack! template, int rolls, int seed) -> Zaldaryon.Pharos.Server.LootDistribution!
+Zaldaryon.Pharos.Server.StructureLootDriver.Roll(string! code, int rolls, int seed, System.Func<Vintagestory.API.Common.ItemStack!, double>? value) -> Zaldaryon.Pharos.Server.LootDistribution!
+Zaldaryon.Pharos.Server.StructureLootDriver.Roll(string! code, int rolls) -> Zaldaryon.Pharos.Server.LootDistribution!
+Zaldaryon.Pharos.Server.StructureLootDriver.Roll(string! code, int rolls, int seed) -> Zaldaryon.Pharos.Server.LootDistribution!
+Zaldaryon.Pharos.Server.StructureLootDriver.Unresolved(string! domain) -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.UnresolvedLoot!>!
+Zaldaryon.Pharos.Server.StructurePlacement
+Zaldaryon.Pharos.Server.StructurePlacement.Bounds.get -> Vintagestory.API.MathTools.Cuboidi?
+Zaldaryon.Pharos.Server.StructurePlacement.Parts.get -> System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.StructureRecord!>!
+Zaldaryon.Pharos.Server.StructurePlacement.Placed.get -> bool
+Zaldaryon.Pharos.Server.StructurePlacement.Reason.get -> string?
+Zaldaryon.Pharos.Server.StructureRecord
+Zaldaryon.Pharos.Server.StructureRecord.Bounds.get -> Vintagestory.API.MathTools.Cuboidi!
+Zaldaryon.Pharos.Server.StructureRecord.Code.get -> string!
+Zaldaryon.Pharos.Server.StructureRecord.Group.get -> string!
+Zaldaryon.Pharos.Server.StructureRecord.NativeCode.get -> string!
+Zaldaryon.Pharos.Server.StructureRecord.Protected.get -> bool
+Zaldaryon.Pharos.Server.StructureRecord.SuppressesRivulets.get -> bool
+Zaldaryon.Pharos.Server.StructureRecord.SuppressesTrees.get -> bool
+Zaldaryon.Pharos.Server.UnresolvedLoot
+Zaldaryon.Pharos.Server.UnresolvedLoot.<Clone>$() -> Zaldaryon.Pharos.Server.UnresolvedLoot!
+Zaldaryon.Pharos.Server.UnresolvedLoot.Class.get -> Vintagestory.API.Common.EnumItemClass
+Zaldaryon.Pharos.Server.UnresolvedLoot.Class.init -> void
+Zaldaryon.Pharos.Server.UnresolvedLoot.Code.get -> string!
+Zaldaryon.Pharos.Server.UnresolvedLoot.Code.init -> void
+Zaldaryon.Pharos.Server.UnresolvedLoot.Deconstruct(out string! Source, out string! Code, out Vintagestory.API.Common.EnumItemClass Class) -> void
+Zaldaryon.Pharos.Server.UnresolvedLoot.Equals(Zaldaryon.Pharos.Server.UnresolvedLoot? other) -> bool
+Zaldaryon.Pharos.Server.UnresolvedLoot.Source.get -> string!
+Zaldaryon.Pharos.Server.UnresolvedLoot.Source.init -> void
+Zaldaryon.Pharos.Server.UnresolvedLoot.UnresolvedLoot(string! Source, string! Code, Vintagestory.API.Common.EnumItemClass Class) -> void
+override Zaldaryon.Pharos.Server.LootCount.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.LootCount.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.LootCount.ToString() -> string!
+override Zaldaryon.Pharos.Server.UnresolvedLoot.Equals(object? obj) -> bool
+override Zaldaryon.Pharos.Server.UnresolvedLoot.GetHashCode() -> int
+override Zaldaryon.Pharos.Server.UnresolvedLoot.ToString() -> string!
+static Zaldaryon.Pharos.Assertions.PharosAssert.LootResolves(Zaldaryon.Pharos.Server.EmbeddedServerHost! host, string! domain) -> void
+static Zaldaryon.Pharos.Assertions.PharosAssert.MinDistanceRespected(Zaldaryon.Pharos.Server.EmbeddedServerHost! host, string! group, Zaldaryon.Pharos.Server.WorldgenArea region) -> void
+static Zaldaryon.Pharos.Server.LootCount.operator !=(Zaldaryon.Pharos.Server.LootCount? left, Zaldaryon.Pharos.Server.LootCount? right) -> bool
+static Zaldaryon.Pharos.Server.LootCount.operator ==(Zaldaryon.Pharos.Server.LootCount? left, Zaldaryon.Pharos.Server.LootCount? right) -> bool
+static Zaldaryon.Pharos.Server.UnresolvedLoot.operator !=(Zaldaryon.Pharos.Server.UnresolvedLoot? left, Zaldaryon.Pharos.Server.UnresolvedLoot? right) -> bool
+static Zaldaryon.Pharos.Server.UnresolvedLoot.operator ==(Zaldaryon.Pharos.Server.UnresolvedLoot? left, Zaldaryon.Pharos.Server.UnresolvedLoot? right) -> bool

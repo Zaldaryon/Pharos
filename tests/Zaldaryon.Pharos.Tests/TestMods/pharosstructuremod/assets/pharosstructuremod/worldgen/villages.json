@@ -1,0 +1,11 @@
+{
+  "villageTypes": [
+    {
+      "code": "pharosstructuremod:settlement", "group": "pharos-settlement",
+      "chance": 0, "quantityStructures": {"avg": 1.9, "var": 0, "dist": "Uniform"},
+      "schematics": [{"path": "pharos-structure-marker", "minQuantity": 1, "maxQuantity": 3, "weight": 1}],
+      "minGroupDistance": 40, "buildProtected": true,
+      "buildProtectionName": "Fixture", "buildProtectionDesc": "Village test"
+    }
+  ]
+}

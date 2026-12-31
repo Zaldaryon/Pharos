@@ -1,0 +1,11 @@
+{
+  "rocktypeRemapGroups": {}, "schematicYOffsets": {},
+  "structures": [
+    {
+      "code": "pharosstructuremod:marker", "group": "pharos-fixture",
+      "chance": 0, "placement": "Surface", "schematics": ["pharosstructuremod:pharos-structure-marker"],
+      "minGroupDistance": 40, "buildProtected": true,
+      "buildProtectionName": "Fixture", "buildProtectionDesc": "Structure test"
+    }
+  ]
+}

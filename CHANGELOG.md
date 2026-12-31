@@ -6,6 +6,10 @@ This changelog summarizes releases. The linked notes contain the full changes, c
 
 ### Added
 
+- Native structure and settlement placement, generated structure and story registries,
+  tiled dungeon planning, seeded loot roll inspection and structure metrics. See
+  [Structures, settlements, story locations and loot](docs/writing-server-scenarios.md#structures-settlements-story-locations-and-loot).
+
 - Native teleporter linking, translocator repair and activation, bot pad traversal,
   player dimension switches, and movable mini dimensions, with client synchronization
   checks and rollback support. See [Travel and movable dimensions](docs/writing-server-scenarios.md#travel-and-movable-dimensions).

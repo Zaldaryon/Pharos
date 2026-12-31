@@ -1,0 +1,19 @@
+{
+  "GameVersion": "1.22.0",
+  "SizeX": 1,
+  "SizeY": 1,
+  "SizeZ": 1,
+  "BlockCodes": {},
+  "ItemCodes": {
+    "77": "pharosinvalidlootmod:not-registered"
+  },
+  "Indices": [],
+  "BlockIds": [],
+  "DecorIndices": [],
+  "DecorIds": [],
+  "BlockEntities": {
+    "0": "#6f0j@:O'Q!<<*\"9`P.n!<<*\"!!!"
+  },
+  "Entities": [],
+  "ReplaceMode": 2
+}
