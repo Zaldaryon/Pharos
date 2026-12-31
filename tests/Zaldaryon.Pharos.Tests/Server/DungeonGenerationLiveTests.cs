@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Reflection;
 using Vintagestory.API.Common;
+using Vintagestory.API.Datastructures;
 using Vintagestory.API.MathTools;
 using Xunit;
 using Xunit.Abstractions;
@@ -75,7 +76,8 @@ public sealed class DungeonGenerationLiveTests(ITestOutputHelper output) : Serve
             var layers = (Read(dungeon, "replacewithblocklayersBlockids") as int[] ?? []).ToHashSet();
             var world = Server.Api.World;
             var accessor = world.BlockAccessor;
-            var containers = new HashSet<BlockPos>();
+            var containers = new Dictionary<BlockPos, StackEvidence[]>();
+            var lootAudit = new ContainerAudit();
             int exact = 0, natural = 0, looseRockVariants = 0, skipped = 0, blockEntities = 0;
             // The cave patch may legally replace one already-placed loose rock with another of
             // the same material. Check the narrow oracle against actual registered native blocks.
@@ -83,6 +85,10 @@ public sealed class DungeonGenerationLiveTests(ITestOutputHelper output) : Serve
             var looseBoulders = world.GetBlock(new AssetLocation("game:looseboulders-granite-free"));
             var otherRock = world.GetBlock(new AssetLocation("game:looseboulders-basalt-free"));
             var solidRock = world.GetBlock(new AssetLocation("game:rock-granite"));
+            Assert.NotNull(looseStones);
+            Assert.NotNull(looseBoulders);
+            Assert.NotNull(otherRock);
+            Assert.NotNull(solidRock);
             Assert.True(LooseRockPostPassReplacement(looseStones, looseBoulders, underground: true));
             Assert.True(LooseRockPostPassReplacement(looseBoulders, looseStones, underground: true));
             Assert.False(LooseRockPostPassReplacement(looseStones, looseBoulders, underground: false));
@@ -142,25 +148,176 @@ public sealed class DungeonGenerationLiveTests(ITestOutputHelper output) : Serve
                     Assert.NotNull(entity);
                     Assert.Equal(expected.EntityClass, world.ClassRegistry.GetBlockEntityClass(entity.GetType()));
                     blockEntities++;
-                    if (entity is IBlockEntityContainer) containers.Add(at);
+                    if (entity is IBlockEntityContainer container)
+                    {
+                        Assert.True(containers.TryAdd(at, VerifyContainer(schematic, index, container, world, at, lootAudit)),
+                            $"Duplicate schematic container at {at}.");
+                    }
                 }
             }
             foreach (string failure in failures) output.WriteLine(failure);
             Assert.Empty(failures);
             output.WriteLine($"Dungeon evidence: {underground.Length} underground, {surface.Length} shaft/surface, {exact} exact cells, {natural} native post-pass variants, {skipped} fluid/layer/meta cells excluded, {blockEntities} block entities, {containers.Count} containers, zero unexpected differences");
             output.WriteLine($"Verified {looseRockVariants} same-material loose-rock cave replacements.");
+            Assert.Equal(containers.Count, lootAudit.FilledContainers + lootAudit.EmptyContainers);
+            Assert.True(lootAudit.RandomizedSlots > 0, "The regression must exercise native loot randomizers.");
+            Assert.True(lootAudit.RequiredSlots > 0, "The regression must exercise guaranteed contents.");
+            output.WriteLine($"Container evidence: {lootAudit.FilledContainers} filled + {lootAudit.EmptyContainers} empty containers; " +
+                $"{lootAudit.Slots} slots checked, {lootAudit.RequiredSlots} mandatory, {lootAudit.RandomizedSlots} randomized, " +
+                $"{lootAudit.EmptyRandomizedSlots} permitted empty rolls, {lootAudit.OccupiedSlots} occupied slots.");
             return containers.ToArray();
         }));
         Assert.NotEmpty(evidence);
         int stacks = 0;
-        foreach (BlockPos container in evidence)
+        foreach (var (container, expectedStacks) in evidence)
         {
             var contents = Server.Structures.Loot.Contents(container);
             Assert.All(contents, stack => Assert.True(stack.StackSize > 0 && stack.Collectible?.Code != null));
+            Assert.Equal(expectedStacks, contents.Select(StackEvidence.From).ToArray());
             stacks += contents.Count;
         }
         Assert.True(stacks > 0, "No generated container has loot.");
         output.WriteLine($"Read back {stacks} resolved stacks from {evidence.Length} placed containers.");
+    }
+
+    private sealed record StackEvidence(EnumItemClass Class, string Code, int Quantity)
+    {
+        public static StackEvidence From(ItemStack stack) => new(stack.Class, stack.Collectible.Code.ToString(), stack.StackSize);
+    }
+
+    private sealed class ContainerAudit
+    {
+        public int Slots, RequiredSlots, RandomizedSlots, EmptyRandomizedSlots, OccupiedSlots, FilledContainers, EmptyContainers;
+    }
+
+    private sealed record LootOption(CollectibleObject Collectible, int Minimum, int Maximum)
+    {
+        public bool Matches(ItemStack stack) => stack.Class == Collectible.ItemClass &&
+            stack.Collectible?.Code.Equals(Collectible.Code) == true &&
+            stack.StackSize >= Minimum && stack.StackSize <= Maximum;
+        public override string ToString() => $"{Collectible.Code} ({Minimum}..{Maximum})";
+    }
+
+    private sealed record SlotExpectation(IReadOnlyList<LootOption> Options, bool MayBeEmpty, bool Randomized);
+
+    // Schematic import restores the inventory tree, maps each old collectible ID to the current
+    // registry, and runs an import-resolvable collectible in its own slot. Validate the complete
+    // support of that roll, not a fabricated deterministic roll or merely a non-empty chest.
+    private static StackEvidence[] VerifyContainer(BlockSchematic schematic, uint index, IBlockEntityContainer container,
+        IWorldAccessor world, BlockPos pos, ContainerAudit audit)
+    {
+        var tree = schematic.DecodeBlockEntityData(schematic.BlockEntities[index]);
+        var inventory = tree.GetTreeAttribute("inventory") ?? tree.GetTreeAttribute("bhinventory");
+        Assert.NotNull(inventory);
+        var slots = inventory.GetTreeAttribute("slots");
+        if (slots != null)
+            foreach (var entry in slots)
+                Assert.True(int.TryParse(entry.Key, out int id) && id >= 0 && id < container.Inventory.Count,
+                    $"Schematic slot {entry.Key} outside native inventory at {pos}.");
+        List<StackEvidence> verified = [];
+        for (int slot = 0; slot < container.Inventory.Count; slot++)
+        {
+            audit.Slots++;
+            var raw = slots?.GetItemstack(slot.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            var nativeSlot = container.Inventory[slot];
+            Assert.NotNull(nativeSlot);
+            ItemStack? actual = nativeSlot.Itemstack;
+            string context = $"{Read(schematic, "FromFile")} at {pos}, slot {slot}";
+            if (raw == null)
+            {
+                Assert.True(actual == null, $"{context}: empty schematic slot produced {actual?.Collectible?.Code}.");
+                continue;
+            }
+            var collectible = MappedCollectible(schematic, raw, world, context);
+            SlotExpectation expectation = ExpectedSlot(schematic, raw, collectible, world, context);
+            if (expectation.Randomized) audit.RandomizedSlots++;
+            if (!expectation.MayBeEmpty) audit.RequiredSlots++;
+            if (actual == null || actual.StackSize == 0)
+            {
+                Assert.True(expectation.MayBeEmpty, $"{context}: required {collectible.Code} produced no loot.");
+                if (expectation.Randomized) audit.EmptyRandomizedSlots++;
+                continue;
+            }
+            Assert.True(actual.StackSize > 0 && actual.Collectible?.Code != null, $"{context}: invalid generated loot.");
+            Assert.True(expectation.Options.Any(option => option.Matches(actual)),
+                $"{context}: {collectible.Code} produced {actual.Collectible?.Code} x{actual.StackSize}; " +
+                $"allowed: {string.Join(", ", expectation.Options)}.");
+            verified.Add(StackEvidence.From(actual));
+            audit.OccupiedSlots++;
+        }
+        if (verified.Count > 0) audit.FilledContainers++; else audit.EmptyContainers++;
+        return verified.ToArray();
+    }
+
+    private static CollectibleObject MappedCollectible(BlockSchematic schematic, ItemStack raw, IWorldAccessor world, string context)
+    {
+        var mapping = raw.Class == EnumItemClass.Block ? schematic.BlockCodes : schematic.ItemCodes;
+        Assert.True(mapping.TryGetValue(raw.Id, out var code), $"{context}: unmapped schematic {raw.Class} ID {raw.Id}.");
+        CollectibleObject? collectible = raw.Class == EnumItemClass.Block ? world.GetBlock(code) : world.GetItem(code);
+        Assert.True(collectible?.Code != null, $"{context}: unresolved schematic collectible {code}.");
+        return collectible!;
+    }
+
+    private static SlotExpectation ExpectedSlot(BlockSchematic schematic, ItemStack raw, CollectibleObject collectible,
+        IWorldAccessor world, string context)
+    {
+        if (collectible.GetType().Name == "ItemLootRandomizer")
+        {
+            // Its choices are embedded stacks with percentage weights. A shuffled weighted draw
+            // can pick any positive-weight choice; only unallocated probability permits no result.
+            List<LootOption> options = [];
+            double allocated = 0;
+            foreach (var entry in raw.Attributes)
+            {
+                if (entry.Value is not ITreeAttribute choice) continue;
+                float probability = choice.GetFloat("chance") / 100f;
+                Assert.True(float.IsFinite(probability) && probability >= 0, $"{context}: invalid loot chance.");
+                if (probability == 0) continue;
+                ItemStack? stack = choice.GetItemstack("stack");
+                Assert.NotNull(stack);
+                var target = MappedCollectible(schematic, stack, world, context);
+                Assert.True(stack.StackSize > 0, $"{context}: non-positive loot quantity.");
+                options.Add(new(target, stack.StackSize, stack.StackSize));
+                allocated += probability;
+            }
+            return new(options, allocated < 1d, true);
+        }
+        if (collectible.GetType().Name == "ItemStackRandomizer")
+        {
+            // The game normalizes these registered weights when loading, then applies totalChance
+            // and the selected candidate's native NatFloat quantity. Read the initialized registry.
+            float totalChance = raw.Attributes.GetFloat("totalChance", 1);
+            Assert.True(float.IsFinite(totalChance) && totalChance >= 0, $"{context}: invalid totalChance.");
+            var choices = Read(collectible, "Stacks") as Array;
+            Assert.NotNull(choices);
+            List<LootOption> options = [];
+            double allocated = 0;
+            bool mayBeEmpty = totalChance < 1;
+            foreach (object choice in choices)
+            {
+                float chance = (float)Read(choice, "Chance")!;
+                Assert.True(float.IsFinite(chance) && chance >= 0, $"{context}: invalid registered loot weight.");
+                if (chance == 0) continue;
+                ItemStack? stack = Read(choice, "ResolvedStack") as ItemStack;
+                Assert.True(stack?.Collectible?.Code != null, $"{context}: unresolved registered loot candidate.");
+                var quantity = (NatFloat)Read(choice, "Quantity")!;
+                Assert.True(quantity.dist != EnumDistribution.DIRAC && Enum.IsDefined(quantity.dist),
+                    $"{context}: unsupported stateful loot quantity distribution {quantity.dist}.");
+                float low = quantity.offset + quantity.ClampToRange(float.NegativeInfinity);
+                float high = quantity.offset + quantity.ClampToRange(float.PositiveInfinity);
+                Assert.True(float.IsFinite(low) && float.IsFinite(high), $"{context}: invalid loot quantity range.");
+                int minimum = (int)low, maximum = (int)high;
+                Assert.True(minimum >= 0 && maximum >= minimum, $"{context}: invalid native loot range {minimum}..{maximum}.");
+                if (minimum == 0) mayBeEmpty = true;
+                options.Add(new(stack!.Collectible, minimum, maximum));
+                allocated += chance;
+            }
+            return new(options, mayBeEmpty || allocated < 1d, true);
+        }
+        Assert.False(collectible is IResolvableCollectible,
+            $"{context}: unhandled native import resolver {collectible.GetType().Name}.");
+        Assert.True(raw.StackSize > 0, $"{context}: invalid schematic stack quantity.");
+        return new([new(collectible, raw.StackSize, raw.StackSize)], false, false);
     }
 
     private object FindTask(StructureLocation selected)
