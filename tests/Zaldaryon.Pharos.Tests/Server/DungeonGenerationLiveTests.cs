@@ -76,7 +76,18 @@ public sealed class DungeonGenerationLiveTests(ITestOutputHelper output) : Serve
             var world = Server.Api.World;
             var accessor = world.BlockAccessor;
             var containers = new HashSet<BlockPos>();
-            int exact = 0, natural = 0, skipped = 0, blockEntities = 0;
+            int exact = 0, natural = 0, looseRockVariants = 0, skipped = 0, blockEntities = 0;
+            // The cave patch may legally replace one already-placed loose rock with another of
+            // the same material. Check the narrow oracle against actual registered native blocks.
+            var looseStones = world.GetBlock(new AssetLocation("game:loosestones-granite-free"));
+            var looseBoulders = world.GetBlock(new AssetLocation("game:looseboulders-granite-free"));
+            var otherRock = world.GetBlock(new AssetLocation("game:looseboulders-basalt-free"));
+            var solidRock = world.GetBlock(new AssetLocation("game:rock-granite"));
+            Assert.True(LooseRockPostPassReplacement(looseStones, looseBoulders, underground: true));
+            Assert.True(LooseRockPostPassReplacement(looseBoulders, looseStones, underground: true));
+            Assert.False(LooseRockPostPassReplacement(looseStones, looseBoulders, underground: false));
+            Assert.False(LooseRockPostPassReplacement(looseStones, otherRock, underground: true));
+            Assert.False(LooseRockPostPassReplacement(solidRock, looseBoulders, underground: true));
             List<string> failures = [];
             foreach (var (tile, above) in underground.Select(t => (t, false)).Concat(surface.Select(t => (t, true))))
             {
@@ -113,6 +124,11 @@ public sealed class DungeonGenerationLiveTests(ITestOutputHelper output) : Serve
                     var remapped = world.GetBlock(expectedId);
                     blocksAt[index] = remapped;
                     if (actual.Id == expectedId) { exact++; matched++; }
+                    else if (LooseRockPostPassReplacement(remapped, actual, at.Y < world.SeaLevel))
+                    {
+                        looseRockVariants++; natural++; matched++;
+                        output.WriteLine($"Native cave decoration at {at}: {remapped.Code} -> {actual.Code}");
+                    }
                     else if (NaturalReplacement(remapped, actual)) { natural++; matched++; }
                     else if (failures.Count < 32)
                         failures.Add($"{Read(schematic, "FromFile")} at {at}: expected {remapped.Code}, found {actual.Code}");
@@ -132,6 +148,7 @@ public sealed class DungeonGenerationLiveTests(ITestOutputHelper output) : Serve
             foreach (string failure in failures) output.WriteLine(failure);
             Assert.Empty(failures);
             output.WriteLine($"Dungeon evidence: {underground.Length} underground, {surface.Length} shaft/surface, {exact} exact cells, {natural} native post-pass variants, {skipped} fluid/layer/meta cells excluded, {blockEntities} block entities, {containers.Count} containers, zero unexpected differences");
+            output.WriteLine($"Verified {looseRockVariants} same-material loose-rock cave replacements.");
             return containers.ToArray();
         }));
         Assert.NotEmpty(evidence);
@@ -188,6 +205,21 @@ public sealed class DungeonGenerationLiveTests(ITestOutputHelper output) : Serve
     // Deposits and cave decorations run in the real worldgen pipeline. Do not accept arbitrary
     // substitutions: these cases are constrained to raw stone or carved air, never furniture,
     // walls made of manufactured blocks, or containers.
+    // Native loose-rock cave patches can replace a block with Replaceable >= 6000.
+    // Accept only a free loose stone/boulder swapped for its same-rock counterpart below sea
+    // level. A different rock, solid construction, furniture or any other block still fails.
+    private static bool LooseRockPostPassReplacement(Block expected, Block actual, bool underground)
+    {
+        if (!underground || expected.Replaceable < 6000 ||
+            expected.Code.Domain != "game" || actual.Code.Domain != "game") return false;
+        string from = expected.Code.Path, to = actual.Code.Path;
+        const string stones = "loosestones-", boulders = "looseboulders-";
+        if (!from.EndsWith("-free", StringComparison.Ordinal)) return false;
+        if (from.StartsWith(stones, StringComparison.Ordinal)) return to == boulders + from[stones.Length..];
+        if (from.StartsWith(boulders, StringComparison.Ordinal)) return to == stones + from[boulders.Length..];
+        return false;
+    }
+
     private static bool NaturalReplacement(Block expected, Block actual)
     {
         if (expected.Code.Domain != "game" || actual.Code.Domain != "game") return false;
