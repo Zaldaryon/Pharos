@@ -619,7 +619,10 @@ public sealed partial class HeadlessPlayerBot
     /// blocked. Speeds above five blocks per second are refused to keep position steps collision-safe.
     /// This is a direct walk, not a pathfinder.
     /// </summary>
-    public async Task<BotResult> WalkToAsync(Vec3d destination, int maxTicks = 600, double speed = 3, CancellationToken ct = default)
+    public Task<BotResult> WalkToAsync(Vec3d destination, int maxTicks = 600, double speed = 3, CancellationToken ct = default) =>
+        WalkCoreAsync(destination, maxTicks, speed, PositionTolerance, ct);
+
+    private async Task<BotResult> WalkCoreAsync(Vec3d destination, int maxTicks, double speed, double tolerance, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(destination);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxTicks);
@@ -644,7 +647,7 @@ public sealed partial class HeadlessPlayerBot
             return (position, heading);
         });
 
-        if (Distance(start, destination) <= PositionTolerance) return new(true);
+        if (Distance(start, destination) <= tolerance) return new(true);
 
         try
         {
@@ -657,9 +660,9 @@ public sealed partial class HeadlessPlayerBot
                 ct.ThrowIfCancellationRequested();
                 EntityPlayer entity = _owner.RunBotOnGameThread(RequireEntity);
                 Vec3d current = new(entity.Pos.X, entity.Pos.Y, entity.Pos.Z);
-                if (Distance(current, destination) <= PositionTolerance) return new(true);
+                if (Distance(current, destination) <= tolerance) return new(true);
 
-                Vec3d? next = _owner.RunBotOnGameThread(() => FindNextPosition(entity, current, destination, stepLength));
+                Vec3d? next = _owner.RunBotOnGameThread(() => FindNextPosition(entity, current, destination, stepLength, tolerance));
                 if (next is null)
                 {
                     return new(false, null, $"The straight path to {destination} is blocked and cannot step up one block.");
@@ -671,7 +674,7 @@ public sealed partial class HeadlessPlayerBot
                 Send(new Packet_Client { Id = 35, UdpPacket = udpPacket });
 
                 BotResult moved = await WaitForAsync(
-                    () => Distance(Position(), next) <= PositionTolerance,
+                    () => Distance(Position(), next) <= tolerance,
                     maxTicks: 4,
                     errorsBefore,
                     $"The server refused the position packet at {next}.",
@@ -752,13 +755,13 @@ public sealed partial class HeadlessPlayerBot
             : new StackSnapshot(stack.Collectible.Code.ToString(), stack.Class, stack.StackSize);
     }
 
-    private Vec3d? FindNextPosition(EntityPlayer entity, Vec3d current, Vec3d destination, double stepLength)
+    private Vec3d? FindNextPosition(EntityPlayer entity, Vec3d current, Vec3d destination, double stepLength, double tolerance = PositionTolerance)
     {
         double dx = destination.X - current.X;
         double dy = destination.Y - current.Y;
         double dz = destination.Z - current.Z;
         double distance = Math.Sqrt(dx * dx + dy * dy + dz * dz);
-        if (distance <= PositionTolerance) return destination;
+        if (distance <= tolerance) return destination;
 
         double fraction = Math.Min(1, stepLength / distance);
         Vec3d preferred = new(current.X + dx * fraction, current.Y + dy * fraction, current.Z + dz * fraction);

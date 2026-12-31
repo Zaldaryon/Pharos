@@ -2,7 +2,7 @@
 
 This matrix is generated from public methods declared on driver types and their nested types. PHAROS007 fails the build if a public driver method is missing a declaration; PHAROS006 rejects direct nondeterministic time and random sources; PHAROS008 validates flags and measurement rationales; PHAROS009 requires methods that directly advance ticks or frames to declare `Ticks`.
 
-Coverage: 436 public methods across 90 driver types, including nested public methods.
+Coverage: 448 public methods across 92 driver types, including nested public methods.
 
 | Driver | Declared on | Public method | Time domain | Wall-clock rationale |
 | --- | --- | --- | --- | --- |
@@ -237,6 +237,12 @@ Coverage: 436 public methods across 90 driver types, including nested public met
 | `Zaldaryon.Pharos.Server.MetallurgyDriver` | `Zaldaryon.Pharos.Server.MetallurgyDriver` | `Zaldaryon.Pharos.Server.CrucibleFacade Crucible(Vintagestory.API.MathTools.BlockPos)` | `Ticks | Calendar | Random | Background` |  |
 | `Zaldaryon.Pharos.Server.MetallurgyDriver` | `Zaldaryon.Pharos.Server.MetallurgyDriver` | `Zaldaryon.Pharos.Server.ForgeFacade Forge(Vintagestory.API.MathTools.BlockPos)` | `Ticks | Calendar | Random` |  |
 | `Zaldaryon.Pharos.Server.MetallurgyDriver` | `Zaldaryon.Pharos.Server.MetallurgyDriver` | `Zaldaryon.Pharos.Server.MoldFacade Mold(Vintagestory.API.MathTools.BlockPos)` | `Ticks | Calendar` |  |
+| `Zaldaryon.Pharos.Server.MiniDimensionDriver` | `Zaldaryon.Pharos.Server.MiniDimensionDriver` | `System.Boolean Exists(System.Int32)` | `None` |  |
+| `Zaldaryon.Pharos.Server.MiniDimensionDriver` | `Zaldaryon.Pharos.Server.MiniDimensionDriver` | `System.Int32 Create(System.Collections.Generic.IEnumerable<Zaldaryon.Pharos.Server.MiniDimensionBlock>, Vintagestory.API.MathTools.Vec3d)` | `None` |  |
+| `Zaldaryon.Pharos.Server.MiniDimensionDriver` | `Zaldaryon.Pharos.Server.MiniDimensionDriver` | `System.Int32 Create(System.ValueTuple<Vintagestory.API.MathTools.BlockPos, Vintagestory.API.MathTools.BlockPos>, Vintagestory.API.MathTools.Vec3d)` | `None` |  |
+| `Zaldaryon.Pharos.Server.MiniDimensionDriver` | `Zaldaryon.Pharos.Server.MiniDimensionDriver` | `System.Int32 Create(Vintagestory.API.Common.BlockSchematic, Vintagestory.API.MathTools.Vec3d)` | `None` |  |
+| `Zaldaryon.Pharos.Server.MiniDimensionDriver` | `Zaldaryon.Pharos.Server.MiniDimensionDriver` | `System.Void Move(System.Int32, Vintagestory.API.MathTools.Vec3d)` | `None` |  |
+| `Zaldaryon.Pharos.Server.MiniDimensionDriver` | `Zaldaryon.Pharos.Server.MiniDimensionDriver` | `Zaldaryon.Pharos.Server.MiniDimensionState Read(System.Int32)` | `None` |  |
 | `Zaldaryon.Pharos.Server.ModConfigDriver` | `Zaldaryon.Pharos.Server.ModConfigDriver` | `System.Void Write(System.String, T)` | `None` |  |
 | `Zaldaryon.Pharos.Server.MultiblockDriver` | `Zaldaryon.Pharos.Server.MultiblockDriver` | `Zaldaryon.Pharos.Server.StructureCheck Check(Vintagestory.API.Common.MultiblockStructure, Vintagestory.API.MathTools.BlockPos, System.String)` | `None` |  |
 | `Zaldaryon.Pharos.Server.PlayerDataDriver` | `Zaldaryon.Pharos.Server.PlayerDataDriver` | `Vintagestory.API.Server.IServerPlayerData Of(System.String)` | `None` |  |
@@ -318,6 +324,12 @@ Coverage: 436 public methods across 90 driver types, including nested public met
 | `Zaldaryon.Pharos.Server.SnowDriver` | `Zaldaryon.Pharos.Server.SnowDriver` | `Vintagestory.API.Common.Block SnowCoveredVariantAt(Vintagestory.API.MathTools.BlockPos, System.Single)` | `Ticks | Calendar` |  |
 | `Zaldaryon.Pharos.Server.SnowDriver` | `Zaldaryon.Pharos.Server.SnowDriver+Member` | `System.Object Call(System.Object, System.String, System.Object[])` | `Ticks | Calendar` |  |
 | `Zaldaryon.Pharos.Server.SnowDriver` | `Zaldaryon.Pharos.Server.SnowDriver+Member` | `System.Object Get(System.Object, System.String)` | `Ticks | Calendar` |  |
+| `Zaldaryon.Pharos.Server.TeleportDriver` | `Zaldaryon.Pharos.Server.TeleportDriver` | `System.Threading.Tasks.Task LoadDimensionColumnAsync(System.Int32, System.Int32, System.Int32, System.Int32, System.Threading.CancellationToken)` | `Ticks | Calendar | Random | Background` |  |
+| `Zaldaryon.Pharos.Server.TeleportDriver` | `Zaldaryon.Pharos.Server.TeleportDriver` | `System.Void CreateDimensionColumn(System.Int32, System.Int32, System.Int32)` | `None` |  |
+| `Zaldaryon.Pharos.Server.TeleportDriver` | `Zaldaryon.Pharos.Server.TeleportDriver` | `System.Void Link(Vintagestory.API.MathTools.BlockPos, Vintagestory.API.MathTools.BlockPos)` | `None` |  |
+| `Zaldaryon.Pharos.Server.TeleportDriver` | `Zaldaryon.Pharos.Server.TeleportDriver` | `System.Void Unlink(Vintagestory.API.MathTools.BlockPos)` | `None` |  |
+| `Zaldaryon.Pharos.Server.TeleportDriver` | `Zaldaryon.Pharos.Server.TeleportDriver` | `Vintagestory.API.MathTools.BlockPos Target(Vintagestory.API.MathTools.BlockPos)` | `None` |  |
+| `Zaldaryon.Pharos.Server.TeleportDriver` | `Zaldaryon.Pharos.Server.TeleportDriver` | `Zaldaryon.Pharos.Server.TranslocatorView Translocator(Vintagestory.API.MathTools.BlockPos)` | `None` |  |
 | `Zaldaryon.Pharos.Server.TemporalDriver` | `Zaldaryon.Pharos.Server.TemporalDriver` | `System.Boolean SetWard(Vintagestory.API.MathTools.BlockPos, System.Boolean)` | `Ticks | Calendar | Random | Background` |  |
 | `Zaldaryon.Pharos.Server.TemporalDriver` | `Zaldaryon.Pharos.Server.TemporalDriver` | `System.Single StabilityAt(Vintagestory.API.MathTools.BlockPos)` | `Ticks | Calendar | Random | Background` |  |
 | `Zaldaryon.Pharos.Server.TemporalDriver` | `Zaldaryon.Pharos.Server.TemporalDriver` | `System.Threading.Tasks.Task EndStormAsync(System.Threading.CancellationToken)` | `Ticks | Calendar | Random | Background` |  |

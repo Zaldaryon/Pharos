@@ -81,11 +81,12 @@ public sealed record ReceivedBlockChange(BlockPos Position, int BlockId);
 public sealed class ReceivedPackets
 {
     private const int ChatLineId = 8, SetBlockId = 7, SoundId = 18, EntitySpawnId = 34, EntityDespawnId = 36, EntitiesId = 40,
-        PlayerDataId = 41, HighlightBlocksId = 52, CustomPacketId = 55, NetworkChannelsId = 56, SpawnParticlesId = 61,
+        ChunkDataId = 10, PlayerDataId = 41, HighlightBlocksId = 52, CustomPacketId = 55, NetworkChannelsId = 56, SpawnParticlesId = 61,
         IngameErrorId = 68, IngameDiscoveryId = 69, SetBlocksId = 47, SetBlocksNoRelightId = 63;
 
     private readonly object _lock = new();
     private readonly Dictionary<int, int> _counts = [];
+    private readonly Dictionary<(int X, int Y, int Z), long> _chunkReceipts = [];
     private readonly Dictionary<int, string> _channelNames = [];
     private readonly HashSet<long> _knownEntities = [];
     private readonly List<ReceivedChatLine> _chat = [];
@@ -195,6 +196,7 @@ public sealed class ReceivedPackets
         lock (_lock)
         {
             _counts.Clear();
+            _chunkReceipts.Clear();
             _total = 0;
             _undecodable = 0;
             _chat.Clear();
@@ -245,10 +247,23 @@ public sealed class ReceivedPackets
         }
     }
 
+    internal long ChunkReceipt(int x, int internalY, int z)
+    {
+        lock (_lock) return _chunkReceipts.GetValueOrDefault((x, internalY, z));
+    }
+
     private void Decode(Packet_Server packet)
     {
         switch (packet.Id)
         {
+            case ChunkDataId when packet.Chunks is { } chunks:
+                for (int i = 0; i < chunks.ChunksCount; i++)
+                {
+                    var chunk = chunks.Chunks[i];
+                    _chunkReceipts[(chunk.X, chunk.Y, chunk.Z)] = _total;
+                }
+                break;
+
             case ChatLineId when packet.Chatline is { } chat:
                 _chat.Add(new ReceivedChatLine(chat.Message ?? "", chat.Groupid, chat.ChatType));
                 break;
