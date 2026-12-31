@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Reflection;
+using HarmonyLib;
 using Vintagestory.API.Common;
 using Vintagestory.API.Datastructures;
 using Vintagestory.API.MathTools;
@@ -18,6 +19,8 @@ public sealed class DungeonGenerationLiveTests(ITestOutputHelper output) : Serve
     [ServerScenario]
     public async Task NativeWorldgenMaterializesCompleteDungeon()
     {
+        using var caveTrace = new CavePatchTrace(Server.RunOnGameThread(() =>
+            Server.Structures.NativeSystem("Vintagestory.ServerMods.GenVegetationAndPatches")));
         var (spawn, regionSize) = Server.RunOnGameThread(() =>
             (Server.Api.World.DefaultSpawnPosition.AsBlockPos.Copy(), Server.Api.WorldManager.RegionSize));
         var known = Server.Structures.Dungeons();
@@ -78,22 +81,10 @@ public sealed class DungeonGenerationLiveTests(ITestOutputHelper output) : Serve
             var accessor = world.BlockAccessor;
             var containers = new Dictionary<BlockPos, StackEvidence[]>();
             var lootAudit = new ContainerAudit();
-            int exact = 0, natural = 0, looseRockVariants = 0, skipped = 0, blockEntities = 0;
-            // The cave patch may legally replace one already-placed loose rock with another of
-            // the same material. Check the narrow oracle against actual registered native blocks.
-            var looseStones = world.GetBlock(new AssetLocation("game:loosestones-granite-free"));
-            var looseBoulders = world.GetBlock(new AssetLocation("game:looseboulders-granite-free"));
-            var otherRock = world.GetBlock(new AssetLocation("game:looseboulders-basalt-free"));
-            var solidRock = world.GetBlock(new AssetLocation("game:rock-granite"));
-            Assert.NotNull(looseStones);
-            Assert.NotNull(looseBoulders);
-            Assert.NotNull(otherRock);
-            Assert.NotNull(solidRock);
-            Assert.True(LooseRockPostPassReplacement(looseStones, looseBoulders, underground: true));
-            Assert.True(LooseRockPostPassReplacement(looseBoulders, looseStones, underground: true));
-            Assert.False(LooseRockPostPassReplacement(looseStones, looseBoulders, underground: false));
-            Assert.False(LooseRockPostPassReplacement(looseStones, otherRock, underground: true));
-            Assert.False(LooseRockPostPassReplacement(solidRock, looseBoulders, underground: true));
+            int exact = 0, natural = 0, caveVariants = 0, skipped = 0, blockEntities = 0;
+            CavePatchTrace.AssertOracle(world);
+            output.WriteLine(caveTrace.Evidence);
+            Assert.True(caveTrace.WriteCount > 0, "The live native underground patch observer did not capture any writes.");
             List<string> failures = [];
             foreach (var (tile, above) in underground.Select(t => (t, false)).Concat(surface.Select(t => (t, true))))
             {
@@ -130,9 +121,9 @@ public sealed class DungeonGenerationLiveTests(ITestOutputHelper output) : Serve
                     var remapped = world.GetBlock(expectedId);
                     blocksAt[index] = remapped;
                     if (actual.Id == expectedId) { exact++; matched++; }
-                    else if (LooseRockPostPassReplacement(remapped, actual, at.Y < world.SeaLevel))
+                    else if (caveTrace.Explains(at, remapped, actual))
                     {
-                        looseRockVariants++; natural++; matched++;
+                        caveVariants++; natural++; matched++;
                         output.WriteLine($"Native cave decoration at {at}: {remapped.Code} -> {actual.Code}");
                     }
                     else if (NaturalReplacement(remapped, actual)) { natural++; matched++; }
@@ -158,7 +149,7 @@ public sealed class DungeonGenerationLiveTests(ITestOutputHelper output) : Serve
             foreach (string failure in failures) output.WriteLine(failure);
             Assert.Empty(failures);
             output.WriteLine($"Dungeon evidence: {underground.Length} underground, {surface.Length} shaft/surface, {exact} exact cells, {natural} native post-pass variants, {skipped} fluid/layer/meta cells excluded, {blockEntities} block entities, {containers.Count} containers, zero unexpected differences");
-            output.WriteLine($"Verified {looseRockVariants} same-material loose-rock cave replacements.");
+            output.WriteLine($"Verified {caveVariants} observed native cave replacements from {caveTrace.WriteCount} actual underground patch writes.");
             Assert.Equal(containers.Count, lootAudit.FilledContainers + lootAudit.EmptyContainers);
             Assert.True(lootAudit.RandomizedSlots > 0, "The regression must exercise native loot randomizers.");
             Assert.True(lootAudit.RequiredSlots > 0, "The regression must exercise guaranteed contents.");
@@ -365,16 +356,147 @@ public sealed class DungeonGenerationLiveTests(ITestOutputHelper output) : Serve
     // Native loose-rock cave patches can replace a block with Replaceable >= 6000.
     // Accept only a free loose stone/boulder swapped for its same-rock counterpart below sea
     // level. A different rock, solid construction, furniture or any other block still fails.
-    private static bool LooseRockPostPassReplacement(Block expected, Block actual, bool underground)
+    // Observe the actual native underground patch pass, not a guessed list of decorative blocks.
+    // Compare the solid cell immediately before and after native SetBlock; attempted writes alone are not evidence.
+    // No generation behavior or RNG is changed. The trace is scoped to this one restart scenario.
+    private sealed class CavePatchTrace : IDisposable
     {
-        if (!underground || expected.Replaceable < 6000 ||
-            expected.Code.Domain != "game" || actual.Code.Domain != "game") return false;
-        string from = expected.Code.Path, to = actual.Code.Path;
-        const string stones = "loosestones-", boulders = "looseboulders-";
-        if (!from.EndsWith("-free", StringComparison.Ordinal)) return false;
-        if (from.StartsWith(stones, StringComparison.Ordinal)) return to == boulders + from[stones.Length..];
-        if (from.StartsWith(boulders, StringComparison.Ordinal)) return to == stones + from[boulders.Length..];
-        return false;
+        private readonly record struct Transition(int Before, int After);
+        private static CavePatchTrace? s_active;
+        [ThreadStatic] private static bool s_underground;
+        private readonly Dictionary<BlockPos, List<Transition>> _writes = [];
+        private readonly Harmony _harmony = new("pharos.tests.native-dungeon-cave-trace");
+        private readonly MethodInfo _generate;
+        private readonly MethodInfo _write;
+        private readonly FieldInfo _placement;
+        private int _writeCount, _patchCalls, _undergroundCalls, _solidCalls;
+
+        public int WriteCount { get { lock (_writes) return _writeCount; } }
+
+        public string Evidence => $"Native cave trace: {_patchCalls} patch calls, {_undergroundCalls} underground calls, {_solidCalls} solid write calls, {WriteCount} changed cells.";
+
+        public CavePatchTrace(object nativeGenerator)
+        {
+            var patchType = nativeGenerator.GetType().Assembly.GetType("Vintagestory.ServerMods.NoObf.BlockPatch", throwOnError: true)!;
+            var accessor = Read(nativeGenerator, "blockAccessor")!;
+            _placement = AccessTools.Field(patchType, "Placement");
+            _generate = AccessTools.DeclaredMethod(patchType, "Generate");
+            _write = FindDeclaredWriter(accessor.GetType());
+            if (Interlocked.CompareExchange(ref s_active, this, null) != null)
+                throw new InvalidOperationException("A native cave trace is already running.");
+            try
+            {
+                _harmony.Patch(_generate, prefix: new HarmonyMethod(typeof(CavePatchTrace), nameof(BeginPatch)),
+                    finalizer: new HarmonyMethod(typeof(CavePatchTrace), nameof(EndPatch)));
+                _harmony.Patch(_write, prefix: new HarmonyMethod(typeof(CavePatchTrace), nameof(BeforeWrite)),
+                    postfix: new HarmonyMethod(typeof(CavePatchTrace), nameof(AfterWrite)));
+            }
+            catch
+            {
+                Dispose();
+                throw;
+            }
+        }
+
+        private static MethodInfo FindDeclaredWriter(Type accessorType)
+        {
+            for (Type? type = accessorType; type != null; type = type.BaseType)
+                if (AccessTools.DeclaredMethod(type, "SetBlock", [typeof(int), typeof(BlockPos), typeof(ItemStack)]) is { } method) return method;
+            throw new MissingMethodException(accessorType.FullName, "SetBlock(int, BlockPos, ItemStack)");
+        }
+
+        private static void BeginPatch(object __instance, out bool __state)
+        {
+            __state = s_underground;
+            var trace = Volatile.Read(ref s_active);
+            if (trace == null) { s_underground = false; return; }
+            Interlocked.Increment(ref trace._patchCalls);
+            s_underground = trace._placement.GetValue(__instance)?.ToString() == "Underground";
+            if (s_underground) Interlocked.Increment(ref trace._undergroundCalls);
+        }
+
+        private static Exception? EndPatch(Exception? __exception, bool __state)
+        {
+            s_underground = __state;
+            return __exception;
+        }
+
+        private static void BeforeWrite(IBlockAccessor __instance, BlockPos __1, out int? __state)
+        {
+            __state = null;
+            var trace = Volatile.Read(ref s_active);
+            if (!s_underground || trace == null) return;
+            Interlocked.Increment(ref trace._solidCalls);
+            __state = __instance.GetBlock(__1, BlockLayersAccess.Solid).Id;
+        }
+
+        private static void AfterWrite(IBlockAccessor __instance, int __0, BlockPos __1, int? __state)
+        {
+            var trace = Volatile.Read(ref s_active);
+            if (trace == null || __state is not int before || before == __0) return;
+            int after = __instance.GetBlock(__1, BlockLayersAccess.Solid).Id;
+            if (after != __0) return;
+            lock (trace._writes)
+            {
+                if (!trace._writes.TryGetValue(__1, out var changes))
+                    trace._writes.Add(__1.Copy(), changes = []);
+                changes.Add(new(before, after));
+                trace._writeCount++;
+            }
+        }
+
+        private static bool Eligible(Block expected) =>
+            expected.EntityClass == null && (expected.Id == 0 || expected.Replaceable >= 6000);
+
+        private static bool MatchesChain(List<Transition> changes, int expected, int actual)
+        {
+            // Require a continuous, observed suffix from the expected block to the final live ID.
+            // Earlier writes to this cell may predate the dungeon's materialization.
+            int current = actual;
+            for (int i = changes.Count - 1; i >= 0; i--)
+            {
+                if (changes[i].After != current) return false;
+                current = changes[i].Before;
+                if (current == expected) return true;
+            }
+            return false;
+        }
+
+        public bool Explains(BlockPos at, Block expected, Block actual)
+        {
+            if (!Eligible(expected)) return false;
+            lock (_writes)
+                return _writes.TryGetValue(at, out var changes) && MatchesChain(changes, expected.Id, actual.Id);
+        }
+
+        public static void AssertOracle(IWorldAccessor world)
+        {
+            var stones = world.GetBlock(new AssetLocation("game:loosestones-granite-free"));
+            var flint = world.GetBlock(new AssetLocation("game:looseflints-granite-free"));
+            var solid = world.GetBlock(new AssetLocation("game:rock-granite"));
+            var glow = world.GetBlock(new AssetLocation("game:glowworms-base1-short"));
+            Assert.NotNull(stones);
+            Assert.NotNull(flint);
+            Assert.NotNull(solid);
+            Assert.NotNull(glow);
+            Assert.True(Eligible(stones));
+            Assert.True(Eligible(glow));
+            Assert.False(Eligible(solid));
+            List<Transition> chain = [new(0, stones.Id), new(stones.Id, flint.Id)];
+            Assert.True(MatchesChain(chain, 0, flint.Id));
+            Assert.True(MatchesChain(chain, stones.Id, flint.Id));
+            Assert.False(MatchesChain(chain, solid.Id, flint.Id));
+            Assert.False(MatchesChain(chain, 0, glow.Id));
+            Assert.False(MatchesChain([], stones.Id, flint.Id));
+            Assert.False(MatchesChain([new(0, stones.Id), new(glow.Id, flint.Id)], 0, flint.Id));
+        }
+
+        public void Dispose()
+        {
+            Interlocked.CompareExchange(ref s_active, null, this);
+            _harmony.Unpatch(_generate, HarmonyPatchType.All, _harmony.Id);
+            _harmony.Unpatch(_write, HarmonyPatchType.All, _harmony.Id);
+        }
     }
 
     private static bool NaturalReplacement(Block expected, Block actual)
@@ -388,8 +510,8 @@ public sealed class DungeonGenerationLiveTests(ITestOutputHelper output) : Serve
                 (to.StartsWith("ore-", StringComparison.Ordinal) && to.EndsWith("-" + rock, StringComparison.Ordinal)) ||
                 to == "muddygravel"; // Native cave/soil layer.
         }
-        return expected.Id == 0 &&
-            (to.StartsWith("stalagsection-", StringComparison.Ordinal) || to.StartsWith("looseboulders-", StringComparison.Ordinal));
+        // Decorations replacing air now require a recorded native underground patch write.
+        return false;
     }
 
     private static BlockPos At(BlockPos anchor, uint index) => anchor.AddCopy(
