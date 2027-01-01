@@ -753,7 +753,7 @@ jobs:
         with:
           pattern: pharos-results-linux-*
           path: artifacts/results-linux
-          merge-multiple: true
+          merge-multiple: false
 
       - name: Download Windows test results
         if: needs.plan.outputs.full == 'true'
@@ -761,7 +761,7 @@ jobs:
         with:
           pattern: pharos-results-windows-*
           path: artifacts/results-windows
-          merge-multiple: true
+          merge-multiple: false
 
       - name: Set up Vintage Story
         id: vs
@@ -780,20 +780,17 @@ jobs:
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
 
       - name: Merge Linux shard results
-        run: |
-          mkdir -p artifacts/summary
-          shards=$(find artifacts/results-linux -name "run-*.json" 2>/dev/null | sort)
-          if [ -n "$shards" ]; then
-            pharos merge $shards -o artifacts/summary/pharos-run-linux.json --trx artifacts/summary/pharos-linux.trx
-          fi
+        env:
+          SHARD_MATRIX: ${{ needs.plan.outputs.matrix }}
+          FULL: ${{ needs.plan.outputs.full }}
+        run: python3 scripts/merge_ci_shards.py artifacts/results-linux linux "$SHARD_MATRIX" "$FULL" artifacts/summary
 
       - name: Merge Windows shard results
         if: needs.plan.outputs.full == 'true'
-        run: |
-          shards=$(find artifacts/results-windows -name "run-*.json" 2>/dev/null | sort)
-          if [ -n "$shards" ]; then
-            pharos merge $shards -o artifacts/summary/pharos-run-windows.json --trx artifacts/summary/pharos-windows.trx
-          fi
+        env:
+          SHARD_MATRIX: ${{ needs.plan.outputs.matrix }}
+          FULL: ${{ needs.plan.outputs.full }}
+        run: python3 scripts/merge_ci_shards.py artifacts/results-windows windows "$SHARD_MATRIX" "$FULL" artifacts/summary
 
       - name: Run diff comparison
         env:
