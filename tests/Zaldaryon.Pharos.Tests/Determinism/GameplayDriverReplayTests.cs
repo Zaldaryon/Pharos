@@ -60,6 +60,7 @@ public sealed class GameplayDriverReplayTests
             Driver<EncounterDriver>(), Driver<CorpseReturnDriver>(),
         ],
         ["travel"] = [ Driver<TeleportDriver>(), Driver<MiniDimensionDriver>() ],
+        ["structures"] = [ Driver<StructureDriver>(), Driver<StructureLootDriver>() ],
         ["communication"] =
         [
             Driver<BotModNetworkDriver>(), Driver<ServerModNetworkDriver>(), Driver<CommandDriver>(), Driver<ChatDriver>(),
@@ -92,7 +93,7 @@ public sealed class GameplayDriverReplayTests
         string[] covered = DriversByGroup.Values.SelectMany(group => group).Order(StringComparer.Ordinal).ToArray();
 
         Assert.Equal(expected, covered);
-        Assert.Equal(60, covered.Length);
+        Assert.Equal(62, covered.Length);
     }
 
     [Theory]
@@ -102,6 +103,7 @@ public sealed class GameplayDriverReplayTests
     [InlineData("entities")]
     [InlineData("encounters")]
     [InlineData("travel")]
+    [InlineData("structures")]
     [InlineData("communication")]
     [InlineData("measurement")]
     [InlineData("load")]
@@ -124,25 +126,46 @@ public sealed class GameplayDriverReplayTests
         StageMods(group, sandbox);
         using EmbeddedServerHost host = EmbeddedServerHost.Boot(sandbox, new ServerWorldOptions
         {
-            Seed = Seed.ToString(CultureInfo.InvariantCulture),
+            Seed = (group == "structures" ? 12345 : Seed).ToString(CultureInfo.InvariantCulture),
             WorldName = "PharosGameplayDriverReplay",
-            PlayStyle = group == "encounters" ? "surviveandbuild" : "creativebuilding",
-            WorldType = "superflat",
+            PlayStyle = group is "encounters" or "structures" ? "surviveandbuild" : "creativebuilding",
+            WorldType = group == "structures" ? "standard" : "superflat",
+            WorldConfigurationJson = group == "structures" ? "{\"spawnRadius\":\"0\"}" : "{}",
         });
 
         try
         {
             host.Random.Seed(Seed, typeof(GameplayDriverReplayTests).Assembly);
             using ServerTestPlayer player = await host.JoinPlayerAsync(PlayerName);
+            BlockPos? structureReplayAnchor = null;
+            if (group == "structures")
+            {
+                // Native standard-world initial generation spawns unrelated fauna and may randomize
+                // the join position before the virtual clock owns simulation. Normalize this fixture
+                // before recording, not the state hashes; full native worldgen has its own live test.
+                host.RunOnGameThread(() =>
+                {
+                    host.Api.WorldManager.SaveGame.EntitySpawning = false;
+                    player.Player!.WorldData.CurrentGameMode = EnumGameMode.Creative;
+                });
+                // Reserve a separate sky platform for the common bot event and block hash.
+                // Its initial state does not depend on randomly timed terrain decoration.
+                BlockPos pad = host.RunOnGameThread(() => host.Server.DefaultSpawnPosition.AsBlockPos).AddCopy(0, 64, 0);
+                structureReplayAnchor = pad;
+                host.SetBlock(pad, "game:rock-granite");
+                host.SetBlock(pad.AddCopy(2, 0, 2), "game:rock-granite");
+                await player.TeleportToAsync(pad.X + 0.5, pad.Y + 1, pad.Z + 0.5);
+                host.RunOnGameThread(() => player.Entity!.Pos.Yaw = 0);
+            }
             await host.WaitForBackgroundWorkAsync();
 
             using VirtualClock clock = host.UseVirtualClock(tickMs: 50);
             host.Calendar.Freeze();
             host.Calendar.SetTime(8f);
             host.Calendar.SetDate(2024, 1, 2);
-            if (group is "entities" or "encounters")
+            if (group is "entities" or "encounters" or "structures")
             {
-                // Only these groups run encounter or creature actions. The other groups measure what a save holds, which the extra ticks change.
+                // Creature and standard-world structure groups can run creature AI. The other groups measure what a save holds, which the extra ticks change.
                 StartPastUptimeWindow(clock);
                 // The ticks that got the clock here can queue chunk work; lockstep takes the systems over only when they are idle.
                 await host.WaitForBackgroundWorkAsync();
@@ -154,6 +177,21 @@ public sealed class GameplayDriverReplayTests
             host.Ticks(2);
             host.Random.Seed(Seed, typeof(GameplayDriverReplayTests).Assembly);
 
+            if (group == "structures")
+            {
+                // Initial worldgen entities have already served their purpose. Remove incidental
+                // fauna before measuring this structure/loot probe; all recorded entities remain
+                // covered by the ordinary, unfiltered state hash and event comparison.
+                host.RunOnGameThread(() =>
+                {
+                    foreach (Entity entity in host.Api.World.LoadedEntities.Values.Where(e => e is not EntityPlayer).ToArray())
+                        host.Api.World.DespawnEntity(entity, new EntityDespawnData { Reason = EnumDespawnReason.Removed });
+                });
+                host.Ticks(2);
+                Assert.Empty(host.RunOnGameThread(() => host.Api.World.LoadedEntities.Values.Where(e => e is not EntityPlayer).ToArray()));
+                host.Random.Seed(Seed, typeof(GameplayDriverReplayTests).Assembly);
+            }
+
             BlockPos origin = host.RunOnGameThread(() => host.Server.DefaultSpawnPosition.AsBlockPos);
             List<string> observations = [];
             if (group == "load")
@@ -162,7 +200,9 @@ public sealed class GameplayDriverReplayTests
                 host.Random.Seed(Seed, typeof(GameplayDriverReplayTests).Assembly);
             }
 
-            Cuboidi region = new(origin.X - 8, origin.Y - 2, origin.Z - 8, origin.X + 8, origin.Y + 8, origin.Z + 8);
+            BlockPos replayAnchor = structureReplayAnchor ?? origin;
+            Cuboidi region = new(replayAnchor.X - 8, replayAnchor.Y - 2, replayAnchor.Z - 8,
+                replayAnchor.X + 8, replayAnchor.Y + 8, replayAnchor.Z + 8);
             using ServerEventLog events = host.Events.Record(RecordedEvents);
             long eventStartTick = host.TickCount;
             using StateHashRecording hashes = host.StateHash.Record(region, new StateHashOptions
@@ -174,7 +214,7 @@ public sealed class GameplayDriverReplayTests
 
             // A real bot packet gives every replay a structured gameplay event at a fixed tick.
             player.GiveItem("game:rock-granite");
-            BlockPos marker = origin.AddCopy(2, 1, 2);
+            BlockPos marker = replayAnchor.AddCopy(2, 1, 2);
             int markerSlot = SlotOf(host, player, "game:rock-granite");
             Assert.True((await player.Bot.SelectSlotAsync(markerSlot)).Accepted);
             await host.SameTick(() => player.Bot.QueuePlaceBlock(marker));
@@ -243,6 +283,9 @@ public sealed class GameplayDriverReplayTests
                 var mini = host.MiniDimensions.Read(id);
                 Observe<MiniDimensionDriver>(observations, $"{id}|{mini.Origin}|{string.Join(";", mini.Blocks)}");
                 break;
+            case "structures":
+                await ExerciseStructuresAsync(host, origin, observations);
+                break;
             case "communication":
                 await ExerciseCommunicationAsync(host, player, observations);
                 break;
@@ -257,6 +300,62 @@ public sealed class GameplayDriverReplayTests
             default:
                 throw new ArgumentOutOfRangeException(nameof(group), group, "Unknown gameplay-driver proof group.");
         }
+    }
+
+    private static async Task ExerciseStructuresAsync(EmbeddedServerHost host, BlockPos origin, List<string> observations)
+    {
+        // The original structure fixture uses real standard-world climate, terrain and native claims.
+        var candidates = host.RunOnGameThread(() =>
+        {
+            var world = host.Api.World;
+            var result = new List<BlockPos>();
+            for (int x = origin.X - 12; x < origin.X + 12; x += 4)
+                for (int z = origin.Z - 12; z < origin.Z + 12; z += 4)
+                {
+                    var p = new BlockPos(x, 0, z, 0);
+                    p.Y = world.BlockAccessor.GetTerrainMapheightAt(p) + 1;
+                    if (p.Y > world.SeaLevel - 2) result.Add(p);
+                }
+            return result;
+        });
+        StructurePlacement? placed = null;
+        foreach (BlockPos candidate in candidates)
+        {
+            placed = await host.Structures.PlaceAsync("pharosstructuremod:marker", candidate, 90);
+            if (placed.Placed) break;
+        }
+        Assert.NotNull(placed);
+        Assert.True(placed.Placed, placed.Reason);
+        var record = Assert.Single(placed.Parts);
+        Assert.True(record.Protected);
+        Assert.Contains(host.Structures.Generated(record.Bounds), r => r.NativeCode == record.NativeCode);
+        // Read the full rotated fixture from its actual native bounds, independently of the sky
+        // platform hash. A matching plan/claim alone cannot prove a structure materialized.
+        string[] materialized = host.RunOnGameThread(() =>
+        {
+            var blocks = new List<string>();
+            var bounds = record.Bounds;
+            for (int y = bounds.Y1; y < bounds.Y2; y++)
+                for (int z = bounds.Z1; z < bounds.Z2; z++)
+                    for (int x = bounds.X1; x < bounds.X2; x++)
+                        blocks.Add(host.Api.World.BlockAccessor.GetBlock(new BlockPos(x, y, z, 0)).Code.ToString());
+            return blocks.ToArray();
+        });
+        Assert.Contains("game:rock-basalt", materialized);
+        Assert.True(materialized.Count(code => code == "game:rock-granite") >= 3);
+        var dungeon = host.Structures.PlanDungeon("refinerynew", origin.AddCopy(0, -20, 0), 2, 6, 42);
+        Assert.True(dungeon.Found);
+        Assert.NotEmpty(dungeon.Tiles);
+        Observe<StructureDriver>(observations,
+            $"{record.NativeCode}|{record.Bounds}|{record.Protected}|{string.Join(";", materialized)}|" +
+            string.Join(";", dungeon.Tiles.Select(t => $"{t.Code}|{t.Schematic}|{t.Rotation}|{t.Bounds}")));
+
+        string vessel = host.RunOnGameThread(() => host.Api.World.Blocks.First(b =>
+            b?.Code?.Path.StartsWith("lootvessel", StringComparison.Ordinal) == true).Code.ToString());
+        var loot = host.Structures.Loot.Roll(vessel, 64, Seed);
+        Assert.NotEmpty(loot.Counts);
+        Observe<StructureLootDriver>(observations, $"{loot.Rolls}|{loot.EmptyRolls}|" +
+            string.Join(";", loot.Counts.Select(c => $"{c.Code}|{c.Class}|{c.Quantity}|{c.Occurrences}")));
     }
 
     private static void ExerciseAdministration(
@@ -844,6 +943,10 @@ public sealed class GameplayDriverReplayTests
                 Path.Combine(output, "TestMods", "pharoscommandmod"),
             ];
             ScenarioAttributes.StageMods(mods, sandbox.ModsPath);
+        }
+        else if (group == "structures")
+        {
+            ScenarioAttributes.StageMods([Path.Combine(output, "TestMods", "pharosstructuremod")], sandbox.ModsPath);
         }
         else if (group == "measurement")
         {

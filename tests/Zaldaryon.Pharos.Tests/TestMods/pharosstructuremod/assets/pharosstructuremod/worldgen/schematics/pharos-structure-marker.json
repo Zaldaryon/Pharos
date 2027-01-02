@@ -1,0 +1,28 @@
+{
+  "GameVersion": "1.22.0",
+  "SizeX": 3,
+  "SizeY": 1,
+  "SizeZ": 2,
+  "BlockCodes": {
+    "1": "game:rock-granite",
+    "2": "game:rock-basalt"
+  },
+  "ItemCodes": {},
+  "Indices": [
+    0,
+    1,
+    2,
+    1024
+  ],
+  "BlockIds": [
+    1,
+    1,
+    2,
+    1
+  ],
+  "DecorIndices": [],
+  "DecorIds": [],
+  "BlockEntities": {},
+  "Entities": [],
+  "ReplaceMode": 2
+}

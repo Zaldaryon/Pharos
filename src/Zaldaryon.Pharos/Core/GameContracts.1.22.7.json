@@ -9842,6 +9842,927 @@
       ],
       "required": true,
       "exactOverload": false
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.ServerMods.StoryStructureLocation",
+      "kind": "Field",
+      "memberName": "DidGenerate",
+      "signatures": [
+        "public instance System.Boolean DidGenerate"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StoryStructureInspector.get_Locations"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.GenStoryStructures",
+      "kind": "Field",
+      "memberName": "Structures",
+      "signatures": [
+        "public instance Vintagestory.GameContent.StoryStructures Structures"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StoryStructureInspector.get_Locations"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.GenStoryStructures",
+      "kind": "Method",
+      "memberName": "GetMissingStructures",
+      "signatures": [
+        "public instance System.Collections.Generic.List`1[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]] GetMissingStructures()"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StoryStructureInspector.get_Missing"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.GenStoryStructures",
+      "kind": "Method",
+      "memberName": "PreventPlacementAt",
+      "signatures": [
+        "public instance System.Boolean PreventPlacementAt(System.Int32, System.Int32, System.Int32)"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StoryStructureInspector.PreventPlacementAt"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.ServerMods.GenStructures",
+      "kind": "Field",
+      "memberName": "scfg",
+      "signatures": [
+        "internal instance Vintagestory.ServerMods.WorldGenStructuresConfig scfg"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.Definitions"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.ServerMods.WorldGenStructuresConfig",
+      "kind": "Field",
+      "memberName": "Structures",
+      "signatures": [
+        "public instance Vintagestory.ServerMods.WorldGenStructure[] Structures"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.Definitions"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.ServerMods.GenStructures",
+      "kind": "Field",
+      "memberName": "vcfg",
+      "signatures": [
+        "public instance Vintagestory.ServerMods.WorldGenVillageConfig vcfg"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.Definitions"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.ServerMods.WorldGenVillageConfig",
+      "kind": "Field",
+      "memberName": "VillageTypes",
+      "signatures": [
+        "public instance Vintagestory.ServerMods.WorldGenVillage[] VillageTypes"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.Definitions"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.ServerMods.GenDungeons",
+      "kind": "Field",
+      "memberName": "Dungeons",
+      "signatures": [
+        "public instance System.Collections.Generic.List`1[[Vintagestory.ServerMods.DungeonLocation, VSSurvivalMod, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] Dungeons"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.Dungeons"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.ServerMods.WorldGenStructure",
+      "kind": "Field",
+      "memberName": "Code",
+      "signatures": [
+        "public instance System.String Code"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.MatchingDefinitions",
+        "Zaldaryon.Pharos.Server.StructureDriver.MinimumDistance",
+        "Zaldaryon.Pharos.Server.StructureDriver.Register"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.ServerMods.WorldGenVillage",
+      "kind": "Field",
+      "memberName": "Code",
+      "signatures": [
+        "public instance System.String Code"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.MatchingDefinitions",
+        "Zaldaryon.Pharos.Server.StructureDriver.MinimumDistance",
+        "Zaldaryon.Pharos.Server.StructureDriver.Register"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.ServerMods.BlockSchematicStructure",
+      "kind": "Field",
+      "memberName": "FromFile",
+      "signatures": [
+        "public instance Vintagestory.API.Common.AssetLocation FromFile"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.MatchingDefinitions",
+        "Zaldaryon.Pharos.Server.StructureDriver.Register"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.ServerMods.WorldGenStructure",
+      "kind": "Field",
+      "memberName": "Group",
+      "signatures": [
+        "public instance System.String Group"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.MinimumDistance",
+        "Zaldaryon.Pharos.Server.StructureDriver.Register"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.ServerMods.WorldGenVillage",
+      "kind": "Field",
+      "memberName": "Group",
+      "signatures": [
+        "public instance System.String Group"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.MinimumDistance",
+        "Zaldaryon.Pharos.Server.StructureDriver.Register"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.ServerMods.WorldGenStructure",
+      "kind": "Field",
+      "memberName": "MinGroupDistance",
+      "signatures": [
+        "public instance System.Int32 MinGroupDistance"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.MinimumDistance"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.ServerMods.WorldGenVillage",
+      "kind": "Field",
+      "memberName": "MinGroupDistance",
+      "signatures": [
+        "public instance System.Int32 MinGroupDistance"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.MinimumDistance"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.ServerMods.WorldGenStructure",
+      "kind": "Method",
+      "memberName": "TryGenerate",
+      "signatures": [
+        "internal instance System.Boolean TryGenerate(Vintagestory.API.Common.IBlockAccessor, Vintagestory.API.Common.IWorldAccessor, Vintagestory.API.MathTools.BlockPos, System.Int32, System.Int32, System.Int32, System.Int32, System.Int32, System.String)"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.PlaceCore"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.ServerMods.WorldGenStructure",
+      "kind": "Field",
+      "memberName": "schematicDatas",
+      "signatures": [
+        "internal instance Vintagestory.ServerMods.BlockSchematicStructure[][] schematicDatas"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.PlaceCore",
+        "Zaldaryon.Pharos.Server.StructureDriver.Schematics"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.ServerMods.WorldGenStructure",
+      "kind": "Field",
+      "memberName": "LastPlacedSchematic",
+      "signatures": [
+        "public instance Vintagestory.ServerMods.BlockSchematicStructure LastPlacedSchematic"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.PlaceCore"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.ServerMods.WorldGenStructure",
+      "kind": "Field",
+      "memberName": "LastPlacedSchematicLocation",
+      "signatures": [
+        "public instance Vintagestory.API.MathTools.Cuboidi LastPlacedSchematicLocation"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.PlaceCore"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.ServerMods.WorldGenStructure",
+      "kind": "Field",
+      "memberName": "MinSpawnDistance",
+      "signatures": [
+        "public instance System.Int32 MinSpawnDistance"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.PlaceCore"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.ServerMods.WorldGenStructure",
+      "kind": "Method",
+      "memberName": "SatisfiesMinDistance",
+      "signatures": [
+        "public instance System.Boolean SatisfiesMinDistance(Vintagestory.API.MathTools.BlockPos, Vintagestory.API.Common.IWorldAccessor)"
+      ],
+      "exactOverload": true,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.PlaceCore"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.ServerMods.DungeonPlaceTask",
+      "kind": "Field",
+      "memberName": "Code",
+      "signatures": [
+        "public instance System.String Code"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.PlanDungeon"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.ServerMods.DungeonPlaceTask",
+      "kind": "Field",
+      "memberName": "DungeonBoundaries",
+      "signatures": [
+        "public instance Vintagestory.API.MathTools.Cuboidi DungeonBoundaries"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.PlanDungeon"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.ServerMods.TiledDungeonConfig",
+      "kind": "Field",
+      "memberName": "DungeonsByCode",
+      "signatures": [
+        "public instance System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[Vintagestory.ServerMods.TiledDungeon, VSSurvivalMod, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] DungeonsByCode"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.PlanDungeon"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.ServerMods.TilePlaceTask",
+      "kind": "Field",
+      "memberName": "FileName",
+      "signatures": [
+        "public instance System.String FileName"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.PlanDungeon"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.ServerMods.TilePlaceTask",
+      "kind": "Field",
+      "memberName": "Pos",
+      "signatures": [
+        "public instance Vintagestory.API.MathTools.BlockPos Pos"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.PlanDungeon"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.ServerMods.TilePlaceTask",
+      "kind": "Field",
+      "memberName": "Rotation",
+      "signatures": [
+        "public instance System.Int32 Rotation"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.PlanDungeon"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.ServerMods.TilePlaceTask",
+      "kind": "Field",
+      "memberName": "SizeX",
+      "signatures": [
+        "public instance System.Int32 SizeX"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.PlanDungeon"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.ServerMods.TilePlaceTask",
+      "kind": "Field",
+      "memberName": "SizeY",
+      "signatures": [
+        "public instance System.Int32 SizeY"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.PlanDungeon"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.ServerMods.TilePlaceTask",
+      "kind": "Field",
+      "memberName": "SizeZ",
+      "signatures": [
+        "public instance System.Int32 SizeZ"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.PlanDungeon"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.ServerMods.ModSystemTiledDungeons",
+      "kind": "Field",
+      "memberName": "Tcfg",
+      "signatures": [
+        "public instance Vintagestory.ServerMods.TiledDungeonConfig Tcfg"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.PlanDungeon"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.ServerMods.TilePlaceTask",
+      "kind": "Field",
+      "memberName": "TileCode",
+      "signatures": [
+        "public instance System.String TileCode"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.PlanDungeon"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.ServerMods.DungeonPlaceTask",
+      "kind": "Field",
+      "memberName": "TilePlaceTasks",
+      "signatures": [
+        "public instance System.Collections.Generic.List`1[[Vintagestory.ServerMods.TilePlaceTask, VSSurvivalMod, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] TilePlaceTasks"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.PlanDungeon"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.ServerMods.ModSystemTiledDungeons",
+      "kind": "Method",
+      "memberName": "TryPregenerateTiledDungeon",
+      "signatures": [
+        "internal instance Vintagestory.ServerMods.DungeonPlaceTask TryPregenerateTiledDungeon(Vintagestory.API.MathTools.LCGRandom, Vintagestory.ServerMods.TiledDungeon, System.Collections.Generic.List`1[[Vintagestory.API.Common.GeneratedStructure, VintagestoryAPI, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]], Vintagestory.API.MathTools.BlockPos, System.Int32, System.Int32)"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.PlanDungeon"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.ServerMods.WorldGenStructure",
+      "kind": "Field",
+      "memberName": "AllowTraverseEveryone",
+      "signatures": [
+        "public instance System.Boolean AllowTraverseEveryone"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.Register"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.ServerMods.WorldGenVillage",
+      "kind": "Field",
+      "memberName": "AllowTraverseEveryone",
+      "signatures": [
+        "public instance System.Boolean AllowTraverseEveryone"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.Register"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.ServerMods.WorldGenStructure",
+      "kind": "Field",
+      "memberName": "AllowUseEveryone",
+      "signatures": [
+        "public instance System.Boolean AllowUseEveryone"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.Register"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.ServerMods.WorldGenVillage",
+      "kind": "Field",
+      "memberName": "AllowUseEveryone",
+      "signatures": [
+        "public instance System.Boolean AllowUseEveryone"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.Register"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.ServerMods.WorldGenStructure",
+      "kind": "Field",
+      "memberName": "BuildProtected",
+      "signatures": [
+        "public instance System.Boolean BuildProtected"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.Register"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.ServerMods.WorldGenVillage",
+      "kind": "Field",
+      "memberName": "BuildProtected",
+      "signatures": [
+        "public instance System.Boolean BuildProtected"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.Register"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.ServerMods.WorldGenStructure",
+      "kind": "Field",
+      "memberName": "BuildProtectionDesc",
+      "signatures": [
+        "public instance System.String BuildProtectionDesc"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.Register"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.ServerMods.WorldGenVillage",
+      "kind": "Field",
+      "memberName": "BuildProtectionDesc",
+      "signatures": [
+        "public instance System.String BuildProtectionDesc"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.Register"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.ServerMods.WorldGenStructure",
+      "kind": "Field",
+      "memberName": "BuildProtectionName",
+      "signatures": [
+        "public instance System.String BuildProtectionName"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.Register"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.ServerMods.WorldGenVillage",
+      "kind": "Field",
+      "memberName": "BuildProtectionName",
+      "signatures": [
+        "public instance System.String BuildProtectionName"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.Register"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.ServerMods.WorldGenStructure",
+      "kind": "Field",
+      "memberName": "ProtectionLevel",
+      "signatures": [
+        "public instance System.Int32 ProtectionLevel"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.Register"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.ServerMods.WorldGenVillage",
+      "kind": "Field",
+      "memberName": "ProtectionLevel",
+      "signatures": [
+        "public instance System.Int32 ProtectionLevel"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.Register"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.ServerMods.WorldGenStructure",
+      "kind": "Field",
+      "memberName": "SuppressTrees",
+      "signatures": [
+        "public instance System.Boolean SuppressTrees"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.Register"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.ServerMods.WorldGenStructure",
+      "kind": "Field",
+      "memberName": "SuppressWaterfalls",
+      "signatures": [
+        "public instance System.Boolean SuppressWaterfalls"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.Register"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.ServerMods.BlockSchematicStructure",
+      "kind": "Field",
+      "memberName": "SizeX",
+      "signatures": [
+        "public instance System.Int32 SizeX"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.SchematicRadius"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.ServerMods.BlockSchematicStructure",
+      "kind": "Field",
+      "memberName": "SizeZ",
+      "signatures": [
+        "public instance System.Int32 SizeZ"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.SchematicRadius"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.ServerMods.WorldGenVillage",
+      "kind": "Field",
+      "memberName": "Schematics",
+      "signatures": [
+        "public instance Vintagestory.ServerMods.VillageSchematic[] Schematics"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.Schematics"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.ServerMods.VillageSchematic",
+      "kind": "Field",
+      "memberName": "Structures",
+      "signatures": [
+        "public instance Vintagestory.ServerMods.BlockSchematicStructure[] Structures"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.Schematics"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.ServerMods.BlockSchematicStructure",
+      "kind": "Method",
+      "memberName": "Unpack",
+      "signatures": [
+        "public instance System.Void Unpack(Vintagestory.API.Common.ICoreAPI, System.Int32)"
+      ],
+      "exactOverload": true,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.SelectRotation"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.ServerMods.WorldGenVillage",
+      "kind": "Method",
+      "memberName": "TryGenerate",
+      "signatures": [
+        "public instance System.Boolean TryGenerate(Vintagestory.API.Common.IBlockAccessor, Vintagestory.API.Common.IWorldAccessor, Vintagestory.API.MathTools.BlockPos, System.Int32, System.Int32, System.Int32, System.Int32, Vintagestory.ServerMods.DidGenerate, Vintagestory.API.MathTools.BlockPos)"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.VillageCore"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSEssentials",
+      "typeName": "Vintagestory.ServerMods.DidGenerate",
+      "kind": "Method",
+      "memberName": "Invoke",
+      "signatures": [
+        "public instance System.Void Invoke(Vintagestory.API.MathTools.Cuboidi, Vintagestory.ServerMods.BlockSchematicStructure)"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureDriver.VillageCore"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.BlockLootVessel",
+      "kind": "Field",
+      "memberName": "lootList",
+      "signatures": [
+        "private instance Vintagestory.GameContent.LootList lootList"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureLootDriver.Roll",
+        "Zaldaryon.Pharos.Server.StructureLootDriver.Unresolved"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.ItemStackRandomizer",
+      "kind": "Field",
+      "memberName": "rand",
+      "signatures": [
+        "private instance System.Random rand"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureLootDriver.Roll"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.ItemStackRandomizer",
+      "kind": "Field",
+      "memberName": "Stacks",
+      "signatures": [
+        "private instance Vintagestory.GameContent.RandomStack[] Stacks"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureLootDriver.Roll",
+        "Zaldaryon.Pharos.Server.StructureLootDriver.Unresolved"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.ItemLootRandomizer",
+      "kind": "Field",
+      "memberName": "rand",
+      "signatures": [
+        "private instance System.Random rand"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureLootDriver.Roll"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.LootList",
+      "kind": "Field",
+      "memberName": "lootItems",
+      "signatures": [
+        "public instance System.Collections.Generic.List`1[[Vintagestory.GameContent.LootItem, VSSurvivalMod, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] lootItems"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureLootDriver.Roll",
+        "Zaldaryon.Pharos.Server.StructureLootDriver.Unresolved"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.RandomStack",
+      "kind": "Field",
+      "memberName": "Code",
+      "signatures": [
+        "public instance System.String Code"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureLootDriver.Unresolved"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.LootItem",
+      "kind": "Field",
+      "memberName": "codes",
+      "signatures": [
+        "public instance Vintagestory.API.Common.AssetLocation[] codes"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureLootDriver.Unresolved"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.LootItem",
+      "kind": "Field",
+      "memberName": "type",
+      "signatures": [
+        "public instance Vintagestory.API.Common.EnumItemClass type"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureLootDriver.Unresolved"
+      ],
+      "required": true
+    },
+    {
+      "assemblyName": "VSSurvivalMod",
+      "typeName": "Vintagestory.GameContent.RandomStack",
+      "kind": "Field",
+      "memberName": "Type",
+      "signatures": [
+        "public instance Vintagestory.API.Common.EnumItemClass Type"
+      ],
+      "exactOverload": false,
+      "drivers": [
+        "Zaldaryon.Pharos.Server.StructureLootDriver.Unresolved"
+      ],
+      "required": true
     }
   ],
   "dynamicLookupSites": [
@@ -9945,6 +10866,11 @@
       "driver": "Zaldaryon.Pharos.UI.WorldMapDriver.RequireAvailable",
       "member": "The world map is not available: the client has no world map manager, so the essentials mod is not loaded.",
       "reason": "This is a diagnostic message, not a reflected game member."
+    },
+    {
+      "driver": "Zaldaryon.Pharos.Server.StoryStructureInspector.get_Locations",
+      "member": "Value",
+      "reason": "KeyValuePair<string, StoryStructureLocation>.Value is a CLR generic property, not a game contract."
     }
   ],
   "coveredDynamicLookups": [
@@ -18129,6 +19055,1153 @@
           "driver": "Zaldaryon.Pharos.Server.RollbackRuntimeState.SyncTeleporters",
           "signatures": [
             "private instance Vintagestory.GameContent.TeleporterLocation tpLocation"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StoryStructureInspector.get_Locations|<dynamic>",
+      "contracts": [
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.StoryStructureLocation",
+          "kind": "Field",
+          "memberName": "DidGenerate",
+          "driver": "Zaldaryon.Pharos.Server.StoryStructureInspector.get_Locations",
+          "signatures": [
+            "public instance System.Boolean DidGenerate"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StoryStructureInspector.get_Locations|Structures",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.GenStoryStructures",
+          "kind": "Field",
+          "memberName": "Structures",
+          "driver": "Zaldaryon.Pharos.Server.StoryStructureInspector.get_Locations",
+          "signatures": [
+            "public instance Vintagestory.GameContent.StoryStructures Structures"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StoryStructureInspector.get_Missing|<dynamic>",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.GenStoryStructures",
+          "kind": "Method",
+          "memberName": "GetMissingStructures",
+          "driver": "Zaldaryon.Pharos.Server.StoryStructureInspector.get_Missing",
+          "signatures": [
+            "public instance System.Collections.Generic.List`1[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]] GetMissingStructures()"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StoryStructureInspector.PreventPlacementAt|PreventPlacementAt",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.GenStoryStructures",
+          "kind": "Method",
+          "memberName": "PreventPlacementAt",
+          "driver": "Zaldaryon.Pharos.Server.StoryStructureInspector.PreventPlacementAt",
+          "signatures": [
+            "public instance System.Boolean PreventPlacementAt(System.Int32, System.Int32, System.Int32)"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.Definitions|scfg",
+      "contracts": [
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.GenStructures",
+          "kind": "Field",
+          "memberName": "scfg",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.Definitions",
+          "signatures": [
+            "internal instance Vintagestory.ServerMods.WorldGenStructuresConfig scfg"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.Definitions|Structures",
+      "contracts": [
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.WorldGenStructuresConfig",
+          "kind": "Field",
+          "memberName": "Structures",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.Definitions",
+          "signatures": [
+            "public instance Vintagestory.ServerMods.WorldGenStructure[] Structures"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.Definitions|vcfg",
+      "contracts": [
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.GenStructures",
+          "kind": "Field",
+          "memberName": "vcfg",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.Definitions",
+          "signatures": [
+            "public instance Vintagestory.ServerMods.WorldGenVillageConfig vcfg"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.Definitions|VillageTypes",
+      "contracts": [
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.WorldGenVillageConfig",
+          "kind": "Field",
+          "memberName": "VillageTypes",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.Definitions",
+          "signatures": [
+            "public instance Vintagestory.ServerMods.WorldGenVillage[] VillageTypes"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.Dungeons|Dungeons",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.ServerMods.GenDungeons",
+          "kind": "Field",
+          "memberName": "Dungeons",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.Dungeons",
+          "signatures": [
+            "public instance System.Collections.Generic.List`1[[Vintagestory.ServerMods.DungeonLocation, VSSurvivalMod, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] Dungeons"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.MatchingDefinitions|Code",
+      "contracts": [
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.WorldGenStructure",
+          "kind": "Field",
+          "memberName": "Code",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.MatchingDefinitions",
+          "signatures": [
+            "public instance System.String Code"
+          ],
+          "exactOverload": false
+        },
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.WorldGenVillage",
+          "kind": "Field",
+          "memberName": "Code",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.MatchingDefinitions",
+          "signatures": [
+            "public instance System.String Code"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.MatchingDefinitions|FromFile",
+      "contracts": [
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.BlockSchematicStructure",
+          "kind": "Field",
+          "memberName": "FromFile",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.MatchingDefinitions",
+          "signatures": [
+            "public instance Vintagestory.API.Common.AssetLocation FromFile"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.MinimumDistance|Code",
+      "contracts": [
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.WorldGenStructure",
+          "kind": "Field",
+          "memberName": "Code",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.MinimumDistance",
+          "signatures": [
+            "public instance System.String Code"
+          ],
+          "exactOverload": false
+        },
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.WorldGenVillage",
+          "kind": "Field",
+          "memberName": "Code",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.MinimumDistance",
+          "signatures": [
+            "public instance System.String Code"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.MinimumDistance|Group",
+      "contracts": [
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.WorldGenStructure",
+          "kind": "Field",
+          "memberName": "Group",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.MinimumDistance",
+          "signatures": [
+            "public instance System.String Group"
+          ],
+          "exactOverload": false
+        },
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.WorldGenVillage",
+          "kind": "Field",
+          "memberName": "Group",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.MinimumDistance",
+          "signatures": [
+            "public instance System.String Group"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.MinimumDistance|MinGroupDistance",
+      "contracts": [
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.WorldGenStructure",
+          "kind": "Field",
+          "memberName": "MinGroupDistance",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.MinimumDistance",
+          "signatures": [
+            "public instance System.Int32 MinGroupDistance"
+          ],
+          "exactOverload": false
+        },
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.WorldGenVillage",
+          "kind": "Field",
+          "memberName": "MinGroupDistance",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.MinimumDistance",
+          "signatures": [
+            "public instance System.Int32 MinGroupDistance"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.PlaceCore|<dynamic>",
+      "contracts": [
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.WorldGenStructure",
+          "kind": "Method",
+          "memberName": "TryGenerate",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.PlaceCore",
+          "signatures": [
+            "internal instance System.Boolean TryGenerate(Vintagestory.API.Common.IBlockAccessor, Vintagestory.API.Common.IWorldAccessor, Vintagestory.API.MathTools.BlockPos, System.Int32, System.Int32, System.Int32, System.Int32, System.Int32, System.String)"
+          ],
+          "exactOverload": false
+        },
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.WorldGenStructure",
+          "kind": "Field",
+          "memberName": "schematicDatas",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.PlaceCore",
+          "signatures": [
+            "internal instance Vintagestory.ServerMods.BlockSchematicStructure[][] schematicDatas"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.PlaceCore|LastPlacedSchematic",
+      "contracts": [
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.WorldGenStructure",
+          "kind": "Field",
+          "memberName": "LastPlacedSchematic",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.PlaceCore",
+          "signatures": [
+            "public instance Vintagestory.ServerMods.BlockSchematicStructure LastPlacedSchematic"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.PlaceCore|LastPlacedSchematicLocation",
+      "contracts": [
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.WorldGenStructure",
+          "kind": "Field",
+          "memberName": "LastPlacedSchematicLocation",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.PlaceCore",
+          "signatures": [
+            "public instance Vintagestory.API.MathTools.Cuboidi LastPlacedSchematicLocation"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.PlaceCore|MinSpawnDistance",
+      "contracts": [
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.WorldGenStructure",
+          "kind": "Field",
+          "memberName": "MinSpawnDistance",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.PlaceCore",
+          "signatures": [
+            "public instance System.Int32 MinSpawnDistance"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.PlaceCore|SatisfiesMinDistance",
+      "contracts": [
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.WorldGenStructure",
+          "kind": "Method",
+          "memberName": "SatisfiesMinDistance",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.PlaceCore",
+          "signatures": [
+            "public instance System.Boolean SatisfiesMinDistance(Vintagestory.API.MathTools.BlockPos, Vintagestory.API.Common.IWorldAccessor)"
+          ],
+          "exactOverload": true
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.PlaceCore|schematicDatas",
+      "contracts": [
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.WorldGenStructure",
+          "kind": "Field",
+          "memberName": "schematicDatas",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.PlaceCore",
+          "signatures": [
+            "internal instance Vintagestory.ServerMods.BlockSchematicStructure[][] schematicDatas"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.PlanDungeon|Code",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.ServerMods.DungeonPlaceTask",
+          "kind": "Field",
+          "memberName": "Code",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.PlanDungeon",
+          "signatures": [
+            "public instance System.String Code"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.PlanDungeon|DungeonBoundaries",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.ServerMods.DungeonPlaceTask",
+          "kind": "Field",
+          "memberName": "DungeonBoundaries",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.PlanDungeon",
+          "signatures": [
+            "public instance Vintagestory.API.MathTools.Cuboidi DungeonBoundaries"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.PlanDungeon|DungeonsByCode",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.ServerMods.TiledDungeonConfig",
+          "kind": "Field",
+          "memberName": "DungeonsByCode",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.PlanDungeon",
+          "signatures": [
+            "public instance System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[Vintagestory.ServerMods.TiledDungeon, VSSurvivalMod, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] DungeonsByCode"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.PlanDungeon|FileName",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.ServerMods.TilePlaceTask",
+          "kind": "Field",
+          "memberName": "FileName",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.PlanDungeon",
+          "signatures": [
+            "public instance System.String FileName"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.PlanDungeon|Pos",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.ServerMods.TilePlaceTask",
+          "kind": "Field",
+          "memberName": "Pos",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.PlanDungeon",
+          "signatures": [
+            "public instance Vintagestory.API.MathTools.BlockPos Pos"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.PlanDungeon|Rotation",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.ServerMods.TilePlaceTask",
+          "kind": "Field",
+          "memberName": "Rotation",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.PlanDungeon",
+          "signatures": [
+            "public instance System.Int32 Rotation"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.PlanDungeon|SizeX",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.ServerMods.TilePlaceTask",
+          "kind": "Field",
+          "memberName": "SizeX",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.PlanDungeon",
+          "signatures": [
+            "public instance System.Int32 SizeX"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.PlanDungeon|SizeY",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.ServerMods.TilePlaceTask",
+          "kind": "Field",
+          "memberName": "SizeY",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.PlanDungeon",
+          "signatures": [
+            "public instance System.Int32 SizeY"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.PlanDungeon|SizeZ",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.ServerMods.TilePlaceTask",
+          "kind": "Field",
+          "memberName": "SizeZ",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.PlanDungeon",
+          "signatures": [
+            "public instance System.Int32 SizeZ"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.PlanDungeon|Tcfg",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.ServerMods.ModSystemTiledDungeons",
+          "kind": "Field",
+          "memberName": "Tcfg",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.PlanDungeon",
+          "signatures": [
+            "public instance Vintagestory.ServerMods.TiledDungeonConfig Tcfg"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.PlanDungeon|TileCode",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.ServerMods.TilePlaceTask",
+          "kind": "Field",
+          "memberName": "TileCode",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.PlanDungeon",
+          "signatures": [
+            "public instance System.String TileCode"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.PlanDungeon|TilePlaceTasks",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.ServerMods.DungeonPlaceTask",
+          "kind": "Field",
+          "memberName": "TilePlaceTasks",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.PlanDungeon",
+          "signatures": [
+            "public instance System.Collections.Generic.List`1[[Vintagestory.ServerMods.TilePlaceTask, VSSurvivalMod, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] TilePlaceTasks"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.PlanDungeon|TryPregenerateTiledDungeon",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.ServerMods.ModSystemTiledDungeons",
+          "kind": "Method",
+          "memberName": "TryPregenerateTiledDungeon",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.PlanDungeon",
+          "signatures": [
+            "internal instance Vintagestory.ServerMods.DungeonPlaceTask TryPregenerateTiledDungeon(Vintagestory.API.MathTools.LCGRandom, Vintagestory.ServerMods.TiledDungeon, System.Collections.Generic.List`1[[Vintagestory.API.Common.GeneratedStructure, VintagestoryAPI, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]], Vintagestory.API.MathTools.BlockPos, System.Int32, System.Int32)"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.Register|<dynamic>",
+      "contracts": [
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.WorldGenStructure",
+          "kind": "Field",
+          "memberName": "Code",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.Register",
+          "signatures": [
+            "public instance System.String Code"
+          ],
+          "exactOverload": false
+        },
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.WorldGenVillage",
+          "kind": "Field",
+          "memberName": "Code",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.Register",
+          "signatures": [
+            "public instance System.String Code"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.Register|AllowTraverseEveryone",
+      "contracts": [
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.WorldGenStructure",
+          "kind": "Field",
+          "memberName": "AllowTraverseEveryone",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.Register",
+          "signatures": [
+            "public instance System.Boolean AllowTraverseEveryone"
+          ],
+          "exactOverload": false
+        },
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.WorldGenVillage",
+          "kind": "Field",
+          "memberName": "AllowTraverseEveryone",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.Register",
+          "signatures": [
+            "public instance System.Boolean AllowTraverseEveryone"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.Register|AllowUseEveryone",
+      "contracts": [
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.WorldGenStructure",
+          "kind": "Field",
+          "memberName": "AllowUseEveryone",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.Register",
+          "signatures": [
+            "public instance System.Boolean AllowUseEveryone"
+          ],
+          "exactOverload": false
+        },
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.WorldGenVillage",
+          "kind": "Field",
+          "memberName": "AllowUseEveryone",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.Register",
+          "signatures": [
+            "public instance System.Boolean AllowUseEveryone"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.Register|BuildProtected",
+      "contracts": [
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.WorldGenStructure",
+          "kind": "Field",
+          "memberName": "BuildProtected",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.Register",
+          "signatures": [
+            "public instance System.Boolean BuildProtected"
+          ],
+          "exactOverload": false
+        },
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.WorldGenVillage",
+          "kind": "Field",
+          "memberName": "BuildProtected",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.Register",
+          "signatures": [
+            "public instance System.Boolean BuildProtected"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.Register|BuildProtectionDesc",
+      "contracts": [
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.WorldGenStructure",
+          "kind": "Field",
+          "memberName": "BuildProtectionDesc",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.Register",
+          "signatures": [
+            "public instance System.String BuildProtectionDesc"
+          ],
+          "exactOverload": false
+        },
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.WorldGenVillage",
+          "kind": "Field",
+          "memberName": "BuildProtectionDesc",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.Register",
+          "signatures": [
+            "public instance System.String BuildProtectionDesc"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.Register|BuildProtectionName",
+      "contracts": [
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.WorldGenStructure",
+          "kind": "Field",
+          "memberName": "BuildProtectionName",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.Register",
+          "signatures": [
+            "public instance System.String BuildProtectionName"
+          ],
+          "exactOverload": false
+        },
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.WorldGenVillage",
+          "kind": "Field",
+          "memberName": "BuildProtectionName",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.Register",
+          "signatures": [
+            "public instance System.String BuildProtectionName"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.Register|FromFile",
+      "contracts": [
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.BlockSchematicStructure",
+          "kind": "Field",
+          "memberName": "FromFile",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.Register",
+          "signatures": [
+            "public instance Vintagestory.API.Common.AssetLocation FromFile"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.Register|Group",
+      "contracts": [
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.WorldGenStructure",
+          "kind": "Field",
+          "memberName": "Group",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.Register",
+          "signatures": [
+            "public instance System.String Group"
+          ],
+          "exactOverload": false
+        },
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.WorldGenVillage",
+          "kind": "Field",
+          "memberName": "Group",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.Register",
+          "signatures": [
+            "public instance System.String Group"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.Register|ProtectionLevel",
+      "contracts": [
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.WorldGenStructure",
+          "kind": "Field",
+          "memberName": "ProtectionLevel",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.Register",
+          "signatures": [
+            "public instance System.Int32 ProtectionLevel"
+          ],
+          "exactOverload": false
+        },
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.WorldGenVillage",
+          "kind": "Field",
+          "memberName": "ProtectionLevel",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.Register",
+          "signatures": [
+            "public instance System.Int32 ProtectionLevel"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.Register|SuppressTrees",
+      "contracts": [
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.WorldGenStructure",
+          "kind": "Field",
+          "memberName": "SuppressTrees",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.Register",
+          "signatures": [
+            "public instance System.Boolean SuppressTrees"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.Register|SuppressWaterfalls",
+      "contracts": [
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.WorldGenStructure",
+          "kind": "Field",
+          "memberName": "SuppressWaterfalls",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.Register",
+          "signatures": [
+            "public instance System.Boolean SuppressWaterfalls"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.SchematicRadius|SizeX",
+      "contracts": [
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.BlockSchematicStructure",
+          "kind": "Field",
+          "memberName": "SizeX",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.SchematicRadius",
+          "signatures": [
+            "public instance System.Int32 SizeX"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.SchematicRadius|SizeZ",
+      "contracts": [
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.BlockSchematicStructure",
+          "kind": "Field",
+          "memberName": "SizeZ",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.SchematicRadius",
+          "signatures": [
+            "public instance System.Int32 SizeZ"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.Schematics|schematicDatas",
+      "contracts": [
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.WorldGenStructure",
+          "kind": "Field",
+          "memberName": "schematicDatas",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.Schematics",
+          "signatures": [
+            "internal instance Vintagestory.ServerMods.BlockSchematicStructure[][] schematicDatas"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.Schematics|Schematics",
+      "contracts": [
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.WorldGenVillage",
+          "kind": "Field",
+          "memberName": "Schematics",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.Schematics",
+          "signatures": [
+            "public instance Vintagestory.ServerMods.VillageSchematic[] Schematics"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.Schematics|Structures",
+      "contracts": [
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.VillageSchematic",
+          "kind": "Field",
+          "memberName": "Structures",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.Schematics",
+          "signatures": [
+            "public instance Vintagestory.ServerMods.BlockSchematicStructure[] Structures"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.SelectRotation|<dynamic>",
+      "contracts": [
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.BlockSchematicStructure",
+          "kind": "Method",
+          "memberName": "Unpack",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.SelectRotation",
+          "signatures": [
+            "public instance System.Void Unpack(Vintagestory.API.Common.ICoreAPI, System.Int32)"
+          ],
+          "exactOverload": true
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.VillageCore|<dynamic>",
+      "contracts": [
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.WorldGenVillage",
+          "kind": "Method",
+          "memberName": "TryGenerate",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.VillageCore",
+          "signatures": [
+            "public instance System.Boolean TryGenerate(Vintagestory.API.Common.IBlockAccessor, Vintagestory.API.Common.IWorldAccessor, Vintagestory.API.MathTools.BlockPos, System.Int32, System.Int32, System.Int32, System.Int32, Vintagestory.ServerMods.DidGenerate, Vintagestory.API.MathTools.BlockPos)"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureDriver.VillageCore|Invoke",
+      "contracts": [
+        {
+          "assemblyName": "VSEssentials",
+          "typeName": "Vintagestory.ServerMods.DidGenerate",
+          "kind": "Method",
+          "memberName": "Invoke",
+          "driver": "Zaldaryon.Pharos.Server.StructureDriver.VillageCore",
+          "signatures": [
+            "public instance System.Void Invoke(Vintagestory.API.MathTools.Cuboidi, Vintagestory.ServerMods.BlockSchematicStructure)"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureLootDriver.Roll|<dynamic>",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockLootVessel",
+          "kind": "Field",
+          "memberName": "lootList",
+          "driver": "Zaldaryon.Pharos.Server.StructureLootDriver.Roll",
+          "signatures": [
+            "private instance Vintagestory.GameContent.LootList lootList"
+          ],
+          "exactOverload": false
+        },
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.ItemStackRandomizer",
+          "kind": "Field",
+          "memberName": "rand",
+          "driver": "Zaldaryon.Pharos.Server.StructureLootDriver.Roll",
+          "signatures": [
+            "private instance System.Random rand"
+          ],
+          "exactOverload": false
+        },
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.ItemStackRandomizer",
+          "kind": "Field",
+          "memberName": "Stacks",
+          "driver": "Zaldaryon.Pharos.Server.StructureLootDriver.Roll",
+          "signatures": [
+            "private instance Vintagestory.GameContent.RandomStack[] Stacks"
+          ],
+          "exactOverload": false
+        },
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.ItemLootRandomizer",
+          "kind": "Field",
+          "memberName": "rand",
+          "driver": "Zaldaryon.Pharos.Server.StructureLootDriver.Roll",
+          "signatures": [
+            "private instance System.Random rand"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureLootDriver.Roll|lootItems",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.LootList",
+          "kind": "Field",
+          "memberName": "lootItems",
+          "driver": "Zaldaryon.Pharos.Server.StructureLootDriver.Roll",
+          "signatures": [
+            "public instance System.Collections.Generic.List`1[[Vintagestory.GameContent.LootItem, VSSurvivalMod, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] lootItems"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureLootDriver.Unresolved|<dynamic>",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.BlockLootVessel",
+          "kind": "Field",
+          "memberName": "lootList",
+          "driver": "Zaldaryon.Pharos.Server.StructureLootDriver.Unresolved",
+          "signatures": [
+            "private instance Vintagestory.GameContent.LootList lootList"
+          ],
+          "exactOverload": false
+        },
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.ItemStackRandomizer",
+          "kind": "Field",
+          "memberName": "Stacks",
+          "driver": "Zaldaryon.Pharos.Server.StructureLootDriver.Unresolved",
+          "signatures": [
+            "private instance Vintagestory.GameContent.RandomStack[] Stacks"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureLootDriver.Unresolved|Code",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.RandomStack",
+          "kind": "Field",
+          "memberName": "Code",
+          "driver": "Zaldaryon.Pharos.Server.StructureLootDriver.Unresolved",
+          "signatures": [
+            "public instance System.String Code"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureLootDriver.Unresolved|codes",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.LootItem",
+          "kind": "Field",
+          "memberName": "codes",
+          "driver": "Zaldaryon.Pharos.Server.StructureLootDriver.Unresolved",
+          "signatures": [
+            "public instance Vintagestory.API.Common.AssetLocation[] codes"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureLootDriver.Unresolved|lootItems",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.LootList",
+          "kind": "Field",
+          "memberName": "lootItems",
+          "driver": "Zaldaryon.Pharos.Server.StructureLootDriver.Unresolved",
+          "signatures": [
+            "public instance System.Collections.Generic.List`1[[Vintagestory.GameContent.LootItem, VSSurvivalMod, Version=1.22.7.0, Culture=neutral, PublicKeyToken=null]] lootItems"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureLootDriver.Unresolved|type",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.LootItem",
+          "kind": "Field",
+          "memberName": "type",
+          "driver": "Zaldaryon.Pharos.Server.StructureLootDriver.Unresolved",
+          "signatures": [
+            "public instance Vintagestory.API.Common.EnumItemClass type"
+          ],
+          "exactOverload": false
+        }
+      ]
+    },
+    {
+      "site": "Zaldaryon.Pharos.Server.StructureLootDriver.Unresolved|Type",
+      "contracts": [
+        {
+          "assemblyName": "VSSurvivalMod",
+          "typeName": "Vintagestory.GameContent.RandomStack",
+          "kind": "Field",
+          "memberName": "Type",
+          "driver": "Zaldaryon.Pharos.Server.StructureLootDriver.Unresolved",
+          "signatures": [
+            "public instance Vintagestory.API.Common.EnumItemClass Type"
           ],
           "exactOverload": false
         }

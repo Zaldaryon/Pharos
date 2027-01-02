@@ -1,0 +1,5 @@
+{
+  "type": "content", "modid": "pharosinvalidlootmod", "name": "Pharos Invalid Loot Fixture",
+  "version": "1.0.0", "side": "Universal", "authors": ["Pharos"],
+  "dependencies": {"game": ""}
+}

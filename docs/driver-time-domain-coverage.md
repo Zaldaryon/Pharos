@@ -2,7 +2,7 @@
 
 This matrix is generated from public methods declared on driver types and their nested types. PHAROS007 fails the build if a public driver method is missing a declaration; PHAROS006 rejects direct nondeterministic time and random sources; PHAROS008 validates flags and measurement rationales; PHAROS009 requires methods that directly advance ticks or frames to declare `Ticks`.
 
-Coverage: 448 public methods across 92 driver types, including nested public methods.
+Coverage: 463 public methods across 94 driver types, including nested public methods.
 
 | Driver | Declared on | Public method | Time domain | Wall-clock rationale |
 | --- | --- | --- | --- | --- |
@@ -324,6 +324,21 @@ Coverage: 448 public methods across 92 driver types, including nested public met
 | `Zaldaryon.Pharos.Server.SnowDriver` | `Zaldaryon.Pharos.Server.SnowDriver` | `Vintagestory.API.Common.Block SnowCoveredVariantAt(Vintagestory.API.MathTools.BlockPos, System.Single)` | `Ticks | Calendar` |  |
 | `Zaldaryon.Pharos.Server.SnowDriver` | `Zaldaryon.Pharos.Server.SnowDriver+Member` | `System.Object Call(System.Object, System.String, System.Object[])` | `Ticks | Calendar` |  |
 | `Zaldaryon.Pharos.Server.SnowDriver` | `Zaldaryon.Pharos.Server.SnowDriver+Member` | `System.Object Get(System.Object, System.String)` | `Ticks | Calendar` |  |
+| `Zaldaryon.Pharos.Server.StructureDriver` | `Zaldaryon.Pharos.Server.StructureDriver` | `System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.StructureLocation> Dungeons()` | `None` |  |
+| `Zaldaryon.Pharos.Server.StructureDriver` | `Zaldaryon.Pharos.Server.StructureDriver` | `System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.StructureRecord> Generated(Vintagestory.API.MathTools.Cuboidi)` | `None` |  |
+| `Zaldaryon.Pharos.Server.StructureDriver` | `Zaldaryon.Pharos.Server.StructureDriver` | `System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.StructureRecord> Generated(Zaldaryon.Pharos.Server.WorldgenArea)` | `None` |  |
+| `Zaldaryon.Pharos.Server.StructureDriver` | `Zaldaryon.Pharos.Server.StructureDriver` | `System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.StructurePlacement> PlaceAsync(System.String, Vintagestory.API.MathTools.BlockPos, System.Nullable<System.Int32>, System.Threading.CancellationToken)` | `Ticks | Random | Background` |  |
+| `Zaldaryon.Pharos.Server.StructureDriver` | `Zaldaryon.Pharos.Server.StructureDriver` | `System.Threading.Tasks.Task<Zaldaryon.Pharos.Server.StructurePlacement> TryVillageAsync(System.String, Vintagestory.API.MathTools.BlockPos, System.Threading.CancellationToken)` | `Ticks | Random | Background` |  |
+| `Zaldaryon.Pharos.Server.StructureDriver` | `Zaldaryon.Pharos.Server.StructureDriver` | `System.Void Publish(Zaldaryon.Pharos.Server.WorldgenArea, System.String)` | `None` |  |
+| `Zaldaryon.Pharos.Server.StructureDriver` | `Zaldaryon.Pharos.Server.StructureDriver` | `Zaldaryon.Pharos.Server.DungeonPlan PlanDungeon(System.String, Vintagestory.API.MathTools.BlockPos, System.Int32, System.Int32, System.Int32)` | `Random` |  |
+| `Zaldaryon.Pharos.Server.StructureLootDriver` | `Zaldaryon.Pharos.Server.StructureLootDriver` | `System.Collections.Generic.IReadOnlyList<Vintagestory.API.Common.ItemStack> Contents(Vintagestory.API.MathTools.BlockPos)` | `None` |  |
+| `Zaldaryon.Pharos.Server.StructureLootDriver` | `Zaldaryon.Pharos.Server.StructureLootDriver` | `System.Collections.Generic.IReadOnlyList<Zaldaryon.Pharos.Server.UnresolvedLoot> Unresolved(System.String)` | `None` |  |
+| `Zaldaryon.Pharos.Server.StructureLootDriver` | `Zaldaryon.Pharos.Server.StructureLootDriver` | `Zaldaryon.Pharos.Server.LootDistribution Roll(System.String, System.Int32)` | `Random` |  |
+| `Zaldaryon.Pharos.Server.StructureLootDriver` | `Zaldaryon.Pharos.Server.StructureLootDriver` | `Zaldaryon.Pharos.Server.LootDistribution Roll(System.String, System.Int32, System.Int32)` | `Random` |  |
+| `Zaldaryon.Pharos.Server.StructureLootDriver` | `Zaldaryon.Pharos.Server.StructureLootDriver` | `Zaldaryon.Pharos.Server.LootDistribution Roll(System.String, System.Int32, System.Int32, System.Func<Vintagestory.API.Common.ItemStack, System.Double>)` | `Random` |  |
+| `Zaldaryon.Pharos.Server.StructureLootDriver` | `Zaldaryon.Pharos.Server.StructureLootDriver` | `Zaldaryon.Pharos.Server.LootDistribution Roll(Vintagestory.API.Common.ItemStack, System.Int32)` | `Random` |  |
+| `Zaldaryon.Pharos.Server.StructureLootDriver` | `Zaldaryon.Pharos.Server.StructureLootDriver` | `Zaldaryon.Pharos.Server.LootDistribution Roll(Vintagestory.API.Common.ItemStack, System.Int32, System.Int32)` | `Random` |  |
+| `Zaldaryon.Pharos.Server.StructureLootDriver` | `Zaldaryon.Pharos.Server.StructureLootDriver` | `Zaldaryon.Pharos.Server.LootDistribution Roll(Vintagestory.API.Common.ItemStack, System.Int32, System.Int32, System.Func<Vintagestory.API.Common.ItemStack, System.Double>)` | `Random` |  |
 | `Zaldaryon.Pharos.Server.TeleportDriver` | `Zaldaryon.Pharos.Server.TeleportDriver` | `System.Threading.Tasks.Task LoadDimensionColumnAsync(System.Int32, System.Int32, System.Int32, System.Int32, System.Threading.CancellationToken)` | `Ticks | Calendar | Random | Background` |  |
 | `Zaldaryon.Pharos.Server.TeleportDriver` | `Zaldaryon.Pharos.Server.TeleportDriver` | `System.Void CreateDimensionColumn(System.Int32, System.Int32, System.Int32)` | `None` |  |
 | `Zaldaryon.Pharos.Server.TeleportDriver` | `Zaldaryon.Pharos.Server.TeleportDriver` | `System.Void Link(Vintagestory.API.MathTools.BlockPos, Vintagestory.API.MathTools.BlockPos)` | `None` |  |
